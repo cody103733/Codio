@@ -12,10 +12,10 @@
     "notes": "New: Podcasts in Music. Search any show, follow it, listen free or download episodes, and pick up where you left off."
   },
   "windows": {
-    "version": "1.20.1",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.20.1/CodioSetup-1.20.1.exe",
-    "size": 66259117,
-    "sha256": "68ae756fc641d97efdf7ce251fb12df87e1e114d9ca745c90a37d0e9e780db4f",
-    "notes": "Fixes For You, Music and Podcasts showing a blank grey window; a page that hits a problem now shows a message instead of freezing the app."
+    "version": "1.20.2",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.20.2/CodioSetup-1.20.2.exe",
+    "size": 66269273,
+    "sha256": "316a76fc9cc9d60c1260afb93c4b274ad8f240500f5f968ebfd73af6f55105c5",
+    "notes": "The next episode starts on its own again instead of stopping on a blank screen, and choosing a show no longer plays a different show's episode."
   }
 }
