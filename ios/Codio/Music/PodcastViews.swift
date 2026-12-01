@@ -122,11 +122,11 @@ struct PodcastsView: View {
         let going = store.inProgress
         if !going.isEmpty {
             MusicSectionHead(title: "Continue listening")
-            ForEach(Array(going.prefix(5).enumerated()), id: \.offset) { _, t in EpisodeRow(track: t, showArt: true) }
+            ForEach(Array(going.prefix(5).enumerated()), id: \.offset) { _, t in PodcastEpisodeRow(track: t, showArt: true) }
         }
         if let f = home.fresh, !f.isEmpty {
             MusicSectionHead(title: "New episodes")
-            ForEach(Array(f.prefix(12).enumerated()), id: \.offset) { _, t in EpisodeRow(track: t, showArt: true) }
+            ForEach(Array(f.prefix(12).enumerated()), id: \.offset) { _, t in PodcastEpisodeRow(track: t, showArt: true) }
         } else if home.loadingFresh && !store.follows.isEmpty {
             MusicSectionHead(title: "New episodes")
             HStack { Spacer(); ProgressView().tint(Theme.red); Spacer() }.padding(.vertical, 12)
@@ -221,7 +221,7 @@ struct EpisodeMenuItems: View {
 }
 
 /// An episode in a list: title, date and length, how much is left. Tap plays it (or pauses it when it is playing).
-struct EpisodeRow: View {
+struct PodcastEpisodeRow: View {
     let track: MusicTrack
     var showArt = false
     @ObservedObject private var player = MusicPlayer.shared
@@ -351,7 +351,7 @@ struct PodcastShowView: View {
                     if episodes.isEmpty {
                         Text("This show has no episodes to play.").font(.subheadline).foregroundColor(Theme.dim).padding(.horizontal, 16)
                     }
-                    ForEach(Array(episodes.prefix(shown).enumerated()), id: \.offset) { _, t in EpisodeRow(track: t) }
+                    ForEach(Array(episodes.prefix(shown).enumerated()), id: \.offset) { _, t in PodcastEpisodeRow(track: t) }
                     if episodes.count > shown {
                         Button("Show more episodes") { shown += 100 }
                             .font(.subheadline.weight(.semibold)).foregroundColor(Theme.red).padding(.horizontal, 16).padding(.vertical, 8)

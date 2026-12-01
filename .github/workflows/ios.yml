@@ -42,7 +42,9 @@ jobs:
           grep -E "ios/Codio/.*note:|^\s+func |candidate" build.log | sort -u | head -40 || true
           echo "--- warnings in Codio's own code ---"
           grep -E "ios/Codio/.*warning:" build.log | sort -u | head -80 || true
-          test -d build/Build/Products/Release-iphoneos/Codio.app
+          # a failed build can leave a half-made Codio.app (resources only): never ship that
+          grep -q "BUILD SUCCEEDED" build.log
+          test -f build/Build/Products/Release-iphoneos/Codio.app/Codio
 
       - name: Package Codio.ipa
         working-directory: ios
