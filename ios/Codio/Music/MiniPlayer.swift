@@ -83,11 +83,13 @@ struct NowPlayingView: View {
                             }
                         }
                         Spacer()
-                        Button { taste.toggleLike(t) } label: {
-                            Image(systemName: taste.data.isLiked(t) ? "heart.fill" : "heart").font(.title2)
-                                .foregroundColor(taste.data.isLiked(t) ? Theme.red : .white)
+                        if !t.isPodcast {
+                            Button { taste.toggleLike(t) } label: {
+                                Image(systemName: taste.data.isLiked(t) ? "heart.fill" : "heart").font(.title2)
+                                    .foregroundColor(taste.data.isLiked(t) ? Theme.red : .white)
+                            }
                         }
-                        Menu { TrackMenuItems(track: t) } label: {
+                        Menu { if t.isPodcast { EpisodeMenuItems(track: t) } else { TrackMenuItems(track: t) } } label: {
                             Image(systemName: "ellipsis.circle").font(.title2).foregroundColor(.white).padding(.leading, 10)
                         }
                     }
@@ -140,9 +142,15 @@ struct NowPlayingView: View {
     }
 
     private var controls: some View {
-        HStack {
-            Button { player.toggleShuffle() } label: {
-                Image(systemName: "shuffle").font(.title3).foregroundColor(player.shuffle ? Theme.red : .white)
+        let podcast = player.current?.isPodcast ?? false
+        return HStack {
+            if podcast {
+                // podcasts: back 15 seconds instead of shuffle
+                Button { player.seek(max(0, player.position - 15)) } label: { Image(systemName: "gobackward.15").font(.title2).foregroundColor(.white) }
+            } else {
+                Button { player.toggleShuffle() } label: {
+                    Image(systemName: "shuffle").font(.title3).foregroundColor(player.shuffle ? Theme.red : .white)
+                }
             }
             Spacer()
             Button { player.previous() } label: { Image(systemName: "backward.fill").font(.title).foregroundColor(.white) }
@@ -160,9 +168,16 @@ struct NowPlayingView: View {
             Spacer()
             Button { player.next() } label: { Image(systemName: "forward.fill").font(.title).foregroundColor(.white) }
             Spacer()
-            Button { player.cycleRepeat() } label: {
-                Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat").font(.title3)
-                    .foregroundColor(player.repeatMode == .off ? .white : Theme.red)
+            if podcast {
+                // and ahead 30 seconds instead of repeat
+                Button { player.seek(player.duration > 0 ? min(player.duration - 1, player.position + 30) : player.position + 30) } label: {
+                    Image(systemName: "goforward.30").font(.title2).foregroundColor(.white)
+                }
+            } else {
+                Button { player.cycleRepeat() } label: {
+                    Image(systemName: player.repeatMode == .one ? "repeat.1" : "repeat").font(.title3)
+                        .foregroundColor(player.repeatMode == .off ? .white : Theme.red)
+                }
             }
         }
         .padding(.horizontal, 28)

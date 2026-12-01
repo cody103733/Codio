@@ -485,6 +485,34 @@ final class PhoneMusic extends PhoneUi.Page {
         }
     };
 
+    /** The way into Podcasts, at the top of the Music home (like the iPhone). */
+    private View podcastsCard(Context c) {
+        LinearLayout card = new LinearLayout(c);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(10), dp(12));
+        card.setBackground(PhoneKit.pressable(PhoneKit.round(PhoneKit.GROUPED, dp(10)), dp(10)));
+        MusicIcons mic = new MusicIcons(c, MusicIcons.PODCAST, Theme.RED);
+        card.addView(mic, new LinearLayout.LayoutParams(dp(28), dp(28)));
+        LinearLayout text = new LinearLayout(c);
+        text.setOrientation(LinearLayout.VERTICAL);
+        text.setPadding(dp(12), 0, 0, 0);
+        text.addView(PhoneKit.text(c, "Podcasts", 17, Color.WHITE, PhoneKit.SEMIBOLD));
+        int n = com.codio.tv.music.Podcasts.followed().size();
+        text.addView(MusicKit.sub(c, n > 0 ? "New episodes from " + n + (n == 1 ? " show" : " shows") + " you follow" : "Free shows, straight from their own feeds"));
+        card.addView(text, new LinearLayout.LayoutParams(0, -2, 1));
+        card.addView(PhoneKit.text(c, "\u203a", 24, PhoneKit.GRAY, PhoneKit.REGULAR));
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ui.push(new PhonePodcasts(ui));
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.setMargins(dp(16), dp(8), dp(16), dp(4));
+        card.setLayoutParams(lp);
+        return card;
+    }
+
     private void renderSoon() {
         h.removeCallbacks(draw);
         h.postDelayed(draw, 120);
@@ -512,6 +540,7 @@ final class PhoneMusic extends PhoneUi.Page {
             });
             content.addView(add);
         }
+        content.addView(podcastsCard(c));
         downloadsSig = MusicKit.downloadStatus() + "|" + MusicDownloads.doneTracks().size();
         LinearLayout saved = MusicKit.downloadsRow(ui);
         if (saved != null) content.addView(saved);

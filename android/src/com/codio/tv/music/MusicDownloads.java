@@ -404,14 +404,21 @@ public final class MusicDownloads {
 
     private static void fetch(final Entry e) throws Exception {
         final Track t = e.track;
-        List<Addon> addons = Addons.load();
-        if (addons.isEmpty()) throw new Exception("No music addon installed");
-        Matcher.Playable p = Matcher.findAudio(t, addons, t.mbid != null ? new Matcher.IsrcLookup() {
-            @Override
-            public String find() throws Exception {
-                return MusicBrainz.getRecordingIsrc(t.mbid);
-            }
-        } : null);
+        Matcher.Playable p;
+        if (Podcasts.is(t)) {
+            // a podcast episode comes straight from the show's own link
+            p = new Matcher.Playable();
+            p.url = t.streamURL;
+        } else {
+            List<Addon> addons = Addons.load();
+            if (addons.isEmpty()) throw new Exception("No music addon installed");
+            p = Matcher.findAudio(t, addons, t.mbid != null ? new Matcher.IsrcLookup() {
+                @Override
+                public String find() throws Exception {
+                    return MusicBrainz.getRecordingIsrc(t.mbid);
+                }
+            } : null);
+        }
         if (p == null || p.url == null) throw new Exception("No source available");
         String base = name(e.key);
         File part = new File(dir, base + ".part");
@@ -479,6 +486,7 @@ public final class MusicDownloads {
             }
         }
         // the lyrics, so they show offline too (empty when LRCLIB has none)
+        if (Podcasts.is(t)) return;
         try {
             Lyrics.Result l = Lyrics.find(t, t.durationMs);
             File lf = new File(dir, base + ".lyrics.json");

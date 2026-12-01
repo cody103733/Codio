@@ -122,6 +122,7 @@ struct MusicView: View {
                     .buttonStyle(.plain)
                 }
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    PodcastsCard()
                     discover
                 } else {
                     searchResults

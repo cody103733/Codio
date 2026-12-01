@@ -813,3 +813,97 @@
         color: #636366;
     }
 }
+
+// Podcasts
+.podcasts-card {
+    display: flex;
+    align-items: center;
+    gap: calc(@u * 20);
+    max-width: calc(@u * 760);
+    padding: calc(@u * 20) calc(@u * 26);
+    margin-bottom: calc(@u * 12);
+    border-radius: calc(@u * 14);
+    background: #1C1C1E;
+    cursor: pointer;
+    text-align: left;
+    color: #fff;
+
+    .podcasts-icon {
+        font-size: calc(@u * 34);
+        color: @red;
+    }
+
+    .podcasts-text {
+        flex: 1;
+    }
+
+    .podcasts-title {
+        font-size: calc(@u * 28);
+        font-weight: 700;
+    }
+
+    .podcasts-sub {
+        font-size: calc(@u * 22);
+        color: @dim;
+    }
+
+    &:hover, &:focus-visible {
+        background: #2C2C2E;
+    }
+}
+
+.track.episode {
+    height: auto;
+    min-height: calc(@u * 84);
+    padding-top: calc(@u * 12);
+    padding-bottom: calc(@u * 12);
+
+    .track-title {
+        white-space: normal;
+    }
+
+    &.played:not(:hover) .track-title {
+        color: @faint;
+    }
+}
+
+.episode-bar {
+    width: calc(@u * 160);
+    height: calc(@u * 5);
+    margin-top: calc(@u * 8);
+    border-radius: calc(@u * 3);
+    background: @raised;
+    overflow: hidden;
+
+    div {
+        height: 100%;
+        background: @red;
+    }
+}
+
+.episode-notes {
+    max-width: calc(@u * 1400);
+    padding: calc(@u * 6) calc(@u * 20) calc(@u * 18);
+    font-size: calc(@u * 22);
+    line-height: 1.45;
+    color: @dim;
+    white-space: pre-line;
+}
+
+.show-about {
+    max-width: calc(@u * 1100);
+    margin-top: calc(@u * 18);
+    font-size: calc(@u * 22);
+    line-height: 1.45;
+    color: @dim;
+    white-space: pre-line;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    cursor: pointer;
+
+    &.open {
+        -webkit-line-clamp: unset;
+    }
+}

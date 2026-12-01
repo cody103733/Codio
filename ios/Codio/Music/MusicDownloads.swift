@@ -239,10 +239,20 @@ final class MusicDownloads: ObservableObject {
     nonisolated private static func fail(_ text: String) -> Outcome { Outcome(files: nil, error: text) }
 
     private static func fetch(_ t: MusicTrack, name: String, addons: [MusicAddon]) async -> Outcome {
-        if addons.isEmpty { return fail("No music addon installed") }
-        let lookup: (() async -> String?)? = t.mbid.map { m in { await MB.recordingIsrc(m) } }
-        guard let found = await MusicMatch.findAudio(t, addons: addons, isrcLookup: lookup) else { return fail("No source available") }
-        guard let url = URL(string: found.url) ?? URL(string: found.url.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed) ?? "") else { return fail("Bad link") }
+        let link: String
+        var format: String? = nil
+        if t.isPodcast {
+            // a podcast episode comes straight from the show's own link
+            guard let s = t.streamURL else { return fail("This episode has no audio link") }
+            link = s
+        } else {
+            if addons.isEmpty { return fail("No music addon installed") }
+            let lookup: (() async -> String?)? = t.mbid.map { m in { await MB.recordingIsrc(m) } }
+            guard let found = await MusicMatch.findAudio(t, addons: addons, isrcLookup: lookup) else { return fail("No source available") }
+            link = found.url
+            format = found.format
+        }
+        guard let url = URL(string: link) ?? URL(string: link.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed) ?? "") else { return fail("Bad link") }
         var request = URLRequest(url: url)
         request.allowsCellularAccess = !Downloads.wifiOnly
         request.setValue(MusicNet.agent, forHTTPHeaderField: "User-Agent")
@@ -257,7 +267,7 @@ final class MusicDownloads: ObservableObject {
                 try? FileManager.default.removeItem(at: temp)
                 return fail("The source sent no song")
             }
-            let audio = name + "." + ext(response, url: response.url ?? url, format: found.format)
+            let audio = name + "." + ext(response, url: response.url ?? url, format: format)
             let target = dir.appendingPathComponent(audio)
             try? FileManager.default.removeItem(at: target)
             try FileManager.default.moveItem(at: temp, to: target)
@@ -273,6 +283,7 @@ final class MusicDownloads: ObservableObject {
                 } catch {}
             }
             // the lyrics, so they show offline too (empty when LRCLIB has none)
+            if t.isPodcast { return Outcome(files: files, error: nil) }
             do {
                 let l = try await Lyrics.find(t, durationMs: t.durationMs ?? 0)
                 let lyrics = name + ".lyrics.json"

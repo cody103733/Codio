@@ -13,6 +13,7 @@ import com.codio.tv.music.Model;
 import com.codio.tv.music.MusicBrainz;
 import com.codio.tv.music.MusicNet;
 import com.codio.tv.music.MusicPlayer;
+import com.codio.tv.music.Podcasts;
 import com.codio.tv.music.Taste;
 
 import java.util.ArrayList;
@@ -100,6 +101,7 @@ final class TvMusicKit {
 
     static String title(Object o) {
         if (o instanceof SeeAll) return "See all";
+        if (o instanceof Podcasts.Show) return ((Podcasts.Show) o).title;
         if (o instanceof Model.Track) return ((Model.Track) o).title;
         if (o instanceof Model.Album) return ((Model.Album) o).title;
         return ((Model.Artist) o).name;
@@ -107,6 +109,8 @@ final class TvMusicKit {
 
     static String sub(Object o) {
         if (o instanceof SeeAll) return ((SeeAll) o).chartTitle;
+        if (o instanceof Podcasts.Show) return ((Podcasts.Show) o).author;
+        if (o instanceof Model.Track && Podcasts.is((Model.Track) o)) return episodeLine((Model.Track) o);
         if (o instanceof Model.Track) return ((Model.Track) o).artist;
         if (o instanceof Model.Album) {
             Model.Album a = (Model.Album) o;
@@ -116,8 +120,18 @@ final class TvMusicKit {
         return d == null ? "Artist" : d;
     }
 
+    /** An episode's second line: date and length, then Played or how much is left. */
+    static String episodeLine(Model.Track t) {
+        String l = t.album == null ? "" : t.album;
+        double f = Podcasts.fraction(t);
+        if (Podcasts.isPlayed(t)) l = (l.length() > 0 ? l + " · " : "") + "Played";
+        else if (f > 0 && t.durationMs > 0) l = (l.length() > 0 ? l + " · " : "") + Math.max(1, Math.round(t.durationMs / 1000.0 * (1 - f) / 60)) + " min left";
+        return l;
+    }
+
     static boolean liked(Object o) {
-        if (o instanceof SeeAll) return false;
+        if (o instanceof SeeAll || o instanceof Podcasts.Show) return false;
+        if (o instanceof Model.Track && Podcasts.is((Model.Track) o)) return false;
         if (o instanceof Model.Track) return Taste.isLikedTrack((Model.Track) o);
         if (o instanceof Model.Album) return Taste.isLikedAlbum((Model.Album) o);
         return Taste.isLikedArtist((Model.Artist) o);
@@ -151,6 +165,7 @@ final class TvMusicKit {
 
     static String art(TvView tv, Object o) {
         if (o instanceof SeeAll) return null;
+        if (o instanceof Podcasts.Show) return ((Podcasts.Show) o).artworkURL;
         if (o instanceof Model.Track) return ((Model.Track) o).artworkURL;
         if (o instanceof Model.Album) return ((Model.Album) o).artworkURL;
         Model.Artist a = (Model.Artist) o;
@@ -207,6 +222,16 @@ final class TvMusicKit {
         int px = Math.round(TILE * 1.09f * tv.scale());
         cover(tv, c, art(tv, o), title(o), dx, dy, w, round, px);
         R.set(dx, dy, dx + w, dy + w);
+        if (o instanceof Model.Track && Podcasts.is((Model.Track) o)) {
+            // how much of the episode you heard
+            double f = Podcasts.fraction((Model.Track) o);
+            if (f > 0 && f < 1) {
+                tv.fill.setColor(Theme.SCRIM);
+                c.drawRect(dx + 10, dy + w - 16, dx + w - 10, dy + w - 10, tv.fill);
+                tv.fill.setColor(Theme.RED);
+                c.drawRect(dx + 10, dy + w - 16, dx + 10 + (float) ((w - 20) * f), dy + w - 10, tv.fill);
+            }
+        }
         if (focus > 0.01f) tv.ring(c, R, round ? w / 2 : 14, focus);
         if (liked(o)) {
             tv.fill.setColor(Theme.SCRIM);
@@ -238,6 +263,13 @@ final class TvMusicKit {
     static void open(TvView tv, Object o, List<?> around) {
         if (o instanceof SeeAll) {
             tv.push(new MusicChartScreen(tv, ((SeeAll) o).chartId));
+        } else if (o instanceof Podcasts.Show) {
+            tv.push(new PodcastShowScreen(tv, (Podcasts.Show) o));
+        } else if (o instanceof Model.Track && Podcasts.is((Model.Track) o)) {
+            // an episode plays on its own (OK again pauses it)
+            Model.Track now = MusicPlayer.current();
+            if (now != null && now.same((Model.Track) o)) MusicPlayer.toggle();
+            else MusicPlayer.playQueue(java.util.Collections.singletonList((Model.Track) o), 0, false);
         } else if (o instanceof Model.Track) {
             List<Model.Track> tracks = tracksOf(around);
             int i = Math.max(0, tracks.indexOf(o));
@@ -267,7 +299,57 @@ final class TvMusicKit {
         }
         MusicMenu menu = new MusicMenu(tv, title(o), sub(o));
         final boolean liked = liked(o);
-        if (o instanceof Model.Track) {
+        if (o instanceof Podcasts.Show) {
+            final Podcasts.Show s = (Podcasts.Show) o;
+            final boolean on = Podcasts.isFollowed(s);
+            menu.add("Open", new Runnable() {
+                @Override
+                public void run() {
+                    open(tv, o, around);
+                }
+            });
+            menu.add(on ? "Unfollow" : "Follow", new Runnable() {
+                @Override
+                public void run() {
+                    Podcasts.setFollowed(s, !on);
+                    tv.toast(on ? "Unfollowed" : "Following " + s.title);
+                }
+            });
+        } else if (o instanceof Model.Track && Podcasts.is((Model.Track) o)) {
+            final Model.Track t = (Model.Track) o;
+            final boolean played = Podcasts.isPlayed(t);
+            menu.add("Play", new Runnable() {
+                @Override
+                public void run() {
+                    open(tv, o, around);
+                }
+            });
+            menu.add(played ? "Mark as not played" : "Mark as played", new Runnable() {
+                @Override
+                public void run() {
+                    Podcasts.setPlayed(t, !played);
+                }
+            });
+            menu.add("Play next", new Runnable() {
+                @Override
+                public void run() {
+                    MusicPlayer.playNext(t);
+                }
+            });
+            menu.add("Add to queue", new Runnable() {
+                @Override
+                public void run() {
+                    MusicPlayer.addToQueue(t);
+                }
+            });
+            final Podcasts.Show show = Podcasts.showOf(t);
+            if (show != null && !(tv.top() instanceof PodcastShowScreen)) menu.add("Go to show", new Runnable() {
+                @Override
+                public void run() {
+                    tv.push(new PodcastShowScreen(tv, show));
+                }
+            });
+        } else if (o instanceof Model.Track) {
             final Model.Track t = (Model.Track) o;
             menu.add("Play", new Runnable() {
                 @Override

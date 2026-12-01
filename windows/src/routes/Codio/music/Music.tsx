@@ -16,6 +16,24 @@ import { hideTrack, toggleLikeTrack } from './taste';
 import type { MusicAddon, MusicAlbum, MusicArtist, MusicTrack, SearchResults } from './types';
 import { signIn, signOut, syncNow, useListenBrainz, waitingListens } from './listenbrainz';
 import { usePlatform } from 'stremio/common';
+import { usePodcasts } from './podcasts';
+
+// The way into Podcasts, at the top of the Music home (like the phones).
+const PodcastsCard = () => {
+    const navigate = useNavigate();
+    const store = usePodcasts();
+    const n = store.follows.length;
+    return (
+        <button className={m['podcasts-card']} onClick={() => navigate('/music/podcasts')}>
+            <span className={m['podcasts-icon']}>🎙</span>
+            <span className={m['podcasts-text']}>
+                <div className={m['podcasts-title']}>Podcasts</div>
+                <div className={m['podcasts-sub']}>{n > 0 ? `New episodes from ${n} ${n === 1 ? 'show' : 'shows'} you follow` : 'Free shows, straight from their own feeds'}</div>
+            </span>
+            <span className={m['podcasts-sub']}>›</span>
+        </button>
+    );
+};
 
 export const albumHref = (album: { id: string, addon?: string | null }, addons: MusicAddon[]) => {
     const owner = album.addon ? addons.find((a) => a.url === album.addon) : null;
@@ -605,6 +623,7 @@ const Music = () => {
                                 {
                                     !results ?
                                         <>
+                                            <PodcastsCard />
                                             <Discover addons={addons} recent={recent} />
                                             {rows.map((row) => (
                                                 <div key={`${row.addon.url}/${row.id}`}>

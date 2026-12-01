@@ -9,6 +9,7 @@ import { getRecordingIsrc } from './musicbrainz';
 import { recordPlay } from './taste';
 import { recordListen } from '../stats';
 import { listened, playingNow } from './listenbrainz';
+import { heard as podcastHeard, isPodcast, resumeAt, setPlayed } from './podcasts';
 
 export type Repeat = 'off' | 'all' | 'one';
 
@@ -73,9 +74,15 @@ const startListening = (t: MusicTrack) => {
     lastPosition = 0;
     listenSent = false;
     startedAt = Date.now();
-    playingNow(t);
+    if (!isPodcast(t)) playingNow(t);
 };
 const countListening = (position: number) => {
+    const cur = current();
+    if (isPodcast(cur)) {
+        // a podcast keeps its place instead (and is never sent to ListenBrainz)
+        if (!state.loading) podcastHeard(cur as MusicTrack, position, state.duration);
+        return;
+    }
     const step = position - lastPosition;
     lastPosition = position;
     if (step > 0 && step < 2) heard += step;
@@ -99,7 +106,11 @@ const ensureAudio = () => {
     audio.addEventListener('durationchange', () => set({ duration: isFinite(audio!.duration) ? audio!.duration : 0 }));
     audio.addEventListener('play', () => set({ playing: true }));
     audio.addEventListener('pause', () => set({ playing: false }));
-    audio.addEventListener('ended', () => advance(true));
+    audio.addEventListener('ended', () => {
+        const t = current();
+        if (isPodcast(t)) setPlayed(t as MusicTrack, true);
+        advance(true);
+    });
     audio.addEventListener('error', () => {
         if (!audio!.src) return;
         const t = current();
@@ -152,6 +163,27 @@ const load = async (index: number) => {
     a.pause();
     set({ index, loading: true, preparing: null, position: 0, duration: t.durationMs ? t.durationMs / 1000 : 0, quality: null, source: null });
     publishToSystem(t);
+    // A podcast episode plays straight from the show's own link, where you left off.
+    if (isPodcast(t)) {
+        if (!t.streamURL) {
+            set({ loading: false, playing: false });
+            say('This episode has no audio link');
+            return;
+        }
+        a.src = t.streamURL;
+        const from = resumeAt(t);
+        if (from > 0) {
+            const jump = () => { a.removeEventListener('loadedmetadata', jump); if (mine === token) a.currentTime = from; };
+            a.addEventListener('loadedmetadata', jump);
+        }
+        set({ loading: false, preparing: null, quality: 'Podcast', source: null });
+        try {
+            await a.play();
+        } catch (_e) {
+            if (mine === token) say(`Couldn't play “${t.title}”`);
+        }
+        return;
+    }
     const addons = loadAddons();
     if (addons.length === 0) {
         set({ loading: false, playing: false });
@@ -241,7 +273,11 @@ export const previous = () => {
     if (audio.currentTime > 4 || state.index <= 0) { audio.currentTime = 0; return; }
     void load(state.index - 1);
 };
-export const pause = () => { audio?.pause(); };
+export const pause = () => {
+    audio?.pause();
+    const t = current();
+    if (audio && isPodcast(t) && !state.loading) podcastHeard(t as MusicTrack, audio.currentTime, state.duration, true);
+};
 export const resume = () => { if (audio && audio.src) void audio.play(); };
 export const toggle = () => { if (state.playing) pause(); else resume(); };
 export const seek = (seconds: number) => { if (audio) audio.currentTime = Math.max(0, seconds); };

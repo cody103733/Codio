@@ -217,6 +217,8 @@ extension View {
         navigationDestination(for: MusicAlbum.self) { AlbumPageView(album: $0) }
             .navigationDestination(for: MusicArtist.self) { ArtistPageView(artist: $0) }
             .navigationDestination(for: MusicChartRef.self) { ChartPageView(chart: $0) }
+            .navigationDestination(for: PodcastsRef.self) { _ in PodcastsView() }
+            .navigationDestination(for: PodcastShow.self) { PodcastShowView(show: $0) }
     }
 }
 

@@ -14,6 +14,8 @@ What leaves the device goes straight from the app to the service that a feature 
 | MusicBrainz, Cover Art Archive | Artist, album and song names and ids | The Music tab |
 | Apple (iTunes Search and Apple's public chart feeds), Deezer, Last.fm (with your own key) | Artist and song names, the chart country | Music charts, artist photos, Popular rows |
 | LRCLIB (`lrclib.net`) | Song title, artist, album and length | Lyrics |
+| Apple's podcast directory (`itunes.apple.com`, `rss.applemarketingtools.com`) | What you search for in Podcasts, the country | Finding shows, Top podcasts |
+| Each podcast's own feed and audio host | A normal request for the feed or the episode (many podcast hosts count downloads, like any podcast app) | When you open a show, follow one, or play or download an episode |
 | ListenBrainz (only if you connect it) | Your token, the songs you play, and requests for your recommendations | Scrobbling and Daily mix |
 | GitHub (`github.com`, `raw.githubusercontent.com`) | A normal download request | Checking for and downloading Codio updates |
 

@@ -64,7 +64,7 @@ export const newReleases = async (): Promise<MusicAlbum[]> => {
 
 // The country's chart (Apple Music's most played, matched to MusicBrainz by Codio's server). The country comes from
 // Windows' region setting, US if it has none.
-const country = (): string => {
+export const country = (): string => {
     try {
         const tag = Intl.DateTimeFormat().resolvedOptions().locale || navigator.language || '';
         const m = /[-_]([A-Za-z]{2})(?:[-_]|$)/.exec(tag);

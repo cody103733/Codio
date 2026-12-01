@@ -197,6 +197,12 @@ final class NowLyrics: ObservableObject {
             state = .none
             return
         }
+        // podcasts have no lyrics (and their names aren't sent to LRCLIB)
+        if t.isPodcast {
+            forKey = t.key
+            state = .none
+            return
+        }
         // wait until the song is found (its length is known by then)
         guard !loading, t.key != forKey else { return }
         forKey = t.key

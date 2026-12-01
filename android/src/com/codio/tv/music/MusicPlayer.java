@@ -196,10 +196,17 @@ public final class MusicPlayer {
         lastPosition = 0;
         listenSent = false;
         startedAt = System.currentTimeMillis();
-        ListenBrainz.playingNow(t);
+        // podcasts are never sent to ListenBrainz
+        if (!Podcasts.is(t)) ListenBrainz.playingNow(t);
     }
 
     private static void countListening(double pos) {
+        Track cur = current();
+        if (Podcasts.is(cur)) {
+            // a podcast keeps its place instead
+            if (!loading) Podcasts.heard(cur, pos, duration, false);
+            return;
+        }
         double step = pos - lastPosition;
         lastPosition = pos;
         if (step > 0 && step < 2) heard += step;
@@ -237,6 +244,7 @@ public final class MusicPlayer {
     // ---- recent
 
     private static void remember(Track t) {
+        if (Podcasts.is(t)) return;
         try {
             List<Track> list = recent();
             List<Track> kept = new ArrayList<>();
@@ -373,6 +381,19 @@ public final class MusicPlayer {
             begin(t, own, mine);
             return;
         }
+        // A podcast episode plays straight from the show's own link.
+        if (Podcasts.is(t)) {
+            if (t.streamURL == null) {
+                loading = false;
+                say("This episode has no audio link");
+                return;
+            }
+            Playable own = new Playable();
+            own.url = t.streamURL;
+            own.quality = "Podcast";
+            begin(t, own, mine);
+            return;
+        }
         final List<Addon> addons = Addons.load();
         if (addons.isEmpty()) {
             loading = false;
@@ -452,6 +473,15 @@ public final class MusicPlayer {
                     remember(t);
                     counted(t, mine);
                     startListening(t);
+                    double from = Podcasts.is(t) ? Podcasts.resumeAt(t) : 0;
+                    if (from > 0) {
+                        try {
+                            m.seekTo((int) (from * 1000));
+                            position = from;
+                            lastPosition = from;
+                        } catch (Exception ignored) {
+                        }
+                    }
                     if (wantPlay && takeFocus()) {
                         m.start();
                         playing = true;
@@ -464,7 +494,10 @@ public final class MusicPlayer {
             p.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
                 @Override
                 public void onCompletion(MediaPlayer m) {
-                    if (mine == token && m == mp) advance(true);
+                    if (mine == token && m == mp) {
+                        if (Podcasts.is(t)) Podcasts.setPlayed(t, true);
+                        advance(true);
+                    }
                 }
             });
             p.setOnErrorListener(new MediaPlayer.OnErrorListener() {
@@ -498,6 +531,8 @@ public final class MusicPlayer {
     private static void counted(Track t, int mine) {
         if (countedToken == mine) return;
         countedToken = mine;
+        // podcasts don't shape your music taste or your listening stats
+        if (Podcasts.is(t)) return;
         Taste.recordPlay(t);
         com.codio.tv.ui.Stats.record(t);
     }
@@ -561,6 +596,12 @@ public final class MusicPlayer {
                                 remember(t);
                                 counted(t, mine);
                                 startListening(t);
+                                double from = Podcasts.is(t) ? Podcasts.resumeAt(t) : 0;
+                                if (from > 0) {
+                                    p.setTime((long) (from * 1000));
+                                    position = from;
+                                    lastPosition = from;
+                                }
                             }
                             if (!wantPlay) {
                                 p.pause();
@@ -580,6 +621,7 @@ public final class MusicPlayer {
                             if (e.getLengthChanged() > 0) duration = e.getLengthChanged() / 1000.0;
                             break;
                         case org.videolan.libvlc.MediaPlayer.Event.EndReached:
+                            if (Podcasts.is(t)) Podcasts.setPlayed(t, true);
                             advance(true);
                             break;
                         case org.videolan.libvlc.MediaPlayer.Event.EncounteredError:
@@ -703,6 +745,8 @@ public final class MusicPlayer {
 
     public static void pause() {
         wantPlay = false;
+        Track cur = current();
+        if (Podcasts.is(cur) && prepared) Podcasts.heard(cur, position, duration, true);
         if (vlcMode && vp != null) {
             if (playing) vp.pause();
         } else if (mp != null && prepared && playing) {

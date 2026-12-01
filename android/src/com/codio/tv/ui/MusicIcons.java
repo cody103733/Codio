@@ -10,7 +10,7 @@ import android.view.View;
 /** The small drawn icons of Music (play, skip, heart...), so they look the same on every phone (no emoji fonts). */
 final class MusicIcons extends View {
     static final int PLAY = 0, PAUSE = 1, NEXT = 2, PREV = 3, SHUFFLE = 4, REPEAT = 5, REPEAT_ONE = 6, HEART = 7, HEART_FILL = 8,
-            MORE = 9, VOLUME = 10, MUTE = 11, CLOSE = 12, QUEUE = 13, NOTE = 14;
+            MORE = 9, VOLUME = 10, MUTE = 11, CLOSE = 12, QUEUE = 13, NOTE = 14, PODCAST = 15;
 
     private int kind;
     private int color;
@@ -173,6 +173,18 @@ final class MusicIcons extends View {
                 c.drawLine(cx - 9 * u, cy - 6 * u, cx + 9 * u, cy - 6 * u, p);
                 c.drawLine(cx - 9 * u, cy, cx + 9 * u, cy, p);
                 c.drawLine(cx - 9 * u, cy + 6 * u, cx + 2 * u, cy + 6 * u, p);
+                break;
+            case PODCAST:
+                // a microphone on a stand
+                p.setStyle(Paint.Style.FILL);
+                r.set(cx - 4 * u, cy - 11 * u, cx + 4 * u, cy + 3 * u);
+                c.drawRoundRect(r, 4 * u, 4 * u, p);
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(2 * u);
+                r.set(cx - 7.5f * u, cy - 6 * u, cx + 7.5f * u, cy + 6.5f * u);
+                c.drawArc(r, 0, 180, false, p);
+                c.drawLine(cx, cy + 6.5f * u, cx, cy + 10 * u, p);
+                c.drawLine(cx - 5 * u, cy + 10.5f * u, cx + 5 * u, cy + 10.5f * u, p);
                 break;
             default:
                 // NOTE: a beamed pair of eighth notes

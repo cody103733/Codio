@@ -53,6 +53,7 @@ final class MusicScreen extends MusicPage {
         List<String> b = new ArrayList<String>();
         b.add("Search");
         if (MusicPlayer.hasQueue()) b.add("Now playing");
+        b.add("Podcasts");
         b.add("Addons");
         return b;
     }
@@ -62,6 +63,7 @@ final class MusicScreen extends MusicPage {
         String label = buttons().get(index);
         if ("Search".equals(label)) tv.push(new MusicSearchScreen(tv));
         else if ("Now playing".equals(label)) tv.push(new MusicNowScreen(tv));
+        else if ("Podcasts".equals(label)) tv.push(new PodcastsScreen(tv));
         else tv.push(new MusicSettingsScreen(tv));
     }
 

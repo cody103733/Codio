@@ -11,6 +11,7 @@ import { cycleRepeat, next, pause, playIndex, previous, removeFromQueue, seek, s
 import { formatTime } from './types';
 import { startListenBrainz } from './listenbrainz';
 import LyricsPanel from './LyricsPanel';
+import { isPodcast } from './podcasts';
 
 const MiniPlayer = () => {
     const player = usePlayer();
@@ -44,6 +45,7 @@ const MiniPlayer = () => {
 
     const track = player.queue[player.index] ?? null;
     if (player.queue.length === 0 || inVideo) return null;
+    const podcast = isPodcast(track);
     const fraction = player.duration > 0 ? Math.min(1, player.position / player.duration) : 0;
 
     return (
@@ -62,7 +64,7 @@ const MiniPlayer = () => {
                     </div>
                     : null
             }
-            {lyricsOpen && !queueOpen ? <LyricsPanel /> : null}
+            {lyricsOpen && !queueOpen && !podcast ? <LyricsPanel /> : null}
             <div className={styles['mini']}>
                 <div
                     className={styles['mini-progress']}
@@ -73,7 +75,7 @@ const MiniPlayer = () => {
                 >
                     <div className={styles['mini-progress-bar']} style={{ width: `${fraction * 100}%` }} />
                 </div>
-                <div className={styles['mini-now']} onClick={() => navigate('/music')}>
+                <div className={styles['mini-now']} onClick={() => navigate(podcast ? '/music/podcasts' : '/music')}>
                     <Cover src={track?.artworkURL} label={track?.title ?? ''} />
                     <div className={styles['mini-text']}>
                         <div className={styles['mini-title']}>{track?.title}</div>
@@ -82,13 +84,17 @@ const MiniPlayer = () => {
                         </div>
                     </div>
                 </div>
-                {track ? <HeartButton liked={isLikedTrack(taste, track)} onClick={() => toggleLikeTrack(track)} /> : null}
+                {track && !podcast ? <HeartButton liked={isLikedTrack(taste, track)} onClick={() => toggleLikeTrack(track)} /> : null}
                 <div className={styles['mini-controls']}>
-                    <button className={classnames(styles['round'], { [styles['active']]: player.shuffle })} onClick={toggleShuffle} title={'Shuffle'}>⇄</button>
+                    {podcast ?
+                        <button className={styles['round']} onClick={() => seek(Math.max(0, player.position - 15))} title={'Back 15 seconds'}>-15</button>
+                        : <button className={classnames(styles['round'], { [styles['active']]: player.shuffle })} onClick={toggleShuffle} title={'Shuffle'}>⇄</button>}
                     <button className={styles['round']} onClick={previous} title={'Previous'}>⏮</button>
                     <button className={classnames(styles['round'], styles['big'])} onClick={toggle} title={player.playing ? 'Pause' : 'Play'}>{player.playing ? '❚❚' : '▶'}</button>
                     <button className={styles['round']} onClick={next} title={'Next'}>⏭</button>
-                    <button className={classnames(styles['round'], { [styles['active']]: player.repeat !== 'off' })} onClick={cycleRepeat} title={`Repeat: ${player.repeat}`}>{player.repeat === 'one' ? '↻1' : '↻'}</button>
+                    {podcast ?
+                        <button className={styles['round']} onClick={() => seek(player.duration > 0 ? Math.min(player.duration - 1, player.position + 30) : player.position + 30)} title={'Ahead 30 seconds'}>+30</button>
+                        : <button className={classnames(styles['round'], { [styles['active']]: player.repeat !== 'off' })} onClick={cycleRepeat} title={`Repeat: ${player.repeat}`}>{player.repeat === 'one' ? '↻1' : '↻'}</button>}
                 </div>
                 <div className={styles['mini-time']}>{`${formatTime(player.position)} / ${formatTime(player.duration)}`}</div>
                 <div className={styles['volume']}>
@@ -98,7 +104,7 @@ const MiniPlayer = () => {
                         onChange={(e) => setVolume(Number(e.target.value) / 100)}
                     />
                 </div>
-                <button className={classnames(styles['pill'], { [styles['active']]: lyricsOpen && !queueOpen })} onClick={() => { setLyricsOpen(!(lyricsOpen && !queueOpen)); setQueueOpen(false); }} title={'Lyrics'}>{'Lyrics'}</button>
+                {podcast ? null : <button className={classnames(styles['pill'], { [styles['active']]: lyricsOpen && !queueOpen })} onClick={() => { setLyricsOpen(!(lyricsOpen && !queueOpen)); setQueueOpen(false); }} title={'Lyrics'}>{'Lyrics'}</button>}
                 <button className={classnames(styles['round'], { [styles['active']]: queueOpen })} onClick={() => { setQueueOpen(!queueOpen); setLyricsOpen(false); }} title={'Queue'}>☰</button>
                 <button className={styles['round']} onClick={stop} title={'Close'}>✕</button>
             </div>

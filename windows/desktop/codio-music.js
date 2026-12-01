@@ -39,7 +39,7 @@ const DAY = 24 * 3600 * 1000;
 const GAP_MS = 1000;
 
 // Gets url (following up to 3 redirects). Resolves { status, headers, body } and rejects on network errors.
-const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3 } = {}) => new Promise((resolve, reject) => {
+const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3, limit = 8 * 1024 * 1024 } = {}) => new Promise((resolve, reject) => {
     let target;
     try {
         target = new URL(url);
@@ -55,14 +55,14 @@ const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3 } = {}) =>
     const req = lib.get(target, { headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/json', ...headers }, timeout }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
             res.resume();
-            fetchUrl(new URL(res.headers.location, target).toString(), { headers, timeout, redirects: redirects - 1 }).then(resolve, reject);
+            fetchUrl(new URL(res.headers.location, target).toString(), { headers, timeout, redirects: redirects - 1, limit }).then(resolve, reject);
             return;
         }
         const chunks = [];
         let size = 0;
         res.on('data', (c) => {
             size += c.length;
-            if (size > 8 * 1024 * 1024) {
+            if (size > limit) {
                 req.destroy(new Error('Answer too large'));
                 return;
             }
@@ -598,6 +598,152 @@ const validBase = (text) => {
     }
 };
 
+// Podcasts (DESIGN.md "Podcasts"): shows from Apple's free podcast directory (iTunes Search, no key), episodes from each
+// show's public RSS feed, read here and handed to the page as JSON. An episode's id is "podcast:" + FNV-1a 64 of its guid
+// (or audio link), the same on every Codio app.
+const PODCAST_CHARTS = process.env.CODIO_TEST_PODCASTS || 'https://rss.applemarketingtools.com';
+const PODCAST_ITUNES = process.env.CODIO_TEST_PODCASTS || 'https://itunes.apple.com';
+const fnv64 = (text) => {
+    let h = 0xcbf29ce484222325n;
+    for (const b of Buffer.from(text, 'utf8')) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
+    return h.toString(16);
+};
+const appleShow = (r) => {
+    if (!r || typeof r.feedUrl !== 'string' || !r.collectionId) return null;
+    return {
+        id: String(r.collectionId), title: String(r.collectionName || r.trackName || ''), author: String(r.artistName || ''),
+        artworkURL: r.artworkUrl600 || r.artworkUrl100 || null, feedURL: r.feedUrl,
+    };
+};
+const cachedJson = async (url, ttl) => {
+    const cached = readCache(url, ttl);
+    if (cached) {
+        try { return JSON.parse(cached.toString('utf8')); } catch (_e) { /* bad cache */ }
+    }
+    const res = await fetchUrl(url);
+    if (res.status !== 200) throw new Error(`answered ${res.status}`);
+    const j = JSON.parse(res.body.toString('utf8'));
+    writeCache(url, res.body);
+    return j;
+};
+const podcastLookup = async (cc, ids) => {
+    if (ids.length === 0) return [];
+    const j = await cachedJson(`${PODCAST_ITUNES}/lookup?entity=podcast&country=${cc}&id=${ids.join(',')}`, 7 * DAY);
+    const by = new Map();
+    for (const r of Array.isArray(j.results) ? j.results : []) {
+        const s = appleShow(r);
+        if (s) by.set(s.id, s);
+    }
+    return ids.map((id) => by.get(id)).filter(Boolean);
+};
+const podcastTop = async (cc) => {
+    for (const c of cc === 'us' ? ['us'] : [cc, 'us']) {
+        let ids = [];
+        try {
+            const j = await cachedJson(`${PODCAST_CHARTS}/api/v2/${c}/podcasts/top/50/podcasts.json`, 6 * 3600 * 1000);
+            ids = ((j.feed && j.feed.results) || []).map((r) => String(r.id || '')).filter((x) => /^\d+$/.test(x));
+        } catch (_e) { /* try the older chart */ }
+        if (ids.length === 0) {
+            try {
+                const j = await cachedJson(`${PODCAST_ITUNES}/${c}/rss/toppodcasts/limit=50/json`, 6 * 3600 * 1000);
+                ids = ((j.feed && j.feed.entry) || []).map((e) => String((e.id && e.id.attributes && e.id.attributes['im:id']) || '')).filter((x) => /^\d+$/.test(x));
+            } catch (_e) { /* none */ }
+        }
+        if (ids.length > 0) {
+            const shows = await podcastLookup(c, ids);
+            if (shows.length > 0) return shows;
+        }
+    }
+    return [];
+};
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ' };
+const unescapeXml = (t) => String(t).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
+        if (e[0] === '#') {
+            const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
+            return isFinite(n) ? String.fromCodePoint(n) : m;
+        }
+        return Object.prototype.hasOwnProperty.call(ENTITIES, e.toLowerCase()) ? ENTITIES[e.toLowerCase()] : m;
+    });
+const tagText = (xml, name) => {
+    const m = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i').exec(xml);
+    return m ? unescapeXml(m[1]).trim() : null;
+};
+const tagAttr = (xml, name, attr) => {
+    const m = new RegExp(`<${name}\\s[^>]*?\\b${attr}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(xml);
+    return m ? unescapeXml(m[2] !== undefined ? m[2] : m[3]).trim() : null;
+};
+const plainNotes = (html) => {
+    if (!html) return null;
+    let t = unescapeXml(String(html).replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n').replace(/<[^>]*>/g, ''));
+    t = t.replace(/[ \t\r\f\v]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
+    if (!t) return null;
+    return t.length > 1500 ? t.slice(0, 1500).trim() + '…' : t;
+};
+const durationSeconds = (s) => {
+    if (!s) return 0;
+    const parts = String(s).trim().split(':').map((x) => parseFloat(x));
+    if (parts.some((x) => !isFinite(x))) return 0;
+    return Math.floor(parts.reduce((a, x) => a * 60 + x, 0));
+};
+const parseFeed = (xml, given) => {
+    const cut = xml.search(/<(item|entry)[\s>]/i);
+    const head = cut >= 0 ? xml.slice(0, cut) : xml;
+    const headNoImage = head.replace(/<image[\s>][\s\S]*?<\/image>/i, '');
+    const show = { ...given };
+    const title = tagText(headNoImage, 'title');
+    if (title) show.title = title.replace(/\s+/g, ' ');
+    const author = tagText(head, 'itunes:author');
+    if (author) show.author = author.replace(/\s+/g, ' ');
+    if (!show.artworkURL) show.artworkURL = tagAttr(head, 'itunes:image', 'href') || tagText(head.match(/<image[\s>][\s\S]*?<\/image>/i)?.[0] || '', 'url');
+    show.about = plainNotes(tagText(headNoImage, 'description') || tagText(head, 'itunes:summary'));
+    const episodes = [];
+    const re = /<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
+    let m;
+    while ((m = re.exec(xml)) && episodes.length < 300) {
+        const it = m[2];
+        let audio = null;
+        const encs = it.match(/<enclosure\s[^>]*>/gi) || [];
+        for (const e of encs) {
+            const type = tagAttr(e, 'enclosure', 'type') || '';
+            const u = tagAttr(e, 'enclosure', 'url');
+            if (u && (!type || type.startsWith('audio') || type.startsWith('video'))) { audio = u; break; }
+        }
+        if (!audio || !/^https?:\/\//i.test(audio)) continue;
+        const guid = tagText(it, 'guid') || tagText(it, 'id') || '';
+        const date = Date.parse(tagText(it, 'pubDate') || tagText(it, 'published') || '') || 0;
+        const notesA = tagText(it, 'content:encoded');
+        const notesB = tagText(it, 'description');
+        const notes = (notesA && (!notesB || notesA.length > notesB.length)) ? notesA : notesB || tagText(it, 'itunes:summary');
+        episodes.push({
+            id: 'podcast:' + fnv64(guid.trim() || audio),
+            title: (tagText(it, 'title') || 'Episode').replace(/\s+/g, ' '),
+            date, durationMs: durationSeconds(tagText(it, 'itunes:duration')) * 1000,
+            audioURL: audio, artworkURL: tagAttr(it, 'itunes:image', 'href') || null, notes: plainNotes(notes),
+        });
+    }
+    episodes.sort((a, b) => b.date - a.date);
+    return { show, episodes };
+};
+const podcastFeed = async (feedURL, id, fresh) => {
+    const key = 'podcast-feed:' + feedURL;
+    if (!fresh) {
+        const cached = readCache(key, 3600 * 1000);
+        if (cached) return cached.toString('utf8');
+    }
+    try {
+        const res = await fetchUrl(feedURL, { headers: { Accept: 'application/rss+xml, application/xml, text/xml, */*' }, timeout: 25000, redirects: 6, limit: 60 * 1024 * 1024 });
+        if (res.status !== 200) throw new Error(`answered ${res.status}`);
+        const body = JSON.stringify(parseFeed(res.body.toString('utf8'), { id, title: '', author: '', artworkURL: null, feedURL }));
+        writeCache(key, Buffer.from(body));
+        return body;
+    } catch (e) {
+        const old = readCache(key, Infinity);
+        if (old) return old.toString('utf8');
+        throw e;
+    }
+};
+
 const handle = (request, response, pathname) => {
     if (!pathname.startsWith('/api/music/')) return false;
     const url = new URL(request.url, 'http://127.0.0.1');
@@ -701,6 +847,44 @@ const handle = (request, response, pathname) => {
         albumsFor(/^[a-z]{2}$/.test(cc) ? cc : 'us').then((body) => send(response, 200, body), () => fail(response, 502, 'Couldn\'t reach the charts'));
         return true;
     }
+    if (pathname === '/api/music/podcasts/search') {
+        const cc = String(url.searchParams.get('cc') || 'us').toLowerCase();
+        const q = String(url.searchParams.get('q') || '').trim().slice(0, 120);
+        if (!q) {
+            send(response, 200, '[]');
+            return true;
+        }
+        cachedJson(`${PODCAST_ITUNES}/search?media=podcast&entity=podcast&limit=40&country=${/^[a-z]{2}$/.test(cc) ? cc : 'us'}&term=${encodeURIComponent(q)}`, DAY)
+            .then((j) => send(response, 200, JSON.stringify((Array.isArray(j.results) ? j.results : []).map(appleShow).filter(Boolean))),
+                () => fail(response, 502, 'Couldn\'t reach the podcast directory'));
+        return true;
+    }
+    if (pathname === '/api/music/podcasts/top') {
+        const cc = String(url.searchParams.get('cc') || 'us').toLowerCase();
+        podcastTop(/^[a-z]{2}$/.test(cc) ? cc : 'us').then((list) => send(response, 200, JSON.stringify(list)), () => fail(response, 502, 'Couldn\'t reach the podcast directory'));
+        return true;
+    }
+    if (pathname === '/api/music/podcasts/lookup') {
+        const id = String(url.searchParams.get('id') || '');
+        if (!/^\d{1,15}$/.test(id)) {
+            response.writeHead(400).end();
+            return true;
+        }
+        podcastLookup('us', [id]).then((list) => send(response, 200, JSON.stringify(list)), () => fail(response, 502, 'Couldn\'t reach the podcast directory'));
+        return true;
+    }
+    if (pathname === '/api/music/podcasts/feed') {
+        const feed = url.searchParams.get('url') || '';
+        const id = String(url.searchParams.get('id') || '').slice(0, 40);
+        let ok = false;
+        try { ok = /^https?:$/.test(new URL(feed).protocol); } catch (_e) { ok = false; }
+        if (!ok) {
+            response.writeHead(400).end();
+            return true;
+        }
+        podcastFeed(feed, id, url.searchParams.get('fresh') === '1').then((body) => send(response, 200, body), () => fail(response, 502, 'Couldn\'t load this show\'s feed'));
+        return true;
+    }
     if (pathname === '/api/music/img') {
         image(response, url.searchParams.get('u') || '');
         return true;
@@ -735,4 +919,4 @@ const handle = (request, response, pathname) => {
     return true;
 };
 
-module.exports = { handle, fetchUrl };
+module.exports = { handle, fetchUrl, parseFeed, fnv64 };

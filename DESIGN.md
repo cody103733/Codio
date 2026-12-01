@@ -261,6 +261,37 @@ The phone apps can keep songs to play offline (Android phone and iPhone; not TV 
 - Code: `android/.../music/MusicDownloads.java` (files/music-downloads.json, app Music folder) + `ui/PhoneMusicDownloads.java`;
   `ios/Codio/Music/MusicDownloads.swift` (Application Support/MusicDownloads, file names stored, not paths) + `MusicExtras.swift`.
 
+## Podcasts
+
+Podcasts live inside Music, on all four apps. They are free: nothing goes through addons, debrid or torrents.
+
+- Way in: a "Podcasts" card at the top of the Music home (phones and Windows), a "Podcasts" button next to Search on the
+  TV's Music page. The subline counts the shows you follow.
+- Finding shows: Apple's free podcast directory (iTunes Search API, no key). "Top podcasts" is Apple's podcast chart for
+  the device's country (`rss.applemarketingtools.com`, falling back to the older iTunes chart, then the US), looked up in
+  one `itunes.apple.com/lookup?id=a,b,c` call for the feed links.
+- Episodes: read straight from the show's public RSS feed (enclosure link, guid, pubDate, itunes:duration, itunes:image,
+  notes), newest 300, newest first. Kept an hour; the last copy is used offline.
+- An episode is a music track: id `podcast:` + FNV-1a 64 (hex) of its guid (or the audio link when there is none), the same
+  on every app; artist = the show; album = "Nov 28 · 42 min"; streamURL = the audio link. So the music player, mini player,
+  queue and phone downloads take it as it is.
+- The Podcasts page: Continue listening (started, not finished), New episodes (followed shows, last 60 days, up to 3 a
+  show), Your shows, Top podcasts; searching shows shows. A show's page: Follow / Following, Play latest, what it is
+  about (tap for all), Episodes (50, then Show more).
+- Tapping an episode plays it on its own (tapping the playing one pauses). Its menu: Mark as played / not played, Play
+  next, Add to queue, Download (phones), Episode notes, Go to show.
+- Progress: saved every 10 seconds and on pause; an episode starts again 3 seconds before where you stopped. Within 45
+  seconds (or 5%) of the end counts as Played, and so does reaching the end. Rows show "12 min left" or "Played" and a
+  thin red bar.
+- Podcasts don't count as music: no hearts, no taste, no Recently played, no Your stats, no lyrics lookup, never sent to
+  ListenBrainz. Now Playing swaps Shuffle and Repeat for back 15 s and ahead 30 s on iPhone and Windows.
+- Followed shows and progress stay on the device (Android prefs `podcast_follows` / `podcast_progress`, iOS
+  `podcast_follows_v1` / `podcast_progress_v1`, Windows localStorage `codioPodcastFollows` / `codioPodcastProgress`).
+- Code: Android `music/Podcasts.java`, `ui/PhonePodcasts.java`, `ui/PodcastsScreen.java`, `ui/PodcastShowScreen.java`
+  (+ TvMusicKit, MusicPlayer, MusicDownloads); iOS `Music/Podcasts.swift`, `Music/PodcastViews.swift`; Windows
+  `desktop/codio-music.js` (`/api/music/podcasts/search|top|lookup|feed`, reads the RSS) + `music/podcasts.ts`,
+  `music/Podcasts.tsx`.
+
 ## Your stats
 
 A recap page for the profile: "Your 2026" and "All time" (a segmented control at the top). It is opened from Settings,

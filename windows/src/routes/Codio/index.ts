@@ -8,6 +8,6 @@ import Addons from './Addons';
 import Intro from './Intro';
 import Stats from './StatsPage';
 import ForYou from './ForYou';
-import { Music, Artist as MusicArtist, Album as MusicAlbum, Chart as MusicChart } from './music';
+import { Music, Artist as MusicArtist, Album as MusicAlbum, Chart as MusicChart, Podcasts as MusicPodcasts, PodcastShowPage as MusicPodcast } from './music';
 
-export default { Home, Discover, Movies, Series, Search, Detail, Settings, Library, Addons, Intro, Stats, ForYou, Music, MusicArtist, MusicAlbum, MusicChart };
+export default { Home, Discover, Movies, Series, Search, Detail, Settings, Library, Addons, Intro, Stats, ForYou, Music, MusicArtist, MusicAlbum, MusicChart, MusicPodcasts, MusicPodcast };

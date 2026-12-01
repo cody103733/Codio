@@ -56,6 +56,8 @@ Codio ships none of the data below; the apps fetch it while you use them. Each s
 | [Last.fm](https://www.last.fm) | Optional Popular rows and charts, with the user's own API key | [Last.fm API terms](https://www.last.fm/api/tos) |
 | [Deezer API](https://developers.deezer.com) | Artist photos and song matching | [Deezer API terms](https://developers.deezer.com/termsofuse) |
 | [LRCLIB](https://lrclib.net) | Synced lyrics | Lyrics belong to their copyright holders |
+| Apple Podcasts directory (iTunes Search API, Apple's public podcast chart) | Finding podcasts and the Top podcasts row | [Apple Media Services terms](https://www.apple.com/legal/internet-services/itunes/) |
+| Podcast feeds (each show's own public RSS feed and audio host) | Podcast episodes, streamed or downloaded straight from the show's own links | Shows and episodes belong to their creators; Codio hosts none of them |
 | Music addons (Eclipse Music addon protocol) | Audio, from addons the user adds | Codio only implements the public protocol at https://eclipsemusic.app/docs; it ships no addon |
 
 ## Getting the source of a build

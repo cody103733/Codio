@@ -92,6 +92,11 @@ final class MusicPlayer: ObservableObject {
     private func tick(_ seconds: Double) {
         guard seconds.isFinite, current != nil else { return }
         position = seconds
+        if let t = current, t.isPodcast {
+            // a podcast keeps its place instead (and is never sent to ListenBrainz)
+            if !loading { PodcastStore.shared.heard(t, position: seconds, duration: duration) }
+            return
+        }
         let step = seconds - lastPosition
         lastPosition = seconds
         if step > 0 && step < 2 { heard += step }
@@ -107,7 +112,7 @@ final class MusicPlayer: ObservableObject {
         lastPosition = 0
         listenSent = false
         startedAt = Date()
-        MusicAccount.shared.playingNow(t)
+        if !t.isPodcast { MusicAccount.shared.playingNow(t) }
     }
 
     func say(_ text: String?) {
@@ -162,6 +167,16 @@ final class MusicPlayer: ObservableObject {
         // A downloaded song plays from the iPhone, no addon or network needed.
         if let file = MusicDownloads.shared.fileURL(t) {
             playURL(file, t, mine, quality: "Downloaded", source: nil)
+            return
+        }
+        // A podcast episode plays straight from the show's own link.
+        if t.isPodcast {
+            guard let link = t.streamURL, let url = URL(string: link) ?? URL(string: link.addingPercentEncoding(withAllowedCharacters: .urlFragmentAllowed) ?? "") else {
+                loading = false
+                say("This episode has no audio link")
+                return
+            }
+            playURL(url, t, mine, quality: "Podcast", source: nil)
             return
         }
         let addons = MusicAddons.shared.list
@@ -220,6 +235,7 @@ final class MusicPlayer: ObservableObject {
             .receive(on: RunLoop.main)
             .sink { [weak self] _ in
                 guard let self = self, mine == self.token else { return }
+                if t.isPodcast { PodcastStore.shared.setPlayed(t, true) }
                 self.advance(auto: true)
             }
             .store(in: &itemBag)
@@ -227,10 +243,20 @@ final class MusicPlayer: ObservableObject {
         loading = false
         quality = q
         source = s
-        remember(t)
-        MusicTaste.shared.recordPlay(t)
-        ListenStats.shared.record(t)
-        startListening(t)
+        if t.isPodcast {
+            // podcasts don't shape your music taste, stats or recently played; they start where you left off
+            let from = PodcastStore.shared.resumeAt(t)
+            if from > 0 {
+                player.seek(to: CMTime(seconds: from, preferredTimescale: 600))
+                position = from
+                lastPosition = from
+            }
+        } else {
+            remember(t)
+            MusicTaste.shared.recordPlay(t)
+            ListenStats.shared.record(t)
+            startListening(t)
+        }
         player.play()
         publishNowPlaying()
         // Some links never get ready in the iPhone's player (no error either): VLC gets a go after 10 seconds.
@@ -271,6 +297,7 @@ final class MusicPlayer: ObservableObject {
         }
         v.onEnd = { [weak self] in
             guard let self = self, mine == self.token else { return }
+            if t.isPodcast { PodcastStore.shared.setPlayed(t, true) }
             self.advance(auto: true)
         }
         v.onError = { [weak self] in
@@ -281,7 +308,8 @@ final class MusicPlayer: ObservableObject {
         }
         activateSession()
         v.load(url, volume: volume)
-        if seconds > 1 { v.seek(seconds) }
+        let from = seconds > 1 ? seconds : (t.isPodcast ? PodcastStore.shared.resumeAt(t) : 0)
+        if from > 1 { v.seek(from) }
     }
 
     private func advance(auto: Bool) {
@@ -350,6 +378,7 @@ final class MusicPlayer: ObservableObject {
 
     func pause() {
         if usingVLC { vlc?.pause() } else { player.pause() }
+        if let t = current, t.isPodcast, !loading { PodcastStore.shared.heard(t, position: position, duration: duration, now: true) }
     }
 
     func resume() {
