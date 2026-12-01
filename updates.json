@@ -12,10 +12,10 @@
     "notes": "New: Podcasts in Music. Search any show, follow it, listen free or download episodes, and pick up where you left off."
   },
   "windows": {
-    "version": "1.19.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.19.0/CodioSetup-1.19.0.exe",
-    "size": 66240967,
-    "sha256": "4d2483c00525dbcd64775a6a8906100723dac4abeadda13ba994e09dcf8aba25",
-    "notes": "New For You section: picks made for you from what you watch, with a few surprises that change every day."
+    "version": "1.20.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.20.0/CodioSetup-1.20.0.exe",
+    "size": 66248669,
+    "sha256": "cffb0b8cca1f90eebbfd521a90b722992f108b822f291bebf6825cb086e10af3",
+    "notes": "New: Podcasts in Music. Search any show, follow it, and listen free, picking up where you left off."
   }
 }
