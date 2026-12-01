@@ -1,5 +1,5 @@
 // For You: rows picked for this profile from what it watches (DESIGN.md "For You"). The picks are worked out on this
-// PC by foryou.ts and kept for the day; the page shows the saved ones at once and refreshes them in the background.
+// PC by forYouData.ts and kept for the day; the page shows the saved ones at once and refreshes them in the background.
 
 import React, { useEffect, useState } from 'react';
 import classnames from 'classnames';
@@ -9,7 +9,7 @@ import { backgroundOf, logoOf, infoLine, type Meta } from './api';
 import { NavBar, Backdrop, TitleArt, Spinner, CodioButton, styles } from './components';
 import { Row } from './Home';
 import { useOpen } from './useCodio';
-import { build, cached, needsBuild, tmdbKey, type BuildState, type ForYouResult, type Pick } from './foryou';
+import { build, cached, needsBuild, tmdbKey, type BuildState, type ForYouResult, type Pick } from './forYouData';
 
 let running: Promise<{ state: BuildState, result: ForYouResult | null }> | null = null;
 const rebuild = () => {

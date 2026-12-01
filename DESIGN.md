@@ -172,7 +172,7 @@ the viewer's own key). TV and Windows: a "For You" section in the top bar after 
 Shows and Movies at the top of Home (iPhone and Android phone alike). The page is Home's layout: the first pick big
 with a red line saying why it is there ("Because you watched Severance"), then rows. Without a TMDB key it says so and
 points to Settings. The rules, the same in every app (`android/src/com/codio/tv/ui/ForYou.java`,
-`ios/Codio/Store/ForYou.swift`, `windows/src/routes/Codio/foryou.ts`):
+`ios/Codio/Store/ForYou.swift`, `windows/src/routes/Codio/forYouData.ts`):
 
 - Seeds (taste profile): Library movies and shows (IMDb ids). Finished 1, started 0.45, only in the Library 0.3, plus up
   to 0.6 for 10 hours of watching (`overallTimeWatched`), times an age fade (half after 60 days, never under 35 %).
@@ -289,7 +289,7 @@ Podcasts live inside Music, on all four apps. They are free: nothing goes throug
   `podcast_follows_v1` / `podcast_progress_v1`, Windows localStorage `codioPodcastFollows` / `codioPodcastProgress`).
 - Code: Android `music/Podcasts.java`, `ui/PhonePodcasts.java`, `ui/PodcastsScreen.java`, `ui/PodcastShowScreen.java`
   (+ TvMusicKit, MusicPlayer, MusicDownloads); iOS `Music/Podcasts.swift`, `Music/PodcastViews.swift`; Windows
-  `desktop/codio-music.js` (`/api/music/podcasts/search|top|lookup|feed`, reads the RSS) + `music/podcasts.ts`,
+  `desktop/codio-music.js` (`/api/music/podcasts/search|top|lookup|feed`, reads the RSS) + `music/podcastData.ts`,
   `music/Podcasts.tsx`.
 
 ## Your stats

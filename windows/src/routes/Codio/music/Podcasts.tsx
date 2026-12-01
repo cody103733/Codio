@@ -11,7 +11,7 @@ import type { MusicTrack } from './types';
 import {
     episodeLine, episodeNotes, episodeShow, fraction, inProgress, isFollowed, isPlayed, loadFeed, newEpisodes, searchPodcasts,
     setFollowed, setPlayed, topPodcasts, usePodcasts, type PodcastFeed, type PodcastShow,
-} from './podcasts';
+} from './podcastData';
 
 export const openShow = (navigate: (to: string, o?: any) => void, s: PodcastShow) =>
     navigate(`/music/podcast/${encodeURIComponent(s.id)}`, { state: { show: s } });

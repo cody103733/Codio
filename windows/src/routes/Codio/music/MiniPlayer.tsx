@@ -11,7 +11,7 @@ import { cycleRepeat, next, pause, playIndex, previous, removeFromQueue, seek, s
 import { formatTime } from './types';
 import { startListenBrainz } from './listenbrainz';
 import LyricsPanel from './LyricsPanel';
-import { isPodcast } from './podcasts';
+import { isPodcast } from './podcastData';
 
 const MiniPlayer = () => {
     const player = usePlayer();

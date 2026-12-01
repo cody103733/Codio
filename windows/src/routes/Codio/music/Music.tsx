@@ -16,7 +16,7 @@ import { hideTrack, toggleLikeTrack } from './taste';
 import type { MusicAddon, MusicAlbum, MusicArtist, MusicTrack, SearchResults } from './types';
 import { signIn, signOut, syncNow, useListenBrainz, waitingListens } from './listenbrainz';
 import { usePlatform } from 'stremio/common';
-import { usePodcasts } from './podcasts';
+import { usePodcasts } from './podcastData';
 
 // The way into Podcasts, at the top of the Music home (like the phones).
 const PodcastsCard = () => {

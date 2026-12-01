@@ -9,7 +9,7 @@ import { getRecordingIsrc } from './musicbrainz';
 import { recordPlay } from './taste';
 import { recordListen } from '../stats';
 import { listened, playingNow } from './listenbrainz';
-import { heard as podcastHeard, isPodcast, resumeAt, setPlayed } from './podcasts';
+import { heard as podcastHeard, isPodcast, resumeAt, setPlayed } from './podcastData';
 
 export type Repeat = 'off' | 'all' | 'one';
 

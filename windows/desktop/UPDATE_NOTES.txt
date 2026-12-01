@@ -1,1 +1,1 @@
-New: Podcasts in Music. Search any show, follow it, and listen free, picking up where you left off.
+Fixes For You, Music and Podcasts showing a blank grey window; a page that hits a problem now shows a message instead of freezing the app.
