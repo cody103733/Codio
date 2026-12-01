@@ -127,6 +127,27 @@
             if (show.length === 0 || file.length === 0) return 0;
             return file.some(function (x) { return show.indexOf(x) >= 0; }) ? 0 : 1;
         }
+        // No SxxExx tag: still look at the file's name (episode.ts otherShow). "[Group] Psycho-Pass - 05.mkv" for
+        // Psych never plays; a file named after another show goes last.
+        if (w.name) {
+            var showWords = words(w.name).filter(function (x) { return !SMALL[x]; });
+            var shares = function (list) { return list.some(function (x) { return showWords.indexOf(x) >= 0; }); };
+            var lines = t.split('\n');
+            for (var l = 0; showWords.length > 0 && l < lines.length; l++) {
+                var line = lines[l].trim();
+                if (!line) continue;
+                var isFile = /\.(mkv|mp4|avi|m4v|webm|ts)$/i.test(line);
+                var abs = isFile || line.charAt(0) === '[' ? /^\s*(?:\[[^\]]*\]\s*)?(.+?)\s+-\s+\d{1,4}(?:v\d)?(?=[\s.[(]|$)/.exec(line) : null;
+                if (abs) {
+                    var title = words(abs[1]).filter(function (x) { return !SMALL[x] && !/^\d+$/.test(x); });
+                    if (title.length > 0) { if (shares(title)) break; return 2; }
+                }
+                if (isFile) {
+                    if (shares(words(line).filter(function (x) { return !SMALL[x]; }))) break;
+                    return 1;
+                }
+            }
+        }
         if (/complete|integrale|all[ ._-]seasons/i.test(t)) return 0;
         var se = /(^|[^a-z0-9])(?:s(\d{1,2})(?:[ ._-]*-[ ._-]*s?(\d{1,2}))?|seasons?[ ._-]*(\d{1,2})(?:[ ._-]*(?:-|to|&)[ ._-]*(\d{1,2}))?)(?=[^a-z0-9]|$)/gi;
         var packs = 0, fits = false;

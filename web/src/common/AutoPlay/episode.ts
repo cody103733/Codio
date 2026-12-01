@@ -77,6 +77,11 @@ export const sourceFit = (text: string, want: Want | null | undefined): Fit => {
         if (!hit) return 2;
         return titleFits(text, hit.at, want.name) ? 0 : 1;
     }
+    // No SxxExx tag: still look at the file's name. Anime numbering ("[Group] Psycho-Pass - 05 (1080p).mkv") of
+    // another show never plays, and a file named after another show goes last. Name-searching addons returned
+    // Psycho-Pass for Psych, and with no tag to check it was taken as a fit.
+    const other = otherShow(text, want.name);
+    if (other > 0) return other;
     if (/complete|integrale|all[ ._-]seasons/i.test(text)) return 0;
     const packs = seasonsIn(text);
     if (packs.length > 0 && !packs.some(([from, to]) => season >= from && season <= to)) return 2;
@@ -90,6 +95,33 @@ const titleFits = (text: string, at: number, name: string | null | undefined): b
     const file = titleBefore(text, at).filter((w) => !SMALL_WORDS.has(w));
     if (file.length === 0) return true; // nothing before the tag ("S02E05 - Pilot.mkv")
     return file.some((w) => show.includes(w));
+};
+
+const VIDEO_FILE = /\.(mkv|mp4|avi|m4v|webm|ts)$/i;
+// "[SubsPlease] Psycho-Pass - 05 (1080p).mkv", "Psycho-Pass - 05v2 [1080p]"
+const ABSOLUTE = /^\s*(?:\[[^\]]*\]\s*)?(.+?)\s+-\s+\d{1,4}(?:v\d)?(?=[\s.[(]|$)/;
+
+// 2 = anime numbering for another show, 1 = a file named after another show, 0 = fits or can't tell.
+const otherShow = (text: string, name: string | null | undefined): Fit => {
+    if (typeof name !== 'string') return 0;
+    const show = words(name).filter((w) => !SMALL_WORDS.has(w));
+    if (show.length === 0) return 0;
+    const shares = (list: string[]) => list.some((w) => show.includes(w));
+    for (const raw of text.split('\n')) {
+        const line = raw.trim();
+        if (line.length === 0) continue;
+        // Only on a file name or a "[Group] …" release line: "Size - 2.1 GB" is not an episode.
+        const absolute = VIDEO_FILE.test(line) || line.startsWith('[') ? ABSOLUTE.exec(line) : null;
+        if (absolute) {
+            const title = words(absolute[1]).filter((w) => !SMALL_WORDS.has(w) && !/^\d+$/.test(w));
+            if (title.length > 0) return shares(title) ? 0 : 2;
+        }
+        if (VIDEO_FILE.test(line)) {
+            const file = words(line).filter((w) => !SMALL_WORDS.has(w));
+            return shares(file) ? 0 : 1;
+        }
+    }
+    return 0;
 };
 
 // "tt0386676:2:5" -> season 2, episode 5 (null for movies and ids without a season).

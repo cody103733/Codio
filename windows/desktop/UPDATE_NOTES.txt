@@ -1,1 +1,1 @@
-Fixes For You, Music and Podcasts showing a blank grey window; a page that hits a problem now shows a message instead of freezing the app.
+The next episode starts on its own again instead of stopping on a blank screen, and choosing a show no longer plays a different show's episode.

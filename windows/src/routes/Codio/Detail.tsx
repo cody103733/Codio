@@ -115,7 +115,13 @@ const Detail = () => {
         setTarget(urlVideoId ?? (type === 'movie' ? id : null));
     }, [type, id, urlVideoId]);
     const urlParams = useMemo(() => ({ type, id, videoId: target ?? undefined }), [type, id, target]);
-    const metaDetails = useMetaDetails(urlParams as any) as any;
+    const loaded = useMetaDetails(urlParams as any) as any;
+    // The engine keeps the last title's page until this one has loaded, and this page is reused when you go from one
+    // title to another (or come back from the player). Its episodes, progress and name must never stand in for this
+    // title's: a Continue Watching press started the old show's episode (Psych played an anime) and saved that episode
+    // as Psych's progress, so it happened again on every press.
+    const own = loaded?.selected?.metaPath?.id === id && loaded?.selected?.metaPath?.type === type;
+    const metaDetails = own ? loaded : { ...loaded, metaItem: null, libraryItem: null, streams: [], selected: null };
 
     const ready = metaDetails.metaItem?.content?.type === 'Ready' ? metaDetails.metaItem.content.content : null;
     const metaBase: string | null = metaDetails.metaItem?.addon?.transportUrl ?? null;
@@ -129,6 +135,11 @@ const Detail = () => {
         runtime: null, imdbRating: null, genres: [], cast: [], videos: [],
     }, [ready, offline, id, type]);
     const isSeries = meta.type !== 'movie' && meta.videos.length > 0;
+    // An episode in the address that isn't one of this show's (old progress saved by the bug above): play where the
+    // show really is instead.
+    const badVideoId = isSeries && urlVideoId !== null && urlVideoId !== id && !meta.videos.some((v) => v.id === urlVideoId);
+    const metaKnown = !!(ready || offline || metaFailed);
+    const goodVideoId = badVideoId ? null : urlVideoId;
     const library = metaDetails.libraryItem;
     const core = useCore() as any;
     const inList = ready ? !!ready.inLibrary : false;
@@ -243,13 +254,38 @@ const Detail = () => {
         setPlay({ videoId, phase: 'searching', text: `Finding the best ${preferred} version…` });
     }, [settings.enabled, profile.settings.playerType, preferred, downloadOf, playDownload]);
 
-    // ?autoplay=1 (Play on Home, an episode, Continue Watching) starts as soon as the page opens.
+    // Back from the player: the page is in front again, so drop the loading screen. This must come before the
+    // ?autoplay=1 effect below: the next episode replaces the player with this page (?next=1), so both run in the same
+    // update, and in the other order this one cancelled the next episode as soon as it started.
+    const wasActive = useRef(routeActive);
+    useEffect(() => {
+        if (routeActive && !wasActive.current) {
+            setPlay(null);
+            setShowSources(null);
+        }
+        wasActive.current = routeActive;
+    }, [routeActive]);
+    // Another title in the same page: nothing of the last one's may carry over.
+    const shownId = useRef(`${type}/${id}`);
+    useEffect(() => {
+        if (shownId.current === `${type}/${id}`) return;
+        shownId.current = `${type}/${id}`;
+        setPlay(null);
+        setShowSources(null);
+        setDlPick(null);
+        setLifted(false);
+        setEpisodeFocus(null);
+    }, [type, id]);
+
+    // ?autoplay=1 (Play on Home, an episode, Continue Watching) starts as soon as the page opens. A show waits for its
+    // episodes, so an episode id that isn't this show's never plays.
     const autoplayHandled = useRef<string | null>(null);
     useEffect(() => {
         if (search.get('autoplay') !== '1') return;
         const handledKey = location.key;
         if (autoplayHandled.current === handledKey) return;
-        const videoId = urlVideoId ?? (type === 'movie' ? id : null);
+        if (type !== 'movie' && !metaKnown) return;
+        const videoId = badVideoId ? null : urlVideoId ?? (type === 'movie' ? id : null);
         if (videoId) {
             autoplayHandled.current = handledKey;
             startPlay(videoId);
@@ -257,9 +293,9 @@ const Detail = () => {
             autoplayHandled.current = handledKey;
             startPlay(resumeVideo.id);
         }
-    }, [search, location.key, urlVideoId, type, id, isSeries, resumeVideo, startPlay]);
+    }, [search, location.key, urlVideoId, badVideoId, metaKnown, type, id, isSeries, resumeVideo, startPlay]);
     useEffect(() => {
-        if (search.get('sources') === '1') setShowSources(urlVideoId ?? (type === 'movie' ? id : resumeVideo?.id ?? null));
+        if (search.get('sources') === '1') setShowSources(goodVideoId ?? (type === 'movie' ? id : resumeVideo?.id ?? null));
     }, [search]);
 
     // Wait for slow addons, but not forever (same rules as auto-play on the old page).
@@ -301,16 +337,6 @@ const Detail = () => {
         navigate(toPath(ranked[0].link), { replace: search.get('next') === '1' });
     }, [search, play, sourcesReady, streamsFor, loadingAddons, ranked, waited, waitedLong, allStreams.length, settings.preferredQuality]);
 
-    // Back from the player: the page is in front again, so drop the loading screen.
-    const wasActive = useRef(routeActive);
-    useEffect(() => {
-        if (routeActive && !wasActive.current) {
-            setPlay(null);
-            setShowSources(null);
-        }
-        wasActive.current = routeActive;
-    }, [routeActive]);
-
     const playSource = (source: Source, videoId: string) => {
         clearQueue();
         const q = qualityLabel(source.quality);
@@ -341,12 +367,12 @@ const Detail = () => {
     // episode you picked is starting (or its sources/downloads are open): that pulled the sources back to the Continue
     // Watching episode, so the one you chose never started.
     useEffect(() => {
-        if (!isSeries || urlVideoId || play || showSources || dlPick) return;
+        if (!isSeries || goodVideoId || play || showSources || dlPick) return;
         const want = lifted && episodeFocus ? episodeFocus.id : resumeVideo?.id ?? null;
         if (!want || want === target) return;
         const timer = setTimeout(() => setTarget(want), lifted ? 900 : 0);
         return () => clearTimeout(timer);
-    }, [isSeries, urlVideoId, lifted, episodeFocus, resumeVideo, target, play, showSources, dlPick]);
+    }, [isSeries, goodVideoId, lifted, episodeFocus, resumeVideo, target, play, showSources, dlPick]);
     const addToLibrary = () => {
         if (ready && !inList) core.transport.dispatch({ action: 'Ctx', args: { action: 'AddToLibrary', args: ready } });
     };
