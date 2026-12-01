@@ -334,11 +334,14 @@ const Player = () => {
         video.setVolume(volume);
     }, []);
 
+    // Where the last seek went (see the end-of-file check further down).
+    const lastSeekTarget = React.useRef(null);
     const commitSeek = React.useCallback((time) => {
         if (!canSeek) {
             return;
         }
         const target = Math.max(seekStart, Math.min(seekEnd, time));
+        lastSeekTarget.current = { stream: video.state.stream, time: target };
         video.setTime(target);
         seek(target, video.state.duration, video.state.manifest?.name);
     }, [canSeek, seekStart, seekEnd, video.state.duration, video.state.manifest]);
@@ -1051,15 +1054,51 @@ const Player = () => {
         };
     }, [routeFocused, menusOpen, video.state.volume, video.state.paused, finishDetailsHold, releaseDetailsHold, cancelKeyboardSeek, flushKeyboardSeek, releaseKeyboardSeek, startPlaybackSpeedHold, finishPlaybackSpeedHold, cancelPlaybackSpeedHold]);
 
+    const endedAt = React.useRef(0);
     React.useEffect(() => {
+        const onVideoEnded = () => {
+            endedAt.current = Date.now();
+            onEnded();
+        };
         video.events.on('error', onError);
-        video.events.on('ended', onEnded);
+        video.events.on('ended', onVideoEnded);
 
         return () => {
             video.events.off('error', onError);
-            video.events.off('ended', onEnded);
+            video.events.off('ended', onVideoEnded);
         };
     }, [onEnded]);
+
+    // mpv reached the end of the file, but the video engine only passes that on when the last time it heard is within
+    // a minute of the duration. After a drag to the very end (the time never caught up) or a file shorter than its
+    // stated length it said nothing, and the player sat on a dead screen (subtitles, 00:00, no picture) with no next
+    // episode. Near the end (or right after a seek there) it now ends normally; anywhere else the source stopped
+    // early, which counts as a failed source (auto-play tries the next one from the same spot, or the error shows).
+    const endOfFile = React.useRef(null);
+    endOfFile.current = { onEnded, onError, time: video.state.time, duration: video.state.duration, stream: video.state.stream };
+    React.useEffect(() => {
+        if (!platform.shell.active) return;
+        const onMpvEnded = (args) => {
+            if (!args || args.error || (args.reason && args.reason !== 'eof' && args.reason !== 'other')) return;
+            const { time, duration, stream } = endOfFile.current;
+            if (!stream || typeof time !== 'number' || typeof duration !== 'number' || !isFinite(duration) || duration <= 0) return;
+            if (time + 60000 >= duration) return; // the engine reports this one itself
+            setTimeout(() => {
+                const now = endOfFile.current;
+                if (Date.now() - endedAt.current < 3000 || now.stream !== stream) return;
+                const seek = lastSeekTarget.current;
+                const seekedToEnd = seek !== null && seek.stream === stream && seek.time >= duration - 60000;
+                if (seekedToEnd || time >= duration - Math.max(60000, duration * 0.08)) {
+                    endedAt.current = Date.now();
+                    now.onEnded();
+                } else {
+                    now.onError({ critical: true, code: 83, message: 'The video stopped before its end.' });
+                }
+            }, 0);
+        };
+        platform.shell.on('mpv-event-ended', onMpvEnded);
+        return () => platform.shell.off('mpv-event-ended', onMpvEnded);
+    }, [platform.shell.active]);
 
     React.useLayoutEffect(() => {
         return () => {

@@ -1,1 +1,1 @@
-The next episode starts on its own again instead of stopping on a blank screen, and choosing a show no longer plays a different show's episode.
+An episode that reaches its end early (or after dragging to the very end) now goes on to the next episode, or tries another source, instead of sitting on a black screen at 0:00.
