@@ -12,10 +12,10 @@
     "notes": "New: Podcasts in Music. Search any show, follow it, listen free or download episodes, and pick up where you left off."
   },
   "windows": {
-    "version": "1.20.2",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.20.2/CodioSetup-1.20.2.exe",
-    "size": 66269273,
-    "sha256": "316a76fc9cc9d60c1260afb93c4b274ad8f240500f5f968ebfd73af6f55105c5",
-    "notes": "The next episode starts on its own again instead of stopping on a blank screen, and choosing a show no longer plays a different show's episode."
+    "version": "1.20.3",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.20.3/CodioSetup-1.20.3.exe",
+    "size": 66272914,
+    "sha256": "0b9ebb76a2d16122ee75933237ffcb6fade646f13712fe1aed220d8d781aa75c",
+    "notes": "An episode that reaches its end early (or after dragging to the very end) now goes on to the next episode, or tries another source, instead of sitting on a black screen at 0:00."
   }
 }
