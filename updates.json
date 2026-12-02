@@ -12,10 +12,10 @@
     "notes": "New: Send to TV. Tap TV on a title's page (or long-press an episode) to play it on Codio on your TV or PC, then use your phone as the remote."
   },
   "windows": {
-    "version": "1.21.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.21.0/CodioSetup-1.21.0.exe",
-    "size": 66278233,
-    "sha256": "6d4d725c7f2464132565c5dac559f42f0672769b0bf2fa49b2f045616a900066",
-    "notes": "New: Sleep timer. Pick it from the moon button in the player or the Sleep button in the music bar: stop after 15 to 90 minutes, or at the end of this episode or song."
+    "version": "1.22.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.22.0/CodioSetup-1.22.0.exe",
+    "size": 66295957,
+    "sha256": "577754cc8a83533cad039736aea034e714d612c58cbc1d57c305fd2bf9d24a1a",
+    "notes": "New: Send to this PC. Codio on your phone can send a movie or episode here and work as a remote (Settings, Send to this PC). Windows may ask once whether Codio may use your network: allow it."
   }
 }
