@@ -12,10 +12,10 @@
     "notes": "New: Sleep timer. Pick it in the player or in Now Playing: stop after 15 to 90 minutes, or at the end of this episode or song."
   },
   "windows": {
-    "version": "1.20.3",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.20.3/CodioSetup-1.20.3.exe",
-    "size": 66272914,
-    "sha256": "0b9ebb76a2d16122ee75933237ffcb6fade646f13712fe1aed220d8d781aa75c",
-    "notes": "An episode that reaches its end early (or after dragging to the very end) now goes on to the next episode, or tries another source, instead of sitting on a black screen at 0:00."
+    "version": "1.21.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.21.0/CodioSetup-1.21.0.exe",
+    "size": 66278233,
+    "sha256": "6d4d725c7f2464132565c5dac559f42f0672769b0bf2fa49b2f045616a900066",
+    "notes": "New: Sleep timer. Pick it from the moon button in the player or the Sleep button in the music bar: stop after 15 to 90 minutes, or at the end of this episode or song."
   }
 }
