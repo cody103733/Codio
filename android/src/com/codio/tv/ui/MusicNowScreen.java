@@ -19,7 +19,7 @@ import java.util.List;
  */
 final class MusicNowScreen extends Screen implements TvMusicKit.Listening {
     private static final int BAR = 0, CONTROLS = 1, QUEUE = 2;
-    private static final int SHUFFLE = 0, PREVIOUS = 1, PLAY = 2, NEXT = 3, REPEAT = 4, HEART = 5, LYRICS = 6;
+    private static final int SHUFFLE = 0, PREVIOUS = 1, PLAY = 2, NEXT = 3, REPEAT = 4, HEART = 5, LYRICS = 6, SLEEP = 7;
     /** Lyrics in place of the queue; kept for the next time the screen opens. */
     private static boolean showLyrics;
     private String lyricsFor;
@@ -53,6 +53,8 @@ final class MusicNowScreen extends Screen implements TvMusicKit.Listening {
                 return "Next";
             case LYRICS:
                 return showLyrics ? "Lyrics: On" : "Lyrics: Off";
+            case SLEEP:
+                return SleepTimer.label(endWord());
             case REPEAT:
                 return MusicPlayer.repeat() == MusicPlayer.REPEAT_ALL ? "Repeat: All" : MusicPlayer.repeat() == MusicPlayer.REPEAT_ONE ? "Repeat: One" : "Repeat: Off";
             default: {
@@ -108,7 +110,7 @@ final class MusicNowScreen extends Screen implements TvMusicKit.Listening {
         c.drawText(total, x + bw - tv.tSmall.measureText(total), by + 50, tv.tSmall);
 
         float bx = x, cy = 890;
-        for (int i = 0; i <= LYRICS; i++) {
+        for (int i = 0; i <= SLEEP; i++) {
             String l = label(i);
             // the buttons go on a second line when they don't fit left of the queue
             if (bx + tv.chipWidth(l) > QX - 30) {
@@ -288,7 +290,7 @@ final class MusicNowScreen extends Screen implements TvMusicKit.Listening {
             case CONTROLS:
                 if (k == TvView.LEFT && control > 0) control--;
                 else if (k == TvView.RIGHT) {
-                    if (control < LYRICS) control++;
+                    if (control < SLEEP) control++;
                     else if (!showLyrics) zone = QUEUE;
                 } else if (k == TvView.UP) zone = BAR;
                 else if (k == TvView.OK) press();
@@ -300,6 +302,27 @@ final class MusicNowScreen extends Screen implements TvMusicKit.Listening {
                 else if (k == TvView.OK) MusicPlayer.playIndex(focus);
                 return true;
         }
+    }
+
+    /** "song", or "episode" while a podcast plays. */
+    private static String endWord() {
+        return com.codio.tv.music.Podcasts.is(MusicPlayer.current()) ? "episode" : "song";
+    }
+
+    private void openSleep() {
+        int left = SleepTimer.minutesLeft();
+        MusicMenu menu = new MusicMenu(tv, "Sleep timer", left > 0 ? left + " min left" : "Music stops when it runs out.");
+        String[] choices = SleepTimer.choices(endWord());
+        for (int i = 0; i < choices.length; i++) {
+            final int at = i;
+            menu.add((i == SleepTimer.chosen() ? "✓  " : "") + choices[i], new Runnable() {
+                @Override
+                public void run() {
+                    SleepTimer.pick(at, SleepTimer.MUSIC);
+                }
+            });
+        }
+        tv.push(menu);
     }
 
     private void press() {
@@ -318,6 +341,9 @@ final class MusicNowScreen extends Screen implements TvMusicKit.Listening {
                 break;
             case LYRICS:
                 showLyrics = !showLyrics;
+                break;
+            case SLEEP:
+                openSleep();
                 break;
             case REPEAT:
                 MusicPlayer.cycleRepeat();

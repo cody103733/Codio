@@ -65,6 +65,8 @@ final class UpNext {
 
     /** Settings, Playback, Next episode: Plays automatically. */
     static boolean playsByItself(Store store) {
+        // The sleep timer waits for the end of this episode: the card shows, but doesn't count down.
+        if (SleepTimer.waitsForEndOf(SleepTimer.VIDEO)) return false;
         JSONObject s = store.profileJson.optJSONObject("settings");
         return s == null || s.optBoolean("bingeWatching", true);
     }

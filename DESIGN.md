@@ -136,6 +136,17 @@ by themselves (the Up Next countdown, the end of an episode, credits skipped aut
 click or touch sets the count back to 0. When the count is reached, the next episode doesn't start: the player stops (or
 pauses, on Windows) and asks "Are you still watching <show>?" with Continue watching and I'm done for now.
 
+## Sleep timer
+
+Chosen in the video player (TV: a "Sleep timer" button after Cast; phones: a moon or "Sleep timer" at the top; Windows: a
+moon in the control bar) and next to the music player (TV: a chip after Lyrics; iPhone: a moon by the song's name;
+Android phone: "Sleep timer" above Up next; Windows: "☾ Sleep" in the music bar). Choices: Off, 15, 30, 45, 60 or 90
+minutes, and End of this episode (movie, song). There is one timer for the whole app, kept until it runs out or is set
+Off; it isn't saved when the app closes. When the minutes run out, the video stops and goes back to its page and music
+pauses. "End of this episode" lets the episode finish and nothing starts after it (the Up Next card shows without a
+countdown); it ends when the video player closes. The button shows what's set: "Sleep · 23 min", "Sleep · end of
+episode", red while on.
+
 ## New episode alerts
 
 A show you're watching (watched in the last six months, or in the Library) gets a red "New episode" mark on its poster and

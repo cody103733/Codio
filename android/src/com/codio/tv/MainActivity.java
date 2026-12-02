@@ -58,6 +58,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         com.codio.tv.ui.CastInfo.init(getSharedPreferences("codio", MODE_PRIVATE));
         com.codio.tv.ui.Vault.init(this);
         com.codio.tv.ui.NewEpisodes.load(this);
+        com.codio.tv.ui.SleepTimer.install(new Runnable() {
+            @Override
+            public void run() {
+                sleepNow();
+            }
+        });
         NewEpisodesJob.schedule(this);
         openFromNotification(getIntent());
         pendingSearch = searchQuery(getIntent());
@@ -1312,6 +1318,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         }
 
         @Override
+        public void sleepNow() {
+            MainActivity.this.sleepNow();
+        }
+
+        @Override
         public void stopPlayer() {
             if (offlinePlaying) {
                 Log.i(TAG, "leaving a download's player");
@@ -1434,9 +1445,32 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 .show();
     }
 
+    /**
+     * The sleep timer ran out (or was set to the end of the episode, which just ended): the video stops and goes back
+     * to its page, music pauses. Nothing plays until somebody picks something.
+     */
+    private void sleepNow() {
+        Log.i(TAG, "sleep timer: stopping playback");
+        if (com.codio.tv.music.MusicPlayer.playing()) com.codio.tv.music.MusicPlayer.pause();
+        if (offlinePlaying) {
+            offlinePlaying = false;
+            if (mpv != null) mpv.handle("mpv-command", new JSONArray().put("stop"));
+            if (tvUi != null) {
+                tvUi.hidePlayer();
+                tvUi.resumed();
+            }
+        } else if (webShown || playOverlay) {
+            if (mpv instanceof HybridShell) ((HybridShell) mpv).leftPlayer();
+            if (mpv != null) mpv.handle("mpv-command", new JSONArray().put("stop"));
+            showNative(null);
+        }
+        com.codio.tv.ui.SleepTimer.videoClosed();
+    }
+
     /** Back to the native screens; hash says which page the web UI was going to (Home, a movie, ...), or null. */
     private void showNative(String hash) {
         if (tvUi == null) return;
+        com.codio.tv.ui.SleepTimer.videoClosed();
         webShown = false;
         playOverlay = false;
         prefetchRoute = null;
@@ -1497,6 +1531,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                     return;
                 }
                 if (!playOverlay && playMeta != null && playVideo != null && !vid.equals(playVideo)
+                        && com.codio.tv.ui.SleepTimer.stopsAtEndOf(com.codio.tv.ui.SleepTimer.VIDEO)) {
+                    // Sleep timer set to the end of the episode: nothing more starts.
+                    sleepNow();
+                    return;
+                }
+                if (!playOverlay && playMeta != null && playVideo != null && !vid.equals(playVideo)
                         && !com.codio.tv.ui.StillWatching.mayContinue(getSharedPreferences("codio", MODE_PRIVATE))) {
                     // The player moved on to the next episode by itself, one too many in a row with nobody there.
                     askStillWatching(playMeta, vid);
@@ -1530,6 +1570,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 if (m != null && m.id != null && !m.id.isEmpty() && parts.length >= 4 && !Uri.decode(parts[3]).equals(m.id)) {
                     Log.i(TAG, "stopped a jump from " + m.id + " to " + Uri.decode(parts[3]));
                     showNative(null);
+                    return;
+                }
+                if (com.codio.tv.ui.SleepTimer.stopsAtEndOf(com.codio.tv.ui.SleepTimer.VIDEO)) {
+                    sleepNow();
                     return;
                 }
                 if (m != null && m.id != null && !m.id.isEmpty()

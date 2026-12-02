@@ -1,1 +1,1 @@
-An episode that reaches its end early (or after dragging to the very end) now goes on to the next episode, or tries another source, instead of sitting on a black screen at 0:00.
+New: Sleep timer. Pick it from the moon button in the player or the Sleep button in the music bar: stop after 15 to 90 minutes, or at the end of this episode or song.

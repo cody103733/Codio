@@ -69,6 +69,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
 
     override init() {
         super.init()
+        SleepTimer.shared.stopVideo = { [weak self] in self?.sleepNow() }
         // Watching downloads counts toward the account: once their progress is in it, the core pulls the library.
         OfflineProgress.onPushed = { [weak self] in self?.ctx("SyncLibraryWithAPI") }
         OfflineProgress.authKey = { [weak self] in jstr(self?.store.profile["auth"] as? JSON, "key") }
@@ -326,6 +327,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     /// row with nobody touching the phone, Codio stops and asks "Are you still watching?" instead, so a phone
     /// left on overnight doesn't play all night.
     func playNextByItself(_ m: Meta, _ vid: String) {
+        if SleepTimer.shared.stopsAtEnd(of: .video) {
+            sleepNow()
+            return
+        }
         if askStillWatchingNow() {
             askStillWatching(m, vid)
             return
@@ -348,6 +353,14 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         autoRun = 0
         stopPlayer()
         stillWatching = StillWatching(meta: m, videoId: vid)
+    }
+
+    /// The sleep timer ran out (or was set to the end of the episode, which just ended): the video stops and goes
+    /// back to its page. Music pauses through its own hook.
+    func sleepNow() {
+        NSLog("Codio: sleep timer stops the video")
+        if overlay != .none || offlinePlaying != nil || webShown { stopPlayer() }
+        SleepTimer.shared.videoClosed()
     }
 
     func cancelPlay() {
@@ -493,6 +506,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
 
     private func showNative() {
+        SleepTimer.shared.videoClosed()
         maybeAskRating()
         webShown = false
         playOverlay = false
@@ -537,6 +551,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                         stopPlayer()
                         return
                     }
+                    if SleepTimer.shared.stopsAtEnd(of: .video) {
+                        sleepNow()
+                        return
+                    }
                     if askStillWatchingNow() {
                         askStillWatching(was, vid)
                         return
@@ -575,6 +593,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                         if id != was.id {
                             NSLog("Codio: stopped a jump from \(was.id) to \(id)")
                             stopPlayer()
+                            return
+                        }
+                        if SleepTimer.shared.stopsAtEnd(of: .video) {
+                            sleepNow()
                             return
                         }
                         if askStillWatchingNow() {

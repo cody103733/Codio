@@ -10,6 +10,7 @@ import { recordPlay } from './taste';
 import { recordListen } from '../stats';
 import { listened, playingNow } from './listenbrainz';
 import { heard as podcastHeard, isPodcast, resumeAt, setPlayed } from './podcastData';
+import { onSleep, stopsAtEndOf } from '../sleepTimer';
 
 export type Repeat = 'off' | 'all' | 'one';
 
@@ -217,6 +218,11 @@ const load = async (index: number) => {
 
 const advance = (auto: boolean) => {
     if (state.queue.length === 0) return;
+    if (auto && stopsAtEndOf('music')) {
+        // Sleep timer set to the end of this song: stop here.
+        set({ playing: false, position: 0 });
+        return;
+    }
     if (auto && state.repeat === 'one') {
         if (audio) { audio.currentTime = 0; void audio.play(); }
         const t = current();
@@ -305,6 +311,9 @@ const subscribe = (l: () => void) => {
     listeners.add(l);
     return () => { listeners.delete(l); };
 };
+
+// The sleep timer ran out: music pauses.
+onSleep(() => { if (state.playing) pause(); });
 
 export const usePlayer = (): PlayerState => useSyncExternalStore(subscribe, () => state);
 

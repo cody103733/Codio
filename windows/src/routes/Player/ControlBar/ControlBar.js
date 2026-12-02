@@ -56,6 +56,9 @@ const ControlBar = React.forwardRef(({
     onVideoScaleChanged,
     onToggleStatisticsMenu,
     onToggleCastMenu,
+    sleepOn,
+    sleepLabel,
+    onToggleSleepMenu,
     onTouchEnd,
     ...props
 }, ref) => {
@@ -83,6 +86,9 @@ const ControlBar = React.forwardRef(({
     }, []);
     const onStatisticsButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.statisticsMenuClosePrevented = true;
+    }, []);
+    const onSleepButtonMouseDown = React.useCallback((event) => {
+        event.nativeEvent.sleepMenuClosePrevented = true;
     }, []);
     const onCastDevicesButtonMouseDown = React.useCallback((event) => {
         event.nativeEvent.castDevicesMenuClosePrevented = true;
@@ -213,6 +219,12 @@ const ControlBar = React.forwardRef(({
                     <Button className={styles['control-bar-button']} title={'Cast'} tabIndex={-1} onMouseDown={onCastMenuButtonMouseDown} onClick={onToggleCastMenu}>
                         <Icon className={styles['icon']} name={'actors'} />
                     </Button>
+                    <Button className={styles['control-bar-button']} title={sleepLabel || 'Sleep timer'} tabIndex={-1} onMouseDown={onSleepButtonMouseDown} onClick={onToggleSleepMenu}>
+                        {/* A moon; red while the sleep timer runs. */}
+                        <svg className={styles['icon']} viewBox={'0 0 24 24'} style={{ color: sleepOn ? '#E50914' : undefined }}>
+                            <path fill={'currentColor'} d={'M12.3 2.5a9.5 9.5 0 1 0 9.2 11.9 7.6 7.6 0 0 1-9.2-11.9z'} />
+                        </svg>
+                    </Button>
                     {
                         metaItem?.content?.videos?.length > 0 ?
                             <Button className={styles['control-bar-button']} tabIndex={-1} onMouseDown={onVideosButtonMouseDown} onClick={onToggleSideDrawer}>
@@ -271,6 +283,9 @@ ControlBar.propTypes = {
     onToggleCastDevicesMenu: PropTypes.func,
     onToggleStatisticsMenu: PropTypes.func,
     onToggleCastMenu: PropTypes.func,
+    sleepOn: PropTypes.bool,
+    sleepLabel: PropTypes.string,
+    onToggleSleepMenu: PropTypes.func,
     onMouseOver: PropTypes.func,
     onMouseMove: PropTypes.func,
     onTouchEnd: PropTypes.func,

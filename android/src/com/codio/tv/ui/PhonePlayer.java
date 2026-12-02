@@ -38,6 +38,7 @@ final class PhonePlayer extends FrameLayout {
     private double lastSaved = 0;
     /** Skip Intro / Recap / Credits (times from IntroDB) and Next Episode once the credits roll. */
     private final TextView skipButton;
+    private final TextView sleepBtn;
     private SkipTimes.Times skip;
     private String skipFor;
     private static final int SKIP_NONE = 0, SKIP_INTRO = 1, SKIP_RECAP = 2, SKIP_CREDITS = 3, SKIP_NEXT = 4;
@@ -87,6 +88,17 @@ final class PhonePlayer extends FrameLayout {
         title.setSingleLine(true);
         title.setPadding(dp(8), 0, dp(8), 0);
         top.addView(title, new LinearLayout.LayoutParams(0, -2, 1));
+        sleepBtn = PhoneKit.text(getContext(), "Sleep timer", 14, Color.WHITE, true);
+        sleepBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
+        sleepBtn.setBackground(PhoneKit.pressable(null, dp(18)));
+        sleepBtn.setClickable(true);
+        sleepBtn.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sleepMenu();
+            }
+        });
+        top.addView(sleepBtn);
         TextView castBtn = PhoneKit.text(getContext(), "Cast", 14, Color.WHITE, true);
         castBtn.setPadding(dp(12), dp(10), dp(12), dp(10));
         castBtn.setBackground(PhoneKit.pressable(null, dp(18)));
@@ -479,6 +491,12 @@ final class PhonePlayer extends FrameLayout {
     private void playNextByItself() {
         Store.Video n = nextVideo();
         if (n == null) return;
+        if (SleepTimer.stopsAtEndOf(SleepTimer.VIDEO)) {
+            savePosition();
+            closed = true;
+            ui.host.sleepNow();
+            return;
+        }
         if (StillWatching.mayContinue(ui.host.prefs())) {
             playNext();
             return;
@@ -517,6 +535,11 @@ final class PhonePlayer extends FrameLayout {
                 if (n != null && binge) {
                     PhoneDownloads.Entry e = ui.downloads.entry(meta.type, meta.id, n.id);
                     if (e != null && PhoneDownloads.DONE.equals(e.state)) {
+                        if (SleepTimer.stopsAtEndOf(SleepTimer.VIDEO)) {
+                            closed = true;
+                            ui.host.sleepNow();
+                            return;
+                        }
                         if (!StillWatching.mayContinue(ui.host.prefs())) {
                             closed = true;
                             ui.host.askStillWatching(meta, n.id);
@@ -615,6 +638,25 @@ final class PhonePlayer extends FrameLayout {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         picks.get(which).run();
+                    }
+                })
+                .setNegativeButton("Close", null).show();
+    }
+
+    /** Sleep timer: Off, 15 to 90 minutes, or the end of this episode. The video keeps playing behind it. */
+    private void sleepMenu() {
+        keepUp();
+        String word = "movie".equals(meta.type) ? "movie" : "episode";
+        String[] choices = SleepTimer.choices(word);
+        int left = SleepTimer.minutesLeft();
+        if (left > 0) choices[0] = "Off  (" + left + " min left)";
+        ui.dialog().setTitle("Sleep timer")
+                .setSingleChoiceItems(choices, SleepTimer.chosen(), new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        SleepTimer.pick(which, SleepTimer.VIDEO);
+                        update();
+                        d.dismiss();
                     }
                 })
                 .setNegativeButton("Close", null).show();
@@ -730,6 +772,7 @@ final class PhonePlayer extends FrameLayout {
             seek.setProgress(st.duration > 0 ? (int) Math.round(1000 * pos / st.duration) : 0);
         }
         total.setText(st.duration > 0 ? clock(st.duration) : "");
+        sleepBtn.setText(SleepTimer.label("movie".equals(meta.type) ? "movie" : "episode"));
         autoSkip();
         int sk = skipKind();
         if (sk != skipShown) {

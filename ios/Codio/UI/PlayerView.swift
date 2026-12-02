@@ -40,6 +40,7 @@ struct PlayerView: View {
     @State private var skip: SkipTimes.Times?
     @State private var skipFor: String?
     @State private var showCast = false
+    @ObservedObject private var sleep = SleepTimer.shared
     /// Segments already auto-skipped in this video, so going back to watch one doesn't skip it again.
     @State private var autoSkipped: Set<String> = []
     /// The Up Next card was sent away with "Watch credits" (for this episode), or its countdown already ran out.
@@ -108,6 +109,7 @@ struct PlayerView: View {
                 }
                 Text(title).font(.headline).lineLimit(1)
                 Spacer()
+                sleepMenu
                 Button { showCast = true; hideTask?.cancel() } label: {
                     Image(systemName: "person.2").font(.title3).frame(width: 44, height: 44).contentShape(Rectangle())
                 }
@@ -155,6 +157,32 @@ struct PlayerView: View {
         }
         .foregroundColor(.white)
         .buttonStyle(.plain)
+    }
+
+    /// "episode" or "movie", for the sleep timer's last choice.
+    private var sleepEndWord: String { meta?.type == "movie" ? "movie" : "episode" }
+
+    /// Sleep timer: Off, 15 to 90 minutes, or the end of this episode. A moon, red with the minutes left while on.
+    private var sleepMenu: some View {
+        Menu {
+            Section(sleep.minutesLeft > 0 ? "Sleep timer · \(sleep.minutesLeft) min left" : "Sleep timer") {
+                ForEach(Array(sleep.choices(sleepEndWord).enumerated()), id: \.offset) { i, label in
+                    Button {
+                        engine.touched()
+                        sleep.pick(i, for: .video)
+                        scheduleHide()
+                    } label: { Label(label, systemImage: i == sleep.chosen ? "checkmark" : "") }
+                }
+            }
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: sleep.isOn ? "moon.zzz.fill" : "moon.zzz").font(.title3)
+                if sleep.minutesLeft > 0 { Text("\(sleep.minutesLeft)m").font(.caption.weight(.semibold).monospacedDigit()) }
+            }
+            .foregroundColor(sleep.isOn ? Theme.red : .white)
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Rectangle())
+        }
     }
 
     private var trackMenu: some View {
@@ -243,7 +271,8 @@ struct PlayerView: View {
         guard !upNextDismissed, st.started, st.error == nil, !dragging, nextVideo != nil else { return nil }
         let settings = engine.store.settings
         let beforeEnd = (settings["nextVideoNotificationDuration"] as? NSNumber)?.doubleValue ?? 35000
-        let byItself = (settings["bingeWatching"] as? Bool) ?? true
+        // The sleep timer waits for the end of this episode: the card shows, but doesn't count down.
+        let byItself = ((settings["bingeWatching"] as? Bool) ?? true) && !sleep.waitsForEnd(of: .video)
         let d = st.duration
         if beforeEnd <= 0 { return nil }
         if d > 0, t >= d - 1 { return nil }

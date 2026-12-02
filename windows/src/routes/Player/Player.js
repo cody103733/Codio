@@ -49,6 +49,8 @@ const { default: UpNext, upNextAt } = require('./UpNext');
 const { useAutoPlaySettings } = require('stremio/common/AutoPlay');
 const { watchTick, watchStopped } = require('../Codio/stats');
 const { default: StillWatching, mayContinue } = require('./StillWatching');
+const { default: SleepMenu } = require('./SleepMenu');
+const sleepTimer = require('../Codio/sleepTimer');
 
 const GAMEPAD_HANDLER_ID = 'player';
 
@@ -114,6 +116,8 @@ const Player = () => {
     const [statisticsMenuOpen, openStatisticsMenu, closeStatisticsMenu, toggleStatisticsMenu] = useBinaryState(false);
     const [castDevicesMenuOpen, , closeCastDevicesMenu, toggleCastDevicesMenu] = useBinaryState(false);
     const [castMenuOpen, , closeCastMenu, toggleCastMenu] = useBinaryState(false);
+    const [sleepMenuOpen, , closeSleepMenu, toggleSleepMenu] = useBinaryState(false);
+    const sleepVersion = sleepTimer.useSleepTimer();
     const metaItemContent = player.metaItem !== null && player.metaItem.type === 'Ready' ? player.metaItem.content : null;
 
     const isEpg = (player.live ?? null) !== null;
@@ -123,6 +127,19 @@ const Player = () => {
         watchTick({ id: String(metaItemContent.id), type: String(metaItemContent.type), name: String(metaItemContent.name ?? ''), poster: typeof metaItemContent.poster === 'string' ? metaItemContent.poster : null }, video.state.time / 1000);
     }, [video.state.time]);
     React.useEffect(() => () => watchStopped(), []);
+    // Sleep timer: when the time is up, the video stops and goes back to its page. "End of this episode" ends with the
+    // player, unless the player only moved on to another episode.
+    const goBackRef = React.useRef(goBack);
+    goBackRef.current = goBack;
+    React.useEffect(() => {
+        const off = sleepTimer.onSleep(() => goBackRef.current());
+        return () => {
+            off();
+            setTimeout(() => {
+                if (!window.location.hash.startsWith('#/player') && !window.location.pathname.startsWith('/player')) sleepTimer.videoClosed();
+            }, 1500);
+        };
+    }, []);
     const currentEpgVideo = player.live?.currentProgram ?? null;
     const upcomingVideo = isEpg ? player.live?.nextProgram ?? null : player.nextVideo;
     const epgNow = useLiveRefresh('Player', 'player', isEpg, EPG_PLAYER_NOW_REFRESH_INTERVAL);
@@ -145,8 +162,8 @@ const Player = () => {
     const [sideDrawerOpen, , closeSideDrawer, toggleSideDrawer] = useBinaryState(false);
 
     const menusOpen = React.useMemo(() => {
-        return optionsMenuOpen || subtitlesMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || castMenuOpen || sideDrawerOpen || nextVideoPopupOpen;
-    }, [optionsMenuOpen, subtitlesMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, castMenuOpen, sideDrawerOpen, nextVideoPopupOpen]);
+        return optionsMenuOpen || subtitlesMenuOpen || audioMenuOpen || speedMenuOpen || statisticsMenuOpen || castDevicesMenuOpen || castMenuOpen || sleepMenuOpen || sideDrawerOpen || nextVideoPopupOpen;
+    }, [optionsMenuOpen, subtitlesMenuOpen, audioMenuOpen, speedMenuOpen, statisticsMenuOpen, castDevicesMenuOpen, castMenuOpen, sleepMenuOpen, sideDrawerOpen, nextVideoPopupOpen]);
 
     const closeMenus = React.useCallback(() => {
         closeOptionsMenu();
@@ -156,6 +173,7 @@ const Player = () => {
         closeStatisticsMenu();
         closeCastDevicesMenu();
         closeCastMenu();
+        closeSleepMenu();
         closeSideDrawer();
     }, []);
 
@@ -278,6 +296,11 @@ const Player = () => {
         }
 
         if (player.nextVideo !== null) {
+            if (profile.settings.bingeWatching && sleepTimer.stopsAtEndOf('video')) {
+                // Sleep timer set to the end of this episode: nothing more starts.
+                goBack();
+                return;
+            }
             if (profile.settings.bingeWatching && !mayContinue(nextAutoPlaySettings.stillWatching || 0)) {
                 setStillAsk({ video: player.nextVideo });
                 return;
@@ -436,13 +459,17 @@ const Player = () => {
     // The next episode starting by itself (Up Next countdown, auto-skipped credits): unless it's time to ask.
     const onNextVideoByItself = React.useCallback(() => {
         if (isEpg || player.nextVideo === null) return;
+        if (sleepTimer.stopsAtEndOf('video')) {
+            goBack();
+            return;
+        }
         if (!mayContinue(nextAutoPlaySettings.stillWatching || 0)) {
             onPauseRequested();
             setStillAsk({ video: player.nextVideo });
             return;
         }
         onNextVideoRequested();
-    }, [isEpg, player.nextVideo, nextAutoPlaySettings.stillWatching, onPauseRequested, onNextVideoRequested]);
+    }, [isEpg, player.nextVideo, nextAutoPlaySettings.stillWatching, onPauseRequested, onNextVideoRequested, goBack]);
     const onStillWatchingContinue = React.useCallback(() => {
         setStillAsk(null);
         onNextVideoRequested();
@@ -488,9 +515,10 @@ const Player = () => {
             video.state.time / 1000,
             video.state.duration !== null ? video.state.duration / 1000 : 0,
             settings.nextVideoNotificationDuration,
-            profile.settings.bingeWatching !== false
+            // The sleep timer waits for the end of this episode: the card shows, but doesn't count down.
+            profile.settings.bingeWatching !== false && !sleepTimer.waitsForEndOf('video')
         );
-    }, [isEpg, player.nextVideo, video.state.time, video.state.duration, keyboardSeekTime, upNextDismissed, videoId, skipTimes, settings.nextVideoNotificationDuration, profile.settings.bingeWatching]);
+    }, [isEpg, player.nextVideo, video.state.time, video.state.duration, keyboardSeekTime, upNextDismissed, videoId, skipTimes, settings.nextVideoNotificationDuration, profile.settings.bingeWatching, sleepVersion]);
     const onDismissUpNext = React.useCallback(() => setUpNextDismissed(videoId), [videoId]);
     const upNextFired = React.useRef(null);
     React.useEffect(() => {
@@ -559,6 +587,9 @@ const Player = () => {
         }
         if (!event.nativeEvent.castMenuClosePrevented) {
             closeCastMenu();
+        }
+        if (!event.nativeEvent.sleepMenuClosePrevented) {
+            closeSleepMenu();
         }
 
         closeSideDrawer();
@@ -1274,6 +1305,9 @@ const Player = () => {
                 onVideoScaleChanged={onVideoScaleChanged}
                 onToggleStatisticsMenu={toggleStatisticsMenu}
                 onToggleCastMenu={toggleCastMenu}
+                sleepOn={sleepVersion >= 0 && sleepTimer.isOn()}
+                sleepLabel={sleepTimer.sleepLabel(metaItemContent && metaItemContent.type === 'movie' ? 'movie' : 'episode')}
+                onToggleSleepMenu={toggleSleepMenu}
                 onToggleSideDrawer={toggleSideDrawer}
                 onMouseMove={onBarMouseMove}
                 onMouseOver={onBarMouseMove}
@@ -1309,6 +1343,13 @@ const Player = () => {
                     devices={castDevices}
                     loading={castDevicesLoading}
                     onDeviceSelected={onCastDeviceSelected}
+                />
+            </Transition>
+            <Transition when={sleepMenuOpen} name={'fade'}>
+                <SleepMenu
+                    className={classnames(styles['layer'], styles['menu-layer'])}
+                    endWord={metaItemContent && metaItemContent.type === 'movie' ? 'movie' : 'episode'}
+                    onPicked={closeSleepMenu}
                 />
             </Transition>
             <Transition when={castMenuOpen} name={'fade'}>

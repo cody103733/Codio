@@ -17,7 +17,7 @@ import java.util.List;
 /** Codio's own player controls over the video: seek bar, play/pause, audio and subtitle menus, next episode. */
 final class PlayerScreen extends Screen {
     private static final int BAR = 0, BUTTONS = 1;
-    private static final int B_PLAY = 0, B_AUDIO = 1, B_SUBS = 2, B_CAST = 3, B_NEXT = 4;
+    private static final int B_PLAY = 0, B_AUDIO = 1, B_SUBS = 2, B_CAST = 3, B_SLEEP = 4, B_NEXT = 5;
     private static final long HIDE_AFTER = 5000, SEEK_COMMIT = 850;
     private static final float BAR_X = TvView.MARGIN, BAR_Y = 900, BAR_W = TvView.W - TvView.MARGIN * 2 - 190;
 
@@ -266,6 +266,10 @@ final class PlayerScreen extends Screen {
     /** Up Next ran out or the credits were skipped by themselves: unless it's time to ask "Still watching?". */
     private void playNextByItself() {
         if (next == null) return;
+        if (SleepTimer.stopsAtEndOf(SleepTimer.VIDEO)) {
+            tv.host.sleepNow();
+            return;
+        }
         if (!StillWatching.mayContinue(tv.host.prefs())) tv.host.askStillWatching(meta, next.id);
         else tv.host.play(meta, next.id);
     }
@@ -400,6 +404,7 @@ final class PlayerScreen extends Screen {
         x += 20 + tv.drawButton(c, x, y, "Audio", false, bf && button == B_AUDIO, false);
         x += 20 + tv.drawButton(c, x, y, st.sid >= 0 ? "Subtitles: on" : "Subtitles", false, bf && button == B_SUBS, false);
         x += 20 + tv.drawButton(c, x, y, "Cast", false, bf && button == B_CAST, false);
+        x += 20 + tv.drawButton(c, x, y, SleepTimer.label(endWord()), SleepTimer.on(), bf && button == B_SLEEP, false);
         if (next != null) tv.drawButton(c, x, y, "Next episode", true, bf && button == B_NEXT, false);
     }
 
@@ -472,11 +477,17 @@ final class PlayerScreen extends Screen {
         }
     }
 
+    /** "episode" or "movie", for the sleep timer's last choice. */
+    private String endWord() {
+        return "movie".equals(meta.type) ? "movie" : "episode";
+    }
+
     private List<PlayerState.Track> menuTracks() {
         return menu == B_AUDIO ? st.audio : st.subs;
     }
 
     private int menuRows() {
+        if (menu == B_SLEEP) return SleepTimer.MINUTES.length + 2;
         return menuTracks().size() + (menu == B_SUBS ? 1 : 0);
     }
 
@@ -488,7 +499,7 @@ final class PlayerScreen extends Screen {
         float w = 720, x = TvView.W - w;
         tv.fill.setColor(0xF0141414);
         c.drawRect(x, 0, TvView.W, TvView.H, tv.fill);
-        c.drawText(menu == B_AUDIO ? "Audio" : "Subtitles", x + 48, 120, tv.tTitle);
+        c.drawText(menu == B_AUDIO ? "Audio" : menu == B_SLEEP ? "Sleep timer" : "Subtitles", x + 48, 120, tv.tTitle);
         List<PlayerState.Track> tracks = menuTracks();
         int rows = menuRows();
         float rowH = 84, top = 180;
@@ -501,7 +512,11 @@ final class PlayerScreen extends Screen {
             if (y > TvView.H) break;
             String label;
             boolean selected;
-            if (menu == B_SUBS && i == 0) {
+            if (menu == B_SLEEP) {
+                label = SleepTimer.choices(endWord())[i];
+                selected = i == SleepTimer.chosen();
+                if (i == 0 && SleepTimer.minutesLeft() > 0) label = "Off  ·  " + SleepTimer.minutesLeft() + " min left";
+            } else if (menu == B_SUBS && i == 0) {
                 label = "Off";
                 selected = st.sid < 0;
             } else {
@@ -520,7 +535,7 @@ final class PlayerScreen extends Screen {
         }
         c.restore();
         tv.tLabel.setColor(Color.WHITE);
-        if (rows == 0 || (menu == B_SUBS && rows == 1)) {
+        if (menu != B_SLEEP && (rows == 0 || (menu == B_SUBS && rows == 1))) {
             tv.drawWrapped(c, menu == B_AUDIO ? "No other audio tracks in this video." : "This video has no built-in subtitles.",
                     tv.tSmall, x + 48, top + (menu == B_SUBS ? 110 : 30), w - 96, 3);
         }
@@ -598,6 +613,11 @@ final class PlayerScreen extends Screen {
     private void openMenu(int which) {
         menu = which;
         menuFocus = 0;
+        if (which == B_SLEEP) {
+            menuFocus = Math.max(0, SleepTimer.chosen());
+            menuScroll.snap(0);
+            return;
+        }
         List<PlayerState.Track> tracks = which == B_AUDIO ? st.audio : st.subs;
         for (int i = 0; i < tracks.size(); i++) {
             int id = tracks.get(i).id;
@@ -607,7 +627,9 @@ final class PlayerScreen extends Screen {
     }
 
     private void pickFromMenu() {
-        if (menu == B_SUBS) {
+        if (menu == B_SLEEP) {
+            SleepTimer.pick(menuFocus, SleepTimer.VIDEO);
+        } else if (menu == B_SUBS) {
             int id = menuFocus == 0 ? -1 : st.subs.get(menuFocus - 1).id;
             tv.host.userPick();
             tv.host.player("mpv-set-prop", new JSONArray().put("sid").put(id < 0 ? "no" : (Object) id));
@@ -711,7 +733,7 @@ final class PlayerScreen extends Screen {
                     return k != TvView.OTHER;
             }
         }
-        int last = next != null ? B_NEXT : B_CAST;
+        int last = next != null ? B_NEXT : B_SLEEP;
         switch (k) {
             case TvView.LEFT:
                 if (button > 0) button--;
@@ -726,7 +748,7 @@ final class PlayerScreen extends Screen {
                 return true;
             case TvView.OK:
                 if (button == B_PLAY) togglePause();
-                else if (button == B_AUDIO || button == B_SUBS) openMenu(button);
+                else if (button == B_AUDIO || button == B_SUBS || button == B_SLEEP) openMenu(button);
                 else if (button == B_CAST) openCast();
                 else playNext();
                 return true;

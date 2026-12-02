@@ -642,6 +642,11 @@ public final class MusicPlayer {
 
     private static void advance(boolean auto) {
         if (queue.isEmpty()) return;
+        if (auto && prepared && com.codio.tv.ui.SleepTimer.stopsAtEndOf(com.codio.tv.ui.SleepTimer.MUSIC)) {
+            // Sleep timer set to the end of this song: stop here.
+            stopAtEnd();
+            return;
+        }
         if (auto && repeat == REPEAT_ONE && prepared && (mp != null || (vlcMode && vp != null))) {
             if (vlcMode) {
                 vp.setTime(0);
@@ -657,26 +662,29 @@ public final class MusicPlayer {
         boolean last = index >= queue.size() - 1;
         if (last) {
             if (repeat == REPEAT_ALL) load(0);
-            else {
-                playing = false;
-                position = 0;
-                wantPlay = false;
-                H.removeCallbacks(TICKER);
-                if (vlcMode && vp != null) {
-                    vp.pause();
-                    vp.setTime(0);
-                } else if (mp != null && prepared) {
-                    try {
-                        mp.pause();
-                        mp.seekTo(0);
-                    } catch (Exception ignored) {
-                    }
-                }
-                changed();
-            }
+            else stopAtEnd();
             return;
         }
         load(index + 1);
+    }
+
+    /** The end of the queue (or the sleep timer): stop, back at the start of the song. */
+    private static void stopAtEnd() {
+        playing = false;
+        position = 0;
+        wantPlay = false;
+        H.removeCallbacks(TICKER);
+        if (vlcMode && vp != null) {
+            vp.pause();
+            vp.setTime(0);
+        } else if (mp != null && prepared) {
+            try {
+                mp.pause();
+                mp.seekTo(0);
+            } catch (Exception ignored) {
+            }
+        }
+        changed();
     }
 
     private static <T> List<T> shuffled(List<T> list) {

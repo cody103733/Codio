@@ -60,6 +60,7 @@ struct NowPlayingView: View {
     @ObservedObject private var player = MusicPlayer.shared
     @ObservedObject private var clock = MusicClock.shared
     @ObservedObject private var taste = MusicTaste.shared
+    @ObservedObject private var sleep = SleepTimer.shared
     @Environment(\.dismiss) private var dismiss
     @State private var scrub: Double?
 
@@ -83,6 +84,7 @@ struct NowPlayingView: View {
                             }
                         }
                         Spacer()
+                        sleepMenu(t.isPodcast ? "episode" : "song")
                         if !t.isPodcast {
                             Button { taste.toggleLike(t) } label: {
                                 Image(systemName: taste.data.isLiked(t) ? "heart.fill" : "heart").font(.title2)
@@ -119,6 +121,26 @@ struct NowPlayingView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
+    }
+
+    /// Sleep timer: Off, 15 to 90 minutes, or the end of this song. A moon, red with the minutes left while on.
+    private func sleepMenu(_ endWord: String) -> some View {
+        Menu {
+            Section(sleep.minutesLeft > 0 ? "Sleep timer · \(sleep.minutesLeft) min left" : "Sleep timer") {
+                ForEach(Array(sleep.choices(endWord).enumerated()), id: \.offset) { i, label in
+                    Button { sleep.pick(i, for: .music) } label: {
+                        Label(label, systemImage: i == sleep.chosen ? "checkmark" : "")
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 3) {
+                Image(systemName: sleep.isOn ? "moon.zzz.fill" : "moon.zzz").font(.title2)
+                if sleep.minutesLeft > 0 { Text("\(sleep.minutesLeft)m").font(.caption.weight(.semibold).monospacedDigit()) }
+            }
+            .foregroundColor(sleep.isOn ? Theme.red : .white)
+            .padding(.trailing, 10)
+        }
     }
 
     private var timeBar: some View {

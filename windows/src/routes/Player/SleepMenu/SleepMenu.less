@@ -1,0 +1,53 @@
+// The sleep timer menu (colours from DESIGN.md: white text, red for what's picked).
+.sleep-menu {
+    width: 20rem;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0.5rem;
+
+    .title {
+        font-weight: 700;
+        padding: 1rem 1rem 0.25rem;
+        text-align: center;
+    }
+
+    .left {
+        font-size: 0.9rem;
+        color: #B3B3B3;
+        text-align: center;
+        padding-bottom: 0.25rem;
+    }
+
+    .list {
+        display: flex;
+        flex-direction: column;
+        padding: 0.5rem;
+    }
+
+    .choice {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 0.5rem;
+        color: #fff;
+        font-size: 1rem;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background-color: #fff;
+            color: #111;
+        }
+
+        &.picked .check {
+            color: #E50914;
+        }
+    }
+
+    .check {
+        width: 1.2rem;
+        font-weight: 700;
+    }
+}

@@ -90,6 +90,9 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         /** "Still watching?" took the place of the next episode starting by itself: stop and ask. */
         void askStillWatching(Store.Meta meta, String videoId);
 
+        /** The sleep timer ran out, or the episode it waited for ended: stop the video and the music. */
+        void sleepNow();
+
         /** The viewer picked a subtitle track themselves. */
         void userPick();
 

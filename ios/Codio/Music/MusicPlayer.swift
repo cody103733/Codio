@@ -61,6 +61,9 @@ final class MusicPlayer: ObservableObject {
     var current: MusicTrack? { queue.indices.contains(index) ? queue[index] : nil }
 
     init() {
+        SleepTimer.shared.stopMusic = { [weak self] in
+            if self?.playing == true { self?.pause() }
+        }
         if let v = UserDefaults.standard.object(forKey: volumeKey) as? Double { volume = Float(min(1, max(0, v))) }
         player.volume = volume
         player.publisher(for: \.timeControlStatus)
@@ -314,6 +317,13 @@ final class MusicPlayer: ObservableObject {
 
     private func advance(auto: Bool) {
         if queue.isEmpty { return }
+        if auto && SleepTimer.shared.stopsAtEnd(of: .music) {
+            // Sleep timer set to the end of this song: stop here.
+            pause()
+            if !usingVLC { player.seek(to: .zero) }
+            position = 0
+            return
+        }
         if auto && repeatMode == .one {
             if usingVLC, let v = vlc {
                 v.seek(0)

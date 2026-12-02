@@ -24,7 +24,7 @@ import java.util.List;
 final class PhoneNowPlaying extends PhoneUi.Page {
     private MusicKit.Cover cover;
     private String coverFor;
-    private TextView title, artist, info, elapsed, total, message;
+    private TextView title, artist, info, elapsed, total, message, sleep;
     private SeekBar seek, volume;
     private MusicIcons play, shuffle, repeat, heart, speaker;
     private LinearLayout queueBox, lyricsCard;
@@ -247,6 +247,16 @@ final class PhoneNowPlaying extends PhoneUi.Page {
         qhead.setGravity(Gravity.CENTER_VERTICAL);
         TextView qt = PhoneUi.sectionTitle(c, "Up next");
         qhead.addView(qt, new LinearLayout.LayoutParams(0, -2, 1));
+        sleep = PhoneKit.link(c, "Sleep timer", Color.WHITE);
+        sleep.setTextSize(15);
+        sleep.setPadding(dp(8), dp(18), dp(12), dp(8));
+        sleep.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sleepMenu();
+            }
+        });
+        qhead.addView(sleep);
         TextView stop = PhoneKit.link(c, "Stop and close", PhoneKit.DESTRUCTIVE);
         stop.setTextSize(15);
         stop.setPadding(dp(8), dp(18), dp(16), dp(8));
@@ -303,8 +313,31 @@ final class PhoneNowPlaying extends PhoneUi.Page {
         Taste.listeners.remove(tasteChanged);
     }
 
+    /** "song", or "episode" while a podcast plays. */
+    private static String endWord() {
+        return com.codio.tv.music.Podcasts.is(MusicPlayer.current()) ? "episode" : "song";
+    }
+
+    /** Sleep timer: Off, 15 to 90 minutes, or the end of this song. */
+    private void sleepMenu() {
+        String[] choices = SleepTimer.choices(endWord());
+        int left = SleepTimer.minutesLeft();
+        if (left > 0) choices[0] = "Off  (" + left + " min left)";
+        ui.dialog().setTitle("Sleep timer")
+                .setSingleChoiceItems(choices, SleepTimer.chosen(), new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        SleepTimer.pick(which, SleepTimer.MUSIC);
+                        if (sleep != null) sleep.setText(SleepTimer.label(endWord()));
+                        d.dismiss();
+                    }
+                })
+                .setNegativeButton("Close", null).show();
+    }
+
     private void progress() {
         if (seek == null) return;
+        if (sleep != null) sleep.setText(SleepTimer.label(endWord()));
         double d = MusicPlayer.duration(), p = MusicPlayer.position();
         if (!dragging) {
             seek.setProgress(d > 0 ? (int) Math.min(1000, p / d * 1000) : 0);

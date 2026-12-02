@@ -12,6 +12,7 @@ import { formatTime } from './types';
 import { startListenBrainz } from './listenbrainz';
 import LyricsPanel from './LyricsPanel';
 import { isPodcast } from './podcastData';
+import { chosen, minutesLeft, pick, sleepChoices, sleepLabel, isOn as sleepOn, useSleepTimer } from '../sleepTimer';
 
 const MiniPlayer = () => {
     const player = usePlayer();
@@ -20,6 +21,8 @@ const MiniPlayer = () => {
     const navigate = useNavigate();
     const [queueOpen, setQueueOpen] = useState(false);
     const [lyricsOpen, setLyricsOpen] = useState(false);
+    const [sleepOpen, setSleepOpen] = useState(false);
+    useSleepTimer();
     const inVideo = location.pathname.startsWith('/player');
 
     useEffect(() => {
@@ -52,7 +55,7 @@ const MiniPlayer = () => {
         <div className={styles['mini-root']}>
             {player.message ? <div className={styles['mini-message']}>{player.message}</div> : null}
             {
-                queueOpen ?
+                queueOpen && !sleepOpen ?
                     <div className={styles['queue']}>
                         <div className={styles['queue-title']}>Up next</div>
                         {player.queue.map((t, i) => (
@@ -64,7 +67,20 @@ const MiniPlayer = () => {
                     </div>
                     : null
             }
-            {lyricsOpen && !queueOpen && !podcast ? <LyricsPanel /> : null}
+            {
+                sleepOpen ?
+                    <div className={styles['queue']}>
+                        <div className={styles['queue-title']}>{minutesLeft() > 0 ? `Sleep timer · stops in ${minutesLeft()} min` : 'Sleep timer'}</div>
+                        {sleepChoices(podcast ? 'episode' : 'song').map((label, i) => (
+                            <button key={label} className={classnames(styles['queue-row'], { [styles['current']]: i === chosen() })} onClick={() => { pick(i, 'music'); setSleepOpen(false); }}>
+                                <span className={styles['queue-text']}>{label}</span>
+                                {i === chosen() ? <span>✓</span> : null}
+                            </button>
+                        ))}
+                    </div>
+                    : null
+            }
+            {lyricsOpen && !queueOpen && !sleepOpen && !podcast ? <LyricsPanel /> : null}
             <div className={styles['mini']}>
                 <div
                     className={styles['mini-progress']}
@@ -104,8 +120,11 @@ const MiniPlayer = () => {
                         onChange={(e) => setVolume(Number(e.target.value) / 100)}
                     />
                 </div>
-                {podcast ? null : <button className={classnames(styles['pill'], { [styles['active']]: lyricsOpen && !queueOpen })} onClick={() => { setLyricsOpen(!(lyricsOpen && !queueOpen)); setQueueOpen(false); }} title={'Lyrics'}>{'Lyrics'}</button>}
-                <button className={classnames(styles['round'], { [styles['active']]: queueOpen })} onClick={() => { setQueueOpen(!queueOpen); setLyricsOpen(false); }} title={'Queue'}>☰</button>
+                <button className={classnames(styles['pill'], { [styles['active']]: sleepOpen || sleepOn() })} onClick={() => { setSleepOpen(!sleepOpen); setQueueOpen(false); setLyricsOpen(false); }} title={'Sleep timer'}>
+                    {sleepOn() ? sleepLabel(podcast ? 'episode' : 'song').replace('Sleep · ', '☾ ') : '☾ Sleep'}
+                </button>
+                {podcast ? null : <button className={classnames(styles['pill'], { [styles['active']]: lyricsOpen && !queueOpen })} onClick={() => { setLyricsOpen(!(lyricsOpen && !queueOpen)); setQueueOpen(false); setSleepOpen(false); }} title={'Lyrics'}>{'Lyrics'}</button>}
+                <button className={classnames(styles['round'], { [styles['active']]: queueOpen })} onClick={() => { setQueueOpen(!queueOpen); setLyricsOpen(false); setSleepOpen(false); }} title={'Queue'}>☰</button>
                 <button className={styles['round']} onClick={stop} title={'Close'}>✕</button>
             </div>
         </div>

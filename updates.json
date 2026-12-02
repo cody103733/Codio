@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.17.0",
-    "versionCode": 91,
+    "version": "1.18.0",
+    "versionCode": 92,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "New: Podcasts in Music. Search any show, follow it, and listen free, picking up where you left off."
+    "notes": "New: Sleep timer. Pick it in the player (or on the music screen): stop after 15 to 90 minutes, or at the end of this episode or song."
   },
   "phone": {
-    "version": "1.11.0",
-    "versionCode": 49,
+    "version": "1.12.0",
+    "versionCode": 50,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "New: Podcasts in Music. Search any show, follow it, listen free or download episodes, and pick up where you left off."
+    "notes": "New: Sleep timer. Pick it in the player or in Now Playing: stop after 15 to 90 minutes, or at the end of this episode or song."
   },
   "windows": {
     "version": "1.20.3",
