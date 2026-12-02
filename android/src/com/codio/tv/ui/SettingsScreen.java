@@ -308,6 +308,21 @@ final class SettingsScreen extends Screen {
             }
         });
         addSyncRows();
+        rows.add(new Item("Send to TV", "Phones and iPhones with Codio on the same Wi-Fi can send a movie or episode here and work as a remote. If a phone doesn't find this TV, type the address shown here into it. Press OK to switch it on or off.") {
+            @Override
+            String value() {
+                return SendReceiver.describe(SettingsScreen.this.tv.getContext());
+            }
+
+            @Override
+            void ok() {
+                TvView tv = SettingsScreen.this.tv;
+                boolean on = !SendReceiver.enabled(tv.getContext());
+                tv.host.prefs().edit().putBoolean("send_receiver", on).apply();
+                tv.host.sendToTvChanged();
+                tv.toast(on ? "Phones can send to this TV" : "Send to TV is off");
+            }
+        });
         rows.add(Setting.ABOUT);
         rows.add(new Item("Updates", "Codio checks for a newer version when it starts and offers to install it. Press OK to check now.") {
             @Override

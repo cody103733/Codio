@@ -147,6 +147,15 @@ pauses. "End of this episode" lets the episode finish and nothing starts after i
 countdown); it ends when the video player closes. The button shows what's set: "Sleep · 23 min", "Sleep · end of
 episode", red while on.
 
+## Send to TV
+
+Phones (Android and iPhone) send a movie or episode to Codio on a TV or PC on the same Wi-Fi and become its remote.
+Full rules and the protocol in [SEND.md](SEND.md). Wording: "Send to TV" everywhere (button, menus, TV Settings row);
+Windows Settings says "Send to this PC". The phone's list says "Looking for TVs…", then each TV by its device name
+with "Codio is open" or "Playing <title>". The remote: title, episode, seek bar, ⟲10, play/pause, 30⟳, Next episode,
+Stop. The TV shows "From <phone>: <title · S1 E2>". Setting: TV/PC Settings, "Send to TV" On (default) / Off, with the
+TV's address shown next to it.
+
 ## New episode alerts
 
 A show you're watching (watched in the last six months, or in the Library) gets a red "New episode" mark on its poster and

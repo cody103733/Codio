@@ -81,7 +81,7 @@ final class Vault: ObservableObject {
 
     // MARK: The hidden entry
 
-    private nonisolated static func call(_ method: String, _ body: JSON) async throws -> JSON {
+    nonisolated static func call(_ method: String, _ body: JSON) async throws -> JSON {
         guard let url = URL(string: api + method) else { throw Failure(message: "offline") }
         var req = URLRequest(url: url, timeoutInterval: 15)
         req.httpMethod = "POST"
@@ -104,7 +104,7 @@ final class Vault: ObservableObject {
         return box
     }
 
-    private nonisolated static func hidden(_ id: String, _ name: String) -> JSON {
+    nonisolated static func hidden(_ id: String, _ name: String) -> JSON {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let now = f.string(from: Date())

@@ -484,6 +484,54 @@ const Player = () => {
         skipEpisode ? skipEpisode.season : null,
         skipEpisode ? skipEpisode.episode : null
     );
+    // Send to TV (SEND.md): a phone's remote reads this player and works it (routes/Codio/sendReceiver.ts).
+    React.useEffect(() => {
+        window.__codioRemoteState = {
+            state: video.state.time !== null && video.state.time > 0 && video.state.duration ? 'playing' : 'loading',
+            title: (metaItemContent && metaItemContent.name) || player.title || '',
+            episode: skipEpisode ? `S${skipEpisode.season} E${skipEpisode.episode}` : '',
+            type: type || '',
+            id: id || '',
+            videoId: videoId || id || '',
+            time: (video.state.time || 0) / 1000,
+            duration: (video.state.duration || 0) / 1000,
+            paused: !!video.state.paused,
+            hasNext: !isEpg && player.nextVideo !== null,
+            at: Date.now(),
+        };
+    });
+    React.useEffect(() => () => { window.__codioRemoteState = null; }, []);
+    React.useEffect(() => {
+        const onRemote = (event) => {
+            const { action, value } = event.detail || {};
+            switch (action) {
+                case 'pause':
+                    onPauseRequested();
+                    break;
+                case 'play':
+                    onPlayRequested();
+                    break;
+                case 'toggle':
+                    video.state.paused ? onPlayRequested() : onPauseRequested();
+                    break;
+                case 'seek':
+                    commitSeek(Math.max(0, Number(value) || 0) * 1000);
+                    break;
+                case 'skip':
+                    if (video.state.time !== null) commitSeek(video.state.time + (Number(value) || 0) * 1000);
+                    break;
+                case 'next':
+                    if (!isEpg && player.nextVideo !== null) onNextVideoRequested();
+                    break;
+                case 'stop':
+                    goBack();
+                    break;
+            }
+        };
+        window.addEventListener('codio-remote', onRemote);
+        return () => window.removeEventListener('codio-remote', onRemote);
+    }, [isEpg, video.state.paused, video.state.time, player.nextVideo, onPlayRequested, onPauseRequested, commitSeek, onNextVideoRequested, goBack]);
+
     const skipAction = React.useMemo(() => {
         if (skipTimes === null || video.state.time === null || keyboardSeekTime !== null) return null;
         const t = video.state.time / 1000;

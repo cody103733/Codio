@@ -506,6 +506,17 @@ fn on_method(method: &str, arg: &Value) {
                 set_fullscreen(fullscreen);
             }
         }
+        // Send to TV: a phone sent something, so the window comes forward.
+        "win-focus" => {
+            if let Some(window) = with_app(|app| app.window) {
+                unsafe {
+                    if IsIconic(window).as_bool() {
+                        let _ = ShowWindow(window, SW_RESTORE);
+                    }
+                    let _ = SetForegroundWindow(window);
+                }
+            }
+        }
         "discord-connect" => post_to_page(&signal("discord-status", json!(false))),
         "install-update" => {
             if let Some(version) = arg.as_str() {

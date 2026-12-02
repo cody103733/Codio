@@ -127,6 +127,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             }
             root.addView(tvUi.view(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             web.setVisibility(View.INVISIBLE);
+            // Send to TV: phones on the same Wi-Fi can send what to play (ui/SendReceiver, SEND.md).
+            if (tvUi instanceof com.codio.tv.ui.TvView) com.codio.tv.ui.SendReceiver.start(this, sendTarget);
             store.ensureDefaults(new Runnable() {
                 @Override
                 public void run() {
@@ -435,6 +437,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     @Override
     protected void onResume() {
         super.onResume();
+        activityResumed = true;
+        if (!BuildConfig.PHONE && main != null) main.postDelayed(checkAccountSend, 3000);
         if (main != null) main.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -452,6 +456,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     @Override
     protected void onStop() {
         super.onStop();
+        activityResumed = false;
         // Leaving Codio (Home button, screensaver): pause the video so it doesn't keep playing unseen.
         if (mpv != null) mpv.pause();
         if (web != null) web.evaluateJavascript("window.__codioOnHidden && window.__codioOnHidden()", null);
@@ -571,6 +576,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
     @Override
     protected void onDestroy() {
+        if (tvUi instanceof com.codio.tv.ui.TvView) com.codio.tv.ui.SendReceiver.stop();
         if (mpv != null) {
             mpv.destroy();
             mpv = null;
@@ -1308,6 +1314,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         }
 
         @Override
+        public void sendToTvChanged() {
+            if (tvUi instanceof com.codio.tv.ui.TvView && com.codio.tv.ui.SendReceiver.enabled(MainActivity.this)) com.codio.tv.ui.SendReceiver.start(MainActivity.this, sendTarget);
+            else com.codio.tv.ui.SendReceiver.stop();
+        }
+
+        @Override
         public boolean webBusy() {
             return webShown || playOverlay || offlinePlaying;
         }
@@ -1375,6 +1387,177 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 Toast.makeText(MainActivity.this, "Press Back again to exit Codio", Toast.LENGTH_SHORT).show();
             }
         }
+    }
+
+    // ------------------------------------------------------------------ Send to TV (ui/SendReceiver, SEND.md)
+
+    private boolean activityResumed;
+    /** Where a sent video should start (the phone's spot), until the player is up. */
+    private double sendSeekTo = -1;
+    private String sendSeekVideo;
+    private long sendSeekUntil;
+    private long accountCheckedAt;
+
+    private final com.codio.tv.ui.SendReceiver.Target sendTarget = new com.codio.tv.ui.SendReceiver.Target() {
+        @Override
+        public String sendPlay(JSONObject req) {
+            if (!(tvUi instanceof com.codio.tv.ui.TvView) || store == null || web == null) return "Codio isn't ready on the TV yet";
+            String id = req.optString("id", "");
+            if (id.isEmpty()) return "Nothing to play";
+            Log.i(TAG, "sent from " + req.optString("from") + ": " + id);
+            bringToFront();
+            com.codio.tv.ui.Store.Meta m = new com.codio.tv.ui.Store.Meta();
+            m.id = id;
+            m.type = req.optString("type", "movie");
+            m.name = req.optString("name", "");
+            m.poster = req.optString("poster", null);
+            String vid = req.optString("videoId", id);
+            ((com.codio.tv.ui.TvView) tvUi).toast("From " + req.optString("from", "your phone") + ": " + com.codio.tv.ui.SendTv.label(req));
+            playSent(m, vid, req.optDouble("time", 0), req.optJSONObject("profile"), 0);
+            return null;
+        }
+
+        @Override
+        public String sendControl(String action, double value) {
+            if (!(tvUi instanceof com.codio.tv.ui.TvView)) return "Codio isn't ready on the TV yet";
+            com.codio.tv.ui.TvView tv = (com.codio.tv.ui.TvView) tvUi;
+            if ("stop".equals(action)) {
+                sendSeekTo = -1;
+                if (tv.playerShown()) new NativeHost().stopPlayer();
+                else if (playOverlay) new NativeHost().cancelPlay();
+                return null;
+            }
+            return tv.remote(action, value);
+        }
+
+        @Override
+        public JSONObject sendStatus() {
+            JSONObject s = tvUi instanceof com.codio.tv.ui.TvView ? ((com.codio.tv.ui.TvView) tvUi).remoteStatus() : null;
+            try {
+                if (s == null) {
+                    s = new JSONObject();
+                    if (playOverlay && playMeta != null) {
+                        s.put("state", "loading").put("title", playMeta.name).put("type", playMeta.type).put("id", playMeta.id).put("videoId", playVideo);
+                    } else {
+                        s.put("state", "idle");
+                    }
+                }
+                s.put("name", com.codio.tv.ui.SendTv.deviceName(MainActivity.this));
+            } catch (Exception ignored) {
+            }
+            return s;
+        }
+    };
+
+    /** A phone sent something while Codio is in the background: come to the front (Android 10+ needs "display over other apps" for this). */
+    private void bringToFront() {
+        if (activityResumed) return;
+        try {
+            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
+        } catch (Exception e) {
+            Log.w(TAG, "couldn't come to the front: " + e);
+        }
+    }
+
+    /** Plays what a phone sent: as the phone's profile when this TV has it, with the show's episodes, from the phone's spot. */
+    private void playSent(final com.codio.tv.ui.Store.Meta m, final String vid, final double time, final JSONObject profile, final int waited) {
+        if (tvUi == null || store == null) return;
+        final android.content.SharedPreferences prefs = getSharedPreferences("codio", MODE_PRIVATE);
+        if (waited == 0 && com.codio.tv.ui.SendReceiver.switchProfile(store, prefs, profile, (com.codio.tv.ui.TvView) tvUi)) {
+            main.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    playSent(m, vid, time, profile, 1);
+                }
+            }, 1000);
+            return;
+        }
+        if (waited > 0 && waited < 20 && !com.codio.tv.ui.SendReceiver.onProfile(store, prefs, profile)) {
+            main.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    playSent(m, vid, time, profile, waited + 1);
+                }
+            }, 1000);
+            return;
+        }
+        store.loadMeta(m, new com.codio.tv.ui.Store.Callback<com.codio.tv.ui.Store.Meta>() {
+            @Override
+            public void done(com.codio.tv.ui.Store.Meta full, Exception error) {
+                if (tvUi == null) return;
+                com.codio.tv.ui.Store.Meta use = full != null ? full : m;
+                if (use.name == null || use.name.isEmpty()) use.name = m.name;
+                if (use.poster == null) use.poster = m.poster;
+                sendSeekTo = time > 5 ? time : -1;
+                sendSeekVideo = vid;
+                sendSeekUntil = System.currentTimeMillis() + 180000;
+                main.removeCallbacks(sendSeek);
+                if (sendSeekTo > 0) main.postDelayed(sendSeek, 1500);
+                new NativeHost().play(use, vid);
+            }
+        });
+    }
+
+    /** Once the sent video plays: jump to the phone's spot unless the TV already started near it. */
+    private final Runnable sendSeek = new Runnable() {
+        @Override
+        public void run() {
+            if (sendSeekTo < 0 || !(tvUi instanceof com.codio.tv.ui.TvView) || System.currentTimeMillis() > sendSeekUntil) {
+                sendSeekTo = -1;
+                return;
+            }
+            JSONObject s = ((com.codio.tv.ui.TvView) tvUi).remoteStatus();
+            if (s != null && "playing".equals(s.optString("state")) && s.optDouble("duration", 0) > 0) {
+                if (sendSeekVideo != null && sendSeekVideo.equals(s.optString("videoId")) && Math.abs(s.optDouble("time", 0) - sendSeekTo) > 30) {
+                    Log.i(TAG, "sent video: starting at " + Math.round(sendSeekTo) + "s");
+                    ((com.codio.tv.ui.TvView) tvUi).remote("seek", sendSeekTo);
+                }
+                sendSeekTo = -1;
+                return;
+            }
+            main.postDelayed(this, 1000);
+        }
+    };
+
+    /** Something a phone sent through the account (not on this Wi-Fi): offer it once. */
+    private final Runnable checkAccountSend = new Runnable() {
+        @Override
+        public void run() {
+            if (BuildConfig.PHONE || store == null || !store.profileLoaded || !(tvUi instanceof com.codio.tv.ui.TvView)) return;
+            if (!com.codio.tv.ui.SendReceiver.enabled(MainActivity.this)) return;
+            if (System.currentTimeMillis() - accountCheckedAt < 60000) return;
+            accountCheckedAt = System.currentTimeMillis();
+            final String auth = com.codio.tv.ui.KeySync.authKey(store.profileJson);
+            final android.content.SharedPreferences prefs = getSharedPreferences("codio", MODE_PRIVATE);
+            com.codio.tv.ui.Net.IO.execute(new Runnable() {
+                @Override
+                public void run() {
+                    final JSONObject req = com.codio.tv.ui.SendTv.pendingFromAccount(auth, prefs);
+                    if (req != null) main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            offerSent(req);
+                        }
+                    });
+                }
+            });
+        }
+    };
+
+    private void offerSent(final JSONObject req) {
+        if (isFinishing() || tvUi == null) return;
+        if (tvUi instanceof com.codio.tv.ui.TvView && ((com.codio.tv.ui.TvView) tvUi).playerShown()) return;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Sent from " + req.optString("from", "your phone"))
+                .setMessage(com.codio.tv.ui.SendTv.label(req))
+                .setPositiveButton("Play", new android.content.DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(android.content.DialogInterface d, int which) {
+                        sendTarget.sendPlay(req);
+                    }
+                })
+                .setNegativeButton("Not now", null)
+                .show();
     }
 
     private static String detailRoute(com.codio.tv.ui.Store.Meta m, String videoId) {
@@ -1730,6 +1913,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                                     syncNewEpisodes();
                                     if (!store.continueWatching().isEmpty()) askForNotifications(false);
                                     openPendingShow();
+                                    if (!BuildConfig.PHONE) main.post(checkAccountSend);
                                 }
                             });
                         } catch (Exception e) {

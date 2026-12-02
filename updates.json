@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.18.0",
-    "versionCode": 92,
+    "version": "1.19.0",
+    "versionCode": 93,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "New: Sleep timer. Pick it in the player (or on the music screen): stop after 15 to 90 minutes, or at the end of this episode or song."
+    "notes": "New: Send to TV. Pick a movie or episode on your phone and it plays here, with the phone as a remote. Turn it on or off in Settings, Send to TV."
   },
   "phone": {
-    "version": "1.12.0",
-    "versionCode": 50,
+    "version": "1.13.0",
+    "versionCode": 51,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "New: Sleep timer. Pick it in the player or in Now Playing: stop after 15 to 90 minutes, or at the end of this episode or song."
+    "notes": "New: Send to TV. Tap TV on a title's page (or long-press an episode) to play it on Codio on your TV or PC, then use your phone as the remote."
   },
   "windows": {
     "version": "1.21.0",

@@ -104,6 +104,9 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
 
         /** True while the web page is busy with playback (a hidden source lookup must wait). */
         boolean webBusy();
+
+        /** Settings, Send to TV was switched on or off. */
+        void sendToTvChanged();
     }
 
     /** Sends an action to Codio's core, e.g. AddToLibrary. */
@@ -285,6 +288,23 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
 
     public boolean playerShown() {
         return !stack.isEmpty() && top() instanceof PlayerScreen;
+    }
+
+    /** Send to TV: the phone's remote. Null = done, otherwise why not. */
+    public String remote(String action, double value) {
+        if (!playerShown()) return "Nothing is playing on the TV";
+        ((PlayerScreen) top()).remote(action, value);
+        return null;
+    }
+
+    /** Send to TV: what's playing, or null when the player isn't up. */
+    public org.json.JSONObject remoteStatus() {
+        if (!playerShown()) return null;
+        try {
+            return ((PlayerScreen) top()).remoteStatus();
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /** The video is playing: Codio's controls over it (this view turns see-through). */

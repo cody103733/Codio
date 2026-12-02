@@ -14,6 +14,7 @@ import { hours, libraryEntries, observeNow, profileId, thisYear, watchStats } fr
 import { useUpdate, updateLabel, updateHelp } from './update';
 import SyncPanel, { SYNC_HELP, syncLabel } from './SyncPanel';
 import { useSyncStatus } from './vault';
+import { useSendSettings, SEND_HELP, sendValue } from './sendReceiver';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -34,8 +35,9 @@ type Heading = { kind: 'heading', label: string };
 type Update = { kind: 'update', label: string, help: string };
 type Sync = { kind: 'sync', label: string, help: string };
 type External = { kind: 'external', label: string, help: string, url: string };
+type Send = { kind: 'send', label: string, help: string };
 
-type Item = Choice | Link | Account | Profiles | Heading | Update | Sync | External;
+type Item = Choice | Link | Account | Profiles | Heading | Update | Sync | External | Send;
 
 const BITRATES = [0, 25, 40, 60, 70, 80, 100, 150];
 
@@ -87,6 +89,7 @@ const ITEMS: Item[] = [
     { kind: 'account', label: 'Account', help: 'Signing in keeps your addons, library and progress in sync between Codio on this PC and on your TV.' },
     { kind: 'profiles', label: 'Who\'s watching', help: 'Profiles you made on the iPhone. Each has its own library, Continue Watching and addons. Pick one on the right to switch, or use Left and Right, then Enter.' },
     { kind: 'sync', label: 'Sync passcode', help: SYNC_HELP },
+    { kind: 'send', label: 'Send to this PC', help: SEND_HELP },
 
     { kind: 'heading', label: 'Addons' },
     { kind: 'link', label: 'Addons', help: 'Install or remove addons (catalogs and sources).', route: '/addons' },
@@ -122,6 +125,7 @@ const Settings = () => {
         }
     }, []);
     const update_ = useUpdate(version);
+    const send = useSendSettings();
     const platform = usePlatform() as any;
     const email: string | null = profile?.auth?.user?.email ?? null;
     const profiles = useProfiles();
@@ -160,6 +164,8 @@ const Settings = () => {
             setSyncOpen(true);
         } else if (item.kind === 'external') {
             platform.openExternal?.(item.url);
+        } else if (item.kind === 'send') {
+            send.toggle();
         } else if (item.kind === 'update') {
             if (update_.state.phase === 'current') update_.check();
             else update_.install();
@@ -177,6 +183,7 @@ const Settings = () => {
         if (item.kind === 'external') return 'Notices ›';
         if (item.kind === 'account') return email ? 'Sign out' : 'Sign in';
         if (item.kind === 'update') return updateLabel(update_.state);
+        if (item.kind === 'send') return sendValue(send.settings);
         if (item.kind === 'sync') return syncLabel(syncStatus, !!email);
         if (item.kind === 'profiles') {
             if (profiles.list.length === 0) return email ? 'Make profiles on the iPhone' : 'Sign in first';

@@ -16,6 +16,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Voice search, only asked for on TVs whose speech service has no prompt of its own -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Send to TV: lets Codio come to the front when a phone sends something while it is in the background (Android 10+). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- Voice search: find the TV's speech prompt or speech service (Android 11+ package visibility) -->

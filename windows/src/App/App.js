@@ -22,6 +22,7 @@ const { MiniPlayer } = require('stremio/routes/Codio/music');
 const { AccessGate } = require('stremio/routes/Codio/AccessLock');
 const Ambient = require('stremio/routes/Codio/Ambient').default;
 const PageError = require('stremio/routes/Codio/PageError').default;
+const SendReceiver = require('stremio/routes/Codio/sendReceiver').default;
 const styles = require('./styles');
 
 const ProtectedRoutes = withCoreSuspender(Routes);
@@ -188,6 +189,7 @@ const App = () => {
                                     <DeepLinkHandler />
                                     <ShellOpenHandler />
                                     <DownloadWorker />
+                                    <PageError><SendReceiver /></PageError>
                                     <PageError><MiniPlayer /></PageError>
                                     <Ambient />
                                     <UpdaterBanner className={styles['updater-banner-container']} />

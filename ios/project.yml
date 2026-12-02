@@ -5,7 +5,7 @@ options:
     iOS: "16.0"
 settings:
   base:
-    MARKETING_VERSION: "0.19.0"
+    MARKETING_VERSION: "0.20.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Codio:
@@ -43,7 +43,8 @@ targets:
           NSAllowsArbitraryLoads: true
           NSAllowsLocalNetworking: true
           NSAllowsArbitraryLoadsInWebContent: true
-        NSLocalNetworkUsageDescription: Codio runs its interface from a small server inside the app.
+        NSLocalNetworkUsageDescription: Codio finds the TVs and PCs on your Wi-Fi for Send to TV, and runs its interface from a small server inside the app.
+        NSBonjourServices: [_codio._tcp]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.codio.ios

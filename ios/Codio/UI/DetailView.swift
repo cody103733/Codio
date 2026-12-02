@@ -14,6 +14,7 @@ struct DetailView: View {
     @State private var confirmDelete: Downloads.Entry?
     @State private var trailer: String?
     @State private var trailerPage: URL?
+    @State private var sendItem: SendToTVItem?
 
     private var isSeries: Bool { meta.type == "series" || (!meta.videos.isEmpty && meta.type != "movie") }
 
@@ -90,6 +91,9 @@ struct DetailView: View {
         .sheet(item: Binding(get: { trailerPage.map { TrailerPage(url: $0) } }, set: { trailerPage = $0?.url })) { p in
             WebSheet(url: p.url).ignoresSafeArea()
         }
+        .sheet(item: $sendItem) { item in
+            SendToTVSheet(item: item).environmentObject(engine).environmentObject(store)
+        }
     }
 
     /// Netflix mobile: a wide picture at the top, then the title and the info line under it.
@@ -137,7 +141,7 @@ struct DetailView: View {
 
     /// Library and Sources as Netflix's small icon buttons under the description.
     private var actionIcons: some View {
-        HStack(spacing: 34) {
+        HStack(spacing: 24) {
             iconButton(store.inLibrary(meta.id) ? "checkmark" : "plus", "Library") {
                 let inLib = store.inLibrary(meta.id)
                 if inLib { engine.ctx("RemoveFromLibrary", meta.id) } else { engine.ctx("AddToLibrary", Store.preview(meta)) }
@@ -146,6 +150,9 @@ struct DetailView: View {
             }
             iconButton("list.bullet", "Sources") {
                 engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: playTarget)
+            }
+            iconButton("tv", "Send to TV") {
+                sendItem = SendToTVItem(meta: meta, videoId: playTarget)
             }
             if let t = trailer {
                 iconButton("play.rectangle", "Trailer") {
@@ -307,6 +314,7 @@ struct DetailView: View {
             LazyVStack(alignment: .leading, spacing: 14) {
                 ForEach(meta.videos.filter { $0.season == season }) { v in
                     EpisodeRow(meta: meta, video: v, entry: dl.entry(meta.type, meta.id, v.id), finding: askingFor == v.id,
+                               sendToTV: { sendItem = SendToTVItem(meta: meta, videoId: v.id) },
                                download: {
                                    if let e = dl.entry(meta.type, meta.id, v.id) {
                                        if e.state == .failed { dl.retry(e) } else { confirmDelete = e }
@@ -326,6 +334,7 @@ private struct EpisodeRow: View {
     let video: Video
     let entry: Downloads.Entry?
     let finding: Bool
+    let sendToTV: () -> Void
     let download: () -> Void
 
     var body: some View {
@@ -374,6 +383,7 @@ private struct EpisodeRow: View {
         .buttonStyle(.plain)
         .contextMenu {
             Button("Choose a source") { engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: video.id) }
+            Button("Send to TV") { sendToTV() }
         }
     }
 }

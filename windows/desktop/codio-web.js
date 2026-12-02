@@ -16,6 +16,7 @@ const WEB_DIR = path.resolve(__dirname, 'web');
 const downloads = require('./codio-downloads.js');
 const updates = require('./codio-update.js');
 const music = require('./codio-music.js');
+const sendTv = require('./codio-send.js');
 
 const MIME = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -75,6 +76,7 @@ const serve = (request, response) => {
         }
         if (updates.handle(request, response, url.pathname)) return;
         if (music.handle(request, response, url.pathname)) return;
+        if (sendTv.handle(request, response, url.pathname)) return;
         if (downloads.handle(request, response, url.pathname)) return;
         pathname = decodeURIComponent(new URL(request.url, BASE_URL).pathname);
     } catch (_e) {
@@ -111,4 +113,5 @@ const serve = (request, response) => {
 };
 
 downloads.init();
+sendTv.init();
 http.createServer(serve).listen(PORT, '127.0.0.1');

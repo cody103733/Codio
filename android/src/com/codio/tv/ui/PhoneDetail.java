@@ -138,6 +138,16 @@ final class PhoneDetail extends PhoneUi.Page {
         });
         trailerBtn.setVisibility(View.GONE);
         small.addView(trailerBtn, new LinearLayout.LayoutParams(0, -2, 1));
+        // Send to TV: play this on a Codio TV or PC on the same Wi-Fi (PhoneSendSheet).
+        TextView tvBtn = smallAction("📺  TV");
+        tvBtn.setContentDescription("Send to TV");
+        tvBtn.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                sendToTv();
+            }
+        });
+        small.addView(tvBtn, new LinearLayout.LayoutParams(0, -2, 1));
         body.addView(small, full());
 
         desc = PhoneKit.text(ctx(), "", 14, Theme.TEXT_BODY, false);
@@ -295,6 +305,16 @@ final class PhoneDetail extends PhoneUi.Page {
             if (v != null) ui.play(meta, v.id);
         } else {
             ui.play(meta, meta.id);
+        }
+    }
+
+    private void sendToTv() {
+        if (!loaded && !"movie".equals(meta.type)) return;
+        if (isSeries()) {
+            Store.Video v = resumeVideo();
+            if (v != null) PhoneSendSheet.open(ui, meta, v.id);
+        } else {
+            PhoneSendSheet.open(ui, meta, meta.id);
         }
     }
 
@@ -645,6 +665,21 @@ final class PhoneDetail extends PhoneUi.Page {
                 @Override
                 public void onClick(View x) {
                     ui.play(meta, v.id);
+                }
+            });
+            row.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override
+                public boolean onLongClick(View x) {
+                    ui.dialog().setTitle(v.episode + ". " + (v.title != null && !v.title.isEmpty() ? v.title : "Episode " + v.episode))
+                            .setItems(new String[]{"Play", "Send to TV", "Choose a source"}, new android.content.DialogInterface.OnClickListener() {
+                                @Override
+                                public void onClick(android.content.DialogInterface d, int which) {
+                                    if (which == 0) ui.play(meta, v.id);
+                                    else if (which == 1) PhoneSendSheet.open(ui, meta, v.id);
+                                    else ui.openSources(meta, v.id);
+                                }
+                            }).show();
+                    return true;
                 }
             });
             ImageView thumb = new ImageView(ctx());

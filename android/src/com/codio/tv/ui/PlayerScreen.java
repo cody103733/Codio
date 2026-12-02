@@ -258,6 +258,48 @@ final class PlayerScreen extends Screen {
         showControls();
     }
 
+    /** Send to TV: what the phone's remote asked for. */
+    void remote(String action, double value) {
+        switch (action) {
+            case "pause":
+                if (!st.paused) togglePause();
+                break;
+            case "play":
+                if (st.paused) togglePause();
+                break;
+            case "toggle":
+                togglePause();
+                break;
+            case "seek":
+            case "skip": {
+                double t = "seek".equals(action) ? value : st.position() + value;
+                if (st.duration > 0) t = Math.min(t, st.duration - 2);
+                seekTarget = Math.max(0, t);
+                commitSeek();
+                showControls();
+                break;
+            }
+            case "next":
+                playNext();
+                break;
+            default:
+                break;
+        }
+        tv.kick();
+    }
+
+    /** Send to TV: the phone's remote shows this. */
+    org.json.JSONObject remoteStatus() throws org.json.JSONException {
+        Store.Video v = current();
+        org.json.JSONObject o = new org.json.JSONObject().put("state", st.started ? "playing" : "loading")
+                .put("title", meta.name != null ? meta.name : "").put("type", meta.type).put("id", meta.id)
+                .put("videoId", videoId != null ? videoId : meta.id)
+                .put("time", st.position()).put("duration", st.duration).put("paused", st.paused).put("hasNext", next != null);
+        if (v != null && (v.season > 0 || v.episode > 0)) o.put("episode", "S" + v.season + " E" + v.episode);
+        if (meta.poster != null) o.put("poster", meta.poster);
+        return o;
+    }
+
     private void playNext() {
         if (next == null) return;
         tv.host.play(meta, next.id);

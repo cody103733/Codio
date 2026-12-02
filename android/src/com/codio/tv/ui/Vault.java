@@ -170,7 +170,7 @@ public final class Vault {
 
     // ------------------------------------------------------------------ the hidden entry
 
-    private static JSONObject call(String method, JSONObject body) throws IOException {
+    static JSONObject call(String method, JSONObject body) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(API + method).openConnection();
         try {
             c.setConnectTimeout(15000);
@@ -219,7 +219,7 @@ public final class Vault {
         return null;
     }
 
-    private static JSONObject hiddenItem(String id, String name) throws Exception {
+    static JSONObject hiddenItem(String id, String name) throws Exception {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("UTC"));
         String now = f.format(new Date());
