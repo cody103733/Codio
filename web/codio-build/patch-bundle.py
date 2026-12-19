@@ -89,3 +89,16 @@ for f in files:
                 sys.exit('engine change "%s" does not fit this web build' % name)
         print('engine change:', name)
     open(f, 'w', encoding='utf-8').write(s)
+
+# The engine's requests give up after a while (src/core/fetchTimeout.js): a hung addon request otherwise left the
+# page "finding sources" until the app was restarted. A web build made from this source already has it.
+import os
+timeout_js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'core', 'fetchTimeout.js'), encoding='utf-8').read()
+workers = glob.glob(sys.argv[1] + '/*/scripts/worker.js')
+if not workers:
+    sys.exit('no worker.js under ' + sys.argv[1])
+for f in workers:
+    s = open(f, encoding='utf-8').read()
+    if '__codioFetchTimeout' not in s:
+        open(f, 'w', encoding='utf-8').write(timeout_js + ';\n' + s)
+    print('engine change: request time limit')

@@ -1,1 +1,1 @@
-New: Send to this PC. Codio on your phone can send a movie or episode here and work as a remote (Settings, Send to this PC). Windows may ask once whether Codio may use your network: allow it.
+Fixed: Codio could get stuck on "Finding sources" until you restarted it. A source that never answers is now given up on after 40 seconds, so the others still load.
