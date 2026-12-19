@@ -12,10 +12,10 @@
     "notes": "Fixed: Codio could get stuck on \"Finding sources\" until you restarted it. A source that never answers is now given up on after 40 seconds, so the others still load."
   },
   "windows": {
-    "version": "1.22.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.22.0/CodioSetup-1.22.0.exe",
-    "size": 66295957,
-    "sha256": "577754cc8a83533cad039736aea034e714d612c58cbc1d57c305fd2bf9d24a1a",
-    "notes": "New: Send to this PC. Codio on your phone can send a movie or episode here and work as a remote (Settings, Send to this PC). Windows may ask once whether Codio may use your network: allow it."
+    "version": "1.22.1",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.22.1/CodioSetup-1.22.1.exe",
+    "size": 66733016,
+    "sha256": "e1b7f159a71143c18e4a7809a5152c6f39c63cc0e420d839dbf6e3232efd4a2e",
+    "notes": "Fixed: Codio could get stuck on \"Finding sources\" until you restarted it. A source that never answers is now given up on after 40 seconds, so the others still load."
   }
 }
