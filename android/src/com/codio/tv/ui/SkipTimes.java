@@ -2,6 +2,7 @@ package com.codio.tv.ui;
 
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONObject;
@@ -41,6 +42,45 @@ final class SkipTimes {
         if (s.recap != null && s.recap.contains(t) && t < s.recap.end - 1.5 && (done & RECAP) == 0) return RECAP;
         if (mode >= 2 && hasNext && s.outro != null && s.outro.contains(t) && (done & NEXT) == 0) return NEXT;
         return 0;
+    }
+
+    /**
+     * Skip automatically leaves alone the part a play resumed in: pressing Resume on an episode stopped in its credits
+     * must not jump to the next one, nor one stopped in its intro jump past it. The player can also report a moment
+     * near 0:00 before the resume point lands, so nothing is skipped in the first 3 seconds of a play.
+     */
+    static final class Start {
+        private long since;
+        private double at = -1;
+
+        void reset() {
+            since = 0;
+            at = -1;
+        }
+
+        /** False until the play's start has settled (a new load, started false again, starts over). */
+        boolean settled(boolean started, double t) {
+            if (!started) {
+                reset();
+                return false;
+            }
+            long now = SystemClock.uptimeMillis();
+            if (since == 0) since = now;
+            if (at >= 0) return true;
+            if (now - since < 3000) return false;
+            at = t;
+            return true;
+        }
+
+        /** What the play started inside (counts as already skipped), when it resumed past the first 10 seconds. */
+        int inside(Times s) {
+            if (s == null || at < 10) return 0;
+            int m = 0;
+            if (s.intro != null && s.intro.contains(at)) m |= INTRO;
+            if (s.recap != null && s.recap.contains(at)) m |= RECAP;
+            if (s.outro != null && at >= s.outro.start - 2) m |= NEXT;
+            return m;
+        }
     }
 
     static String autoToast(int kind) {

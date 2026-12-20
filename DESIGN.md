@@ -122,6 +122,8 @@ buttons Play now and Watch credits (on TV: OK plays, Back keeps watching). The r
   counts down to the end.
 - "Next episode" set to Off: the card still offers the next episode, but nothing starts by itself.
 - "Skip automatically" with credits: the next episode starts as the credits begin, so there is no card to wait for.
+- "Skip automatically" leaves alone the part a play resumes in (Resume in the credits stays there, Resume in the intro plays it) and skips nothing in the first 3 seconds of a play, while the resume point lands.
+- Seeks made in Codio's own player controls are reported to the core (shim `__codioNativeSeek`), so a rewind is what Resume uses next time.
 - The countdown follows the video's position: it stops while paused and goes away after seeking back.
 - With auto-play on, the next episode starts the way a Play press does (Codio's loading screen, sources ranked by your
   settings), never with the addon's first source for it taken unchecked.

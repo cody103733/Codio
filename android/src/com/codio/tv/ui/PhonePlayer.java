@@ -352,6 +352,7 @@ final class PhonePlayer extends FrameLayout {
         skipFor = videoId;
         skip = null;
         autoSkipped = 0;
+        skipStart.reset();
         final String forVideo = videoId;
         SkipTimes.load(imdb, se[0], se[1], new SkipTimes.Done() {
             @Override
@@ -409,10 +410,12 @@ final class PhonePlayer extends FrameLayout {
     }
 
     private int autoSkipped;
+    private final SkipTimes.Start skipStart = new SkipTimes.Start();
 
     private void autoSkip() {
-        if (!st.started || st.error != null || st.paused || dragging || !skipEnabled()) return;
-        int kind = SkipTimes.auto(skip, ui.host.prefs().getInt("auto_skip", 0), shownPosition(), nextVideo() != null, autoSkipped);
+        if (!skipStart.settled(st.started, st.position())) return;
+        if (st.error != null || st.paused || dragging || !skipEnabled()) return;
+        int kind = SkipTimes.auto(skip, ui.host.prefs().getInt("auto_skip", 0), shownPosition(), nextVideo() != null, autoSkipped | skipStart.inside(skip));
         if (kind == 0) return;
         autoSkipped |= kind;
         ui.toast(SkipTimes.autoToast(kind));

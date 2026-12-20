@@ -1,1 +1,1 @@
-Fixed: Codio could get stuck on "Finding sources" until you restarted it. A source that never answers is now given up on after 40 seconds, so the others still load.
+Fixed: Resume could jump to the next episode or start the episode over. Skip automatically no longer acts on the spot you resume at.

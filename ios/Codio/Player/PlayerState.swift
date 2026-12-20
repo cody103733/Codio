@@ -99,6 +99,43 @@ enum SkipTimes {
         var outro: Segment?
     }
 
+    /// Skip automatically leaves alone the part a play resumed in: pressing Resume on an episode stopped in its credits
+    /// must not jump to the next one, nor one stopped in its intro jump past it. Nothing is skipped in the first
+    /// 3 seconds of a play, while the resume point may still be landing.
+    final class Start {
+        private var since: Date?
+        private var at: Double = -1
+
+        func reset() {
+            since = nil
+            at = -1
+        }
+
+        /// False until the play's start has settled (a new load, started false again, starts over).
+        func settled(_ started: Bool, _ t: Double) -> Bool {
+            guard started else {
+                reset()
+                return false
+            }
+            let now = Date()
+            if since == nil { since = now }
+            if at >= 0 { return true }
+            if now.timeIntervalSince(since ?? now) < 3 { return false }
+            at = t
+            return true
+        }
+
+        /// What the play started inside (counts as already skipped), when it resumed past the first 10 seconds.
+        func inside(_ s: Times?) -> Set<String> {
+            guard let s = s, at >= 10 else { return [] }
+            var m: Set<String> = []
+            if let i = s.intro, i.contains(at) { m.insert("intro") }
+            if let r = s.recap, r.contains(at) { m.insert("recap") }
+            if let o = s.outro, at >= o.start - 2 { m.insert("credits") }
+            return m
+        }
+    }
+
     @MainActor private static var cache: [String: Times?] = [:]
 
     static func imdb(of meta: Meta?, _ vid: String?) -> String? {

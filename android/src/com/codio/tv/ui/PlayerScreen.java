@@ -92,6 +92,7 @@ final class PlayerScreen extends Screen {
         skipFor = videoId;
         skip = null;
         autoSkipped = 0;
+        skipStart.reset();
         upNextDismissed = false;
         upNextFired = false;
         final String forVideo = videoId;
@@ -133,10 +134,12 @@ final class PlayerScreen extends Screen {
     }
 
     private int autoSkipped;
+    private final SkipTimes.Start skipStart = new SkipTimes.Start();
 
     private void autoSkip() {
-        if (!st.started || st.error != null || st.paused || menu >= 0 || seekTarget >= 0 || !skipEnabled()) return;
-        int kind = SkipTimes.auto(skip, tv.host.prefs().getInt("auto_skip", 0), st.position(), next != null, autoSkipped);
+        if (!skipStart.settled(st.started, st.position())) return;
+        if (st.error != null || st.paused || menu >= 0 || seekTarget >= 0 || !skipEnabled()) return;
+        int kind = SkipTimes.auto(skip, tv.host.prefs().getInt("auto_skip", 0), st.position(), next != null, autoSkipped | skipStart.inside(skip));
         if (kind == 0) return;
         autoSkipped |= kind;
         tv.toast(SkipTimes.autoToast(kind));

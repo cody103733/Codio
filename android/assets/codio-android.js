@@ -215,6 +215,7 @@
         window.chrome.webview = ipc;
     }
     window.__codioShellMessage = function (data) {
+        noteShellProp(data);
         listeners.slice().forEach(function (listener) {
             try {
                 listener({ data: data });
@@ -222,6 +223,36 @@
                 console.error('Codio shell listener failed', e);
             }
         });
+    };
+    // ---- Seeks made in Codio's own player controls go straight to the native player, so the web player never sends the
+    // core its Seek. The core only moves the saved spot forward by itself, so a rewind was lost: the next Resume started
+    // from the furthest point reached, and one that had been scrubbed into the credits went on to the next episode.
+    // The native side calls this after each seek; once the player reports the new time, the core is told.
+    var shellTime = null, shellDuration = null, nativeSeekTimer = null;
+    function noteShellProp(data) {
+        if (typeof data !== 'string' || data.indexOf('mpv-prop-change') === -1) return;
+        if (data.indexOf('"time-pos"') === -1 && data.indexOf('"duration"') === -1) return;
+        try {
+            var a = JSON.parse(data).args;
+            var p = a && a[1];
+            if (!p || typeof p.data !== 'number') return;
+            if (p.name === 'time-pos') shellTime = p.data;
+            else if (p.name === 'duration') shellDuration = p.data;
+        } catch (e) { /* not a property change */ }
+    }
+    window.__codioNativeSeek = function () {
+        clearTimeout(nativeSeekTimer);
+        nativeSeekTimer = setTimeout(function () {
+            var core = window.__codioCore;
+            // Only while the web player is the one playing (not a parked page holding an older title).
+            if (!core || shellTime === null || !(shellDuration > 0) || String(window.location.hash).indexOf('#/player') !== 0) return;
+            try {
+                core.transport.dispatch({
+                    action: 'Player',
+                    args: { action: 'Seek', args: { time: Math.max(0, Math.round(shellTime * 1000)), duration: Math.round(shellDuration * 1000), device: 'ShellVideo' } }
+                }, 'player');
+            } catch (e) { console.warn('Codio seek report failed', e); }
+        }, 2000);
     };
     var signal = function (name, arg) {
         window.__codioShellMessage(JSON.stringify({ id: 1, object: 'transport', type: 1, args: [name, arg] }));

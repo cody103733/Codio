@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.19.1",
-    "versionCode": 94,
+    "version": "1.19.2",
+    "versionCode": 95,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Fixed: Codio could get stuck on \"Finding sources\" until you restarted it. A source that never answers is now given up on after 40 seconds, so the others still load."
+    "notes": "Fixed: Resume could jump to the next episode or start the episode over. Skip automatically no longer acts on the spot you resume at, and rewinding in the player is now remembered for Resume."
   },
   "phone": {
-    "version": "1.13.1",
-    "versionCode": 52,
+    "version": "1.13.2",
+    "versionCode": 53,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Fixed: Codio could get stuck on \"Finding sources\" until you restarted it. A source that never answers is now given up on after 40 seconds, so the others still load."
+    "notes": "Fixed: Resume could jump to the next episode or start the episode over. Skip automatically no longer acts on the spot you resume at, and rewinding in the player is now remembered for Resume."
   },
   "windows": {
     "version": "1.22.1",

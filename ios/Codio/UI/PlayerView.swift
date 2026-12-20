@@ -43,6 +43,7 @@ struct PlayerView: View {
     @ObservedObject private var sleep = SleepTimer.shared
     /// Segments already auto-skipped in this video, so going back to watch one doesn't skip it again.
     @State private var autoSkipped: Set<String> = []
+    @State private var skipStart = SkipTimes.Start()
     /// The Up Next card was sent away with "Watch credits" (for this episode), or its countdown already ran out.
     @State private var upNextDismissed = false
     @State private var upNextFired = false
@@ -354,6 +355,7 @@ struct PlayerView: View {
         skipFor = vid
         skip = nil
         autoSkipped = []
+        skipStart.reset()
         upNextDismissed = false
         upNextFired = false
         let m = meta
@@ -367,16 +369,18 @@ struct PlayerView: View {
     /// Settings, Playback, Auto-skip: 1 = intros and recaps, 2 = also credits (straight to the next episode).
     private func autoSkip(_ t: Double) {
         let mode = UserDefaults.standard.integer(forKey: "auto_skip")
-        guard mode > 0, let s = skip, st.started, st.error == nil, !st.paused, !dragging else { return }
-        if let i = s.intro, i.contains(t), t < i.end - 1.5, !autoSkipped.contains("intro") {
+        guard skipStart.settled(st.started, t) else { return }
+        guard mode > 0, let s = skip, st.error == nil, !st.paused, !dragging else { return }
+        let done = autoSkipped.union(skipStart.inside(s))
+        if let i = s.intro, i.contains(t), t < i.end - 1.5, !done.contains("intro") {
             autoSkipped.insert("intro")
             seek(to: i.end)
             engine.show(toast: "Skipped intro")
-        } else if let r = s.recap, r.contains(t), t < r.end - 1.5, !autoSkipped.contains("recap") {
+        } else if let r = s.recap, r.contains(t), t < r.end - 1.5, !done.contains("recap") {
             autoSkipped.insert("recap")
             seek(to: r.end)
             engine.show(toast: "Skipped recap")
-        } else if mode >= 2, let o = s.outro, o.contains(t), let n = nextVideo, !autoSkipped.contains("credits") {
+        } else if mode >= 2, let o = s.outro, o.contains(t), let n = nextVideo, !done.contains("credits") {
             autoSkipped.insert("credits")
             engine.show(toast: "Skipping the credits")
             playNext(n, byItself: true)

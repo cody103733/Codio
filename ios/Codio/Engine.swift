@@ -406,6 +406,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     /// A command for the video player (mpv-set-prop / mpv-command with their params).
     func player(_ method: String, _ params: [Any]) {
         shell.handle(method: method, params: params)
+        // A seek in Codio's own controls: the core saves the new spot too (a rewind is then kept for Resume).
+        if method == "mpv-set-prop", params.first as? String == "time-pos", offlinePlaying == nil {
+            js("window.__codioNativeSeek && window.__codioNativeSeek()")
+        }
     }
 
     func userPicked() { shell.userPickAt = Date() }

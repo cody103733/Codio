@@ -577,23 +577,36 @@ const Player = () => {
 
     // Settings, Playback, Skip automatically: 1 = intros and recaps, 2 = credits too (straight to the next episode).
     // Each is skipped once per episode, so going back into an intro on purpose plays it.
-    const autoSkipped = React.useRef({ videoId: null, done: {} });
+    // The part a play resumed in is left alone: Resume on an episode stopped in its credits must not jump to the next
+    // one, nor one stopped in its intro jump past it. Nothing is skipped in the first 3 s, while the resume point lands.
+    const autoSkipped = React.useRef({ videoId: null, done: {}, since: 0, at: -1 });
     React.useEffect(() => {
         const mode = autoPlaySettings.autoSkip || 0;
-        if (mode === 0 || skipTimes === null || video.state.time === null || video.state.paused || keyboardSeekTime !== null) return;
-        if (autoSkipped.current.videoId !== videoId) autoSkipped.current = { videoId, done: {} };
-        const done = autoSkipped.current.done;
+        if (mode === 0 || video.state.time === null || video.state.paused || keyboardSeekTime !== null) return;
+        if (autoSkipped.current.videoId !== videoId) autoSkipped.current = { videoId, done: {}, since: Date.now(), at: -1 };
         const t = video.state.time / 1000;
+        if (autoSkipped.current.at < 0) {
+            if (Date.now() - autoSkipped.current.since < 3000) return;
+            autoSkipped.current.at = t;
+        }
+        if (skipTimes === null) return;
+        const done = { ...autoSkipped.current.done };
+        const at = autoSkipped.current.at;
+        if (at >= 10) {
+            if (insideSegment(skipTimes.intro, at, 2)) done.intro = true;
+            if (insideSegment(skipTimes.recap, at, 2)) done.recap = true;
+            if (skipTimes.outro && at >= skipTimes.outro.start - 2) done.credits = true;
+        }
         const skipPast = (name, seg) => {
             if (done[name] || !insideSegment(seg, t, 2)) return false;
-            done[name] = true;
+            autoSkipped.current.done[name] = true;
             commitSeek(seg.end * 1000);
             toast.show({ type: 'success', title: `Skipped ${name}`, timeout: 3000 });
             return true;
         };
         if (skipPast('intro', skipTimes.intro) || skipPast('recap', skipTimes.recap)) return;
         if (mode >= 2 && !done.credits && player.nextVideo !== null && insideSegment(skipTimes.outro, t, 0.5)) {
-            done.credits = true;
+            autoSkipped.current.done.credits = true;
             onNextVideoByItself();
         }
     }, [autoPlaySettings.autoSkip, skipTimes, video.state.time, video.state.paused, keyboardSeekTime, videoId, player.nextVideo, commitSeek, onNextVideoByItself]);

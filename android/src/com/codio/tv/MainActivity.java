@@ -1288,6 +1288,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         @Override
         public void player(String method, JSONArray params) {
             if (mpv != null) mpv.handle(method, params);
+            // A seek in Codio's own controls: the core saves the new spot too (a rewind is then kept for Resume).
+            if ("mpv-set-prop".equals(method) && params != null && "time-pos".equals(params.optString(0)) && !offlinePlaying)
+                js("window.__codioNativeSeek && window.__codioNativeSeek()");
         }
 
         @Override
