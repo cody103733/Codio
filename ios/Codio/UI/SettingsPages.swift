@@ -195,7 +195,7 @@ struct CastKeyPage: View {
                 Text("Actors' photos, Top Picks and For You use TMDB. Paste the free API Key from themoviedb.org (Settings, API). Codio checks it right away. With a sync passcode, your other devices get it too.\n\nThis product uses the TMDB API but is not endorsed or certified by TMDB.")
             }
         }
-        .settingsPage("Cast photos & Top Picks")
+        .settingsPage("Cast photos")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             if keyStatus == .empty, !tmdbKey.isEmpty { scheduleKeyCheck(now: true) }

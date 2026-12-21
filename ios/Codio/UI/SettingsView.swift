@@ -103,7 +103,7 @@ struct SettingsView: View {
                 NavigationLink { AddonsPage() } label: { SettingLine("Addons", String(store.addonDescriptors.count)) }
                 NavigationLink { MusicSettingsView() } label: { SettingLine("Music addons, account and taste", String(MusicAddons.shared.list.count)) }
                 NavigationLink { SyncPage() } label: { SettingLine("Sync passcode", !vault.on ? "Off" : vault.problem == .locked ? "Locked" : "On") }
-                NavigationLink { CastKeyPage() } label: { SettingLine("Cast photos & Top Picks", !tmdbKey.isEmpty ? "On" : "Off") }
+                NavigationLink { CastKeyPage() } label: { SettingLine("Cast photos", !tmdbKey.isEmpty ? "On" : "Off") }
             }
             section("Playback", playback)
             section("Downloads", downloads)

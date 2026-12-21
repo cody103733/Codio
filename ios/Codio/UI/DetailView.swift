@@ -166,7 +166,7 @@ struct DetailView: View {
 
     private func iconLabel(_ icon: String, _ text: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 22, weight: .regular))
+            Image(systemName: icon).font(.system(size: 22, weight: .regular)).frame(height: 26)
             Text(text).font(.caption2).foregroundColor(Theme.dim)
         }
         .foregroundColor(.white)
