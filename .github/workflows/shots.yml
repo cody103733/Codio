@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - run: rm -f lock/access-lock.json
+      - run: echo '{}' > lock/access-lock.json
       - name: Build for the simulator
         working-directory: ios
         run: |

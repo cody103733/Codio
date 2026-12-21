@@ -29,7 +29,7 @@ key() { adb shell input keyevent "$1"; sleep 1; }
 key DPAD_UP; key DPAD_UP
 for i in 1 2 3 4; do key DPAD_RIGHT; done
 key DPAD_CENTER; shot android-tv-music-open 15
-key DPAD_DOWN; for i in 1 2 3 4; do key DPAD_LEFT; done
+for i in 1 2 3 4; do key DPAD_LEFT; done
 for i in 0 1 2 3; do key DPAD_CENTER; shot android-tv-music-$i 9; key DPAD_RIGHT; done
 adb logcat -d | grep -A12 "FATAL EXCEPTION" > out/crash-tv.txt
 exit 0
