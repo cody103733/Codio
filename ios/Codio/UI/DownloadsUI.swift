@@ -82,7 +82,7 @@ struct DownloadsListView: View {
             ? "\(eps.filter { $0.state == .done }.count) of \(eps.count) episodes downloaded"
             : downloadStatusText(t)
         return HStack(spacing: 12) {
-            RemoteImage(url: t.poster).frame(width: 64, height: 96).clipShape(RoundedRectangle(cornerRadius: 5))
+            RemoteImage(url: t.poster, pixels: 300).frame(width: 64, height: 96).clipShape(RoundedRectangle(cornerRadius: 5))
             VStack(alignment: .leading, spacing: 4) {
                 Text(t.name).font(.headline).foregroundColor(.white).lineLimit(2)
                 Text(sub).font(.caption).foregroundColor(Theme.dim).lineLimit(2)

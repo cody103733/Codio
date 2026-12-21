@@ -1,3 +1,4 @@
+import ImageIO
 import SwiftUI
 
 extension Color {
@@ -60,20 +61,76 @@ struct BrandWordmark: View {
     }
 }
 
+/// Pictures, decoded off the main thread at about the size they are drawn at and kept ready while there's memory for
+/// them (the downloads themselves stay in the disk cache).
+@MainActor
+final class Pictures {
+    static let shared = Pictures()
+    private let ready = NSCache<NSString, UIImage>()
+    private var loading: [String: Task<UIImage?, Never>] = [:]
+
+    private init() { ready.totalCostLimit = 96 << 20 }
+
+    private static func key(_ url: String, _ pixels: Int) -> String { "\(pixels)|\(url)" }
+
+    func cached(_ url: String, _ pixels: Int) -> UIImage? { ready.object(forKey: Pictures.key(url, pixels) as NSString) }
+
+    /// The picture with its longer side at most `pixels`; nil when it can't be loaded.
+    func load(_ url: String, _ pixels: Int) async -> UIImage? {
+        if let p = cached(url, pixels) { return p }
+        let key = Pictures.key(url, pixels)
+        if let t = loading[key] { return await t.value }
+        guard let u = URL(string: url) else { return nil }
+        let task = Task.detached(priority: .userInitiated) { await Pictures.fetch(u, pixels) }
+        loading[key] = task
+        let picture = await task.value
+        loading[key] = nil
+        if let p = picture, let c = p.cgImage { ready.setObject(p, forKey: key as NSString, cost: c.bytesPerRow * c.height) }
+        return picture
+    }
+
+    func clear() { ready.removeAllObjects() }
+
+    private nonisolated static func fetch(_ url: URL, _ pixels: Int) async -> UIImage? {
+        guard let (data, response) = try? await URLSession.shared.data(from: url) else { return nil }
+        if let h = response as? HTTPURLResponse, h.statusCode / 100 != 2 { return nil }
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: pixels,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
+    }
+}
+
 struct RemoteImage: View {
     let url: String?
     var contentMode: ContentMode = .fill
+    /// The longer side it's decoded at, in pixels: pass less for small pictures in lists.
+    var pixels = 1200
+    /// Shown in big type when there is no picture to show (a title's logo).
+    var name: String?
+    @State private var loaded: (url: String, picture: UIImage?)?
 
     var body: some View {
-        if let s = url, let u = URL(string: s) {
-            AsyncImage(url: u, transaction: Transaction(animation: .easeOut(duration: 0.2))) { phase in
-                switch phase {
-                case .success(let img): img.resizable().aspectRatio(contentMode: contentMode)
-                default: Theme.card
-                }
+        let picture = url.flatMap { u in Pictures.shared.cached(u, pixels) ?? (loaded?.url == u ? loaded?.picture : nil) }
+        ZStack {
+            if let p = picture {
+                Image(uiImage: p).resizable().aspectRatio(contentMode: contentMode)
+            } else if let n = name, url == nil || loaded?.url == url {
+                Text(n).font(.title.bold()).foregroundColor(.white).lineLimit(2).minimumScaleFactor(0.6)
+            } else if contentMode == .fit {
+                Color.clear
+            } else {
+                Theme.card
             }
-        } else {
-            Theme.card
+        }
+        .task(id: url) {
+            guard let u = url, Pictures.shared.cached(u, pixels) == nil else { return }
+            let p = await Pictures.shared.load(u, pixels)
+            if !Task.isCancelled { withAnimation(.easeOut(duration: 0.2)) { loaded = (u, p) } }
         }
     }
 }
@@ -99,7 +156,7 @@ struct PosterCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             ZStack(alignment: .bottomLeading) {
-                RemoteImage(url: meta.poster)
+                RemoteImage(url: meta.poster, pixels: 540)
                     .frame(width: width, height: width * 1.5)
                     .clipped()
                 if meta.poster == nil {

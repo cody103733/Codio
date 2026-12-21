@@ -29,12 +29,24 @@ final class Store: ObservableObject {
            let list = (try? JSONSerialization.jsonObject(with: d)) as? [JSON] {
             addons = Store.parseAddons(list)
         }
-        URLCache.shared = URLCache(memoryCapacity: 64 << 20, diskCapacity: 512 << 20)
+        URLCache.shared = URLCache(memoryCapacity: 16 << 20, diskCapacity: 512 << 20)
     }
 
     // MARK: - From the web engine
 
+    /// The strings showing now; nil after a change made here first, so the next ones are read.
+    private var shownStorage: [String?]?
+
     func update(storage: JSON) {
+        // The engine reports more often than anything changes: the same strings again are not read again.
+        let strings = ["profile", "recent", "library", "autoplay"].map { storage[$0] as? String }
+        if strings == shownStorage {
+            Task { await WatchStats.sync(self) }
+            Task { await OfflineProgress.flush(jstr(self.profile["auth"] as? JSON, "key")) }
+            if addons.isEmpty { Task { await ensureDefaults() } }
+            return
+        }
+        shownStorage = strings
         let profileJSON = parseJSON(storage["profile"] as? String) as? JSON
         let recent = parseJSON(storage["recent"] as? String) as? JSON
         let all = parseJSON(storage["library"] as? String) as? JSON
@@ -135,6 +147,7 @@ final class Store: ObservableObject {
 
     /// Optimistic change after Add/Remove, until the engine saves the library again.
     func markInLibrary(_ m: Meta, _ inLib: Bool) {
+        shownStorage = nil
         var e = library[m.id] ?? LibraryEntry(id: m.id, type: m.type, mtime: "9999", meta: m)
         e.removed = !inLib
         e.temp = false
@@ -178,6 +191,7 @@ final class Store: ObservableObject {
 
     /// Local copy of a settings change (UpdateSettings goes to the core separately).
     func setSetting(_ key: String, _ value: Any) {
+        shownStorage = nil
         var p = profile
         var s = settings
         s[key] = value
@@ -234,12 +248,16 @@ final class Store: ObservableObject {
             if let r = try? await Net.json(a.base + "/meta/" + urlEnc(m.type) + "/" + urlEnc(m.id) + ".json") as? JSON,
                let o = r["meta"] as? JSON {
                 let f = Meta.parse(o)
+                if metaCache.count >= 60 { metaCache.removeAll() }
                 metaCache[key] = f
                 m.merge(f)
                 return
             }
         }
     }
+
+    /// Low on memory: drop the details kept for titles opened earlier.
+    func forgetDetails() { metaCache.removeAll() }
 
     func sourcesFor(_ m: Meta, _ vid: String) -> Sources? {
         guard let s = sources, s.key == m.type + "/" + m.id + "/" + vid else { return nil }

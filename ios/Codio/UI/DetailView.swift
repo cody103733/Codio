@@ -55,9 +55,6 @@ struct DetailView: View {
                     if !meta.cast.isEmpty {
                         Text("Starring: " + meta.cast.prefix(4).joined(separator: ", ")).font(.caption).foregroundColor(Theme.dim).lineLimit(2)
                     }
-                    if !meta.genres.isEmpty {
-                        Text("Genres: " + meta.genres.joined(separator: ", ")).font(.caption).foregroundColor(Theme.dim).lineLimit(1)
-                    }
                     actionIcons
                     rating
                 }
@@ -71,6 +68,13 @@ struct DetailView: View {
         .ignoresSafeArea(edges: .top)
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
+        .toolbar {
+            ToolbarItem(placement: .navigationBarTrailing) {
+                if let id = SkipTimes.imdb(of: meta, nil), let page = URL(string: "https://www.imdb.com/title/" + id) {
+                    ShareLink(item: page).tint(.white)
+                }
+            }
+        }
         .task {
             // Its "New episode" mark has done its job.
             NewEpisodes.shared.seen(meta.id)
@@ -96,7 +100,7 @@ struct DetailView: View {
         }
     }
 
-    /// Netflix mobile: a wide picture at the top, then the title and the info line under it.
+    /// Netflix mobile: a wide picture at the top, the title's logo (or its name) on it, and the info line under it.
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack(alignment: .bottomLeading) {
@@ -107,23 +111,15 @@ struct DetailView: View {
                     .overlay(RemoteImage(url: meta.background ?? meta.poster))
                     .clipped()
                 LinearGradient(colors: [.black.opacity(0.55), .clear, .clear, .black], startPoint: .top, endPoint: .bottom)
-                if let logo = meta.logo {
-                    RemoteImage(url: logo, contentMode: .fit).frame(maxWidth: 220, maxHeight: 70, alignment: .leading)
-                        .padding(.horizontal, 16).padding(.bottom, 4)
-                }
+                RemoteImage(url: meta.logo, contentMode: .fit, pixels: 660, name: meta.name)
+                    .frame(maxWidth: meta.logo == nil ? .infinity : 260, maxHeight: 76, alignment: .leading)
+                    .padding(.horizontal, 16).padding(.bottom, 4)
             }
             .frame(height: 290)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 6) {
-                    BrandWordmark(height: 14)
-                    Text(isSeries ? "SHOW" : "MOVIE").font(.caption2.weight(.bold)).kerning(2).foregroundColor(Theme.red)
-                }
-                Text(meta.name).font(.title2.bold()).foregroundColor(.white)
-                if !meta.metaLine.isEmpty {
-                    Text(meta.metaLine).font(.footnote).foregroundColor(Theme.dim)
-                }
+            let info = [meta.metaLine, meta.genres.prefix(3).joined(separator: "  ·  ")].filter { !$0.isEmpty }.joined(separator: "  ·  ")
+            if !info.isEmpty {
+                Text(info).font(.footnote).foregroundColor(Theme.dim).padding(.horizontal, 16)
             }
-            .padding(.horizontal, 16)
         }
     }
 
@@ -139,7 +135,7 @@ struct DetailView: View {
         .padding(.top, 10)
     }
 
-    /// Library and Sources as Netflix's small icon buttons under the description.
+    /// Everything else you can do, as Netflix's small icon buttons under the description (Share sits in the top corner).
     private var actionIcons: some View {
         HStack(spacing: 24) {
             iconButton(store.inLibrary(meta.id) ? "checkmark" : "plus", "Library") {
@@ -148,19 +144,16 @@ struct DetailView: View {
                 store.markInLibrary(meta, !inLib)
                 engine.show(toast: inLib ? "Removed from Library" : "Added to Library")
             }
-            iconButton("list.bullet", "Sources") {
-                engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: playTarget)
-            }
-            iconButton("tv", "Send to TV") {
-                sendItem = SendToTVItem(meta: meta, videoId: playTarget)
-            }
             if let t = trailer {
                 iconButton("play.rectangle", "Trailer") {
                     Trailer.open(t) { trailerPage = $0 }
                 }
             }
-            if let share = URL(string: "https://www.imdb.com/title/" + (SkipTimes.imdb(of: meta, nil) ?? "")), SkipTimes.imdb(of: meta, nil) != nil {
-                ShareLink(item: share) { iconLabel("paperplane", "Share") }.buttonStyle(.plain)
+            iconButton("tv", "Send to TV") {
+                sendItem = SendToTVItem(meta: meta, videoId: playTarget)
+            }
+            iconButton("list.bullet", "Sources") {
+                engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: playTarget)
             }
         }
         .padding(.top, 8)
@@ -358,7 +351,7 @@ private struct EpisodeRow: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .center, spacing: 12) {
                     ZStack {
-                        RemoteImage(url: video.thumbnail ?? meta.background).frame(width: 130, height: 73).clipped()
+                        RemoteImage(url: video.thumbnail ?? meta.background, pixels: 400).frame(width: 130, height: 73).clipped()
                         Image(systemName: "play.circle").font(.system(size: 30, weight: .light)).foregroundColor(.white).shadow(radius: 3)
                     }
                     .frame(width: 130, height: 73)
@@ -382,7 +375,7 @@ private struct EpisodeRow: View {
         }
         .buttonStyle(.plain)
         .contextMenu {
-            Button("Choose a source") { engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: video.id) }
+            Button("Sources") { engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: video.id) }
             Button("Send to TV") { sendToTV() }
         }
     }

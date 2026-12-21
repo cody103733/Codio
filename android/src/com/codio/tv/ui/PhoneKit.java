@@ -219,39 +219,6 @@ final class PhoneKit {
         }
     }
 
-    /** The iPhone's small up-and-down chevrons beside a choice's value (a menu opens). */
-    static final class Chevrons extends View {
-        private final android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
-        private final android.graphics.Path path = new android.graphics.Path();
-
-        Chevrons(Context c, int color) {
-            super(c);
-            p.setColor(color);
-            p.setStyle(android.graphics.Paint.Style.STROKE);
-            p.setStrokeWidth(dp(c, 1.6f));
-            p.setStrokeCap(android.graphics.Paint.Cap.ROUND);
-            p.setStrokeJoin(android.graphics.Paint.Join.ROUND);
-        }
-
-        @Override
-        protected void onMeasure(int w, int h) {
-            setMeasuredDimension(dp(getContext(), 10), dp(getContext(), 16));
-        }
-
-        @Override
-        protected void onDraw(Canvas c) {
-            float w = getWidth(), h = getHeight();
-            path.reset();
-            path.moveTo(w * 0.15f, h * 0.36f);
-            path.lineTo(w * 0.5f, h * 0.14f);
-            path.lineTo(w * 0.85f, h * 0.36f);
-            path.moveTo(w * 0.15f, h * 0.64f);
-            path.lineTo(w * 0.5f, h * 0.86f);
-            path.lineTo(w * 0.85f, h * 0.64f);
-            c.drawPath(path, p);
-        }
-    }
-
     /** Netflix's little red TOP 10 square, as on the iPhone. */
     static View top10Badge(Context c, boolean small) {
         LinearLayout b = new LinearLayout(c);
@@ -314,8 +281,28 @@ final class PhoneKit {
         CACHE.trimToSize(CACHE.maxSize() / 3);
     }
 
+    /** Told whether a picture could be shown. */
+    interface Shown {
+        void shown(boolean ok);
+    }
+
+    /** One view waiting for a picture. */
+    private static final class Waiter {
+        final WeakReference<ImageView> view;
+        final Shown then;
+
+        Waiter(ImageView v, Shown then) {
+            view = new WeakReference<>(v);
+            this.then = then;
+        }
+    }
+
     /** Loads url (http(s) or a local file path) into the view, about widthPx wide. */
-    static void image(final ImageView v, String url, final int widthPx) {
+    static void image(ImageView v, String url, int widthPx) {
+        image(v, url, widthPx, null);
+    }
+
+    static void image(final ImageView v, String url, final int widthPx, Shown then) {
         if (url != null && url.startsWith("//")) url = "https:" + url;
         final String u = url;
         v.setTag(u);
@@ -327,19 +314,20 @@ final class PhoneKit {
         Bitmap b = CACHE.get(key);
         if (b != null) {
             v.setImageBitmap(b);
+            if (then != null) then.shown(true);
             return;
         }
         v.setImageDrawable(null);
         // The same picture already on its way (a page drawn again while it loads): wait for that one instead of
         // downloading and decoding it twice.
         synchronized (WAITING) {
-            List<WeakReference<ImageView>> w = WAITING.get(key);
+            List<Waiter> w = WAITING.get(key);
             if (w != null) {
-                w.add(new WeakReference<>(v));
+                w.add(new Waiter(v, then));
                 return;
             }
             w = new ArrayList<>();
-            w.add(new WeakReference<>(v));
+            w.add(new Waiter(v, then));
             WAITING.put(key, w);
         }
         POOL.execute(new Runnable() {
@@ -356,14 +344,16 @@ final class PhoneKit {
                 MAIN.post(new Runnable() {
                     @Override
                     public void run() {
-                        List<WeakReference<ImageView>> w;
+                        List<Waiter> w;
                         synchronized (WAITING) {
                             w = WAITING.remove(key);
                         }
-                        if (res == null || w == null) return;
-                        for (WeakReference<ImageView> r : w) {
-                            ImageView iv = r.get();
-                            if (iv != null && u.equals(iv.getTag())) iv.setImageBitmap(res);
+                        if (w == null) return;
+                        for (Waiter r : w) {
+                            ImageView iv = r.view.get();
+                            if (iv == null || !u.equals(iv.getTag())) continue;
+                            if (res != null) iv.setImageBitmap(res);
+                            if (r.then != null) r.then.shown(res != null);
                         }
                     }
                 });
@@ -372,15 +362,15 @@ final class PhoneKit {
     }
 
     /** Views waiting for each picture being loaded (key = width|url). */
-    private static final Map<String, List<WeakReference<ImageView>>> WAITING = new HashMap<>();
+    private static final Map<String, List<Waiter>> WAITING = new HashMap<>();
 
     /** Whether any view still waits for this picture; if none does, the job is dropped. */
     private static boolean wanted(String key, String u) {
         synchronized (WAITING) {
-            List<WeakReference<ImageView>> w = WAITING.get(key);
+            List<Waiter> w = WAITING.get(key);
             if (w == null) return false;
-            for (WeakReference<ImageView> r : w) {
-                ImageView iv = r.get();
+            for (Waiter r : w) {
+                ImageView iv = r.view.get();
                 if (iv != null && u.equals(iv.getTag())) return true;
             }
             WAITING.remove(key);

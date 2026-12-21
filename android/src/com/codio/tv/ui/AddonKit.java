@@ -64,6 +64,7 @@ final class AddonKit {
 
     /** Installs d; it shows as installed straight away (the real profile arrives a moment later). */
     static void install(Store store, TvView.Host host, JSONObject d) {
+        store.changedHere();
         host.dispatch(Core.ctx("InstallAddon", d));
         try {
             JSONArray a = store.addonDescriptors();
@@ -75,6 +76,7 @@ final class AddonKit {
 
     /** Removes the addon at url (d is used when it isn't in the profile's list). */
     static void uninstall(Store store, TvView.Host host, JSONObject d) {
+        store.changedHere();
         String url = d.optString("transportUrl");
         JSONArray a = store.addonDescriptors();
         JSONObject installed = null;

@@ -10,15 +10,14 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.util.LruCache;
 
 import java.util.ArrayDeque;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Downloads and decodes pictures off the UI thread, already cut to the exact size they are drawn at (so drawing is a
@@ -33,7 +32,9 @@ public final class Images {
     }
 
     private final LruCache<String, Bitmap> cache;
-    private final Set<String> failed = new HashSet<>();
+    /** Pictures that didn't load, and when to try them again (never for one the server doesn't have). */
+    private final Map<String, Long> failed = new HashMap<>();
+    private static final long RETRY_MS = 60000;
     private final Map<String, Job> pending = new HashMap<>();
     private final ArrayDeque<Job> queue = new ArrayDeque<>();
     private final Handler main = new Handler(Looper.getMainLooper());
@@ -84,7 +85,7 @@ public final class Images {
     }
 
     public boolean isFailed(String url) {
-        return url != null && failed.contains(url);
+        return url != null && failed.containsKey(url);
     }
 
     /** Peek without loading. */
@@ -98,7 +99,8 @@ public final class Images {
         String k = key(url, w, h, fit);
         Bitmap b = cache.get(k);
         if (b != null) return b;
-        if (failed.contains(url)) return null;
+        Long retry = failed.get(url);
+        if (retry != null && SystemClock.uptimeMillis() < retry) return null;
         Job j = pending.get(k);
         if (j != null) {
             // Asked again: it's still wanted, move it to the front.
@@ -129,22 +131,26 @@ public final class Images {
                 @Override
                 public void run() {
                     Bitmap b = null;
+                    boolean missing = false;
                     try {
                         b = load(j);
                     } catch (Throwable t) {
+                        missing = t instanceof Net.Missing;
                         Log.w(TAG, "image failed: " + t);
                     }
                     final Bitmap result = b;
+                    final long retryAt = missing ? Long.MAX_VALUE : SystemClock.uptimeMillis() + RETRY_MS;
                     main.post(new Runnable() {
                         @Override
                         public void run() {
                             busy--;
                             pending.remove(j.key);
                             if (result != null) {
+                                failed.remove(j.url);
                                 cache.put(j.key, result);
                                 listener.imageReady();
                             } else {
-                                failed.add(j.url);
+                                failed.put(j.url, retryAt);
                             }
                             pump();
                         }

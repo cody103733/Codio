@@ -8,7 +8,7 @@ import { withCoreSuspender } from 'stremio/common';
 import { backgroundOf, logoOf, infoLine, type Meta } from './api';
 import { NavBar, Backdrop, TitleArt, Spinner, CodioButton, styles } from './components';
 import { Row } from './Home';
-import { useOpen } from './useCodio';
+import { useHomeScroll, useOpen } from './useCodio';
 import { build, cached, needsBuild, tmdbKey, type BuildState, type ForYouResult, type Pick } from './forYouData';
 
 let running: Promise<{ state: BuildState, result: ForYouResult | null }> | null = null;
@@ -23,7 +23,7 @@ const ForYou = () => {
     const [result, setResult] = useState<ForYouResult | null>(() => (tmdbKey() ? cached() : null));
     const [state, setState] = useState<BuildState | 'loading'>(() => (!tmdbKey() ? 'nokey' : cached() ? 'ok' : 'loading'));
     const [active, setActive] = useState<Meta | null>(null);
-    const [scrollY, setScrollY] = useState(0);
+    const { dim, solid, inRows, onScroll } = useHomeScroll();
 
     const refresh = (force: boolean) => {
         if (!tmdbKey()) { setState('nokey'); return; }
@@ -38,8 +38,6 @@ const ForYou = () => {
 
     const rows = result?.rows ?? [];
     const hero = (rows[0]?.items[0] ?? null) as Pick | null;
-    const viewport = typeof window !== 'undefined' ? window.innerHeight : 1080;
-    const inRows = scrollY > viewport * 0.35;
     const shown = (inRows && active ? active : hero) as Pick | null;
 
     const message = state === 'nokey' ? 'For You uses TMDB to find titles like the ones you watch. Add your free TMDB key in Settings to turn it on.'
@@ -49,8 +47,8 @@ const ForYou = () => {
     return (
         <div className={classnames(styles['codio'], styles['home'], styles['foryou'])}>
             <Backdrop src={backgroundOf(shown)} delay={inRows ? 300 : 0} />
-            <div className={styles['home-dim']} style={{ opacity: Math.min(0.55, scrollY / (viewport * 1.2)) }} />
-            <div className={styles['page-scroll']} data-scroller={''} onScroll={(e) => setScrollY((e.target as HTMLDivElement).scrollTop)}>
+            <div ref={dim} className={styles['home-dim']} style={{ opacity: 0 }} />
+            <div className={styles['page-scroll']} data-scroller={''} onScroll={onScroll}>
                 <div className={styles['hero']}>
                     {
                         hero && message === null ?
@@ -85,7 +83,7 @@ const ForYou = () => {
                     }
                 </div>
             </div>
-            <NavBar current={1} solid={scrollY > 40} />
+            <NavBar current={1} solid={solid} />
         </div>
     );
 };

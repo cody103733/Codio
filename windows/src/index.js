@@ -16,7 +16,7 @@ const ReactDOM = require('react-dom/client');
 const { HashRouter } = require('react-router-dom');
 const i18n = require('i18next');
 const { initReactI18next } = require('react-i18next');
-const stremioTranslations = require('stremio-translations');
+const english = require('stremio-translations/en-US.json');
 const App = require('./App');
 const { default: WebUpdateScreen } = require('./App/WebUpdateScreen');
 const { CoreProvider } = require('./core');
@@ -24,14 +24,24 @@ const { FileDropProvider, PlatformProvider } = require('./common');
 
 // Codio: the app's own name in every message.
 const rename = (table) => Object.fromEntries(Object.entries(table).map(([key, text]) => [key, typeof text === 'string' ? text.replace(/Stremio/g, 'Codio') : text]));
-const translations = Object.fromEntries(Object.entries(stremioTranslations()).map(([key, value]) => [key, {
-    translation: rename(value)
-}]));
+// Only English is part of the start-up code; another language is loaded when the profile asks for it.
+const otherLanguages = {
+    type: 'backend',
+    init: () => { /* nothing to set up */ },
+    read: (language, _namespace, done) => {
+        import(/* webpackChunkName: "languages/[request]" */ `stremio-translations/${language}.json`)
+            .then((table) => done(null, rename(table.default ?? table)), (error) => done(error, null));
+    }
+};
 
 i18n
+    .use(otherLanguages)
     .use(initReactI18next)
     .init({
-        resources: translations,
+        resources: { 'en-US': { translation: rename(english) } },
+        partialBundledLanguages: true,
+        load: 'currentOnly',
+        react: { useSuspense: false },
         lng: 'en-US',
         fallbackLng: 'en-US',
         interpolation: {

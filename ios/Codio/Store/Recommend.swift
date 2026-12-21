@@ -87,7 +87,7 @@ struct RateCard: View {
     var body: some View {
         VStack(spacing: 14) {
             HStack(alignment: .top, spacing: 12) {
-                RemoteImage(url: meta.poster).frame(width: 60, height: 90).clipShape(RoundedRectangle(cornerRadius: 4))
+                RemoteImage(url: meta.poster, pixels: 300).frame(width: 60, height: 90).clipShape(RoundedRectangle(cornerRadius: 4))
                 VStack(alignment: .leading, spacing: 4) {
                     Text("How was it?").font(.headline).foregroundColor(.white)
                     Text(meta.name).font(.subheadline).foregroundColor(Theme.dim).lineLimit(2)

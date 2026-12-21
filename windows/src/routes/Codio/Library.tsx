@@ -73,6 +73,36 @@ const DownloadRow = ({ d, onOpen, onPlay }: { d: Download, onOpen: () => void, o
     );
 };
 
+// How the Library is sorted: one button that opens the choices.
+const SortMenu = ({ sorts, onPick }: { sorts: { sort: string, selected: boolean }[], onPick: (sort: string) => void }) => {
+    const [open, setOpen] = useState(false);
+    const box = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        if (!open) return;
+        const close = (event: MouseEvent) => {
+            if (box.current && !box.current.contains(event.target as Node)) setOpen(false);
+        };
+        window.addEventListener('mousedown', close, true);
+        return () => window.removeEventListener('mousedown', close, true);
+    }, [open]);
+    useEscape(() => { setOpen(false); return true; }, open);
+    const current = sorts.find((s) => s.selected) ?? sorts[0];
+    return (
+        <div ref={box} className={styles['sort-menu']}>
+            <Chip label={`${sortLabel(current.sort)}  ▾`} selected={false} onClick={() => setOpen(!open)} />
+            {
+                open ?
+                    <div className={styles['sort-list']}>
+                        {sorts.map((s) => (
+                            <button key={s.sort} className={classnames(styles['sort-row'], { [styles['selected']]: s === current })} onClick={() => { setOpen(false); onPick(s.sort); }}>{sortLabel(s.sort)}</button>
+                        ))}
+                    </div>
+                    : null
+            }
+        </div>
+    );
+};
+
 type Group = { key: string, first: Download, list: Download[] };
 
 const stateOrder = (d: Download) => d.state === 'downloading' ? 0 : d.state === 'queued' || d.state === 'waiting' ? 1 : d.state === 'failed' ? 2 : 3;
@@ -240,20 +270,14 @@ const Library = () => {
     return (
         <div className={classnames(styles['codio'], styles['flat'])}>
             <div ref={scroller} className={styles['page-scroll']} onScroll={(e) => setScrolled((e.target as HTMLDivElement).scrollTop > 0)}>
-                <div className={styles['discover-chips']}>
+                <div className={classnames(styles['discover-chips'], styles['library-chips'])}>
                     <Strip className={styles['chip-strip']}>
                         {types.map((t) => <Chip key={t.type ?? '*'} label={t.type === null ? 'All' : typeLabel(t.type)} selected={!showDownloads && !showCalendar && (t.selected || (t.type === null && !types.some((o) => o.selected)))} onClick={() => pick(() => setType(t.type))} />)}
                         {downloads.available ? <Chip label={`Downloads${downloads.entries.length > 0 ? `  ${downloads.entries.length}` : ''}`} selected={showDownloads} onClick={() => { setShowDownloads(true); setShowCalendar(false); if (scroller.current) scroller.current.scrollTop = 0; }} /> : null}
                         <Chip label={'Calendar'} selected={showCalendar} onClick={() => { setShowCalendar(true); setShowDownloads(false); setType(null); if (scroller.current) scroller.current.scrollTop = 0; }} />
                         {!showCalendar ? <span className={styles['cal-next']}>{nextLine(calendar.next, calendar.loaded)}</span> : null}
                     </Strip>
-                    {
-                        sorts.length > 1 && !showDownloads && !showCalendar ?
-                            <Strip className={styles['chip-strip']}>
-                                {sorts.map((s) => <Chip key={s.sort} label={sortLabel(s.sort)} selected={s.selected} onClick={() => pick(() => setSort(s.sort))} />)}
-                            </Strip>
-                            : <div className={styles['chip-strip-empty']} />
-                    }
+                    {sorts.length > 1 && !showDownloads && !showCalendar ? <SortMenu sorts={sorts} onPick={(s) => pick(() => setSort(s))} /> : null}
                 </div>
                 {showCalendar ? <Calendar sections={calendar.sections} loaded={calendar.loaded} onOpen={(i) => open({ ...downloadMeta({ metaId: i.showId, type: i.type, name: i.name, poster: i.poster } as Download), newEpisodes: 0 })} /> : showDownloads ? <Downloads onOpen={(d) => open(downloadMeta(d))} onScrollTop={() => { if (scroller.current) scroller.current.scrollTop = 0; }} /> : <PosterGrid items={items} cols={7} onOpen={open} onPlay={play} onNearEnd={nearEnd} badgeOf={badgeOf} />}
                 {
