@@ -12,10 +12,10 @@
     "notes": "Music is now in four parts: For you, Browse, Your music and Podcasts. Liked albums and artists are kept in Your music, and the search field finds podcasts too."
   },
   "windows": {
-    "version": "1.23.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.23.0/CodioSetup-1.23.0.exe",
-    "size": 66657904,
-    "sha256": "2b8612dc97c616c068ed886c8bc6c38aa287cab255b0fe5b491dc5f994514301",
-    "notes": "Faster and tidier. The top bar is shorter, with Search and Settings as icons on the right. Settings shows the everyday choices first, the rest is under More options, and Addons moved into Settings. Codio starts faster and Home scrolls smoother."
+    "version": "1.24.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.24.0/CodioSetup-1.24.0.exe",
+    "size": 66668858,
+    "sha256": "479744a9fa260b0e72edc3af6d1a0da667fb0ea35beccc0a3a1f0dc7c55fd834",
+    "notes": "Music is now in four parts: For you, Browse, Your music and Podcasts. Liked albums and artists are kept in Your music, and the search field finds podcasts too."
   }
 }
