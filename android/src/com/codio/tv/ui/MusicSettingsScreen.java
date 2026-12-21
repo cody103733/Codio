@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Music, Addons: your music addons (add, order, remove), where the music information comes from, your ListenBrainz
- * account, and what Codio has learned about your taste. The same things as Music, Addons on Codio for Windows.
+ * Music settings: your music addons (add, order, remove), where the music information comes from, your ListenBrainz
+ * account, and what Codio has learned about your taste. The same things as Music settings on Codio for Windows.
  */
 final class MusicSettingsScreen extends Screen implements TvMusicKit.Listening {
     private static final float X = TvView.MARGIN, W = 1280, ROW_H = 96, HEAD_H = 150;

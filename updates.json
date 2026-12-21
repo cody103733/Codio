@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.20.0",
-    "versionCode": 96,
+    "version": "1.21.0",
+    "versionCode": 97,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Faster and tidier. The top bar is shorter, with Search and Settings as icons on the right. Settings shows the everyday choices first, the rest is under More options, and Addons moved into Settings. Codio starts lighter, and pictures that failed to load are tried again."
+    "notes": "Music is now in four parts: For you, Browse, Your music and Podcasts, each a button at the top."
   },
   "phone": {
-    "version": "1.14.0",
-    "versionCode": 54,
+    "version": "1.15.0",
+    "versionCode": 55,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Faster and tidier. Settings is shorter, with the rest under More options, and title pages have small buttons for Library, Trailer, Send to TV and Sources. Codio starts lighter."
+    "notes": "Music is now in four parts: For you, Browse, Your music and Podcasts. Liked albums and artists are kept in Your music, and the search field finds podcasts too."
   },
   "windows": {
     "version": "1.22.2",

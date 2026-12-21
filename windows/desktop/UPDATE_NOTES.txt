@@ -1,1 +1,1 @@
-Faster and tidier. The top bar is shorter, with Search and Settings as icons on the right. Settings shows the everyday choices first, the rest is under More options, and Addons moved into Settings. Codio starts faster and Home scrolls smoother.
+Music is now in four parts: For you, Browse, Your music and Podcasts. Liked albums and artists are kept in Your music, and the search field finds podcasts too.

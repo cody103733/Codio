@@ -10,7 +10,7 @@ struct MusicCover: View {
         ZStack {
             Theme.card
             Image(systemName: round ? "music.mic" : "music.note").font(.system(size: size * 0.3)).foregroundColor(Theme.faint)
-            if url != nil { RemoteImage(url: url) }
+            if url != nil { RemoteImage(url: url, pixels: min(1200, Int(size * 3))) }
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: round ? size / 2 : 6))
