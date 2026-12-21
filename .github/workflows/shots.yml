@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: No access password in the pictures
-        run: rm -f lock/access-lock.json
+        run: echo '{}' > lock/access-lock.json
       - name: Build for the simulator
         working-directory: ios
         run: |
@@ -161,7 +161,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
           mkdir -p shots
-          find got -name '*.png' -exec cp {} shots/ \;
+          find got \( -name "*.png" -o -name "*-log.txt" \) -exec cp {} shots/ \;
           find got -name 'build.log' -exec sh -c 'grep -E "error:|BUILD (SUCCEEDED|FAILED)" "$1" | sort -u > shots/iphone-build.txt' _ {} \;
           for f in shots/*.png; do [ -f "$f" ] || continue; python3 - "$f" <<'PY'
           import sys
