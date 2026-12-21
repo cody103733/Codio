@@ -10,7 +10,7 @@ import android.view.View;
 /** The small drawn icons of Music (play, skip, heart...), so they look the same on every phone (no emoji fonts). */
 final class MusicIcons extends View {
     static final int PLAY = 0, PAUSE = 1, NEXT = 2, PREV = 3, SHUFFLE = 4, REPEAT = 5, REPEAT_ONE = 6, HEART = 7, HEART_FILL = 8,
-            MORE = 9, VOLUME = 10, MUTE = 11, CLOSE = 12, QUEUE = 13, NOTE = 14, PODCAST = 15;
+            MORE = 9, VOLUME = 10, MUTE = 11, CLOSE = 12, QUEUE = 13, NOTE = 14, PODCAST = 15, SLIDERS = 16;
 
     private int kind;
     private int color;
@@ -173,6 +173,18 @@ final class MusicIcons extends View {
                 c.drawLine(cx - 9 * u, cy - 6 * u, cx + 9 * u, cy - 6 * u, p);
                 c.drawLine(cx - 9 * u, cy, cx + 9 * u, cy, p);
                 c.drawLine(cx - 9 * u, cy + 6 * u, cx + 2 * u, cy + 6 * u, p);
+                break;
+            case SLIDERS:
+                // three lines, each with a knob
+                p.setStyle(Paint.Style.STROKE);
+                p.setStrokeWidth(2 * u);
+                c.drawLine(cx - 10 * u, cy - 7 * u, cx + 10 * u, cy - 7 * u, p);
+                c.drawLine(cx - 10 * u, cy, cx + 10 * u, cy, p);
+                c.drawLine(cx - 10 * u, cy + 7 * u, cx + 10 * u, cy + 7 * u, p);
+                p.setStyle(Paint.Style.FILL);
+                c.drawCircle(cx - 4 * u, cy - 7 * u, 3 * u, p);
+                c.drawCircle(cx + 5 * u, cy, 3 * u, p);
+                c.drawCircle(cx - 1 * u, cy + 7 * u, 3 * u, p);
                 break;
             case PODCAST:
                 // a microphone on a stand

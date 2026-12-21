@@ -36,6 +36,16 @@ abstract class MusicPage extends Screen implements TvMusicKit.Listening {
 
     abstract void button(int index);
 
+    /** Is this button the part of the page that is showing (drawn red)? */
+    boolean chosen(int index) {
+        return false;
+    }
+
+    /** Extra room after a button, to set groups of them apart. */
+    float gapAfter(int index) {
+        return 0;
+    }
+
     /** A line under the buttons (a hint, "Nothing found"), or null. */
     String note() {
         return null;
@@ -85,8 +95,8 @@ abstract class MusicPage extends Screen implements TvMusicKit.Listening {
         List<String> b = buttons();
         float x = TvView.MARGIN;
         for (int i = 0; i < b.size(); i++) {
-            if (y > -80) tv.drawChip(c, x, y, b.get(i), zone == HEAD && i == headFocus, false);
-            x += tv.chipWidth(b.get(i)) + 14;
+            if (y > -80) tv.drawChip(c, x, y, b.get(i), zone == HEAD && i == headFocus, chosen(i));
+            x += tv.chipWidth(b.get(i)) + 14 + gapAfter(i);
         }
         if (busy) tv.spinner(c, x + 40, y + 28, 18, dt);
         if (note() != null && y > -140) tv.drawWrapped(c, note(), tv.tBody, TvView.MARGIN, y + 78, TvView.W - 2 * TvView.MARGIN, 1);

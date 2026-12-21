@@ -188,7 +188,7 @@ const load = async (index: number) => {
     const addons = loadAddons();
     if (addons.length === 0) {
         set({ loading: false, playing: false });
-        say('No music addon installed yet. Add one in Music > Addons.');
+        say('No music addon installed yet. Add one in Music settings.');
         return;
     }
     const found = await findAudio(t, addons, t.mbid ? () => getRecordingIsrc(t.mbid as string) : undefined, {

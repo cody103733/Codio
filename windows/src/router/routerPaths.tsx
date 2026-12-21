@@ -41,11 +41,6 @@ export default [
         element: <routes.Codio.MusicChart />,
     },
     {
-        path: '/music/podcasts',
-        view: 1,
-        element: <routes.Codio.MusicPodcasts />,
-    },
-    {
         path: '/music/podcast/:id',
         view: 1,
         element: <routes.Codio.MusicPodcast />,

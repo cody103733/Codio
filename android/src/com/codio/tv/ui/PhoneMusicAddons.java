@@ -94,7 +94,7 @@ final class PhoneMusicAddons extends PhoneUi.Page {
         Context c = ctx();
         LinearLayout col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(ui.largeTitle("Music addons", true));
+        col.addView(ui.largeTitle("Music settings", true));
         ScrollView sv = new ScrollView(c);
         LinearLayout body = new LinearLayout(c);
         body.setOrientation(LinearLayout.VERTICAL);

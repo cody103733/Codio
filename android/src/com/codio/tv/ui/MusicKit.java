@@ -348,7 +348,7 @@ final class MusicKit {
             public void run() {
                 if (dl == null) {
                     MusicDownloads.add(t);
-                    ui.toast(Addons.load().isEmpty() ? "Add a music addon first: downloads use it" : "Downloading. Find it in Music > Downloaded.");
+                    ui.toast(Addons.load().isEmpty() ? "Add a music addon first: downloads use it" : "Downloading. Find it in Music > Your music.");
                 } else if (MusicDownloads.FAILED.equals(dl.state)) {
                     MusicDownloads.add(t);
                 } else {
@@ -382,7 +382,7 @@ final class MusicKit {
             @Override
             public void run() {
                 Taste.hideTrack(t);
-                ui.toast("Hidden. Bring it back in Music > Addons.");
+                ui.toast("Hidden. Bring it back in Music settings.");
             }
         });
         choose(ui, t.title, labels, acts);
@@ -403,7 +403,7 @@ final class MusicKit {
             @Override
             public void run() {
                 Taste.hideAlbum(a);
-                ui.toast("Hidden. Bring it back in Music > Addons.");
+                ui.toast("Hidden. Bring it back in Music settings.");
             }
         });
         choose(ui, a.title, labels, acts);
@@ -424,7 +424,7 @@ final class MusicKit {
             @Override
             public void run() {
                 Taste.hideArtist(a);
-                ui.toast("Hidden. Bring it back in Music > Addons.");
+                ui.toast("Hidden. Bring it back in Music settings.");
             }
         });
         choose(ui, a.name, labels, acts);

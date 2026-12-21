@@ -19,22 +19,28 @@ final class MusicHome: ObservableObject {
     @Published var mix: [MusicTrack] = []
     @Published var catalogs: [MusicCatalogRow] = []
     private var mixKey = ""
-    private var started = false
+    private var startedYou = false
+    private var startedBrowse = false
     private var catalogsFor = ""
 
-    var loadingGlobal: Bool { popularAlbums == nil && newReleases == nil && popularSongs == nil && popularArtists == nil }
+    var loadingBrowse: Bool { popularAlbums == nil && chartNew == nil && popularSongs == nil && popularArtists == nil }
 
-    func loadGlobal() {
-        guard !started else { return }
-        started = true
-        Task { popularAlbums = await LBData.popularAlbums() }
-        Task { newReleases = await LBData.newReleases() }
-        Task { chartNew = await LBData.chartNewReleases() }
-        reloadCharts()
+    /// Each part asks for its rows the first time it is opened.
+    func load(_ part: MusicPart) {
+        if part == .forYou, !startedYou {
+            startedYou = true
+            Task { newReleases = await LBData.newReleases() }
+        } else if part == .browse, !startedBrowse {
+            startedBrowse = true
+            Task { chartNew = await LBData.chartNewReleases() }
+            Task { popularAlbums = await LBData.popularAlbums() }
+            reloadCharts()
+        }
     }
 
     /// Popular songs and artists again (after the Last.fm key changes).
     func reloadCharts() {
+        guard startedBrowse else { return }
         Task { popularSongs = await LBData.popularSongs() }
         Task { popularArtists = await LBData.popularArtists() }
         reloadGenres()
@@ -43,6 +49,7 @@ final class MusicHome: ObservableObject {
     /// The picked genre charts that aren't loaded yet.
     func reloadGenres() {
         genreOrder = GenreCharts.picked
+        guard startedBrowse else { return }
         for g in GenreCharts.picked where genres[g] == nil {
             Task {
                 let list = await GenreCharts.shared.songs(g)
@@ -89,12 +96,31 @@ final class MusicHome: ObservableObject {
     }
 }
 
+/// The parts of Music (DESIGN.md "Music sections"). The one you were on is kept while the app runs. The first time, Music
+/// opens on For you when there is something to show there, else on Browse.
+enum MusicPart: String, CaseIterable {
+    case forYou = "For you", browse = "Browse", yours = "Your music", podcasts = "Podcasts"
+
+    @MainActor static var last: MusicPart?
+    @MainActor static var start: MusicPart {
+        if let l = last { return l }
+        // Launching with "-start_music Browse" opens that part first (used to take pictures of the screens).
+        if let p = UserDefaults.standard.string(forKey: "start_music").flatMap(MusicPart.init(rawValue:)) { return p }
+        let personal = !MusicTaste.shared.data.topSeeds(1).isEmpty || !MusicPlayer.shared.recentTracks().isEmpty
+            || !DailyMix.saved().isEmpty || MusicAccount.shared.account != nil
+        return personal ? .forYou : .browse
+    }
+}
+
 struct MusicView: View {
     @ObservedObject private var addons = MusicAddons.shared
     @ObservedObject private var taste = MusicTaste.shared
     @ObservedObject private var home = MusicHome.shared
     @ObservedObject private var player = MusicPlayer.shared
     @ObservedObject private var account = MusicAccount.shared
+    @State private var part = MusicPart.start
+    /// While searching: look for podcasts instead of songs. Starts from the part you were on.
+    @State private var findPodcasts = MusicPart.start == .podcasts
     @State private var query = ""
     @State private var results: MusicResults?
     @State private var searching = false
@@ -104,7 +130,21 @@ struct MusicView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 18) {
-                if addons.list.isEmpty {
+                if typing {
+                    Picker("", selection: $findPodcasts) {
+                        Text("Music").tag(false)
+                        Text("Podcasts").tag(true)
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
+                } else {
+                    Picker("", selection: $part) {
+                        ForEach(MusicPart.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal, 16)
+                }
+                if addons.list.isEmpty, !findPodcasts {
                     NavigationLink { MusicSettingsView() } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "puzzlepiece.extension").font(.title2).foregroundColor(Theme.red)
@@ -121,11 +161,17 @@ struct MusicView: View {
                     }
                     .buttonStyle(.plain)
                 }
-                if query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    PodcastsCard()
-                    discover
-                } else {
+                if findPodcasts {
+                    PodcastsPart(query: query.trimmingCharacters(in: .whitespaces))
+                } else if typing {
                     searchResults
+                } else {
+                    switch part {
+                    case .forYou: forYou
+                    case .browse: browse
+                    case .yours: yours
+                    case .podcasts: EmptyView()
+                    }
                 }
             }
             .padding(.vertical, 10)
@@ -139,14 +185,28 @@ struct MusicView: View {
                 NavigationLink { MusicSettingsView() } label: { Image(systemName: "slider.horizontal.3") }
             }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Artists, albums and songs")
-        .onChange(of: query) { _ in scheduleSearch() }
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: findPodcasts ? "Search podcasts" : "Artists, albums and songs")
+        .onChange(of: query) { _ in
+            if !typing { findPodcasts = part == .podcasts }
+            scheduleSearch()
+        }
+        .onChange(of: findPodcasts) { _ in scheduleSearch(now: true) }
+        .onChange(of: part) { p in
+            MusicPart.last = p
+            findPodcasts = p == .podcasts
+            home.load(p)
+        }
         .onChange(of: addons.list) { _ in scheduleSearch(now: true) }
-        .onAppear { home.loadGlobal() }
+        .onAppear {
+            MusicPart.last = part
+            home.load(part)
+        }
         .task(id: addons.list.map(\.url).joined()) { await home.loadCatalogs(addons.list) }
+        // Artists like your favorites: For you shows them, Browse puts their music first.
         .task(id: personalKey) { await home.loadPersonal(seeds, taste: taste.data) }
     }
 
+    private var typing: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
     private var seeds: [TasteData.Seed] { taste.data.topSeeds(5) }
     /// Changes when your favorites, your hearts or your ListenBrainz account (a sync, every few hours) change.
     private var personalKey: String {
@@ -159,7 +219,7 @@ struct MusicView: View {
     private func scheduleSearch(now: Bool = false) {
         searchTask?.cancel()
         let q = query.trimmingCharacters(in: .whitespaces)
-        guard !q.isEmpty else {
+        guard !q.isEmpty, !findPodcasts else {
             results = nil
             searching = false
             return
@@ -282,53 +342,92 @@ struct MusicView: View {
         }
     }
 
-    /// The Music home's rows. First the ones made from you (what you play, heart and hide), then what is popular and new.
-    @ViewBuilder private var discover: some View {
+    private func note(_ text: String) -> some View {
+        Text(text).font(.subheadline).foregroundColor(Theme.dim).padding(.horizontal, 16)
+    }
+
+    private var wheel: some View {
+        HStack { Spacer(); ProgressView().tint(Theme.red); Spacer() }.padding(.top, 30)
+    }
+
+    /// Artists like your favorites, put together.
+    private var similar: [MusicArtist] {
+        let s = seeds
+        return taste.data.mergeSimilar(s, s.map { home.similar[$0.id] ?? [] })
+    }
+
+    /// Artists you like and ones like them.
+    private func likedIds(_ similar: [MusicArtist]) -> Set<String> {
+        Set(seeds.map(\.id) + taste.data.likedArtists.map(\.id) + similar.map(\.id))
+    }
+
+    /// Made from what you play, heart and hide.
+    @ViewBuilder private var forYou: some View {
         let t = taste.data
         let s = seeds
-        let merged = t.mergeSimilar(s, s.map { home.similar[$0.id] ?? [] })
-        let liked = Set(s.map(\.id) + t.likedArtists.map(\.id) + merged.map(\.id))
-        let fav: ([MusicAlbum]?) -> [MusicAlbum] = { list in
-            let v = t.visible(list ?? [])
-            return v.filter { a in a.artistMbid.map { liked.contains($0) } ?? false } + v.filter { a in !(a.artistMbid.map { liked.contains($0) } ?? false) }
-        }
-        let forYou = Array(t.visible(home.newReleases ?? []).filter { a in a.artistMbid.map { liked.contains($0) } ?? false }.prefix(24))
+        let merged = similar
+        let liked = likedIds(merged)
+        let theirs = Array(t.visible(home.newReleases ?? []).filter { a in a.artistMbid.map { liked.contains($0) } ?? false }.prefix(24))
         let mix = t.visible(home.mix)
         let recent = t.visible(player.recentTracks())
 
-        DownloadsStrip()
         songRow("Daily mix", mix, playAll: true)
         songRow("Recently played", recent)
         if let first = s.first {
             artistRow("Because you played \(first.name)", home.similar[first.id] ?? [])
             albumRow("More from \(first.name)", t.visible(home.more[first.id] ?? []))
         }
-        if !merged.isEmpty { artistRow("Similar to your favorites", merged) }
-        albumRow("New from artists you like", forYou)
+        albumRow("New from artists you like", theirs)
         if s.count > 1 { artistRow("Because you played \(s[1].name)", home.similar[s[1].id] ?? []) }
-        songRow("Liked songs", t.likedTracks, playAll: true)
-        albumRow("Popular right now", fav(home.popularAlbums))
-        albumRow("New releases", Array(fav(home.chartNew).prefix(30)))
+        artistRow("Similar to your favorites", merged)
+        if s.isEmpty {
+            note("Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.")
+            if mix.isEmpty && recent.isEmpty {
+                Button("Browse the charts") { part = .browse }.foregroundColor(Theme.red).padding(.horizontal, 16)
+            }
+        } else if mix.isEmpty && recent.isEmpty && home.similar.isEmpty {
+            wheel
+        }
+    }
+
+    /// New, popular, the charts and your music addons' rows. New and popular lead with the artists you like.
+    @ViewBuilder private var browse: some View {
+        let t = taste.data
+        let liked = likedIds(similar)
+        let fav: ([MusicAlbum]?) -> [MusicAlbum] = { list in
+            let v = t.visible(list ?? [])
+            return v.filter { a in a.artistMbid.map { liked.contains($0) } ?? false } + v.filter { a in !(a.artistMbid.map { liked.contains($0) } ?? false) }
+        }
         let allSongs = t.visible(home.popularSongs ?? [])
+
+        albumRow("New releases", Array(fav(home.chartNew).prefix(30)))
+        albumRow("Popular right now", fav(home.popularAlbums))
+        artistRow("Popular artists", home.popularArtists ?? [])
         chartRow("top", allSongs, credit: allSongs.first.flatMap { AppleLinks.url($0) } != nil ? "Chart from Apple Music" : Chart.source == "lastfm" ? "Chart data from Last.fm" : nil)
         ForEach(home.genreOrder, id: \.self) { g in
             chartRow(g, t.visible(home.genres[g] ?? []), credit: "Chart from Apple Music")
         }
-        artistRow("Popular artists", home.popularArtists ?? [])
         ForEach(Array(home.catalogs.enumerated()), id: \.offset) { _, row in
             if !row.albums.isEmpty { albumRow(row.name, row.albums) }
             else if !row.artists.isEmpty { artistRow(row.name, row.artists) }
             else { songRow(row.name, row.tracks) }
         }
-        if home.loadingGlobal {
-            HStack { Spacer(); ProgressView().tint(Theme.red); Spacer() }.padding(.top, 30)
-        } else if s.isEmpty {
-            Text("Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.")
-                .font(.subheadline).foregroundColor(Theme.dim).padding(.horizontal, 16)
+        if home.loadingBrowse {
+            wheel
+        } else if (home.popularAlbums ?? []).isEmpty, (home.chartNew ?? []).isEmpty, allSongs.isEmpty {
+            note("Couldn't load the charts right now (no connection?). Search for an artist, an album or a song to start.")
         }
-        if !home.loadingGlobal, (home.popularAlbums ?? []).isEmpty, (home.newReleases ?? []).isEmpty, (home.popularSongs ?? []).isEmpty, recent.isEmpty {
-            Text("Couldn't load ideas right now (no connection?). Search for an artist, an album or a song to start.")
-                .font(.subheadline).foregroundColor(Theme.dim).padding(.horizontal, 16)
+    }
+
+    /// What you downloaded and hearted.
+    @ViewBuilder private var yours: some View {
+        let t = taste.data
+        DownloadsStrip()
+        songRow("Liked songs", t.likedTracks, playAll: true)
+        albumRow("Liked albums", t.likedAlbums)
+        artistRow("Liked artists", t.likedArtists)
+        if t.likedTracks.isEmpty && t.likedAlbums.isEmpty && t.likedArtists.isEmpty {
+            note("Songs, albums and artists you heart are kept here, and so are the songs you download.")
         }
     }
 }

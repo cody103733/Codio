@@ -66,6 +66,22 @@ Tabs, in order: Home, Movies, Shows, Music, Search, Library, Addons, Settings (p
 
 Music: songs, albums and artists come from MusicBrainz; the audio comes from "music addons" (Eclipse Music's addon protocol, see `music/`), kept on the device and added by pasting a link. Words: Music, Songs, Albums, Artists, Recently played, Play next, Add to queue, Up next (the queue), Music addons, "No source available". Hearts and "Not interested" on songs, albums and artists shape the rows (Daily mix, Because you played, Similar to your favorites); it stays on the device. On the Android phone the Java for all of this is in `android/src/com/codio/tv/music/` (shared with TV) and the screens are `PhoneMusic`, `PhoneAlbum`, `PhoneArtist`, `PhoneMusicAddons`, `PhoneNowPlaying` and the `MiniBar` above the tab bar; playback runs in a foreground service so it continues with the screen off. On Android TV the screens are `MusicScreen` (home rows), `MusicSearchScreen`, `MusicAlbumScreen`, `MusicArtistScreen`, `MusicNowScreen` (what is playing, with the queue) and `MusicSettingsScreen` (addons, ListenBrainz account, your taste), built on `MusicPage`, `MusicStrip` and `TvMusicKit`; OK plays or opens, holding OK shows the options (Play next, Add to queue, Heart, Not interested), Play/Pause, Fast forward and Rewind work on every Music screen, and a bar along the bottom shows what is playing. Music pauses when a video starts.
 
+### Music sections
+
+The Music page has four parts, picked at the top (phones: a segmented control under the search field; TV and Windows:
+chips). Each asks for its rows only when it is opened. Every row lives in one part:
+
+1. **For you**: Daily mix, Recently played, Because you played (your top artist), More from (them), New from artists you
+   like, Because you played (your second), Similar to your favorites.
+2. **Browse**: New releases, Popular right now, Popular artists, Top 100, the genre charts in the order picked in Music
+   settings, then the rows your music addons offer.
+3. **Your music**: Downloaded (phones), Liked songs, Liked albums, Liked artists.
+4. **Podcasts**: see "Podcasts".
+
+The part you were on is kept while the app runs. The first time, Music opens on For you when there is something to show
+there (plays, hearts, a ListenBrainz account), else on Browse. While you type in the search field, the choice becomes
+Music / Podcasts. Addons, charts, the account and your taste are in "Music settings" (a sliders icon on phones).
+
 Songs that are still being prepared: when a music addon answers a song with "not ready yet" (503, 202 or 425, or a `status` like "downloading"; this is what a TorBox-backed addon sends while TorBox caches the song), Codio shows the addon's notice or "Preparing song on <addon>…" where "Finding a source…" was, waits as long as the addon asks (2 to 30 s, Retry-After) and asks again, for up to 3 minutes. A real answer (404, an error notice, a reply with no link) shows "No source available" at once; an addon that can't be reached gets two more tries. Skipping the song stops the wait. Code: `streamFor`/`isPreparing` in `windows/.../music/addons.ts`, `Addons.streamFor` in `android/.../music/Addons.java`, `MusicAddonClient.stream` in `ios/Codio/Music/MusicAddons.swift`.
 
 Search filter: Both, Movies, Shows. Empty search shows "Recent searches" with "Clear recent searches" as the last row.
@@ -278,7 +294,7 @@ The phone apps can keep songs to play offline (Android phone and iPhone; not TV 
 - Downloads follow the same "Download over" setting as videos (Wi-Fi only by default: they wait for Wi-Fi).
 - A downloaded song always plays from the file, wherever it was opened from (a song matching by key, or the same
   recording). The source line says "Downloaded".
-- Music shows a "Downloaded" row at the top when there are any; See all opens the list (Play, Shuffle, what is on the way,
+- Your music starts with a "Downloaded" row when there are any; See all opens the list (Play, Shuffle, what is on the way,
   remove, Remove all). Song rows show a small ↓ mark: red when ready, grey while it downloads.
 - Code: `android/.../music/MusicDownloads.java` (files/music-downloads.json, app Music folder) + `ui/PhoneMusicDownloads.java`;
   `ios/Codio/Music/MusicDownloads.swift` (Application Support/MusicDownloads, file names stored, not paths) + `MusicExtras.swift`.
@@ -287,8 +303,8 @@ The phone apps can keep songs to play offline (Android phone and iPhone; not TV 
 
 Podcasts live inside Music, on all four apps. They are free: nothing goes through addons, debrid or torrents.
 
-- Way in: a "Podcasts" card at the top of the Music home (phones and Windows), a "Podcasts" button next to Search on the
-  TV's Music page. The subline counts the shows you follow.
+- Way in: the "Podcasts" part of the Music page (see "Music sections"). Music's search field looks for shows while you are
+  there; on the TV it is the "Search podcasts" button.
 - Finding shows: Apple's free podcast directory (iTunes Search API, no key). "Top podcasts" is Apple's podcast chart for
   the device's country (`rss.applemarketingtools.com`, falling back to the older iTunes chart, then the US), looked up in
   one `itunes.apple.com/lookup?id=a,b,c` call for the feed links.
@@ -297,7 +313,7 @@ Podcasts live inside Music, on all four apps. They are free: nothing goes throug
 - An episode is a music track: id `podcast:` + FNV-1a 64 (hex) of its guid (or the audio link when there is none), the same
   on every app; artist = the show; album = "Nov 28 · 42 min"; streamURL = the audio link. So the music player, mini player,
   queue and phone downloads take it as it is.
-- The Podcasts page: Continue listening (started, not finished), New episodes (followed shows, last 60 days, up to 3 a
+- The rows: Continue listening (started, not finished), New episodes (followed shows, last 60 days, up to 3 a
   show), Your shows, Top podcasts; searching shows shows. A show's page: Follow / Following, Play latest, what it is
   about (tap for all), Episodes (50, then Show more).
 - Tapping an episode plays it on its own (tapping the playing one pauses). Its menu: Mark as played / not played, Play
@@ -309,7 +325,7 @@ Podcasts live inside Music, on all four apps. They are free: nothing goes throug
   ListenBrainz. Now Playing swaps Shuffle and Repeat for back 15 s and ahead 30 s on iPhone and Windows.
 - Followed shows and progress stay on the device (Android prefs `podcast_follows` / `podcast_progress`, iOS
   `podcast_follows_v1` / `podcast_progress_v1`, Windows localStorage `codioPodcastFollows` / `codioPodcastProgress`).
-- Code: Android `music/Podcasts.java`, `ui/PhonePodcasts.java`, `ui/PodcastsScreen.java`, `ui/PodcastShowScreen.java`
+- Code: Android `music/Podcasts.java`, `ui/PhonePodcasts.java`, `ui/PodcastRows.java`, `ui/PodcastSearchScreen.java`, `ui/PodcastShowScreen.java`
   (+ TvMusicKit, MusicPlayer, MusicDownloads); iOS `Music/Podcasts.swift`, `Music/PodcastViews.swift`; Windows
   `desktop/codio-music.js` (`/api/music/podcasts/search|top|lookup|feed`, reads the RSS) + `music/podcastData.ts`,
   `music/Podcasts.tsx`.

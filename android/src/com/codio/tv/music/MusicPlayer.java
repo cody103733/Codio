@@ -397,7 +397,7 @@ public final class MusicPlayer {
         final List<Addon> addons = Addons.load();
         if (addons.isEmpty()) {
             loading = false;
-            say("No music addon installed yet. Add one in Music > Addons.");
+            say("No music addon installed yet. Add one in Music settings.");
             return;
         }
         MusicNet.async(new MusicNet.Job<Playable>() {

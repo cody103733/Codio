@@ -3,18 +3,9 @@ package com.codio.tv.ui;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Color;
-import android.os.Handler;
-import android.os.Looper;
-import android.text.Editable;
-import android.text.InputType;
 import android.text.TextUtils;
-import android.text.TextWatcher;
 import android.view.Gravity;
-import android.view.KeyEvent;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -31,16 +22,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Podcasts (from the Music tab): a search field, then Continue listening, New episodes from the shows you follow, Your
- * shows and Top podcasts. Searching finds shows in Apple's podcast directory. Same rows as the iPhone (DESIGN.md
- * "Podcasts").
+ * The Podcasts part of the Music page: Continue listening, New episodes from the shows you follow, Your shows and Top
+ * podcasts, or the shows found for what's typed in Music's search field (Apple's podcast directory). Same rows as the
+ * iPhone (DESIGN.md "Podcasts").
  */
-final class PhonePodcasts extends PhoneUi.Page {
-    private final Handler h = new Handler(Looper.getMainLooper());
-    private EditText box;
-    private LinearLayout content;
+final class PhonePodcasts {
+    private final PhoneUi ui;
+    /** The rows; Music puts it in its page. */
+    final LinearLayout content;
     private int request;
-    private static String lastQuery = "";
+    private String lastQuery = "";
     private static List<Show> top;
     private static List<Track> fresh;
     private static long freshAt;
@@ -68,97 +59,30 @@ final class PhonePodcasts extends PhoneUi.Page {
     };
 
     PhonePodcasts(PhoneUi ui) {
-        super(ui);
-    }
-
-    @Override
-    View build() {
-        LinearLayout col = new LinearLayout(ctx());
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(ui.largeTitle("Podcasts", true));
-        LinearLayout field = new LinearLayout(ctx());
-        field.setGravity(Gravity.CENTER_VERTICAL);
-        field.setPadding(dp(8), 0, dp(8), 0);
-        field.setBackground(PhoneKit.round(PhoneKit.GROUPED, dp(10)));
-        field.addView(new PhoneSearch.Magnifier(ctx()), new LinearLayout.LayoutParams(dp(22), dp(22)));
-        box = new EditText(ctx());
-        box.setHint("Search podcasts");
-        box.setHintTextColor(PhoneKit.GRAY);
-        box.setTextColor(Color.WHITE);
-        box.setTextSize(17);
-        box.setTypeface(PhoneKit.face(PhoneKit.REGULAR));
-        box.setSingleLine(true);
-        box.setBackground(null);
-        box.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        box.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        box.setPadding(dp(6), 0, dp(4), 0);
-        field.addView(box, new LinearLayout.LayoutParams(0, -1, 1));
-        LinearLayout.LayoutParams fl = new LinearLayout.LayoutParams(-1, dp(36));
-        fl.setMargins(dp(16), 0, dp(16), dp(6));
-        col.addView(field, fl);
-
-        ScrollView scroll = new ScrollView(ctx());
-        scroll.setFillViewport(true);
-        content = new LinearLayout(ctx());
+        this.ui = ui;
+        content = new LinearLayout(ui.getContext());
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(0, 0, 0, dp(24));
-        scroll.addView(content, new ScrollView.LayoutParams(-1, -2));
-        col.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        box.setText(lastQuery);
-        box.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int a, int b, int c) {
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                h.removeCallbacks(run);
-                h.postDelayed(run, 400);
-            }
-        });
-        box.setOnEditorActionListener(new TextView.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView v, int id, KeyEvent e) {
-                h.removeCallbacks(run);
-                run.run();
-                InputMethodManager imm = (InputMethodManager) ctx().getSystemService(Context.INPUT_METHOD_SERVICE);
-                if (imm != null) imm.hideSoftInputFromWindow(box.getWindowToken(), 0);
-                return true;
-            }
-        });
-        if (lastQuery.trim().length() > 0) search(lastQuery.trim());
-        else loadHome();
-        return col;
     }
 
-    @Override
+    private int dp(float v) {
+        return PhoneKit.dp(ui.getContext(), v);
+    }
+
     void onShow() {
         Podcasts.listeners.add(podcastsChanged);
         MusicPlayer.listen(playerListener);
         MusicDownloads.listeners.add(downloadsChanged);
-        if (results == null && content != null) loadHome();
     }
 
-    @Override
     void onHide() {
         Podcasts.listeners.remove(podcastsChanged);
         MusicPlayer.unlisten(playerListener);
         MusicDownloads.listeners.remove(downloadsChanged);
     }
 
-    private final Runnable run = new Runnable() {
-        @Override
-        public void run() {
-            search(box.getText().toString().trim());
-        }
-    };
-
-    private void search(final String q) {
+    /** Looks for shows; an empty text brings the rows back. */
+    void search(final String q) {
+        if (q.length() > 0 && q.equals(lastQuery) && results != null && error == null) return;
         lastQuery = q;
         final int id = ++request;
         if (q.length() == 0) {
@@ -230,8 +154,7 @@ final class PhonePodcasts extends PhoneUi.Page {
     private static int freshFor = -1;
 
     private void render() {
-        if (content == null) return;
-        Context c = ctx();
+        Context c = ui.getContext();
         content.removeAllViews();
         if (results != null) {
             if (!results.isEmpty()) {
@@ -397,7 +320,7 @@ final class PhonePodcasts extends PhoneUi.Page {
                         ui.toast("Download removed");
                     } else {
                         MusicDownloads.add(one);
-                        ui.toast("Downloading. Find it in Music > Downloaded.");
+                        ui.toast("Downloading. Find it in Music > Your music.");
                     }
                 }
             });

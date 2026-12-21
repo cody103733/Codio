@@ -1,4 +1,4 @@
-// Podcasts (DESIGN.md "Podcasts"), opened from Music: Continue listening, New episodes from the shows you follow, Your
+// Podcasts (DESIGN.md "Podcasts"), a part of Music: Continue listening, New episodes from the shows you follow, Your
 // shows and Top podcasts, and a search for shows. A show's page has Follow, Play latest and its episodes, newest first.
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -71,20 +71,18 @@ const ShowTiles = ({ list }: { list: PodcastShow[] }) => {
 let topCache: PodcastShow[] | null = null;
 let freshCache: { key: string, at: number, list: MusicTrack[] } | null = null;
 
-export const Podcasts = () => {
+// The Podcasts part of Music. With a query (from Music's search field) it shows the shows found for it.
+export const PodcastsHome = ({ query }: { query: string }) => {
     const navigate = useNavigate();
     const store = usePodcasts();
-    const [query, setQuery] = useState('');
     const [results, setResults] = useState<PodcastShow[] | null>(null);
     const [searching, setSearching] = useState(false);
     const [failed, setFailed] = useState(false);
     const [top, setTop] = useState<PodcastShow[] | null>(topCache);
     const [fresh, setFresh] = useState<MusicTrack[] | null>(freshCache ? freshCache.list : null);
     const request = useRef(0);
-    const input = useRef<HTMLInputElement>(null);
     const followKey = store.follows.map((s) => s.id).join(',');
 
-    useEffect(() => { input.current?.focus(); }, []);
     useEffect(() => {
         if (topCache) return;
         topPodcasts().then((l) => { if (l.length > 0) topCache = l; setTop(l); });
@@ -112,66 +110,53 @@ export const Podcasts = () => {
 
     const going = inProgress(store);
     return (
-        <div className={classnames(styles['codio'], styles['flat'])}>
-            <div className={styles['page-scroll']}>
-                <div className={m['music']}>
-                    <button className={m['back']} onClick={() => navigate('/music')}>‹ Music</button>
-                    <div className={m['head']}>
-                        <div className={m['title']}>Podcasts</div>
-                        <input
-                            ref={input} className={m['search-input']} value={query} placeholder={'Search podcasts'} spellCheck={false} maxLength={120}
-                            onChange={(e) => setQuery(e.target.value)}
-                        />
-                    </div>
-                    {query.trim() ? (
-                        <>
-                            {searching && !results ? <div className={m['center']}><Spinner /></div> : null}
-                            {results && results.length === 0 && !searching ?
-                                <div className={m['note']}>{failed ? 'Couldn\'t reach the podcast directory. Check your connection.' : `No shows found for “${query.trim()}”.`}</div> : null}
-                            {results && results.length > 0 ? (
-                                <div className={m['tracks']}>
-                                    {results.map((s) => (
-                                        <div key={s.id} className={m['track']} role={'button'} tabIndex={0} onClick={() => openShow(navigate, s)}
-                                            onKeyDown={(e) => { if (e.key === 'Enter') openShow(navigate, s); }}>
-                                            <Cover src={s.artworkURL} label={s.title} />
-                                            <div className={m['track-text']}>
-                                                <div className={m['track-title']}>{s.title}</div>
-                                                <div className={m['track-sub']}>{s.author}</div>
-                                            </div>
-                                            {isFollowed(s) ? <span className={m['track-time']}>Following</span> : null}
-                                        </div>
-                                    ))}
+        <>
+            {query.trim() ? (
+                <>
+                    {searching && !results ? <div className={m['center']}><Spinner /></div> : null}
+                    {results && results.length === 0 && !searching ?
+                        <div className={m['note']}>{failed ? 'Couldn\'t reach the podcast directory. Check your connection.' : `No shows found for “${query.trim()}”.`}</div> : null}
+                    {results && results.length > 0 ? (
+                        <div className={m['tracks']}>
+                            {results.map((s) => (
+                                <div key={s.id} className={m['track']} role={'button'} tabIndex={0} onClick={() => openShow(navigate, s)}
+                                    onKeyDown={(e) => { if (e.key === 'Enter') openShow(navigate, s); }}>
+                                    <Cover src={s.artworkURL} label={s.title} />
+                                    <div className={m['track-text']}>
+                                        <div className={m['track-title']}>{s.title}</div>
+                                        <div className={m['track-sub']}>{s.author}</div>
+                                    </div>
+                                    {isFollowed(s) ? <span className={m['track-time']}>Following</span> : null}
                                 </div>
-                            ) : null}
-                        </>
-                    ) : (
+                            ))}
+                        </div>
+                    ) : null}
+                </>
+            ) : (
+                <>
+                    {going.length > 0 ? (
                         <>
-                            {going.length > 0 ? (
-                                <>
-                                    <div className={m['section-title']}>Continue listening</div>
-                                    <div className={m['tracks']}>{going.slice(0, 5).map((t) => <EpisodeRow key={t.id} track={t} withShow />)}</div>
-                                </>
-                            ) : null}
-                            {store.follows.length > 0 ? (
-                                <>
-                                    <div className={m['section-title']}>New episodes</div>
-                                    {fresh === null ? <div className={m['center']}><Spinner /></div> : null}
-                                    {fresh !== null && fresh.length === 0 ? <div className={m['note']}>Nothing new in the last two months.</div> : null}
-                                    {fresh && fresh.length > 0 ? <div className={m['tracks']}>{fresh.slice(0, 12).map((t) => <EpisodeRow key={t.id} track={t} withShow />)}</div> : null}
-                                    <div className={m['section-title']}>Your shows</div>
-                                    <ShowTiles list={store.follows} />
-                                </>
-                            ) : <div className={m['note']}>Follow a show and its new episodes show up here. Podcasts are free: they come straight from each show's own feed.</div>}
-                            <div className={m['section-title']}>Top podcasts</div>
-                            {top === null ? <div className={m['center']}><Spinner /></div> : null}
-                            {top !== null && top.length === 0 ? <div className={m['note']}>Couldn't load the top podcasts (no connection?). Search for a show to start.</div> : null}
-                            {top && top.length > 0 ? <ShowTiles list={top} /> : null}
+                            <div className={m['section-title']}>Continue listening</div>
+                            <div className={m['tracks']}>{going.slice(0, 5).map((t) => <EpisodeRow key={t.id} track={t} withShow />)}</div>
                         </>
-                    )}
-                </div>
-            </div>
-            <NavBar current={4} solid />
-        </div>
+                    ) : null}
+                    {store.follows.length > 0 ? (
+                        <>
+                            <div className={m['section-title']}>New episodes</div>
+                            {fresh === null ? <div className={m['center']}><Spinner /></div> : null}
+                            {fresh !== null && fresh.length === 0 ? <div className={m['note']}>Nothing new in the last two months.</div> : null}
+                            {fresh && fresh.length > 0 ? <div className={m['tracks']}>{fresh.slice(0, 12).map((t) => <EpisodeRow key={t.id} track={t} withShow />)}</div> : null}
+                            <div className={m['section-title']}>Your shows</div>
+                            <ShowTiles list={store.follows} />
+                        </>
+                    ) : <div className={m['note']}>Follow a show and its new episodes show up here. Podcasts are free: they come straight from each show's own feed.</div>}
+                    <div className={m['section-title']}>Top podcasts</div>
+                    {top === null ? <div className={m['center']}><Spinner /></div> : null}
+                    {top !== null && top.length === 0 ? <div className={m['note']}>Couldn't load the top podcasts (no connection?). Search for a show to start.</div> : null}
+                    {top && top.length > 0 ? <ShowTiles list={top} /> : null}
+                </>
+            )}
+        </>
     );
 };
 
