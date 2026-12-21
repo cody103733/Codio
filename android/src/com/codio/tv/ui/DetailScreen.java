@@ -8,9 +8,11 @@ import android.view.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A movie or series: artwork, description, Play / Choose a source, and for series the seasons and episodes. */
+/** A movie or series: artwork, description, Play and what else you can do with it, and for series the seasons and episodes. */
 final class DetailScreen extends Screen {
     private static final int BUTTONS = 0, SEASONS = 1, EPISODES = 2;
+    /** The buttons, left to right (Trailer only when there is one). */
+    private static final int PLAY = 0, LIBRARY = 1, TRAILER = 2, SOURCES = 3;
     private static final float EW = 352, EH = 198, ESTEP = 376;
 
     private final Store.Meta meta;
@@ -190,12 +192,12 @@ final class DetailScreen extends Screen {
         }
 
         float by = 650 + up;
-        float w = tv.drawButton(c, x, by, playLabel(), true, zone == BUTTONS && button == 0, true);
-        float w2 = tv.drawButton(c, x + w + 20, by, "Choose a source", false, zone == BUTTONS && button == 1, false);
-        boolean saved = tv.store.inLibrary(meta.id);
-        w2 += 20 + tv.drawButton(c, x + w + 20 + w2 + 20, by, saved ? "✓ In Library" : "+ Library", false, zone == BUTTONS && button == 2, false);
-        if (trailer != null) w2 += 20 + tv.drawButton(c, x + w + 20 + w2 + 20, by, "Trailer", false, zone == BUTTONS && button == 3, false);
-        else if (button > 2) button = 2;
+        float bx = x;
+        for (int i = PLAY; i <= SOURCES; i++) {
+            if (i == TRAILER && trailer == null) continue;
+            String label = i == PLAY ? playLabel() : i == LIBRARY ? (tv.store.inLibrary(meta.id) ? "✓ Library" : "+ Library") : i == TRAILER ? "Trailer" : "Sources";
+            bx += tv.drawButton(c, bx, by, label, i == PLAY, zone == BUTTONS && button == i, i == PLAY) + 20;
+        }
         // What Play will pick, once the sources are in (they load as soon as this page opens).
         String pv = prefetchVideo();
         Store.Sources src = pv != null ? tv.store.sourcesFor(meta.type, meta.id, pv) : null;
@@ -203,7 +205,7 @@ final class DetailScreen extends Screen {
             Store.Source best = src.best();
             String hint = best != null ? (SourcesScreen.qualityLabel(best.quality) != null ? SourcesScreen.qualityLabel(best.quality) : "Ready")
                     + (best.cached ? "  ·  instant" : "") : src.loading ? "Finding sources…" : src.list.isEmpty() ? "No sources found" : "";
-            c.drawText(hint, x + w + 20 + w2 + 34, by + 46, tv.tMeta);
+            c.drawText(hint, bx + 14, by + 46, tv.tMeta);
         }
         if (loading && (series || !"movie".equals(meta.type))) tv.spinner(c, x + 30, by + 160, 22, dt);
         if (failed && !"movie".equals(meta.type) && meta.videos.isEmpty()) {
@@ -278,17 +280,17 @@ final class DetailScreen extends Screen {
         }
         switch (zone) {
             case BUTTONS:
-                if (k == TvView.LEFT && button > 0) button--;
-                else if (k == TvView.RIGHT && button < (trailer != null ? 3 : 2)) button++;
+                if (k == TvView.LEFT && button > PLAY) button -= button == SOURCES && trailer == null ? 2 : 1;
+                else if (k == TvView.RIGHT && button < SOURCES) button += button == LIBRARY && trailer == null ? 2 : 1;
                 else if (k == TvView.DOWN && series) {
                     zone = EPISODES;
                     grow.snap(0);
                     grow.to(1);
                     prevEpisode = -1;
                 } else if (k == TvView.OK) {
-                    if (button == 0) play();
-                    else if (button == 1) chooseSource();
-                    else if (button == 2) toggleLibrary();
+                    if (button == PLAY) play();
+                    else if (button == SOURCES) chooseSource();
+                    else if (button == LIBRARY) toggleLibrary();
                     else if (trailer != null) Trailer.play(tv.getContext(), trailer, true);
                 }
                 return true;

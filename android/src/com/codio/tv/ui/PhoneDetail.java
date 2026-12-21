@@ -23,7 +23,9 @@ final class PhoneDetail extends PhoneUi.Page {
     private boolean loaded = false;
     private LinearLayout col, episodesBox, seasonStrip;
     private ImageView backdrop, logo;
-    private TextView title, metaLine, desc, cast, playBtn, dlBtn, listBtn, sourcesBtn, trailerBtn, status;
+    private TextView title, metaLine, desc, cast, playBtn, dlBtn, status;
+    private PhoneIcons listIcon;
+    private View trailerBtn;
     private String trailer; // YouTube id, null until one is found
     private ProgressBar spin;
     private final List<Integer> seasons = new ArrayList<>();
@@ -78,6 +80,7 @@ final class PhoneDetail extends PhoneUi.Page {
         body.setPadding(dp(16), dp(4), dp(16), 0);
         col.addView(body);
         title = PhoneKit.text(ctx(), meta.name, 24, Color.WHITE, true);
+        title.setVisibility(HomeScreen.logoOf(meta) != null ? View.GONE : View.VISIBLE);
         body.addView(title);
         metaLine = PhoneKit.text(ctx(), "", 13, Theme.TEXT_DIM, false);
         metaLine.setPadding(0, dp(4), 0, dp(12));
@@ -111,51 +114,43 @@ final class PhoneDetail extends PhoneUi.Page {
         status.setVisibility(View.GONE);
         body.addView(status, full());
 
-        LinearLayout small = new LinearLayout(ctx());
-        small.setPadding(0, dp(6), 0, dp(6));
-        listBtn = smallAction("+  Library");
-        listBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                toggleLibrary();
-            }
-        });
-        sourcesBtn = smallAction("☰  Sources");
-        sourcesBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                chooseSource();
-            }
-        });
-        small.addView(listBtn, new LinearLayout.LayoutParams(0, -2, 1));
-        small.addView(sourcesBtn, new LinearLayout.LayoutParams(0, -2, 1));
-        trailerBtn = smallAction("▶  Trailer");
-        trailerBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (trailer != null) Trailer.play(ctx(), trailer, false);
-            }
-        });
-        trailerBtn.setVisibility(View.GONE);
-        small.addView(trailerBtn, new LinearLayout.LayoutParams(0, -2, 1));
-        // Send to TV: play this on a Codio TV or PC on the same Wi-Fi (PhoneSendSheet).
-        TextView tvBtn = smallAction("📺  TV");
-        tvBtn.setContentDescription("Send to TV");
-        tvBtn.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                sendToTv();
-            }
-        });
-        small.addView(tvBtn, new LinearLayout.LayoutParams(0, -2, 1));
-        body.addView(small, full());
-
         desc = PhoneKit.text(ctx(), "", 14, Theme.TEXT_BODY, false);
         desc.setLineSpacing(0, 1.15f);
         body.addView(desc);
         cast = PhoneKit.text(ctx(), "", 12, Theme.TEXT_DIM, false);
         cast.setPadding(0, dp(8), 0, 0);
         body.addView(cast);
+
+        // The rest of what you can do, as the iPhone's small icons under the description.
+        LinearLayout actions = new LinearLayout(ctx());
+        actions.setPadding(0, dp(10), 0, 0);
+        listIcon = action(actions, PhoneIcons.PLUS, "Library", new Runnable() {
+            @Override
+            public void run() {
+                toggleLibrary();
+            }
+        });
+        trailerBtn = (View) action(actions, PhoneIcons.TRAILER, "Trailer", new Runnable() {
+            @Override
+            public void run() {
+                if (trailer != null) Trailer.play(ctx(), trailer, false);
+            }
+        }).getParent();
+        trailerBtn.setVisibility(View.GONE);
+        // Send to TV: play this on a Codio TV or PC on the same Wi-Fi (PhoneSendSheet).
+        action(actions, PhoneIcons.TV, "Send to TV", new Runnable() {
+            @Override
+            public void run() {
+                sendToTv();
+            }
+        });
+        action(actions, PhoneIcons.SOURCES, "Sources", new Runnable() {
+            @Override
+            public void run() {
+                chooseSource();
+            }
+        });
+        body.addView(actions, full());
 
         spin = new ProgressBar(ctx());
         col.addView(spin, new LinearLayout.LayoutParams(-1, dp(48)));
@@ -181,13 +176,30 @@ final class PhoneDetail extends PhoneUi.Page {
         return lp;
     }
 
-    private TextView smallAction(String s) {
-        TextView t = PhoneKit.text(ctx(), s, 14, Color.WHITE, true);
+    /** One small icon with its name under it, added to the row; returns the icon. */
+    private PhoneIcons action(LinearLayout row, int kind, String label, final Runnable run) {
+        LinearLayout box = new LinearLayout(ctx());
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setPadding(0, dp(8), 0, dp(8));
+        box.setBackground(PhoneKit.pressable(null, dp(8)));
+        box.setClickable(true);
+        box.setContentDescription(label);
+        box.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                run.run();
+            }
+        });
+        PhoneIcons icon = new PhoneIcons(ctx(), kind);
+        box.addView(icon, new LinearLayout.LayoutParams(dp(24), dp(24)));
+        TextView t = PhoneKit.text(ctx(), label, 11, Theme.TEXT_DIM, false);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, dp(10), 0, dp(10));
-        t.setBackground(PhoneKit.pressable(null, dp(8)));
-        t.setClickable(true);
-        return t;
+        t.setPadding(0, dp(6), 0, 0);
+        box.addView(t);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(74), -2);
+        row.addView(box, lp);
+        return icon;
     }
 
     private void load() {
@@ -246,7 +258,14 @@ final class PhoneDetail extends PhoneUi.Page {
         String bg = HomeScreen.backgroundOf(meta);
         if (bg != null && !bg.equals(backdrop.getTag())) PhoneKit.image(backdrop, bg, ctx().getResources().getDisplayMetrics().widthPixels);
         String lg = HomeScreen.logoOf(meta);
-        if (lg != null && !lg.equals(logo.getTag())) PhoneKit.image(logo, lg, dp(220));
+        if (lg == null) title.setVisibility(View.VISIBLE);
+        else if (!lg.equals(logo.getTag())) PhoneKit.image(logo, lg, dp(220), new PhoneKit.Shown() {
+            @Override
+            public void shown(boolean ok) {
+                // The logo says the name already.
+                title.setVisibility(ok ? View.GONE : View.VISIBLE);
+            }
+        });
         String ml = meta.metaLine(), g = meta.genreLine();
         metaLine.setText(ml + (!ml.isEmpty() && !g.isEmpty() ? "  ·  " : "") + g);
         desc.setText(meta.description != null ? meta.description : "");
@@ -261,7 +280,7 @@ final class PhoneDetail extends PhoneUi.Page {
     void refresh() {
         if (playBtn == null) return;
         playBtn.setText("▶  " + playLabel());
-        listBtn.setText(ui.store.inLibrary(meta.id) ? "✓  In Library" : "+  Library");
+        listIcon.set(ui.store.inLibrary(meta.id) ? PhoneIcons.CHECK : PhoneIcons.PLUS);
         updateDownloadButton();
         for (EpisodeRow r : episodeRows) r.update();
     }
@@ -602,7 +621,6 @@ final class PhoneDetail extends PhoneUi.Page {
         episodesBox.removeAllViews();
         episodeRows.clear();
         if (!isSeries()) {
-            sourcesBtn.setVisibility(View.VISIBLE);
             refresh();
             return;
         }
@@ -671,7 +689,7 @@ final class PhoneDetail extends PhoneUi.Page {
                 @Override
                 public boolean onLongClick(View x) {
                     ui.dialog().setTitle(v.episode + ". " + (v.title != null && !v.title.isEmpty() ? v.title : "Episode " + v.episode))
-                            .setItems(new String[]{"Play", "Send to TV", "Choose a source"}, new android.content.DialogInterface.OnClickListener() {
+                            .setItems(new String[]{"Play", "Send to TV", "Sources"}, new android.content.DialogInterface.OnClickListener() {
                                 @Override
                                 public void onClick(android.content.DialogInterface d, int which) {
                                     if (which == 0) ui.play(meta, v.id);

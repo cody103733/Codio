@@ -96,8 +96,12 @@ final class HomeScreen extends Screen {
         return out;
     }
 
+    private final List<Row> shownRows = new ArrayList<>();
+
+    /** The rows there is something to show in, top to bottom (one list, filled again on each call). */
     private List<Row> shown() {
-        List<Row> out = new ArrayList<>();
+        List<Row> out = shownRows;
+        out.clear();
         if (cw != null && !cw.items.isEmpty()) out.add(cw);
         for (Row r : rows) if (r.visible()) out.add(r);
         return out;
@@ -177,6 +181,10 @@ final class HomeScreen extends Screen {
     }
 
     private final RectF lr = new RectF();
+    /** The info line of the title shown last (it's drawn on every frame). */
+    private Store.Meta lineOf;
+    private boolean lineFull;
+    private String line;
 
     /** Title (logo picture when there is one), year/runtime/rating, description, and the banner buttons. */
     private void drawInfo(Canvas c, Store.Meta m, float y, boolean banner) {
@@ -194,10 +202,13 @@ final class HomeScreen extends Screen {
             tv.tHero.setTextSize(64);
         }
         float ty = y + lh + 52;
-        String meta = m.metaLine();
-        String genres = m.genreLine();
-        if (!genres.isEmpty()) meta = meta.isEmpty() ? genres : meta + "  ·  " + genres;
-        c.drawText(tv.fit(meta, tv.tMeta, 1100), x, ty, tv.tMeta);
+        if (m != lineOf || m.full != lineFull) {
+            String meta = m.metaLine(), genres = m.genreLine();
+            line = genres.isEmpty() ? meta : meta.isEmpty() ? genres : meta + "  ·  " + genres;
+            lineOf = m;
+            lineFull = m.full;
+        }
+        c.drawText(tv.fit(line, tv.tMeta, 1100), x, ty, tv.tMeta);
         ty += 22;
         tv.drawWrapped(c, m.description, tv.tBody, x, ty, banner ? 860 : 900, banner ? 3 : 2);
         if (banner) {

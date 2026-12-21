@@ -13,17 +13,24 @@ import styles from './Codio.less';
 export { styles };
 
 // ---- Top navigation: the logo's C is the C of "Codio" (one wordmark, never an icon beside the word).
-export const NAV_ITEMS: { label: string, path: string }[] = [
-    { label: 'Home', path: '/' },
-    { label: 'For You', path: '/foryou' },
-    { label: 'Movies', path: '/movies' },
-    { label: 'Shows', path: '/series' },
-    { label: 'Music', path: '/music' },
-    { label: 'Search', path: '/search' },
-    { label: 'Library', path: '/library' },
-    { label: 'Addons', path: '/addons' },
-    { label: 'Settings', path: '/preferences' },
+// The places you browse are words; Search and Settings are icons on the right, next to the avatar. The numbers are what
+// each page passes as `current`.
+const NAV_ITEMS: { index: number, label: string, path: string }[] = [
+    { index: 0, label: 'Home', path: '/' },
+    { index: 1, label: 'For You', path: '/foryou' },
+    { index: 2, label: 'Movies', path: '/movies' },
+    { index: 3, label: 'Shows', path: '/series' },
+    { index: 4, label: 'Music', path: '/music' },
+    { index: 6, label: 'Library', path: '/library' },
 ];
+const NAV_ICONS: { index: number, label: string, path: string, icon: React.ReactNode }[] = [
+    { index: 5, label: 'Search', path: '/search', icon: <><circle cx={10.5} cy={10.5} r={6.5} /><path d={'M15.5 15.5L21 21'} /></> },
+    {
+        index: 8, label: 'Settings', path: '/preferences',
+        icon: <path d={'M3 7h8M17 7h4M3 17h4M13 17h8M14 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'} />,
+    },
+];
+const ADDONS = 7; // opened from Settings, so Settings is the one lit
 
 export const NavBar = ({ current, solid = false }: { current: number, solid?: boolean }) => {
     const navigate = useNavigate();
@@ -33,17 +40,32 @@ export const NavBar = ({ current, solid = false }: { current: number, solid?: bo
                 <BrandLogo className={styles['logo']} />
             </button>
             {
-                NAV_ITEMS.map((item, index) => (
+                NAV_ITEMS.map((item) => (
                     <button
                         key={item.path}
-                        className={classnames(styles['nav-item'], { [styles['current']]: index === current })}
-                        onClick={() => { if (index !== current) navigate(item.path); }}
+                        className={classnames(styles['nav-item'], { [styles['current']]: item.index === current })}
+                        onClick={() => { if (item.index !== current) navigate(item.path); }}
                     >
                         {item.label}
                     </button>
                 ))
             }
-            <ProfileMenu />
+            <div className={styles['nav-side']}>
+                {
+                    NAV_ICONS.map((item) => (
+                        <button
+                            key={item.path}
+                            className={classnames(styles['nav-item'], styles['nav-icon'], { [styles['current']]: item.index === (current === ADDONS ? 8 : current) })}
+                            onClick={() => { if (item.index !== current) navigate(item.path); }}
+                            title={item.label}
+                            aria-label={item.label}
+                        >
+                            <svg viewBox={'0 0 24 24'} fill={'none'} stroke={'currentColor'} strokeWidth={2.2} strokeLinecap={'round'}>{item.icon}</svg>
+                        </button>
+                    ))
+                }
+                <ProfileMenu />
+            </div>
         </div>
     );
 };
@@ -59,7 +81,6 @@ const Avatar = ({ profile, size }: { profile: CodioProfile | null, size: number 
 );
 
 const ProfileMenu = () => {
-    const navigate = useNavigate();
     const profiles = useProfiles();
     // Private settings follow the sync passcode (vault.ts) while any Codio page is open.
     useVaultSync();
@@ -112,7 +133,6 @@ const ProfileMenu = () => {
                         }
                         {profiles.list.length === 0 ? <div className={styles['profile-note']}>Make profiles on the iPhone. They show up here on their own.</div> : null}
                         {profiles.error ? <div className={styles['profile-note']}>{profiles.error}</div> : null}
-                        <button className={classnames(styles['profile-row'], styles['plain'])} onClick={() => { setOpen(false); navigate('/preferences'); }}>Settings</button>
                     </div>
                     : null
             }

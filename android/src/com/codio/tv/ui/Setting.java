@@ -37,6 +37,27 @@ final class Setting {
     final String[] labels;
     /** Left/Right step through the values without wrapping around (a slider, e.g. Audio sync). */
     final boolean slider;
+    /** Rarely changed: under "More options" at the end of its section. */
+    boolean extra;
+    /** The setting this one belongs to: it isn't shown while that one is off. */
+    private Setting parent;
+
+    private Setting extra() {
+        extra = true;
+        return this;
+    }
+
+    private Setting under(Setting p) {
+        parent = p;
+        return this;
+    }
+
+    /** Shown now: not when the setting it belongs to is off. */
+    boolean applies(Store store, SharedPreferences prefs) {
+        if (parent == null) return true;
+        Object v = parent.current(store, prefs);
+        return !Boolean.FALSE.equals(v) && !"off".equals(v);
+    }
 
     private Setting(String section, int kind, String label, String help, String key, Object dflt, Object[] values, String[] labels, boolean slider) {
         this.section = section;
@@ -108,6 +129,7 @@ final class Setting {
                 JSONObject all = store.settingsCopy();
                 all.put(key, v);
                 st.put(key, v);
+                store.changedHere();
                 host.dispatch(Core.ctx("UpdateSettings", all));
             } else if (kind == DEVICE_PROFILE) {
                 host.prefs().edit().putString(Store.perProfile(key), String.valueOf(v)).apply();
@@ -147,40 +169,41 @@ final class Setting {
     /** Phones (Playback, as on the iPhone): open in the last profile, or ask who's watching each time. */
     static Setting askProfile() {
         return new Setting(PLAYBACK, DEVICE, "Who's watching?", "Codio opens in the profile you used last. Turn this on to be asked who's watching every time it opens.",
-                "ask_profile", "off", new Object[]{"on", "off"}, new String[]{"Ask when Codio opens", "Open the last profile"}, false);
+                "ask_profile", "off", new Object[]{"on", "off"}, new String[]{"Ask when Codio opens", "Open the last profile"}, false).extra();
     }
 
     /** Every choice setting, in the order shown. phone = Codio for phones, otherwise Android TV. */
     static List<Setting> all(boolean phone) {
         List<Setting> l = new ArrayList<>();
-        l.add(new Setting(PLAYBACK, AUTOPLAY, "Smart auto-play", "Play picks the best source for you, and moves on to the next one if a source fails.",
-                "enabled", true, ON_OFF, ON_OFF_LABELS, false));
+        Setting auto = new Setting(PLAYBACK, AUTOPLAY, "Smart auto-play", "Play picks the best source for you, and moves on to the next one if a source fails.",
+                "enabled", true, ON_OFF, ON_OFF_LABELS, false);
+        l.add(auto);
         l.add(new Setting(PLAYBACK, AUTOPLAY, "Preferred quality", "The quality auto-play aims for.",
-                "preferredQuality", "1080p", new Object[]{"2160p", "1440p", "1080p", "720p", "480p"}, new String[]{"4K (2160p)", "1440p", "1080p", "720p", "480p"}, false));
+                "preferredQuality", "1080p", new Object[]{"2160p", "1440p", "1080p", "720p", "480p"}, new String[]{"4K (2160p)", "1440p", "1080p", "720p", "480p"}, false).under(auto));
         l.add(new Setting(PLAYBACK, AUTOPLAY, "If that quality isn't available", "What auto-play falls back to.",
-                "fallbackMode", "closest", new Object[]{"closest", "lower", "exact"}, new String[]{"Closest quality", "Lower quality only", "Don't play"}, false));
+                "fallbackMode", "closest", new Object[]{"closest", "lower", "exact"}, new String[]{"Closest quality", "Lower quality only", "Don't play"}, false).under(auto).extra());
         Object[] rates = phone ? new Object[]{0, 10, 15, 25, 40, 60, 70, 80, 100, 150} : new Object[]{0, 25, 40, 60, 70, 80, 100, 150};
         l.add(new Setting(PLAYBACK, AUTOPLAY, "Skip sources above", "Sources above this bitrate are tried last, so playback doesn't stall. Pick what your connection can carry"
                 + (phone ? "; lower it on mobile data." : "."),
                 "maxBitrateMbps", 70, rates, labels(rates, "No limit", " Mbit/s"), false));
         l.add(new Setting(PLAYBACK, AUTOPLAY, "Prefer instant sources", "Among sources of the same quality, start with ones your debrid service already has ready.",
-                "preferCached", true, ON_OFF, ON_OFF_LABELS, false));
+                "preferCached", true, ON_OFF, ON_OFF_LABELS, false).under(auto).extra());
         if (!phone) {
             l.add(new Setting(PLAYBACK, AUTOPLAY, "Source list", "Hidden: movies just get a Play button. Shown: you see every source and pick one.",
-                    "hideSources", true, ON_OFF, new String[]{"Hidden", "Shown"}, false));
+                    "hideSources", true, ON_OFF, new String[]{"Hidden", "Shown"}, false).extra());
         }
         l.add(new Setting(PLAYBACK, PROFILE, "Next episode", "At the end of an episode, play the next one automatically.",
                 "bingeWatching", true, ON_OFF, new String[]{"Plays automatically", "Off"}, false));
         l.add(new Setting(PLAYBACK, DEVICE, "Skip Intro button", "Shows Skip Intro, Skip Recap and Skip Credits in the player. Times come from IntroDB, a community database, so not every show has them.",
-                "skip_buttons", "on", ON_OFF_TEXT, ON_OFF_LABELS, false));
+                "skip_buttons", "on", ON_OFF_TEXT, ON_OFF_LABELS, false).extra());
         l.add(new Setting(PLAYBACK, DEVICE, "Skip automatically", "Jumps past intros and recaps by itself when their times are known. With credits too, the next episode starts as the credits begin.",
                 "auto_skip", 0, new Object[]{0, 1, 2}, new String[]{"Off", "Intros and recaps", "Intros, recaps and credits"}, false));
         Object[] popup = {0, 10000, 15000, 20000, 30000, 35000, 45000, 60000, 90000};
         l.add(new Setting(PLAYBACK, PROFILE, "Up Next", "Shows the next episode with a countdown as the credits start. On episodes whose credits aren't timed, it appears this long before the end.",
-                "nextVideoNotificationDuration", 35000, popup, seconds(popup, "Don't show", " before the end"), false));
+                "nextVideoNotificationDuration", 35000, popup, seconds(popup, "Don't show", " before the end"), false).extra());
         l.add(new Setting(PLAYBACK, DEVICE, "Still watching?", "When on, after this many episodes in a row with nobody "
                 + (phone ? "touching the phone" : "pressing a button") + ", Codio stops and asks before playing the next one, so a show doesn't play all night.",
-                StillWatching.PREF, 0, new Object[]{0, 2, 3, 5}, new String[]{"Off", "After 2 episodes", "After 3 episodes", "After 5 episodes"}, false));
+                StillWatching.PREF, 0, new Object[]{0, 2, 3, 5}, new String[]{"Off", "After 2 episodes", "After 3 episodes", "After 5 episodes"}, false).extra());
         l.add(new Setting(PLAYBACK, DEVICE, "New episode alerts", phone
                 ? "Marks shows you're watching when a new episode is out, and sends a notification."
                 : "Marks shows you're watching when a new episode is out, and puts them first in Continue Watching.",
@@ -188,17 +211,17 @@ final class Setting {
         if (phone) {
             l.add(askProfile());
             l.add(new Setting(PLAYBACK, DEVICE, "Mini player", "When you leave Codio during a video, it keeps playing in a small window over your other apps.",
-                    "pip_auto", "on", ON_OFF_TEXT, ON_OFF_LABELS, false));
+                    "pip_auto", "on", ON_OFF_TEXT, ON_OFF_LABELS, false).extra());
         }
         if (!phone) {
             Object[] seeks = {5000, 10000, 15000, 20000, 30000};
             l.add(new Setting(PLAYBACK, PROFILE, "Skip forward and back", "How far Left and Right jump in the player.",
-                    "seekTimeDuration", 10000, seeks, seconds(seeks, null, ""), false));
+                    "seekTimeDuration", 10000, seeks, seconds(seeks, null, ""), false).extra());
 
             l.add(new Setting(PICTURE_SOUND, DEVICE, "Dolby Vision", "On: auto-play picks Dolby Vision sources first, and they play with this TV's own Dolby Vision decoder. Big Blu-ray remuxes still play as HDR10. Off: always play as HDR10.",
                     "dolby_vision", "on", ON_OFF_TEXT, ON_OFF_LABELS, false));
             l.add(new Setting(PICTURE_SOUND, DEVICE, "Start-up buffer", "How much video Codio loads before the picture starts. Shorter starts faster; longer rides out a shaky connection better. Applies to the next thing you play.",
-                    "start_buffer_ms", 4000, new Object[]{2000, 4000, 8000}, new String[]{"2 seconds (fastest)", "4 seconds (balanced)", "8 seconds (smoothest)"}, false));
+                    "start_buffer_ms", 4000, new Object[]{2000, 4000, 8000}, new String[]{"2 seconds (fastest)", "4 seconds (balanced)", "8 seconds (smoothest)"}, false).extra());
             l.add(new Setting(PICTURE_SOUND, DEVICE, "Audio format", "Auto: on TV speakers or a stereo soundbar, Codio picks a light audio track and mixes surround down to stereo itself. Best: always the full surround track (for a surround receiver).",
                     "vlc_audio", "auto", new Object[]{"auto", "light", "full"}, new String[]{"Auto", "Stereo-friendly", "Best (surround)"}, false));
             Object[] delays = new Object[41];
@@ -210,11 +233,12 @@ final class Setting {
             }
             l.add(new Setting(PICTURE_SOUND, DEVICE, "Audio sync", "Codio measures how long this TV's speakers take and corrects for it automatically. If voices still don't match lips, fine-tune here: \"earlier\" when the sound lags, \"later\" when it comes first. Applies to the next thing you play.",
                     "audio_delay_ms", 0, delays, delayLabels, true));
-            l.add(new Setting(PICTURE_SOUND, DEVICE, "Ambient screen", "When Codio sits untouched, it shows a slideshow of pictures from your Library and the time instead of going dark. Any button brings you back. After an hour it lets the TV sleep as usual.",
-                    AmbientScreen.PREF, "on", ON_OFF_TEXT, ON_OFF_LABELS, false));
+            Setting ambient = new Setting(PICTURE_SOUND, DEVICE, "Ambient screen", "When Codio sits untouched, it shows a slideshow of pictures from your Library and the time instead of going dark. Any button brings you back. After an hour it lets the TV sleep as usual.",
+                    AmbientScreen.PREF, "on", ON_OFF_TEXT, ON_OFF_LABELS, false);
+            l.add(ambient);
             Object[] idle = {60000, 120000, 300000, 600000, 900000, 1800000};
             l.add(new Setting(PICTURE_SOUND, DEVICE, "Ambient screen after", "How long Codio waits, with nothing pressed, before the ambient screen starts.",
-                    AmbientScreen.DELAY_PREF, AmbientScreen.DEFAULT_DELAY, idle, new String[]{"1 minute", "2 minutes", "5 minutes", "10 minutes", "15 minutes", "30 minutes"}, false));
+                    AmbientScreen.DELAY_PREF, AmbientScreen.DEFAULT_DELAY, idle, new String[]{"1 minute", "2 minutes", "5 minutes", "10 minutes", "15 minutes", "30 minutes"}, false).under(ambient));
         } else {
             l.add(new Setting(DOWNLOADS, DEVICE, "Download over", "Big video files can use a lot of mobile data. With Wi-Fi only, downloads wait until you're on Wi-Fi.",
                     "dl_wifi_only", true, ON_OFF, new String[]{"Wi-Fi only", "Wi-Fi and mobile data"}, false));
@@ -234,11 +258,11 @@ final class Setting {
                 "subtitlesLanguage", JSONObject.NULL, subCodes, subNames, false));
         Object[] sizes = {75, 100, 125, 150, 175, 200, 250};
         l.add(new Setting(LANGUAGES, PROFILE, "Subtitle size", "How big subtitles are drawn.",
-                "subtitlesSize", 100, sizes, labels(sizes, null, "%"), false));
+                "subtitlesSize", 100, sizes, labels(sizes, null, "%"), false).extra());
         l.add(new Setting(LANGUAGES, PROFILE, "Subtitle colour", "The colour of the words.",
-                "subtitlesTextColor", "#FFFFFFFF", SUB_COLORS, SUB_COLOR_NAMES, false));
+                "subtitlesTextColor", "#FFFFFFFF", SUB_COLORS, SUB_COLOR_NAMES, false).extra());
         l.add(new Setting(LANGUAGES, PROFILE, "Subtitle background", "A box behind the words makes them easier to read on bright scenes.",
-                "subtitlesBackgroundColor", "#00000000", SUB_BACKS, SUB_BACK_NAMES, false));
+                "subtitlesBackgroundColor", "#00000000", SUB_BACKS, SUB_BACK_NAMES, false).extra());
         return l;
     }
 }

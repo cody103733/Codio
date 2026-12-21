@@ -416,13 +416,13 @@ const Detail = () => {
         if (d.state === 'waiting') return 'Finding a source…';
         return `Downloading ${Math.round(progressOf(d) * 100)}%`;
     };
+    // The chips below say which season it is, so the button only says what happened to it.
     const seasonLabel = () => {
-        const name = season === 0 ? 'Specials' : `Season ${season}`;
-        if (seasonDownloads.length === 0) return `⬇ Download ${name}`;
+        if (seasonDownloads.length === 0) return '⬇ Download season';
         const done = seasonDownloads.filter((d) => d.state === 'done').length;
-        if (done === episodes.length) return `✓ ${name} downloaded`;
-        if (seasonDownloads.length < episodes.length && done === seasonDownloads.length) return `⬇ Download the rest of ${name}`;
-        return `Downloading ${name}  ·  ${done} of ${seasonDownloads.length}`;
+        if (done === episodes.length) return '✓ Season downloaded';
+        if (seasonDownloads.length < episodes.length && done === seasonDownloads.length) return '⬇ Download the rest';
+        return `Downloading  ${done} of ${seasonDownloads.length}`;
     };
     const onDownloadMain = () => {
         if (!isSeries) {
@@ -502,10 +502,10 @@ const Detail = () => {
                 </div>
                 <div className={styles['detail-buttons']} onFocus={() => setLifted(false)}>
                     <CodioButton label={playLabel} play primary autoFocus onClick={onPlayMain} />
-                    {offline ? null : <CodioButton label={'Choose a source'} onClick={onChooseSource} />}
-                    {canDownload ? <CodioButton label={isSeries ? seasonLabel() : downloadLabel(movieDownload)} onClick={onDownloadMain} /> : null}
-                    {ready ? <CodioButton label={inList ? '✓ In Library' : '+ Library'} onClick={toggleList} /> : null}
+                    {ready ? <CodioButton label={inList ? '✓ Library' : '+ Library'} onClick={toggleList} /> : null}
                     {ready && trailer ? <CodioButton label={'Trailer'} onClick={() => setShowTrailer(true)} /> : null}
+                    {canDownload ? <CodioButton label={isSeries ? seasonLabel() : downloadLabel(movieDownload)} onClick={onDownloadMain} /> : null}
+                    {offline ? null : <CodioButton label={'Sources'} onClick={onChooseSource} />}
                     <span className={styles['source-status']}>{movieDownload?.state === 'done' ? `Downloaded${movieDownload.quality ? `  ·  ${qualityLabel(movieDownload.quality)}` : ''}  ·  plays without internet` : movieDownload?.state === 'failed' ? `Download failed: ${movieDownload.error ?? ''}` : offline ? 'Offline  ·  showing your downloads' : statusText}</span>
                 </div>
                 {!ready && !metaFailed ? <div className={styles['detail-spinner']}><Spinner size={22} /></div> : null}

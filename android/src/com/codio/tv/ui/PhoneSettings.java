@@ -10,24 +10,34 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.text.method.PasswordTransformationMethod;
-import android.view.ContextThemeWrapper;
 import android.view.Gravity;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
 /**
  * Settings, laid out like the iPhone's (the standard for the phones): a grouped list with Playback, Downloads,
- * Languages & subtitles, the TMDB key, Updates, Account and Addons. A row's value is red; tap it for the choices.
+ * Languages & subtitles, Account and About. A row's value is red; tap it for the choices and what they do. Rarely
+ * changed ones wait behind "More options", and Account, Addons, the TMDB key, the sync passcode and Legal have a page
+ * of their own (the same class, showing one of them).
  */
 final class PhoneSettings extends PhoneUi.Page {
+    private static final int MAIN = 0, ACCOUNT = 1, ADDONS = 2, CAST = 3, SYNC = 4, LEGAL = 5;
+    private static final String[] TITLES = {"Settings", "Account", "Addons", "Cast photos", "Sync passcode", "Legal"};
+
+    private final int page;
+    /** Sections whose rarely changed settings are showing. */
+    private final Set<String> opened = new HashSet<>();
     private LinearLayout list;
     private String sig;
     private EditText keyField;
@@ -37,7 +47,12 @@ final class PhoneSettings extends PhoneUi.Page {
     private int keyCheck = 0;
 
     PhoneSettings(PhoneUi ui) {
+        this(ui, MAIN);
+    }
+
+    private PhoneSettings(PhoneUi ui, int page) {
         super(ui);
+        this.page = page;
     }
 
     @Override
@@ -53,11 +68,24 @@ final class PhoneSettings extends PhoneUi.Page {
     }
 
     private String signature() {
-        return ui.store.profileJson.toString().hashCode() + "|" + ui.store.autoPlay + "|" + Vault.signedIn() + Vault.on() + Vault.problem();
+        return ui.store.profileJson.toString().hashCode() + "|" + ui.store.autoPlay + "|" + Vault.signedIn() + Vault.on() + Vault.problem() + "|" + Vault.busy() + "|" + (CastInfo.key() != null);
+    }
+
+    @Override
+    void onShow() {
+        Vault.listeners.add(syncChanged);
+        refresh();
+    }
+
+    @Override
+    void onHide() {
+        Vault.listeners.remove(syncChanged);
     }
 
     @Override
     void refresh() {
+        // Not while a key is being typed: the page would be drawn anew under the keyboard.
+        if (keyField != null && keyField.hasFocus()) return;
         if (!signature().equals(sig)) fill();
     }
 
@@ -67,71 +95,102 @@ final class PhoneSettings extends PhoneUi.Page {
 
     @Override
     void coreEvent(String name) {
-        fill();
+        refresh();
     }
 
     private void fill() {
         if (list == null) return;
         sig = signature();
         list.removeAllViews();
-        list.addView(ui.largeTitle("Settings", false));
+        list.addView(ui.largeTitle(TITLES[page], page != MAIN));
+        switch (page) {
+            case ACCOUNT:
+                account();
+                break;
+            case ADDONS:
+                addAddons(group());
+                break;
+            case CAST:
+                castKey();
+                break;
+            case SYNC:
+                syncPage();
+                break;
+            case LEGAL:
+                legal();
+                break;
+            default:
+                main();
+                break;
+        }
+    }
+
+    private void main() {
         header("You", true);
         LinearLayout you = group();
-        add(you, statsRow());
+        int y = Stats.thisYear();
+        add(you, link("Your stats", Stats.hours(Stats.watch(ui.store.libraryEntries(), Store.profileId(), y).ms) + " h in " + y, new Runnable() {
+            @Override
+            public void run() {
+                ui.push(new PhoneStats(ui));
+            }
+        }));
+        String email = Profiles.email(ui.store);
+        add(you, pageRow(ACCOUNT, "Account", email != null ? email : "Sign in"));
+        add(you, pageRow(ADDONS, "Addons", String.valueOf(ui.store.addonDescriptors().length())));
+        add(you, pageRow(SYNC, "Sync passcode", !Vault.on() ? "Off" : Vault.problem() == Vault.LOCKED ? "Locked" : "On"));
+        add(you, pageRow(CAST, "Cast photos", CastInfo.key() != null ? "On" : "Off"));
+
         String section = null;
         LinearLayout group = null;
+        List<Setting> extras = new ArrayList<>();
         for (Setting s : Setting.all(true)) {
             if (!s.section.equals(section)) {
+                addExtras(group, section, extras);
                 header(section = s.section, false);
                 group = group();
             }
-            add(group, choiceRow(s));
+            if (!s.applies(ui.store, ui.host.prefs())) continue;
+            if (s.extra) extras.add(s);
+            else add(group, choiceRow(s));
         }
+        addExtras(group, section, extras);
 
-        header("Cast & actors", false);
-        LinearLayout cast = group();
-        add(cast, keyRow());
-        keyStatus = PhoneKit.text(ctx(), "", 17, Theme.TEXT_DIM, PhoneKit.REGULAR);
-        keyStatus.setPadding(dp(16), dp(11), dp(16), dp(11));
-        add(cast, keyStatus);
-        footer("Paste the free API Key from themoviedb.org (Settings, API). Codio checks it right away. With a sync "
-                + "passcode (below, under Account), your other devices get it too.\n\nThis product uses the TMDB API but is not endorsed or certified by TMDB.");
-        showKeyStatus(keyField.getText().toString().trim().isEmpty() ? KEY_EMPTY : CastInfo.key() != null ? KEY_SAVED : KEY_EMPTY, null);
-
-        header("Updates", false);
-        LinearLayout upd = group();
-        add(upd, button("Check for updates", Theme.RED, new View.OnClickListener() {
+        header(Setting.ABOUT, false);
+        LinearLayout about = group();
+        add(about, button("Check for updates", Theme.RED, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 ui.host.checkUpdates();
             }
         }));
-        footer("New versions install over this one and keep your data.");
+        add(about, pageRow(LEGAL, "Legal", ""));
+        TextView ver = PhoneKit.text(ctx(), "Codio " + ui.host.version() + " for Android", 13, PhoneKit.SECONDARY, PhoneKit.REGULAR);
+        ver.setGravity(Gravity.CENTER);
+        ver.setPadding(0, dp(20), 0, 0);
+        list.addView(ver, new LinearLayout.LayoutParams(-1, -2));
+    }
 
-        header(Setting.ACCOUNT, false);
+    /** The end of a section: "More options", and the rarely changed settings above it once it was tapped. */
+    private void addExtras(LinearLayout group, final String section, List<Setting> extras) {
+        if (extras.isEmpty()) return;
+        final boolean open = opened.contains(section);
+        if (open) for (Setting s : extras) add(group, choiceRow(s));
+        add(group, button(open ? "Fewer options" : "More options", PhoneKit.SECONDARY, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (open) opened.remove(section);
+                else opened.add(section);
+                fill();
+            }
+        }));
+        extras.clear();
+    }
+
+    private void account() {
         LinearLayout acct = group();
         final String e = Profiles.email(ui.store);
-        if (e != null) {
-            add(acct, plain(e, Color.WHITE));
-            add(acct, button("Profiles", Theme.RED, new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    ui.pickProfile();
-                }
-            }));
-            add(acct, button("Sign out", PhoneKit.DESTRUCTIVE, new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    ui.dialog().setTitle("Sign out?").setMessage("Your downloads stay on this phone.")
-                            .setPositiveButton("Sign out", new DialogInterface.OnClickListener() {
-                                @Override
-                                public void onClick(DialogInterface d, int w) {
-                                    ui.ctx("Logout", null);
-                                }
-                            }).setNegativeButton("Cancel", null).show();
-                }
-            }));
-        } else {
+        if (e == null) {
             add(acct, plain("Not signed in", Theme.TEXT_DIM));
             add(acct, button("Sign in", Theme.RED, new View.OnClickListener() {
                 @Override
@@ -139,14 +198,42 @@ final class PhoneSettings extends PhoneUi.Page {
                     signIn();
                 }
             }));
+            footer("Signed in, your library, addons and settings are kept in your account and synced to your other devices.");
+            return;
         }
+        add(acct, plain(e, Color.WHITE));
+        add(acct, button("Profiles", Theme.RED, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ui.pickProfile();
+            }
+        }));
+        add(acct, button("Sign out", PhoneKit.DESTRUCTIVE, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                ui.dialog().setTitle("Sign out?").setMessage("Your downloads stay on this phone.")
+                        .setPositiveButton("Sign out", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                ui.ctx("Logout", null);
+                            }
+                        }).setNegativeButton("Cancel", null).show();
+            }
+        }));
+    }
 
-        syncSection();
+    private void castKey() {
+        LinearLayout cast = group();
+        add(cast, keyRow());
+        keyStatus = PhoneKit.text(ctx(), "", 17, Theme.TEXT_DIM, PhoneKit.REGULAR);
+        keyStatus.setPadding(dp(16), dp(11), dp(16), dp(11));
+        add(cast, keyStatus);
+        footer("Actors' photos and For You use TMDB. Paste the free API Key from themoviedb.org (Settings, API). Codio checks it right away. "
+                + "With a sync passcode, your other devices get it too.\n\nThis product uses the TMDB API but is not endorsed or certified by TMDB.");
+        showKeyStatus(keyField.getText().toString().trim().isEmpty() || CastInfo.key() == null ? KEY_EMPTY : KEY_SAVED, null);
+    }
 
-        header("Addons", false);
-        LinearLayout addons = group();
-        addAddons(addons);
-        header("Legal", false);
+    private void legal() {
         LinearLayout legal = group();
         add(legal, button("Licenses and notices", Theme.RED, new View.OnClickListener() {
             @Override
@@ -155,10 +242,6 @@ final class PhoneSettings extends PhoneUi.Page {
             }
         }));
         footer(Legal.TEXT);
-        TextView ver = PhoneKit.text(ctx(), "Codio " + ui.host.version() + " for Android", 13, PhoneKit.SECONDARY, PhoneKit.REGULAR);
-        ver.setGravity(Gravity.CENTER);
-        ver.setPadding(0, dp(20), 0, 0);
-        list.addView(ver, new LinearLayout.LayoutParams(-1, -2));
     }
 
     // ------------------------------------------------------------------ the grouped list
@@ -198,24 +281,36 @@ final class PhoneSettings extends PhoneUi.Page {
         group.addView(row, new LinearLayout.LayoutParams(-1, -2));
     }
 
-    /** "Your stats", with this year's hours watched in red; opens the stats page. */
-    private View statsRow() {
+    /** A row that opens a page: its name, what it's set to in red, and ›. */
+    private View link(String label, String value, final Runnable open) {
         LinearLayout r = new LinearLayout(ctx());
         r.setGravity(Gravity.CENTER_VERTICAL);
-        r.setPadding(dp(16), dp(11), dp(16), dp(11));
+        r.setPadding(dp(16), dp(12), dp(16), dp(12));
         r.setBackground(PhoneKit.pressable(null, 0));
-        r.addView(PhoneKit.text(ctx(), "Your stats", 17, Color.WHITE, PhoneKit.REGULAR), new LinearLayout.LayoutParams(0, -2, 1));
-        int y = Stats.thisYear();
-        String h = Stats.hours(Stats.watch(ui.store.libraryEntries(), Store.profileId(), y).ms);
-        r.addView(PhoneKit.text(ctx(), h + " h in " + y + "  ›", 17, Theme.RED, PhoneKit.REGULAR));
+        r.addView(PhoneKit.text(ctx(), label, 17, Color.WHITE, PhoneKit.REGULAR));
+        TextView v = PhoneKit.text(ctx(), value + "  ›", 17, Theme.RED, PhoneKit.REGULAR);
+        v.setGravity(Gravity.END);
+        v.setSingleLine(true);
+        v.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        v.setPadding(dp(16), 0, 0, 0);
+        r.addView(v, new LinearLayout.LayoutParams(0, -2, 1));
         r.setClickable(true);
         r.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View v) {
-                ui.push(new PhoneStats(ui));
+            public void onClick(View x) {
+                open.run();
             }
         });
         return r;
+    }
+
+    private View pageRow(final int to, String label, String value) {
+        return link(label, value, new Runnable() {
+            @Override
+            public void run() {
+                ui.push(new PhoneSettings(ui, to));
+            }
+        });
     }
 
     private TextView plain(String text, int color) {
@@ -234,53 +329,28 @@ final class PhoneSettings extends PhoneUi.Page {
         return t;
     }
 
-    /** A setting with a fixed list of values: its name, the value in red with ⌃⌄, the help underneath; tap for the list. */
+    /** A setting with a fixed list of values: its name and the value in red; tap for the choices and what they do. */
     private View choiceRow(final Setting s) {
-        LinearLayout r = new LinearLayout(ctx());
-        r.setOrientation(LinearLayout.VERTICAL);
-        r.setPadding(dp(16), dp(14), dp(16), dp(14));
-        r.setBackground(PhoneKit.pressable(null, 0));
-        LinearLayout line = new LinearLayout(ctx());
-        line.setGravity(Gravity.CENTER_VERTICAL);
-        TextView l = PhoneKit.text(ctx(), s.label, 17, Color.WHITE, PhoneKit.REGULAR);
-        line.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
-        final LinearLayout val = new LinearLayout(ctx());
-        val.setGravity(Gravity.CENTER_VERTICAL);
-        TextView v = PhoneKit.text(ctx(), s.value(ui.store, ui.host.prefs()), 17, Theme.RED, PhoneKit.REGULAR);
-        v.setGravity(Gravity.END);
-        val.addView(v);
-        LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-2, -2);
-        cl.leftMargin = dp(5);
-        val.addView(new PhoneKit.Chevrons(ctx(), Theme.RED), cl);
-        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-2, -2);
-        vl.leftMargin = dp(8);
-        line.addView(val, vl);
-        r.addView(line);
-        if (s.help != null) {
-            TextView hv = PhoneKit.text(ctx(), s.help, 13, Theme.TEXT_DIM, PhoneKit.REGULAR);
-            hv.setPadding(0, dp(8), 0, 0);
-            r.addView(hv);
-        }
-        r.setClickable(true);
-        r.setOnClickListener(new View.OnClickListener() {
+        return link(s.label, s.value(ui.store, ui.host.prefs()), new Runnable() {
             @Override
-            public void onClick(View x) {
-                PopupMenu pm = new PopupMenu(new ContextThemeWrapper(ctx(), android.R.style.Theme_DeviceDefault), val, Gravity.END);
-                int cur = s.index(ui.store, ui.host.prefs());
-                for (int i = 0; i < s.labels.length; i++) pm.getMenu().add(0, i, i, s.labels[i]).setCheckable(true).setChecked(i == cur);
-                pm.getMenu().setGroupCheckable(0, true, true);
-                pm.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            public void run() {
+                LinearLayout top = new LinearLayout(ctx());
+                top.setOrientation(LinearLayout.VERTICAL);
+                top.setPadding(dp(24), dp(20), dp(24), dp(8));
+                top.addView(PhoneKit.text(ctx(), s.label, 19, Color.WHITE, true));
+                TextView help = PhoneKit.text(ctx(), s.help, 14, Theme.TEXT_DIM, false);
+                help.setPadding(0, dp(6), 0, 0);
+                top.addView(help);
+                ui.dialog().setCustomTitle(top).setSingleChoiceItems(s.labels, s.index(ui.store, ui.host.prefs()), new DialogInterface.OnClickListener() {
                     @Override
-                    public boolean onMenuItemClick(MenuItem item) {
-                        if (!s.set(item.getItemId(), ui.store, ui.host)) ui.toast(Setting.LOADING);
+                    public void onClick(DialogInterface d, int which) {
+                        d.dismiss();
+                        if (!s.set(which, ui.store, ui.host)) ui.toast(Setting.LOADING);
                         fill();
-                        return true;
                     }
-                });
-                pm.show();
+                }).setNegativeButton("Cancel", null).show();
             }
         });
-        return r;
     }
 
     // ------------------------------------------------------------------ TMDB key
@@ -445,20 +515,16 @@ final class PhoneSettings extends PhoneUi.Page {
 
     // ------------------------------------------------------------------ sync passcode (ui/Vault)
 
-    private TextView syncStatus;
     private final Runnable syncChanged = new Runnable() {
         @Override
         public void run() {
-            if (syncStatus != null) syncStatus.setText(Vault.busy() ? "Syncing…" : Vault.detail());
             refresh();
         }
     };
 
-    private void syncSection() {
-        Vault.listeners.add(syncChanged);
-        header("Sync passcode", false);
+    private void syncPage() {
         LinearLayout g = group();
-        syncStatus = plain(Vault.busy() ? "Syncing…" : Vault.detail(), Theme.TEXT_DIM);
+        TextView syncStatus = plain(Vault.busy() ? "Syncing…" : Vault.detail(), Theme.TEXT_DIM);
         syncStatus.setSingleLine(false);
         add(g, syncStatus);
         if (Vault.signedIn()) {

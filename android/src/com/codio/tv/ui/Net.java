@@ -31,14 +31,23 @@ public final class Net {
         };
     }
 
+    /** The server answered that it doesn't have this (asking again won't help). */
+    static final class Missing extends IOException {
+        Missing(String message) {
+            super(message);
+        }
+    }
+
     public static byte[] getBytes(String url) throws IOException {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(12000);
         c.setReadTimeout(20000);
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("User-Agent", "CodioTV");
+        boolean ok = false;
         try {
             int code = c.getResponseCode();
+            if (code == 404 || code == 410) throw new Missing("HTTP " + code + " for " + shortUrl(url));
             if (code / 100 != 2) throw new IOException("HTTP " + code + " for " + shortUrl(url));
             InputStream in = c.getInputStream();
             ByteArrayOutputStream out = new ByteArrayOutputStream(Math.max(8192, c.getContentLength()));
@@ -46,9 +55,11 @@ public final class Net {
             int r;
             while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
             in.close();
+            ok = true;
             return out.toByteArray();
         } finally {
-            c.disconnect();
+            // A finished answer leaves its connection open for the next request to the same server.
+            if (!ok) c.disconnect();
         }
     }
 

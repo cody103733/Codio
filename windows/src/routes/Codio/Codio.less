@@ -82,10 +82,30 @@
         height: 100%;
     }
 
-    .profile-menu {
-        position: relative;
+    .nav-side {
+        display: flex;
+        align-items: center;
         margin-left: auto;
         margin-right: calc(@u * 96);
+        flex: none;
+    }
+
+    .nav-item.nav-icon {
+        width: calc(@u * 56);
+        padding: 0;
+        margin-right: calc(@u * 16);
+
+        svg {
+            display: block;
+            width: calc(@u * 34);
+            height: calc(@u * 34);
+            margin: 0 auto;
+        }
+    }
+
+    .profile-menu {
+        position: relative;
+        margin-left: calc(@u * 14);
         flex: none;
     }
 
@@ -140,11 +160,6 @@
             cursor: default;
         }
 
-        &.plain {
-            margin-top: calc(@u * 8);
-            padding-top: calc(@u * 16);
-            border-top: 1px solid fade(#fff, 12%);
-        }
     }
 
     button.profile-row:hover {
@@ -697,9 +712,6 @@
         height: calc(@u * 76);
     }
 
-    .chip-strip-empty {
-        height: 0;
-    }
 }
 
 .grid {
@@ -909,6 +921,15 @@
 
         &.link .setting-value {
             font-size: calc(@u * 34);
+        }
+
+        // "More options" / "Fewer options" at the end of a section.
+        &.more .setting-label {
+            color: #8D8D93;
+        }
+
+        &.more:hover .setting-label, &.more:focus-visible .setting-label {
+            color: #000;
         }
     }
 
@@ -2217,6 +2238,48 @@
 }
 
 // ---- Library > Calendar (Calendar.tsx): day headings, then a row per movie or episode day.
+// Library: what to show on the left, how it's sorted on the right.
+.sort-menu {
+    position: absolute;
+    right: calc(@u * 96);
+    top: calc(@u * 170);
+    z-index: 5;
+
+    .sort-list {
+        position: absolute;
+        right: 0;
+        top: calc(100% + @u * 10);
+        min-width: calc(@u * 280);
+        padding: calc(@u * 10) 0;
+        background: fade(@card, 98%);
+        border: 1px solid fade(#fff, 12%);
+        border-radius: calc(@u * 10);
+        box-shadow: 0 calc(@u * 12) calc(@u * 40) fade(#000, 60%);
+    }
+
+    .sort-row {
+        display: block;
+        width: 100%;
+        padding: calc(@u * 12) calc(@u * 26);
+        font-size: calc(@u * 25);
+        text-align: left;
+        color: @body;
+
+        &.selected {
+            color: @red;
+        }
+
+        &:hover, &:focus-visible {
+            background: fade(#fff, 10%);
+            color: #fff;
+        }
+    }
+}
+
+.library-chips .chip-strip {
+    padding-right: calc(@u * 360);
+}
+
 .cal-next {
     align-self: center;
     margin-left: calc(@u * 14);

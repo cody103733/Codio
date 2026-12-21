@@ -6,6 +6,7 @@ Each change is one or more exact (old, new) text swaps. A change that is already
 running this twice is harmless; one that fits neither way stops the build, because the web build has moved on.
 """
 import glob
+import re
 import sys
 
 COMMON = [
@@ -75,6 +76,22 @@ ANDROID = [
     ]),
 ]
 
+
+
+def english_only(s):
+    """The engine page is never seen, but carried its words in 52 languages (two thirds of main.js), all read at every
+    start. Only English stays; the other tables become empty, and i18next falls back to English for them."""
+    ids = {code: n for code, n in re.findall(r'"([a-z]{2}-[A-Z]{2})":[A-Za-z_$]+\((\d+)\)', s)}
+    if 'en-US' not in ids or len(ids) < 40:
+        sys.exit('engine change "English only" does not fit this web build')
+    for code, n in ids.items():
+        if code != 'en-US':
+            s, hits = re.subn(r"(?<=[,{])" + n + r"(\(\w+\)\{\"use strict\";\w+\.exports=)JSON\.parse\('(?:[^'\\]|\\.)*'\)", lambda m: n + m.group(1) + '{}', s)
+            if hits != 1 and not re.search(r"(?<=[,{])" + n + r"\(\w+\)\{\"use strict\";\w+\.exports=\{\}", s):
+                sys.exit('engine change "English only": no table for ' + code)
+    return s
+
+
 files = glob.glob(sys.argv[1] + '/*/scripts/main.js')
 if not files:
     sys.exit('no main.js under ' + sys.argv[1])
@@ -88,6 +105,8 @@ for f in files:
             elif new not in s:
                 sys.exit('engine change "%s" does not fit this web build' % name)
         print('engine change:', name)
+    s = english_only(s)
+    print('engine change: English only')
     open(f, 'w', encoding='utf-8').write(s)
 
 # The engine's requests give up after a while (src/core/fetchTimeout.js): a hung addon request otherwise left the
