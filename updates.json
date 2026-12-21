@@ -12,10 +12,10 @@
     "notes": "Faster and tidier. Settings is shorter, with the rest under More options, and title pages have small buttons for Library, Trailer, Send to TV and Sources. Codio starts lighter."
   },
   "windows": {
-    "version": "1.22.2",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.22.2/CodioSetup-1.22.2.exe",
-    "size": 66722984,
-    "sha256": "160e1df5102990c42fc3eff6b6117a070aad9b4488eb5487476248e044ee838f",
-    "notes": "Fixed: Resume could jump to the next episode or start the episode over. Skip automatically no longer acts on the spot you resume at."
+    "version": "1.23.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.23.0/CodioSetup-1.23.0.exe",
+    "size": 66657904,
+    "sha256": "2b8612dc97c616c068ed886c8bc6c38aa287cab255b0fe5b491dc5f994514301",
+    "notes": "Faster and tidier. The top bar is shorter, with Search and Settings as icons on the right. Settings shows the everyday choices first, the rest is under More options, and Addons moved into Settings. Codio starts faster and Home scrolls smoother."
   }
 }
