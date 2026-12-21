@@ -62,7 +62,14 @@ the full word.
 | New episode (the red mark on a poster) | New, Unwatched |
 | Who's watching | Switch user |
 
-Tabs, in order: Home, Movies, Shows, Music, Search, Library, Addons, Settings (phones fold some of these into Home and Settings; Music is on Windows, Android TV and the Android phone so far; the Android phone's bar is Home, Search, Music, Library, Settings).
+Top bar on TV and Windows: the places you browse are words (Home, For You, Movies, Shows, Music, Library); Search (a
+magnifier) and Settings (two sliders) are icons on the right, next to the avatar. Addons opens from Settings, which stays
+lit. The numbers each page passes for "current" (`NavBar`) are fixed, whatever the order drawn. Phones: Home, Search,
+Music, Library, Settings along the bottom; For You, Shows and Movies are pills on Home.
+
+Title pages, same order everywhere: Play, Library, Trailer, Send to TV (phones), Sources; the download button sits under
+Play on phones and before Sources on Windows. The list itself is titled "Choose a source". The title's logo stands for
+its name; the name is written out only when there is no logo.
 
 Music: songs, albums and artists come from MusicBrainz; the audio comes from "music addons" (Eclipse Music's addon protocol, see `music/`), kept on the device and added by pasting a link. Words: Music, Songs, Albums, Artists, Recently played, Play next, Add to queue, Up next (the queue), Music addons, "No source available". Hearts and "Not interested" on songs, albums and artists shape the rows (Daily mix, Because you played, Similar to your favorites); it stays on the device. On the Android phone the Java for all of this is in `android/src/com/codio/tv/music/` (shared with TV) and the screens are `PhoneMusic`, `PhoneAlbum`, `PhoneArtist`, `PhoneMusicAddons`, `PhoneNowPlaying` and the `MiniBar` above the tab bar; playback runs in a foreground service so it continues with the screen off. On Android TV the screens are `MusicScreen` (home rows), `MusicSearchScreen`, `MusicAlbumScreen`, `MusicArtistScreen`, `MusicNowScreen` (what is playing, with the queue) and `MusicSettingsScreen` (addons, ListenBrainz account, your taste), built on `MusicPage`, `MusicStrip` and `TvMusicKit`; OK plays or opens, holding OK shows the options (Play next, Add to queue, Heart, Not interested), Play/Pause, Fast forward and Rewind work on every Music screen, and a bar along the bottom shows what is playing. Music pauses when a video starts.
 
@@ -88,8 +95,20 @@ Search filter: Both, Movies, Shows. Empty search shows "Recent searches" with "C
 
 ## Settings
 
-Sections, in order, with the same labels and help text everywhere a setting exists:
+Sections, in order, with the same labels and help text everywhere a setting exists.
 
+Settings are kept short:
+- A rarely changed setting is an "extra": it waits behind a grey "More options" row at the end of its section ("Fewer
+  options" once open). Extras: If that quality isn't available, Prefer instant sources, Source list, Wait for slow addons,
+  Skip a source that won't start, Skip Intro button, Up Next, Still watching?, Skip forward and back, Who's watching? and
+  Mini player on phones, Start-up buffer, Hardware decoding, Pause when minimized, and the subtitles' size, colour and
+  background. Skip sources above is never one.
+- A setting that does nothing while another is off isn't shown then (the quality ones without Smart auto-play, Ambient
+  screen after without the Ambient screen).
+- Help is on the right on TV and Windows. On phones a row is its name and value only; tapping it opens the choices with
+  the help beside them.
+
+0. **You**: Your stats, Addons; on phones also Account, Sync passcode and Cast photos, each a row that opens its own page
 1. **Playback**: Smart auto-play, Preferred quality, If that quality isn't available, Skip sources above, Prefer instant
    sources, Source list (TV, Windows), Next episode, Skip Intro button, Skip automatically, Up Next, Still watching?, New episode alerts,
    Who's watching? and Mini player (phones), Skip forward and back (TV)
@@ -101,9 +120,8 @@ Sections, in order, with the same labels and help text everywhere a setting exis
    language, size, colour and background live in the profile's synced settings (`subtitlesLanguage`, `subtitlesSize`,
    `subtitlesTextColor`, `subtitlesBackgroundColor`, Stremio `#RRGGBBAA` colours); the TV and phones keep Subtitles
    (Off / Automatic) on the device for each profile. The players apply them to every video.
-5. **Account**: sign in or out, Who's watching, Cast photos (TMDB key), Sync passcode (rules in `SYNC.md`)
-6. **Addons**
-7. **About**: Updates, and the version as "Codio 1.2.3 for Android TV / Android / iPhone / Windows"
+5. **Account** (TV, Windows): sign in or out, Who's watching, Cast photos (TMDB key), Sync passcode (rules in `SYNC.md`)
+6. **About**: Updates, Legal, and the version as "Codio 1.2.3 for Android TV / Android / iPhone / Windows"
 
 Choices read as plain values ("On", "Off", "Plays automatically", "4 seconds (balanced)"). The canonical wording is in
 `android/src/com/codio/tv/ui/Setting.java`.
@@ -113,7 +131,7 @@ Choices read as plain values ("On", "Off", "Plays automatically", "4 seconds (ba
 Codio for iPhone and Codio for Android are the same screens, drawn to the same numbers (points on one are dp on the other).
 `ios/Codio/UI` is the reference; `android/src/com/codio/tv/ui/Phone*.java` follows it. A change to one is made to both.
 
-- **Tab bar**: Home, Search, Library, Settings on black, filled icons over a 10 label; red when chosen, `#8E8E93`
+- **Tab bar**: Home, Search, Music, Library, Settings on black, filled icons over a 10 label; red when chosen, `#8E8E93`
   otherwise.
 - **Home**: the featured poster blurred behind the top of the page. The wordmark and the avatar (32), the outlined pills
   "Shows" and "Movies", then a rounded featured card (2:3, corner 10) with the logo, "TOP 10 · #1 in Movies Today", the
@@ -123,9 +141,13 @@ Codio for iPhone and Codio for Android are the same screens, drawn to the same n
 - **Search, Library, Settings**: a large title (34 bold) with the avatar (28) above it on the right.
 - **Search**: the field ("Movies and shows"), Both / Movies / Shows, then "Recent searches" and popular titles, or the
   results (cells at least 104 wide, 8 apart).
-- **Library**: All / Movies / Shows / Downloads, then the grid.
+- **Library**: All / Movies / Shows / Downloads, then the grid. (Windows sorts it with one button on the right that opens
+  the choices.)
 - **Movies / Shows** (from Home): outlined menu pills (catalog, genre) with a ⌄, then the grid.
-- **Settings**: the grouped list above, help text under each section, red buttons, and the version at the bottom.
+- **Title page**: the picture with the logo on it, one grey info line (year, length, rating, genres), Play, Download, the
+  description, then small drawn icons with their names: Library, Trailer, Send to TV, Sources. Share is in the iPhone's
+  top corner.
+- **Settings**: the grouped list above, red values and buttons, and the version at the bottom.
 
 ## Up Next
 

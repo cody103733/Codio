@@ -68,7 +68,7 @@ struct HomeView: View {
     private var backdrop: some View {
         ZStack {
             if let f = featured {
-                Color.clear.overlay(RemoteImage(url: f.poster ?? f.background).blur(radius: 60).opacity(0.75))
+                Color.clear.overlay(RemoteImage(url: f.poster ?? f.background, pixels: 240).blur(radius: 60).opacity(0.75))
             }
             LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
         }
@@ -216,14 +216,14 @@ private struct ContinueRow: View {
                         VStack(spacing: 0) {
                             if fresh.contains(m.id) {
                                 NavigationLink(value: m) {
-                                    RemoteImage(url: m.poster).frame(width: 110, height: 160).clipped()
+                                    RemoteImage(url: m.poster, pixels: 540).frame(width: 110, height: 160).clipped()
                                         .overlay(alignment: .topLeading) { NewEpisodeMark().padding(5) }
                                 }
                                 .buttonStyle(.plain)
                             } else {
                                 Button { engine.play(m, m.lastVideoId) } label: {
                                     ZStack {
-                                        RemoteImage(url: m.poster).frame(width: 110, height: 160).clipped()
+                                        RemoteImage(url: m.poster, pixels: 540).frame(width: 110, height: 160).clipped()
                                         Image(systemName: "play.circle").font(.system(size: 40, weight: .light)).foregroundColor(.white)
                                             .shadow(radius: 4)
                                     }

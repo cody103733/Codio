@@ -47,7 +47,7 @@ struct CalendarRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            RemoteImage(url: item.poster)
+            RemoteImage(url: item.poster, pixels: 300)
                 .frame(width: 46, height: 69)
                 .clipShape(RoundedRectangle(cornerRadius: 6))
             VStack(alignment: .leading, spacing: 3) {

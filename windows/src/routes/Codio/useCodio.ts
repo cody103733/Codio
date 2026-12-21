@@ -1,6 +1,6 @@
 // Hooks shared by the Codio screens.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useProfile, useModelState, useNotifications } from 'stremio/common';
 import { useCore } from 'stremio/core';
@@ -42,6 +42,22 @@ export const useContinueWatching = (): Meta[] => {
         })
         .filter((m: Meta) => m.id.length > 0 && (alerts || !m.newEpisodes || (m.progress ?? 0) > 0))
         .map((m: Meta) => (alerts ? m : { ...m, newEpisodes: 0 })), [preview?.items, notifications?.items, alerts]);
+};
+
+// Scrolling Home and For You. The page draws again only when one of the two states flips; the dimming of the artwork
+// follows the scroll directly on its element.
+export const useHomeScroll = () => {
+    const dim = useRef<HTMLDivElement>(null);
+    const [solid, setSolid] = useState(false);
+    const [inRows, setInRows] = useState(false);
+    const onScroll = useCallback((event: UIEvent<HTMLDivElement>) => {
+        const top = event.currentTarget.scrollTop;
+        const viewport = window.innerHeight;
+        if (dim.current) dim.current.style.opacity = String(Math.min(0.55, top / (viewport * 1.2)));
+        setSolid(top > 40);
+        setInRows(top > viewport * 0.35);
+    }, []);
+    return { dim, solid, inRows, onScroll };
 };
 
 // Opening and playing titles.

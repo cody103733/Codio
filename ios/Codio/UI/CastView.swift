@@ -75,7 +75,7 @@ private struct PersonCard: View {
     let person: TMDB.Person
     var body: some View {
         VStack(spacing: 4) {
-            RemoteImage(url: person.photo).frame(width: 76, height: 76).clipShape(Circle())
+            RemoteImage(url: person.photo, pixels: 300).frame(width: 76, height: 76).clipShape(Circle())
             Text(person.name).font(.caption.weight(.semibold)).foregroundColor(.white).lineLimit(2).multilineTextAlignment(.center)
             if !person.character.isEmpty {
                 Text(person.character).font(.caption2).foregroundColor(Theme.dim).lineLimit(2).multilineTextAlignment(.center)
@@ -102,7 +102,7 @@ struct CastSheet: View {
                     } else {
                         List(p) { person in
                             HStack(spacing: 12) {
-                                RemoteImage(url: person.photo).frame(width: 52, height: 52).clipShape(Circle())
+                                RemoteImage(url: person.photo, pixels: 300).frame(width: 52, height: 52).clipShape(Circle())
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(person.name).foregroundColor(.white)
                                     if !person.character.isEmpty { Text(person.character).font(.caption).foregroundColor(Theme.dim) }

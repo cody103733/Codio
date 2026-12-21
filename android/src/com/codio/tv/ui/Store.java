@@ -12,9 +12,11 @@ import java.io.FileOutputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -384,7 +386,15 @@ public final class Store {
     private final List<Addon> addons = new ArrayList<>();
     private final Map<String, LibraryEntry> library = new HashMap<>();
     private final List<Meta> continueWatching = new ArrayList<>();
-    private final Map<String, Meta> metaCache = new HashMap<>();
+    /** Details of the titles opened last. */
+    private final Map<String, Meta> metaCache = new LinkedHashMap<String, Meta>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Meta> e) {
+            return size() > 40;
+        }
+    };
+    /** The web UI's strings that are showing now; null after a change made here first, so the next ones are read. */
+    private String[] shownWeb;
     private int generation = 0;
     public boolean profileLoaded = false;
     /** Smart auto-play settings (the web UI's autoPlaySettings), edited by the native Settings screen. */
@@ -463,9 +473,18 @@ public final class Store {
 
     /**
      * The saved profile and library from the web UI's storage (JSON strings, null when missing). Parsed off the UI
-     * thread (the library is easily 100 KB); done(true) when the addon list changed.
+     * thread (the library is easily 100 KB); done(true) when the addon list changed. The engine reports more often than
+     * anything changes, so the same strings again are not read again.
      */
     public void updateFromWeb(final String profile, final String libraryRecent, final String libraryAll, final Callback<Boolean> done) {
+        final String[] web = {profile, libraryRecent, libraryAll};
+        if (Arrays.equals(web, shownWeb)) {
+            Stats.sync(KeySync.authKey(profileJson), false, null);
+            OfflineProgress.flush(KeySync.authKey(profileJson));
+            post(done, false, null);
+            return;
+        }
+        shownWeb = web;
         Net.IO.execute(new Runnable() {
             @Override
             public void run() {
@@ -521,6 +540,11 @@ public final class Store {
                 });
             }
         });
+    }
+
+    /** Something was changed here before the web UI saved it: read its next strings even if they look the same. */
+    void changedHere() {
+        shownWeb = null;
     }
 
     private void writeCache(final JSONArray list) {
@@ -801,6 +825,7 @@ public final class Store {
 
     /** Optimistic local change after Add/Remove, until the web UI saves the library again. */
     public void markInLibrary(Meta m, boolean in) {
+        changedHere();
         LibraryEntry e = library.get(m.id);
         if (e == null) {
             e = new LibraryEntry();
@@ -873,6 +898,7 @@ public final class Store {
                             JSONObject o = metas.optJSONObject(i);
                             if (o == null) continue;
                             Meta m = Meta.parse(o);
+                            m.raw = slim(o);
                             if (m.id.isEmpty()) continue;
                             if (o.optString("type", "").isEmpty()) m.type = cat.type;
                             out.add(m);
@@ -885,6 +911,20 @@ public final class Store {
                 post(cb, out, err);
             }
         });
+    }
+
+    /** What is still read from an item's own JSON once it's parsed; a row of catalog items drops the rest. */
+    private static final String[] RAW_KEPT = {"poster", "background", "logo", "description", "releaseInfo", "runtime", "released", "links",
+            "trailerStreams", "trailers", "behaviorHints", "moviedb_id", "imdb_id", "imdbId", "imdb"};
+
+    private static JSONObject slim(JSONObject o) {
+        JSONObject out = new JSONObject();
+        try {
+            for (String k : RAW_KEPT) if (!o.isNull(k)) out.put(k, o.get(k));
+        } catch (Exception e) {
+            return o;
+        }
+        return out;
     }
 
     /** Full details (episodes, cast, runtime) from the first addon that has meta for this id. */

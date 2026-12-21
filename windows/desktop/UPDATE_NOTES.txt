@@ -1,1 +1,1 @@
-Fixed: Resume could jump to the next episode or start the episode over. Skip automatically no longer acts on the spot you resume at.
+Faster and tidier. The top bar is shorter, with Search and Settings as icons on the right. Settings shows the everyday choices first, the rest is under More options, and Addons moved into Settings. Codio starts faster and Home scrolls smoother.

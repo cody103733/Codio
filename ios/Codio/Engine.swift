@@ -105,13 +105,17 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         Downloads.shared.engine = self
         Profiles.shared.engine = self
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
-                                               object: nil, queue: .main) { _ in
+                                               object: nil, queue: .main) { [weak self] _ in
             // Low on memory: let go of the pictures held in memory (they stay on disk).
             NSLog("Codio: memory warning")
             let c = URLCache.shared
             let cap = c.memoryCapacity
             c.memoryCapacity = 0
             c.memoryCapacity = cap
+            Task { @MainActor in
+                Pictures.shared.clear()
+                self?.store.forgetDetails()
+            }
         }
     }
 

@@ -8,7 +8,9 @@ import android.view.KeyEvent;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /** Settings, in sections: Up/Down move, Left/Right change a value, the panel on the right explains the focused one. */
 final class SettingsScreen extends Screen {
@@ -16,6 +18,8 @@ final class SettingsScreen extends Screen {
 
     private abstract class Item {
         final String label, help;
+        /** Under "More options" at the end of its section. */
+        boolean extra;
 
         Item(String label, String help) {
             this.label = label;
@@ -26,6 +30,16 @@ final class SettingsScreen extends Screen {
 
         String help() {
             return help;
+        }
+
+        /** False while the row has nothing to do (it isn't listed then). */
+        boolean applies() {
+            return true;
+        }
+
+        Item extra() {
+            extra = true;
+            return this;
         }
 
         /** Left (-1) or Right (1) on a row that cycles through values. */
@@ -47,6 +61,12 @@ final class SettingsScreen extends Screen {
         Choice(Setting s) {
             super(s.label, s.help);
             this.s = s;
+            extra = s.extra;
+        }
+
+        @Override
+        boolean applies() {
+            return s.applies(tv.store, tv.host.prefs());
         }
 
         @Override
@@ -57,6 +77,7 @@ final class SettingsScreen extends Screen {
         @Override
         void change(int dir) {
             if (!s.set(s.stepped(tv.store, tv.host.prefs(), dir), tv.store, tv.host)) tv.toast(Setting.LOADING);
+            arrange();
         }
 
         @Override
@@ -67,6 +88,31 @@ final class SettingsScreen extends Screen {
         @Override
         boolean cycles() {
             return true;
+        }
+    }
+
+    /** The last row of a section with extra rows: shows or hides them. */
+    private final class More extends Item {
+        final String section;
+
+        More(String section, String help) {
+            super(opened.contains(section) ? "Fewer options" : "More options", help);
+            this.section = section;
+        }
+
+        @Override
+        String value() {
+            return "";
+        }
+
+        @Override
+        void ok() {
+            int at = focus;
+            boolean open = !opened.remove(section);
+            if (open) opened.add(section);
+            arrange();
+            // The rows come in where this one was: go on from the first of them.
+            if (open) focus = at;
         }
     }
 
@@ -124,12 +170,13 @@ final class SettingsScreen extends Screen {
     private final Runnable syncChanged = new Runnable() {
         @Override
         public void run() {
+            arrange();
             tv.kick();
         }
     };
 
     private void addSyncRows() {
-        rows.add(new Item("Sync passcode", Vault.HELP) {
+        all.add(new Item("Sync passcode", Vault.HELP) {
             @Override
             String value() {
                 return Vault.label();
@@ -152,21 +199,25 @@ final class SettingsScreen extends Screen {
                 }
             }
         });
-        rows.add(new Item("Change sync passcode", "Change: locks your synced settings with a new passcode, and your other devices ask for it. Start over: forgot the passcode? Replaces the synced settings with this TV's, under a new passcode. Turn off: this TV stops syncing and keeps what it has. Left and Right pick, OK does it.") {
+        all.add(new Item("Change sync passcode", "Change: locks your synced settings with a new passcode, and your other devices ask for it. Start over: forgot the passcode? Replaces the synced settings with this TV's, under a new passcode. Turn off: this TV stops syncing and keeps what it has. Left and Right pick, OK does it.") {
             private int action;
             private long confirmUntil;
+            @Override
+            boolean applies() {
+                return Vault.on();
+            }
+
             private final String[] names = {"Change passcode", "Start over", "Turn off on this TV"};
 
             @Override
             String value() {
-                if (!Vault.on()) return "Turn sync on first";
                 if (action == 2 && SystemClock.uptimeMillis() < confirmUntil) return "Press OK again to turn off";
                 return names[action];
             }
 
             @Override
             boolean cycles() {
-                return Vault.on();
+                return true;
             }
 
             @Override
@@ -177,10 +228,6 @@ final class SettingsScreen extends Screen {
 
             @Override
             void ok() {
-                if (!Vault.on()) {
-                    tv.toast("Set a sync passcode first");
-                    return;
-                }
                 if (action == 0) askPasscode("New sync passcode", "At least " + Vault.MIN_PASSCODE + " characters", 1);
                 else if (action == 1) askPasscode("Start over: new sync passcode", "Replaces the synced settings with this TV's", 2);
                 else {
@@ -188,13 +235,14 @@ final class SettingsScreen extends Screen {
                     if (now < confirmUntil) {
                         confirmUntil = 0;
                         Vault.turnOff();
+                        arrange();
                         tv.toast("Sync is off on this TV");
                     } else {
                         confirmUntil = now + 4000;
                     }
                 }
             }
-        });
+        }.extra());
     }
 
     /** kind 0 = turn on / unlock, 1 = change, 2 = start over. */
@@ -220,8 +268,10 @@ final class SettingsScreen extends Screen {
     }
 
     private final NavBar nav;
-    /** Section headings (String) and the items under them. */
-    private final List<Object> rows = new ArrayList<>();
+    /** Every section heading (String) and the items under it, and the ones listed now. */
+    private final List<Object> all = new ArrayList<>(), rows = new ArrayList<>();
+    /** Sections whose extra rows are showing. */
+    private final Set<String> opened = new HashSet<>();
     private float[] tops;
     private float height;
     private int focus;
@@ -232,8 +282,8 @@ final class SettingsScreen extends Screen {
     SettingsScreen(TvView tv) {
         super(tv);
         nav = new NavBar(tv, NavBar.SETTINGS);
-        rows.add("You");
-        rows.add(new Item("Your stats", "Hours watched, top shows and movies, and the songs and artists you played most, this year or all time. Codio counts what really plays (not paused time or skipping) on all your devices and keeps the counts with your account. Press OK to see them.") {
+        all.add("You");
+        all.add(new Item("Your stats", "Hours watched, top shows and movies, and the songs and artists you played most, this year or all time. Codio counts what really plays (not paused time or skipping) on all your devices and keeps the counts with your account. Press OK to see them.") {
             private String cached;
             private long at;
 
@@ -253,14 +303,25 @@ final class SettingsScreen extends Screen {
                 SettingsScreen.this.tv.push(new StatsScreen(SettingsScreen.this.tv));
             }
         });
+        all.add(new Item("Addons", "Your addons bring the catalogs and sources. Press OK to add or remove them.") {
+            @Override
+            String value() {
+                return "›";
+            }
+
+            @Override
+            void ok() {
+                SettingsScreen.this.tv.push(new AddonsScreen(SettingsScreen.this.tv));
+            }
+        });
         String section = null;
         for (Setting s : Setting.all(false)) {
-            if (!s.section.equals(section)) rows.add(section = s.section);
-            rows.add(new Choice(s));
+            if (!s.section.equals(section)) all.add(section = s.section);
+            all.add(new Choice(s));
         }
-        rows.add(Setting.ACCOUNT);
-        rows.add(new Account());
-        rows.add(new Item("Who's watching", "Each profile has its own library, Continue Watching and addons. Press OK to pick who's watching. Profiles are made on the iPhone and show up here on their own.") {
+        all.add(Setting.ACCOUNT);
+        all.add(new Account());
+        all.add(new Item("Who's watching", "Each profile has its own library, Continue Watching and addons. Press OK to pick who's watching. Profiles are made on the iPhone and show up here on their own.") {
             @Override
             String value() {
                 JSONObject p = Profiles.current(SettingsScreen.this.tv.store, SettingsScreen.this.tv.host.prefs());
@@ -272,7 +333,7 @@ final class SettingsScreen extends Screen {
                 SettingsScreen.this.tv.push(new ProfilesScreen(SettingsScreen.this.tv));
             }
         });
-        rows.add(new Item("Cast photos (TMDB key)", "Actors' photos and characters come from TMDB with your own free API key (themoviedb.org, Settings, API). Press OK to type it in. With a sync passcode (below), your other devices get it too. Without a key, the cast shows names only.") {
+        all.add(new Item("Cast photos (TMDB key)", "Actors' photos and characters come from TMDB with your own free API key (themoviedb.org, Settings, API). Press OK to type it in. With a sync passcode (below), your other devices get it too. Without a key, the cast shows names only.") {
             @Override
             String value() {
                 return CastInfo.key() != null ? "Key saved" : "Add key";
@@ -295,20 +356,24 @@ final class SettingsScreen extends Screen {
                 }));
             }
         });
-        if (CastInfo.key() == null) rows.add(new Item("Get a TMDB key", "Opens themoviedb.org/settings/api, where you make your free key (sign up first if you have no account).") {
+        all.add(new Item("Get a TMDB key", "Opens themoviedb.org/settings/api, where you make your free key (sign up first if you have no account).") {
+            @Override
+            boolean applies() {
+                return CastInfo.key() == null;
+            }
+
             @Override
             String value() {
-                return CastInfo.key() != null ? "Key saved" : "Open";
+                return "Open  ›";
             }
 
             @Override
             void ok() {
-                if (CastInfo.key() != null) SettingsScreen.this.tv.toast("You already have a TMDB key");
-                else WebLink.openOnTv(SettingsScreen.this.tv, WebLink.TMDB_KEY);
+                WebLink.openOnTv(SettingsScreen.this.tv, WebLink.TMDB_KEY);
             }
-        });
+        }.extra());
         addSyncRows();
-        rows.add(new Item("Send to TV", "Phones and iPhones with Codio on the same Wi-Fi can send a movie or episode here and work as a remote. If a phone doesn't find this TV, type the address shown here into it. Press OK to switch it on or off.") {
+        all.add(new Item("Send to TV", "Phones and iPhones with Codio on the same Wi-Fi can send a movie or episode here and work as a remote. If a phone doesn't find this TV, type the address shown here into it. Press OK to switch it on or off.") {
             @Override
             String value() {
                 return SendReceiver.describe(SettingsScreen.this.tv.getContext());
@@ -323,8 +388,8 @@ final class SettingsScreen extends Screen {
                 tv.toast(on ? "Phones can send to this TV" : "Send to TV is off");
             }
         });
-        rows.add(Setting.ABOUT);
-        rows.add(new Item("Updates", "Codio checks for a newer version when it starts and offers to install it. Press OK to check now.") {
+        all.add(Setting.ABOUT);
+        all.add(new Item("Updates", "Codio checks for a newer version when it starts and offers to install it. Press OK to check now.") {
             @Override
             String value() {
                 return "Check now";
@@ -335,10 +400,10 @@ final class SettingsScreen extends Screen {
                 SettingsScreen.this.tv.host.checkUpdates();
             }
         });
-        rows.add(new Item("Legal", Legal.TV_TEXT) {
+        all.add(new Item("Legal", Legal.TV_TEXT) {
             @Override
             String value() {
-                return "Notices";
+                return "›";
             }
 
             @Override
@@ -346,6 +411,32 @@ final class SettingsScreen extends Screen {
                 WebLink.openOnTv(SettingsScreen.this.tv, Legal.NOTICE_URL);
             }
         });
+        arrange();
+        focus = next(-1, 1);
+    }
+
+    /** Lists the rows that apply now, each section's extra ones only once asked for. */
+    private void arrange() {
+        Object was = focus < rows.size() ? rows.get(focus) : null;
+        rows.clear();
+        String section = null;
+        List<Item> extras = new ArrayList<>();
+        for (Object o : all) {
+            if (!(o instanceof Item)) {
+                addExtras(section, extras);
+                section = (String) o;
+                rows.add(o);
+            } else if (((Item) o).applies()) {
+                if (((Item) o).extra) extras.add((Item) o);
+                else rows.add(o);
+            }
+        }
+        addExtras(section, extras);
+        for (int i = 0; i < rows.size(); i++) {
+            Object o = rows.get(i);
+            if (o == was || o instanceof More && was instanceof More && ((More) o).section.equals(((More) was).section)) focus = i;
+        }
+        if (focus >= rows.size() || !(rows.get(focus) instanceof Item)) focus = next(Math.min(focus, rows.size()), -1);
         tops = new float[rows.size()];
         float y = 0;
         for (int i = 0; i < rows.size(); i++) {
@@ -353,7 +444,16 @@ final class SettingsScreen extends Screen {
             y += rows.get(i) instanceof Item ? ROW_H : HEAD_H;
         }
         height = y;
-        focus = next(-1, 1);
+    }
+
+    private void addExtras(String section, List<Item> extras) {
+        if (extras.isEmpty()) return;
+        StringBuilder names = new StringBuilder();
+        for (Item it : extras) names.append(names.length() > 0 ? ", " : "Also here: ").append(it.label);
+        boolean open = opened.contains(section);
+        if (open) rows.addAll(extras);
+        rows.add(new More(section, open ? "Press OK to hide the options you rarely need." : names.append(".").toString()));
+        extras.clear();
     }
 
     /** The next item from index i in direction dir, skipping headings; i itself when there is none. */
@@ -369,6 +469,7 @@ final class SettingsScreen extends Screen {
     @Override
     void onShow() {
         nav.focus = nav.current;
+        arrange();
         Vault.listeners.add(syncChanged);
     }
 
@@ -418,7 +519,7 @@ final class SettingsScreen extends Screen {
                 tv.fill.setColor(Theme.FOCUS);
                 c.drawRoundRect(r, 14, 14, tv.fill);
             }
-            tv.tLabel.setColor(f ? Theme.ON_FOCUS : Theme.TEXT);
+            tv.tLabel.setColor(f ? Theme.ON_FOCUS : it instanceof More ? PhoneKit.SECONDARY : Theme.TEXT);
             // Regular weight, like the iPhone's settings rows.
             tv.tLabel.setTypeface(tv.regular);
             tv.tNav.setTypeface(tv.regular);
