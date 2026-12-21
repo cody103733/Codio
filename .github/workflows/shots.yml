@@ -47,7 +47,7 @@ jobs:
           xcrun simctl install "$DEVICE" ios/build/Build/Products/Debug-iphonesimulator/Codio.app
           i=0
           for part in "For you" "Browse" "Your music" "Podcasts"; do
-            xcrun simctl launch "$DEVICE" com.codio.ios -start_tab 2 -start_music "$part"
+            xcrun simctl launch "$DEVICE" com.codio.ios -start_tab 4 -start_music "$part"
             if [ $i = 0 ]; then sleep 60; else sleep 25; fi
             xcrun simctl io "$DEVICE" screenshot "out/iphone-music-$i.png"
             xcrun simctl terminate "$DEVICE" com.codio.ios || true
@@ -62,52 +62,8 @@ jobs:
             ios/build.log
           if-no-files-found: ignore
 
-  android:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - run: rm -f lock/access-lock.json
-      - name: Build the phone and TV apps for the emulator
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq aapt apksigner dalvik-exchange android-sdk-build-tools rsync zipalign unzip python3-pil
-          M=https://repo1.maven.org/maven2
-          mkdir -p deps web out
-          curl -sSfL -o deps/libmpv.aar $M/dev/jdtech/mpv/libmpv/1.0.0/libmpv-1.0.0.aar
-          curl -sSfL -o deps/libvlc.aar $M/org/videolan/android/libvlc-all/3.7.7/libvlc-all-3.7.7.aar
-          curl -sSfL -o deps/android.jar $M/org/robolectric/android-all/14-robolectric-10818077/android-all-14-robolectric-10818077.jar
-          (cd web && unzip -q -o ../builds/Codio-AndroidTV-armv7.apk 'assets/web/*')
-          export WEB_BUILD=$PWD/web/assets/web LIBMPV_AAR=$PWD/deps/libmpv.aar LIBVLC_AAR=$PWD/deps/libvlc.aar VLC_SRC=$PWD/android/vlc-src
-          export KEYSTORE=$PWD/deps/test.keystore KS_PASS=testtest ANDROID_JAR=$PWD/deps/android.jar OUT=$PWD/apk ABIS=x86_64
-          export PATH=/usr/lib/android-sdk/build-tools/debian:$PATH JAVA_HOME=$JAVA_HOME_17_X64
-          export PATH=$JAVA_HOME/bin:$PATH
-          (cd android && VERSION=9.9.9 VERSION_CODE=9999 bash ./build.sh | tail -3 && PHONE=1 VERSION=9.9.9 VERSION_CODE=9999 bash ./build.sh | tail -3)
-          ls -la apk
-      - name: Enable KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Pictures
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 34
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-          script: bash .github/shots-android.sh
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: android
-          path: out
-          if-no-files-found: ignore
-
   save:
-    needs: [iphone, android]
+    needs: [iphone]
     if: always()
     runs-on: ubuntu-24.04
     steps:
