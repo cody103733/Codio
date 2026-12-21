@@ -104,8 +104,9 @@ final class MusicScreen extends MusicPage {
         if (part == MusicSections.PODCASTS) {
             return com.codio.tv.music.Podcasts.followed().isEmpty() ? "Follow a show and its new episodes show up here. Podcasts are free: they come straight from each show's own feed." : null;
         }
+        if (part == MusicSections.YOURS && strips.isEmpty()) return "Hold OK on a song, an album or an artist and pick Heart: it is kept here.";
         if (Addons.load().isEmpty()) return "Search works now. To play songs, add a music addon first, in Music settings.";
-        if (part == MusicSections.YOURS) return strips.isEmpty() ? "Hold OK on a song, an album or an artist and pick Heart: it is kept here." : null;
+        if (part == MusicSections.YOURS) return null;
         if (part == MusicSections.BROWSE) return pending == 0 && strips.isEmpty() ? "Couldn't load the charts right now (no connection?). Search for an artist, an album or a song to start." : null;
         if (pending == 0 && seeds.isEmpty()) return "Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.";
         return null;
