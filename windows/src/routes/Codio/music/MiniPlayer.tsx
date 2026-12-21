@@ -10,6 +10,7 @@ import { isLikedTrack, toggleLikeTrack, useTaste } from './taste';
 import { cycleRepeat, next, pause, playIndex, previous, removeFromQueue, seek, setVolume, stop, toggle, toggleMute, toggleShuffle, usePlayer } from './player';
 import { formatTime } from './types';
 import { startListenBrainz } from './listenbrainz';
+import { setMusicSection } from './sections';
 import LyricsPanel from './LyricsPanel';
 import { isPodcast } from './podcastData';
 import { chosen, minutesLeft, pick, sleepChoices, sleepLabel, isOn as sleepOn, useSleepTimer } from '../sleepTimer';
@@ -91,7 +92,7 @@ const MiniPlayer = () => {
                 >
                     <div className={styles['mini-progress-bar']} style={{ width: `${fraction * 100}%` }} />
                 </div>
-                <div className={styles['mini-now']} onClick={() => navigate(podcast ? '/music/podcasts' : '/music')}>
+                <div className={styles['mini-now']} onClick={() => { if (podcast) setMusicSection('podcasts'); navigate('/music'); }}>
                     <Cover src={track?.artworkURL} label={track?.title ?? ''} />
                     <div className={styles['mini-text']}>
                         <div className={styles['mini-title']}>{track?.title}</div>

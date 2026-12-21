@@ -285,7 +285,7 @@ final class TvMusicKit {
     static void play(TvView tv, List<Model.Track> tracks, int index, boolean shuffle) {
         if (tracks.isEmpty()) return;
         if (Addons.load().isEmpty()) {
-            tv.toast("No music addon yet. Add one in Music, Addons.");
+            tv.toast("No music addon yet. Add one in Music settings.");
             return;
         }
         MusicPlayer.playQueue(tracks, index, shuffle);
@@ -360,14 +360,14 @@ final class TvMusicKit {
             menu.add("Play next", new Runnable() {
                 @Override
                 public void run() {
-                    if (Addons.load().isEmpty()) tv.toast("No music addon yet. Add one in Music, Addons.");
+                    if (Addons.load().isEmpty()) tv.toast("No music addon yet. Add one in Music settings.");
                     else MusicPlayer.playNext(t);
                 }
             });
             menu.add("Add to queue", new Runnable() {
                 @Override
                 public void run() {
-                    if (Addons.load().isEmpty()) tv.toast("No music addon yet. Add one in Music, Addons.");
+                    if (Addons.load().isEmpty()) tv.toast("No music addon yet. Add one in Music settings.");
                     else MusicPlayer.addToQueue(t);
                 }
             });

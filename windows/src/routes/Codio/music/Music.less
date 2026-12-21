@@ -20,7 +20,13 @@
     display: flex;
     align-items: center;
     gap: calc(@u * 28);
-    margin-bottom: calc(@u * 28);
+    margin-bottom: calc(@u * 20);
+}
+
+// For you, Browse, Your music, Podcasts (or Music, Podcasts while searching).
+.sections {
+    display: flex;
+    margin-bottom: calc(@u * 8);
 }
 
 .title {
@@ -815,43 +821,6 @@
 }
 
 // Podcasts
-.podcasts-card {
-    display: flex;
-    align-items: center;
-    gap: calc(@u * 20);
-    max-width: calc(@u * 760);
-    padding: calc(@u * 20) calc(@u * 26);
-    margin-bottom: calc(@u * 12);
-    border-radius: calc(@u * 14);
-    background: #1C1C1E;
-    cursor: pointer;
-    text-align: left;
-    color: #fff;
-
-    .podcasts-icon {
-        font-size: calc(@u * 34);
-        color: @red;
-    }
-
-    .podcasts-text {
-        flex: 1;
-    }
-
-    .podcasts-title {
-        font-size: calc(@u * 28);
-        font-weight: 700;
-    }
-
-    .podcasts-sub {
-        font-size: calc(@u * 22);
-        color: @dim;
-    }
-
-    &:hover, &:focus-visible {
-        background: #2C2C2E;
-    }
-}
-
 .track.episode {
     height: auto;
     min-height: calc(@u * 84);

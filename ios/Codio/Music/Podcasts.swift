@@ -19,9 +19,6 @@ struct PodcastShow: Codable, Hashable, Identifiable {
     func hash(into h: inout Hasher) { h.combine(id) }
 }
 
-/// Opens the Podcasts page (a navigation value).
-struct PodcastsRef: Hashable {}
-
 struct PodcastEpisode: Codable {
     var track: MusicTrack
     var date: Date?

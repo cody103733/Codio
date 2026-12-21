@@ -1,31 +1,7 @@
 import SwiftUI
 
-// The Podcasts pages (DESIGN.md "Podcasts"): opened from the card at the top of Music. The Android phone copies this
+// Podcasts (DESIGN.md "Podcasts"): a part of the Music page, and a show's own page. The Android phone copies this
 // (android/.../ui/PhonePodcasts.java).
-
-/// The way into Podcasts, at the top of the Music home.
-struct PodcastsCard: View {
-    @ObservedObject private var store = PodcastStore.shared
-
-    var body: some View {
-        NavigationLink(value: PodcastsRef()) {
-            HStack(spacing: 12) {
-                Image(systemName: "mic.fill").font(.title2).foregroundColor(Theme.red).frame(width: 28)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Podcasts").font(.headline).foregroundColor(.white)
-                    Text(store.follows.isEmpty ? "Free shows, straight from their own feeds" : "New episodes from \(store.follows.count) \(store.follows.count == 1 ? "show" : "shows") you follow")
-                        .font(.caption).foregroundColor(Theme.dim).lineLimit(1)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundColor(Theme.faint)
-            }
-            .padding(14)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color(hex: 0x1C1C1E)))
-            .padding(.horizontal, 16)
-        }
-        .buttonStyle(.plain)
-    }
-}
 
 /// What the Podcasts page shows, kept while the app runs.
 @MainActor
@@ -60,35 +36,31 @@ final class PodcastHome: ObservableObject {
     }
 }
 
-struct PodcastsView: View {
+/// The Podcasts part of Music. With a query (from Music's search field) it shows the shows found for it.
+struct PodcastsPart: View {
+    let query: String
     @ObservedObject private var store = PodcastStore.shared
     @ObservedObject private var home = PodcastHome.shared
-    @ObservedObject private var player = MusicPlayer.shared
-    @State private var query = ""
     @State private var results: [PodcastShow]?
     @State private var searching = false
     @State private var failed = false
     @State private var searchTask: Task<Void, Never>?
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 14) {
-                if query.trimmingCharacters(in: .whitespaces).isEmpty { homeRows } else { searchRows }
-            }
-            .padding(.vertical, 10)
-            .padding(.bottom, player.current == nil ? 0 : 70)
+        VStack(alignment: .leading, spacing: 14) {
+            if query.isEmpty { homeRows } else { searchRows }
         }
-        .background(Theme.bg.ignoresSafeArea())
-        .navigationTitle("Podcasts")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search podcasts")
         .onChange(of: query) { _ in search() }
-        .onAppear { home.load() }
+        .onAppear {
+            home.load()
+            if !query.isEmpty && results == nil { search() }
+        }
         .onChange(of: store.follows) { _ in home.load() }
     }
 
     private func search() {
         searchTask?.cancel()
-        let q = query.trimmingCharacters(in: .whitespaces)
+        let q = query
         guard !q.isEmpty else {
             results = nil
             searching = false
@@ -113,7 +85,7 @@ struct PodcastsView: View {
         } else if searching || results == nil {
             HStack { Spacer(); ProgressView().tint(Theme.red); Spacer() }.padding(.top, 40)
         } else {
-            Text(failed ? "Couldn't reach the podcast directory. Check your connection." : "No shows found for \u{201C}\(query.trimmingCharacters(in: .whitespaces))\u{201D}")
+            Text(failed ? "Couldn't reach the podcast directory. Check your connection." : "No shows found for \u{201C}\(query)\u{201D}")
                 .foregroundColor(Theme.dim).frame(maxWidth: .infinity).padding(.top, 40).padding(.horizontal, 16)
         }
     }

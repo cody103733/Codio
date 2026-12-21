@@ -5,7 +5,6 @@ import com.codio.tv.music.DailyMix;
 import com.codio.tv.music.Discovery;
 import com.codio.tv.music.ListenBrainz;
 import com.codio.tv.music.Model;
-import com.codio.tv.music.MusicBrainz;
 import com.codio.tv.music.MusicNet;
 import com.codio.tv.music.MusicPlayer;
 import com.codio.tv.music.Taste;
@@ -16,8 +15,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The Music home: first the rows made from you (what you play, heart and hide), then what is popular and new, then the
- * rows your music addons offer. The same rows, in the same order, as Music on Codio for Windows.
+ * The Music home, in four parts (DESIGN.md "Music sections"): For you (made from what you play, heart and hide), Browse
+ * (new, popular, the charts and your music addons' rows), Your music (what you hearted) and Podcasts. The same rows, in
+ * the same order, as Music on Codio for Windows.
  */
 final class MusicScreen extends MusicPage {
     // What was loaded is kept while the app runs, so coming back to Music is instant.
@@ -27,7 +27,7 @@ final class MusicScreen extends MusicPage {
     private static List<Addons.CatalogRow> catalogs;
     private static final List<List<Model.Artist>> sims = new ArrayList<List<Model.Artist>>();
     private static String seedKey = "", mixKey = "", catalogKey = null;
-    private static long loadedAt;
+    private static long loadedAt, freshAt;
     // Genre charts by Apple genre id, and the ones being asked for.
     private static final java.util.Map<String, List<Model.Track>> genreSongs = new java.util.HashMap<String, List<Model.Track>>();
     private static final Set<String> genreAsked = new HashSet<String>();
@@ -35,42 +35,78 @@ final class MusicScreen extends MusicPage {
     private List<Taste.Seed> seeds = new ArrayList<Taste.Seed>();
     private List<Model.Artist> merged = new ArrayList<Model.Artist>();
     private int pending;
+    private final PodcastRows podcasts = new PodcastRows(new Runnable() {
+        @Override
+        public void run() {
+            if (MusicSections.current() == MusicSections.PODCASTS) rebuild();
+        }
+    });
+    private final Runnable podcastsChanged = new Runnable() {
+        @Override
+        public void run() {
+            if (MusicSections.current() == MusicSections.PODCASTS) rebuild();
+        }
+    };
 
     MusicScreen(TvView tv) {
         super(tv, true);
-        load();
+        headFocus = MusicSections.current();
         rebuild();
     }
 
     @Override
     void onShow() {
         if (nav != null) nav.focus = nav.current;
+        com.codio.tv.music.Podcasts.listeners.add(podcastsChanged);
         rebuild();
     }
 
     @Override
+    void onHide() {
+        com.codio.tv.music.Podcasts.listeners.remove(podcastsChanged);
+    }
+
+    /** The four parts first, then Search and Music settings (Now playing last, so nothing moves when it shows up). */
+    @Override
     List<String> buttons() {
-        List<String> b = new ArrayList<String>();
-        b.add("Search");
+        List<String> b = new ArrayList<String>(java.util.Arrays.asList(MusicSections.LABELS));
+        b.add(MusicSections.current() == MusicSections.PODCASTS ? "Search podcasts" : "Search");
+        b.add("Music settings");
         if (MusicPlayer.hasQueue()) b.add("Now playing");
-        b.add("Podcasts");
-        b.add("Addons");
         return b;
     }
 
     @Override
+    boolean chosen(int index) {
+        return index == MusicSections.current();
+    }
+
+    @Override
+    float gapAfter(int index) {
+        return index == MusicSections.LABELS.length - 1 ? 40 : 0;
+    }
+
+    @Override
     void button(int index) {
-        String label = buttons().get(index);
-        if ("Search".equals(label)) tv.push(new MusicSearchScreen(tv));
-        else if ("Now playing".equals(label)) tv.push(new MusicNowScreen(tv));
-        else if ("Podcasts".equals(label)) tv.push(new PodcastsScreen(tv));
-        else tv.push(new MusicSettingsScreen(tv));
+        int tool = index - MusicSections.LABELS.length;
+        if (tool < 0) {
+            MusicSections.set(index);
+            rebuild();
+        } else if (tool == 0) {
+            tv.push(MusicSections.current() == MusicSections.PODCASTS ? new PodcastSearchScreen(tv) : new MusicSearchScreen(tv));
+        } else if (tool == 1) tv.push(new MusicSettingsScreen(tv));
+        else tv.push(new MusicNowScreen(tv));
     }
 
     @Override
     String note() {
-        if (Addons.load().isEmpty()) return "Search works now. To play songs, add a music addon first, in Addons.";
-        if (pending == 0 && strips.isEmpty()) return "Couldn't load ideas right now (no connection?). Search for an artist, an album or a song to start.";
+        int part = MusicSections.current();
+        if (part == MusicSections.PODCASTS) {
+            return com.codio.tv.music.Podcasts.followed().isEmpty() ? "Follow a show and its new episodes show up here. Podcasts are free: they come straight from each show's own feed." : null;
+        }
+        if (Addons.load().isEmpty()) return "Search works now. To play songs, add a music addon first, in Music settings.";
+        if (part == MusicSections.YOURS) return strips.isEmpty() ? "Hold OK on a song, an album or an artist and pick Heart: it is kept here." : null;
+        if (part == MusicSections.BROWSE) return pending == 0 && strips.isEmpty() ? "Couldn't load the charts right now (no connection?). Search for an artist, an album or a song to start." : null;
         if (pending == 0 && seeds.isEmpty()) return "Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.";
         return null;
     }
@@ -93,10 +129,33 @@ final class MusicScreen extends MusicPage {
         });
     }
 
-    private void load() {
-        boolean stale = System.currentTimeMillis() - loadedAt > 3 * 3600 * 1000L;
-        if (popular == null || stale) {
+    private static boolean old(long at) {
+        return System.currentTimeMillis() - at > 3 * 3600 * 1000L;
+    }
+
+    /** New albums (For you shows the ones by artists you like). */
+    private void loadFresh() {
+        if (!old(freshAt)) return;
+        freshAt = System.currentTimeMillis();
+        ask(new MusicNet.Job<List<Model.Album>>() {
+            @Override
+            public List<Model.Album> run() {
+                return Discovery.newReleases();
+            }
+        }, new Got<List<Model.Album>>() {
+            @Override
+            public void got(List<Model.Album> v) {
+                fresh = Model.list(v);
+            }
+        });
+    }
+
+    /** What Browse shows. Each part of Music asks for its rows when it is opened. */
+    private void loadBrowse() {
+        if (old(loadedAt)) {
             loadedAt = System.currentTimeMillis();
+            genreSongs.clear();
+            genreAsked.clear();
             ask(new MusicNet.Job<List<Model.Album>>() {
                 @Override
                 public List<Model.Album> run() {
@@ -106,17 +165,6 @@ final class MusicScreen extends MusicPage {
                 @Override
                 public void got(List<Model.Album> v) {
                     popular = Model.list(v);
-                }
-            });
-            ask(new MusicNet.Job<List<Model.Album>>() {
-                @Override
-                public List<Model.Album> run() {
-                    return Discovery.newReleases();
-                }
-            }, new Got<List<Model.Album>>() {
-                @Override
-                public void got(List<Model.Album> v) {
-                    fresh = Model.list(v);
                 }
             });
             ask(new MusicNet.Job<List<Model.Album>>() {
@@ -153,12 +201,7 @@ final class MusicScreen extends MusicPage {
                 }
             });
         }
-        if (stale) {
-            genreSongs.clear();
-            genreAsked.clear();
-        }
         loadCatalogs();
-        loadForYou();
         loadGenres();
     }
 
@@ -303,35 +346,58 @@ final class MusicScreen extends MusicPage {
 
     @Override
     void rebuild() {
-        loadCatalogs();
+        int part = MusicSections.current();
+        if (part == MusicSections.PODCASTS) {
+            podcasts.load();
+            busy = podcasts.busy();
+            List<MusicStrip> shows = new ArrayList<MusicStrip>();
+            podcasts.addTo(shows);
+            setStrips(shows);
+            return;
+        }
+        // Artists like your favorites: For you shows them, Browse puts their music first.
         loadForYou();
-        loadGenres();
-        loadMix();
-        if (mixRaw == null) mixRaw = DailyMix.saved();
+        if (part == MusicSections.FOR_YOU) {
+            loadFresh();
+            loadMix();
+        } else if (part == MusicSections.BROWSE) loadBrowse();
+        busy = pending > 0;
         seeds = Taste.topSeeds(5);
         merged = Taste.mergeSimilar(seeds, sims);
-        // Artists you like and ones like them: popular and new rows lead with their music.
         Set<String> liked = new HashSet<String>();
         for (Taste.Seed s : seeds) liked.add(s.id);
         for (Model.Artist a : Taste.likedArtists()) liked.add(a.id);
         for (Model.Artist a : merged) liked.add(a.id);
 
         List<MusicStrip> out = new ArrayList<MusicStrip>();
+        if (part == MusicSections.FOR_YOU) forYou(out, liked);
+        else if (part == MusicSections.BROWSE) browse(out, liked);
+        else {
+            row(out, "Liked songs", new ArrayList<Model.Track>(Taste.likedTracks()));
+            row(out, "Liked albums", new ArrayList<Model.Album>(Taste.likedAlbums()));
+            row(out, "Liked artists", new ArrayList<Model.Artist>(Taste.likedArtists()));
+        }
+        setStrips(out);
+    }
+
+    private void forYou(List<MusicStrip> out, Set<String> liked) {
+        if (mixRaw == null) mixRaw = DailyMix.saved();
         if (mixRaw != null) row(out, "Daily mix", Taste.visibleTracks(mixRaw));
         row(out, "Recently played", Taste.visibleTracks(MusicPlayer.recent()));
         if (seeds.size() > 0 && sims.size() > 0) row(out, "Because you played " + seeds.get(0).name, Taste.visibleArtists(sims.get(0)));
         if (seeds.size() > 0 && more != null) row(out, "More from " + seeds.get(0).name, Taste.visibleAlbums(more));
-        row(out, "Similar to your favorites", merged);
-        List<Model.Album> freshShown = fresh == null ? new ArrayList<Model.Album>() : Taste.visibleAlbums(fresh);
-        List<Model.Album> forYou = new ArrayList<Model.Album>();
-        for (Model.Album a : freshShown) if (a.artistMbid != null && liked.contains(a.artistMbid)) forYou.add(a);
-        row(out, "New from artists you like", first(forYou, 24));
+        List<Model.Album> theirs = new ArrayList<Model.Album>();
+        if (fresh != null) for (Model.Album a : Taste.visibleAlbums(fresh)) if (a.artistMbid != null && liked.contains(a.artistMbid)) theirs.add(a);
+        row(out, "New from artists you like", first(theirs, 24));
         if (seeds.size() > 1 && sims.size() > 1) row(out, "Because you played " + seeds.get(1).name, Taste.visibleArtists(sims.get(1)));
-        row(out, "Liked songs", new ArrayList<Model.Track>(Taste.likedTracks()));
-        row(out, "Liked albums", new ArrayList<Model.Album>(Taste.likedAlbums()));
-        row(out, "Liked artists", new ArrayList<Model.Artist>(Taste.likedArtists()));
-        if (popular != null) row(out, "Popular right now", favor(Taste.visibleAlbums(popular), liked));
+        row(out, "Similar to your favorites", merged);
+    }
+
+    /** Popular and new rows lead with the artists you like and ones like them. */
+    private void browse(List<MusicStrip> out, Set<String> liked) {
         if (chartFresh != null) row(out, "New releases", first(favor(Taste.visibleAlbums(chartFresh), liked), 30));
+        if (popular != null) row(out, "Popular right now", favor(Taste.visibleAlbums(popular), liked));
+        if (artists != null) row(out, "Popular artists", Taste.visibleArtists(artists));
         if (songs != null) {
             List<Model.Track> shown = Taste.visibleTracks(songs);
             boolean apple = !shown.isEmpty() && Discovery.appleMusicUrl(shown.get(0)) != null;
@@ -342,7 +408,6 @@ final class MusicScreen extends MusicPage {
             List<Model.Track> l = genreSongs.get(g);
             if (l != null) chartRow(out, g, Discovery.chartTitle(g), Taste.visibleTracks(l));
         }
-        if (artists != null) row(out, "Popular artists", Taste.visibleArtists(artists));
         if (catalogs != null) {
             for (Addons.CatalogRow r : catalogs) {
                 List<Object> shown = new ArrayList<Object>();
@@ -353,7 +418,6 @@ final class MusicScreen extends MusicPage {
                 row(out, r.name, shown);
             }
         }
-        setStrips(out);
     }
 
     private static List<Model.Album> favor(List<Model.Album> visible, Set<String> liked) {

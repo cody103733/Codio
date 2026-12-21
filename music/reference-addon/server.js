@@ -1,6 +1,6 @@
 // A tiny music addon for testing Codio's Music tab. It follows Eclipse Music's addon protocol
 // (https://eclipsemusic.app/docs) and serves made-up songs: every "recording" is a synthesised tone melody, so there is
-// no copyrighted audio anywhere. Run it with `node server.js [port]`, then add http://127.0.0.1:7878 in Music > Addons.
+// no copyrighted audio anywhere. Run it with `node server.js [port]`, then add http://127.0.0.1:7878 in Music settings.
 //
 // What it shows: manifest with settings and notifications, /search, /stream, /album, /artist, /resolve-isrc, /resolve,
 // /catalog, a notice on a reply, and a "still preparing" 503 with Retry-After (the song "Slow Burn").

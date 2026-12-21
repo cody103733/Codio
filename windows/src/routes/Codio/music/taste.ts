@@ -13,7 +13,7 @@ export type Taste = {
     likedTracks: MusicTrack[],
     likedAlbums: MusicAlbum[],
     likedArtists: MusicArtist[],
-    // id -> name, for the lists in Music > Addons where you can bring them back.
+    // id -> name, for the lists in Music settings where you can bring them back.
     hiddenArtists: Record<string, string>,
     hiddenAlbums: Record<string, string>,
     hiddenTracks: Record<string, string>,

@@ -1,4 +1,4 @@
-// Codio Music: search, what you played lately, the rows your music addons offer, and the addons themselves.
+// Codio Music: search, the four parts (For you, Browse, Your music, Podcasts; see sections.ts), and Music settings.
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import classnames from 'classnames';
@@ -16,24 +16,8 @@ import { hideTrack, toggleLikeTrack } from './taste';
 import type { MusicAddon, MusicAlbum, MusicArtist, MusicTrack, SearchResults } from './types';
 import { signIn, signOut, syncNow, useListenBrainz, waitingListens } from './listenbrainz';
 import { usePlatform } from 'stremio/common';
-import { usePodcasts } from './podcastData';
-
-// The way into Podcasts, at the top of the Music home (like the phones).
-const PodcastsCard = () => {
-    const navigate = useNavigate();
-    const store = usePodcasts();
-    const n = store.follows.length;
-    return (
-        <button className={m['podcasts-card']} onClick={() => navigate('/music/podcasts')}>
-            <span className={m['podcasts-icon']}>🎙</span>
-            <span className={m['podcasts-text']}>
-                <div className={m['podcasts-title']}>Podcasts</div>
-                <div className={m['podcasts-sub']}>{n > 0 ? `New episodes from ${n} ${n === 1 ? 'show' : 'shows'} you follow` : 'Free shows, straight from their own feeds'}</div>
-            </span>
-            <span className={m['podcasts-sub']}>›</span>
-        </button>
-    );
-};
+import { PodcastsHome } from './Podcasts';
+import { SECTIONS, setMusicSection, useMusicSection, type MusicSection } from './sections';
 
 export const albumHref = (album: { id: string, addon?: string | null }, addons: MusicAddon[]) => {
     const owner = album.addon ? addons.find((a) => a.url === album.addon) : null;
@@ -86,16 +70,18 @@ const ArtistTile = ({ artist, addons, taste }: { artist: MusicArtist, addons: Mu
     />;
 };
 
-// A row that loads by itself and keeps its answer for the rest of the run.
+// A row that loads by itself and keeps its answer for the rest of the run. A row of a part you aren't on (`on` false)
+// waits until you open that part.
 const rowCache = new Map<string, unknown>();
-const useRow = <T,>(key: string, load: () => Promise<T[]>): T[] | null => {
+const useRow = <T,>(key: string, load: () => Promise<T[]>, on = true): T[] | null => {
     const [rows, setRows] = useState<T[] | null>(() => (rowCache.get(key) as T[] | undefined) ?? null);
     useEffect(() => {
-        if (rowCache.has(key)) { setRows(rowCache.get(key) as T[]); return; }
+        if (!on && !rowCache.has(key)) return undefined;
+        if (rowCache.has(key)) { setRows(rowCache.get(key) as T[]); return undefined; }
         let cancelled = false;
         load().then((r) => { rowCache.set(key, r); if (!cancelled) setRows(r); }, () => { if (!cancelled) setRows([]); });
         return () => { cancelled = true; };
-    }, [key]);
+    }, [key, on]);
     return rows;
 };
 
@@ -418,8 +404,10 @@ const Results = ({ results, addons, onPlay, current }: { results: SearchResults,
     );
 };
 
-// The Music home's rows. First the ones made from you (what you play, heart and hide), then what is popular and new.
-const Discover = ({ addons, recent }: { addons: MusicAddon[], recent: MusicTrack[] }) => {
+// The rows of For you (made from what you play, heart and hide), Browse (popular, new, the charts and your addons' rows)
+// and Your music (what you hearted). DESIGN.md "Music sections" has the order, the same on every app.
+const Discover = ({ section, addons, recent, catalogs }: { section: Exclude<MusicSection, 'podcasts'>, addons: MusicAddon[], recent: MusicTrack[], catalogs: CatalogRow[] }) => {
+    const onYou = section === 'foryou', onBrowse = section === 'browse';
     const navigate = useNavigate();
     const taste = useTaste();
     // Your favorite artists, best first (plays, hearts). The key changes only when the order of the top ones does.
@@ -428,7 +416,7 @@ const Discover = ({ addons, recent }: { addons: MusicAddon[], recent: MusicTrack
 
     // Artists like each favorite (one call each; Codio's server keeps the answers for a week).
     const sims = [0, 1, 2, 3, 4].map((i) => useRow(`similar-${seeds[i]?.id ?? `none${i}`}`, () => seeds[i] ? similarArtists(seeds[i].id) : Promise.resolve([])));
-    const more = useRow(`more-${seeds[0]?.id ?? ''}`, () => seeds[0] ? moreFrom(seeds[0].id) : Promise.resolve([]));
+    const more = useRow(`more-${seeds[0]?.id ?? ''}`, () => seeds[0] ? moreFrom(seeds[0].id) : Promise.resolve([]), onYou);
     const merged = useMemo(() => mergeSimilar(seeds, sims.map((r) => r ?? []), taste), [seedKey, ...sims, taste.hiddenArtists]);
 
     // Daily mix: 50 to 100 songs from your ListenBrainz Daily Jams, your artists, artists like them and your hearts. New
@@ -438,18 +426,18 @@ const Discover = ({ addons, recent }: { addons: MusicAddon[], recent: MusicTrack
     const waiting = sims.slice(0, seeds.length).some((r) => r === null);
     const syncBucket = account?.lastSync ? Math.floor(account.lastSync / (3 * 3600 * 1000)) : 0;
     const mixKey = waiting ? 'mix-wait' : `mix-${today()}-${mixSeeds.map((x) => x.id).join(',')}-${merged.map((a) => a.id).join(',')}-${account?.user ?? ''}-${syncBucket}-${taste.likedTracks.length}`;
-    const mixRaw = useRow(mixKey, () => mixSeeds.length === 0 && !account ? Promise.resolve(savedMix()) : buildDailyMix(mixSeeds, merged, getTaste(), account?.user ?? null));
+    const mixRaw = useRow(mixKey, () => mixSeeds.length === 0 && !account ? Promise.resolve(savedMix()) : buildDailyMix(mixSeeds, merged, getTaste(), account?.user ?? null), onYou);
     const mix = useMemo(() => visibleTracks(taste, mixRaw && mixRaw.length > 0 ? mixRaw : savedMix()), [mixRaw, taste.hiddenTracks, taste.hiddenArtists]);
 
-    const albums = useRow('popular-albums', popularAlbums);
-    const freshAll = useRow('new-releases', newReleases);
-    const chartFresh = useRow('chart-new-releases', chartNewReleases);
+    const albums = useRow('popular-albums', popularAlbums, onBrowse);
+    const freshAll = useRow('new-releases', newReleases, onYou);
+    const chartFresh = useRow('chart-new-releases', chartNewReleases, onBrowse);
     const source = chartSource();
     const genreIds = useMemo(() => loadMusicSettings().genres, []);
-    const genreRows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map((i) => useRow(`genre-${genreIds[i] ?? `none${i}`}`, () => genreIds[i] ? genreSongs(genreIds[i]) : Promise.resolve([])));
-    const songs = useRow(`popular-songs-${source}`, popularSongs);
-    const artists = useRow(`popular-artists-${source}`, popularArtists);
-    const loading = [albums, freshAll, songs, artists].every((r) => r === null);
+    const genreRows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18].map((i) => useRow(`genre-${genreIds[i] ?? `none${i}`}`, () => genreIds[i] ? genreSongs(genreIds[i]) : Promise.resolve([]), onBrowse));
+    const songs = useRow(`popular-songs-${source}`, popularSongs, onBrowse);
+    const artists = useRow(`popular-artists-${source}`, popularArtists, onBrowse);
+    const loading = [albums, chartFresh, songs, artists].every((r) => r === null);
 
     // Artists you like and ones like them: popular and new rows lead with their music.
     const liked = useMemo(() => new Set([...seeds.map((s) => s.id), ...taste.likedArtists.map((a) => a.id), ...merged.map((a) => a.id)]), [seedKey, taste.likedArtists, merged]);
@@ -512,36 +500,70 @@ const Discover = ({ addons, recent }: { addons: MusicAddon[], recent: MusicTrack
         </div>
     ) : null;
 
+    const catalogRow = (row: CatalogRow) => (
+        <div key={`${row.addon.url}/${row.id}`}>
+            <div className={m['section-title']}>{row.name}</div>
+            <Strip className={m['row-strip']}>
+                {row.items.map((item: any) => row.type === 'album' ?
+                    <Tile key={item.id} title={item.title} sub={item.artist} art={item.artworkURL} onClick={() => openAlbum(navigate, item, addons)} />
+                    : row.type === 'artist' ?
+                        <Tile key={item.id} round title={item.name} sub={item.detail} art={item.artworkURL} onClick={() => openArtist(navigate, item, addons)} />
+                        : <Tile key={item.id} title={item.title} sub={item.artist} art={item.artworkURL} onClick={() => playQueue(row.items as MusicTrack[], row.items.indexOf(item))} />)}
+            </Strip>
+        </div>
+    );
+
+    if (section === 'foryou') {
+        const nothing = seeds.length === 0 && mix.length === 0 && recentShown.length === 0;
+        return (
+            <>
+                {trackRow('Daily mix', mix, true)}
+                {trackRow('Recently played', recentShown)}
+                {seeds[0] ? artistRow(`Because you played ${seeds[0].name}`, sims[0]) : null}
+                {seeds[0] ? albumRow(`More from ${seeds[0].name}`, visibleAlbums(taste, more ?? [])) : null}
+                {albumRow('New from artists you like', forYou)}
+                {seeds[1] ? artistRow(`Because you played ${seeds[1].name}`, sims[1]) : null}
+                {merged.length > 0 ? artistRow('Similar to your favorites', merged) : null}
+                {seeds.length > 0 && mix.length === 0 && recentShown.length === 0 && waiting ? <div className={m['center']}><Spinner /></div> : null}
+                {seeds.length === 0 ? <div className={m['note']}>Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.</div> : null}
+                {nothing ? <button className={m['mini-button']} onClick={() => setMusicSection('browse')}>Browse the charts</button> : null}
+            </>
+        );
+    }
+    if (section === 'yours') {
+        return (
+            <>
+                {trackRow('Liked songs', likedSongs, true)}
+                {albumRow('Liked albums', taste.likedAlbums)}
+                {artistRow('Liked artists', taste.likedArtists)}
+                {likedSongs.length + taste.likedAlbums.length + taste.likedArtists.length === 0 ?
+                    <div className={m['note']}>Songs, albums and artists you heart are kept here.</div> : null}
+            </>
+        );
+    }
     return (
         <>
-            {trackRow('Daily mix', mix, true)}
-            {trackRow('Recently played', recentShown)}
-            {seeds[0] ? artistRow(`Because you played ${seeds[0].name}`, sims[0]) : null}
-            {seeds[0] ? albumRow(`More from ${seeds[0].name}`, visibleAlbums(taste, more ?? [])) : null}
-            {merged.length > 0 ? artistRow('Similar to your favorites', merged) : null}
-            {albumRow('New from artists you like', forYou)}
-            {seeds[1] ? artistRow(`Because you played ${seeds[1].name}`, sims[1]) : null}
-            {trackRow('Liked songs', likedSongs, true)}
-            {albumRow('Popular right now', popular)}
             {albumRow('New releases', fresh)}
+            {albumRow('Popular right now', popular)}
+            {artistRow('Popular artists', artists)}
             {chartRow('top', 'Top 100', topSongs, topSongs.some((t) => appleMusicUrl(t)) ? 'Chart from Apple Music' : source === 'lastfm' ? 'Chart data from Last.fm' : null)}
             {genreIds.map((g, i) => chartRow(g, `Top ${genreName(g)}`, visibleTracks(taste, genreRows[i] ?? []), 'Chart from Apple Music'))}
-            {artistRow('Popular artists', artists)}
+            {catalogs.map(catalogRow)}
             {loading ? <div className={m['center']}><Spinner /></div> : null}
-            {!loading && [albums, freshAll, songs, artists].every((r) => r !== null && r.length === 0) && recent.length === 0 ?
-                <div className={m['note']}>Couldn't load ideas right now (no connection?). Search for an artist, an album or a song to start.</div> : null}
-            {seeds.length === 0 && !loading ?
-                <div className={m['note']}>Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.</div> : null}
+            {!loading && [albums, chartFresh, songs, artists].every((r) => r !== null && r.length === 0) ?
+                <div className={m['note']}>Couldn't load the charts right now (no connection?). Search for an artist, an album or a song to start.</div> : null}
         </>
     );
 };
 
 const Music = () => {
     const addons = useMusicAddons();
-    const navigate = useNavigate();
+    const section = useMusicSection();
     const current = useCurrentTrackId();
+    // While searching: look for podcasts instead of songs. Starts from the part you were on.
+    const [podcasts, setPodcasts] = useState(section === 'podcasts');
     const [query, setQuery] = useState('');
-    const [view, setView] = useState<'browse' | 'addons'>('browse');
+    const [view, setView] = useState<'home' | 'settings'>('home');
     const [results, setResults] = useState<SearchResults | null>(null);
     const [searching, setSearching] = useState(false);
     const [rows, setRows] = useState<CatalogRow[]>([]);
@@ -549,7 +571,12 @@ const Music = () => {
     const recent = useMemo(() => recentTracks(), [current]);
     const input = useRef<HTMLInputElement>(null);
 
+    const typing = query.trim().length > 0;
+
     useEffect(() => { input.current?.focus(); }, []);
+    // Another part (a chip, or the mini player opening Podcasts): back to it from Music settings, searching what it holds.
+    useEffect(() => { if (!typing) setPodcasts(section === 'podcasts'); }, [section, typing]);
+    useEffect(() => { setView('home'); }, [section]);
 
     useEffect(() => {
         let cancelled = false;
@@ -561,7 +588,7 @@ const Music = () => {
         const q = query.trim();
         const timer = setTimeout(() => {
             const id = ++request.current;
-            if (q.length === 0) {
+            if (q.length === 0 || podcasts) {
                 setResults(null);
                 setSearching(false);
                 return;
@@ -586,7 +613,7 @@ const Music = () => {
             ]).then(() => { if (id === request.current) setSearching(false); });
         }, 350);
         return () => clearTimeout(timer);
-    }, [query, addons]);
+    }, [query, addons, podcasts]);
 
     const none = results !== null && !searching && results.artists.length + results.albums.length + results.tracks.length === 0;
     const hasResults = results !== null && results.artists.length + results.albums.length + results.tracks.length > 0;
@@ -601,45 +628,35 @@ const Music = () => {
                             ref={input}
                             className={m['search-input']}
                             value={query}
-                            placeholder={'Search artists, albums and songs'}
+                            placeholder={podcasts ? 'Search podcasts' : 'Search artists, albums and songs'}
                             spellCheck={false}
-                            maxLength={80}
-                            onChange={(e) => { setQuery(e.target.value); if (view !== 'browse') setView('browse'); }}
+                            maxLength={120}
+                            onChange={(e) => { setQuery(e.target.value); setView('home'); }}
                         />
-                        <Chip label={'Addons'} selected={view === 'addons'} onClick={() => setView(view === 'addons' ? 'browse' : 'addons')} />
+                        <Chip label={'Music settings'} selected={view === 'settings'} onClick={() => setView(view === 'settings' ? 'home' : 'settings')} />
                     </div>
                     {
-                        view === 'addons' ? <AddonsPanel /> : (
+                        view === 'settings' ? <AddonsPanel /> : (
                             <>
-                                {addons.length === 0 ?
+                                <div className={m['sections']}>
+                                    {typing ?
+                                        <>
+                                            <Chip label={'Music'} selected={!podcasts} onClick={() => setPodcasts(false)} />
+                                            <Chip label={'Podcasts'} selected={podcasts} onClick={() => setPodcasts(true)} />
+                                        </>
+                                        : SECTIONS.map((x) => <Chip key={x.id} label={x.label} selected={section === x.id} onClick={() => setMusicSection(x.id)} />)}
+                                </div>
+                                {addons.length === 0 && !podcasts ?
                                     <div className={m['note']}>
                                         Search works now. To play songs, add a music addon first.
-                                        <span className={classnames(m['link'])} onClick={() => setView('addons')}>{' Add one'}</span>.
+                                        <span className={classnames(m['link'])} onClick={() => setView('settings')}>{' Add one'}</span>.
                                     </div>
                                     : null}
-                                {searching && !hasResults ? <div className={m['center']}><Spinner /></div> : null}
-                                {none ? <div className={m['note']}>{`Nothing found for “${query.trim()}”.`}</div> : null}
-                                {results ? <Results results={results} addons={addons} current={current} onPlay={(tracks, i) => playQueue(tracks, i)} /> : null}
-                                {
-                                    !results ?
-                                        <>
-                                            <PodcastsCard />
-                                            <Discover addons={addons} recent={recent} />
-                                            {rows.map((row) => (
-                                                <div key={`${row.addon.url}/${row.id}`}>
-                                                    <div className={m['section-title']}>{row.name}</div>
-                                                    <Strip className={m['row-strip']}>
-                                                        {row.items.map((item: any) => row.type === 'album' ?
-                                                            <Tile key={item.id} title={item.title} sub={item.artist} art={item.artworkURL} onClick={() => openAlbum(navigate, item, addons)} />
-                                                            : row.type === 'artist' ?
-                                                                <Tile key={item.id} round title={item.name} sub={item.detail} art={item.artworkURL} onClick={() => openArtist(navigate, item, addons)} />
-                                                                : <Tile key={item.id} title={item.title} sub={item.artist} art={item.artworkURL} onClick={() => playQueue(row.items as MusicTrack[], row.items.indexOf(item))} />)}
-                                                    </Strip>
-                                                </div>
-                                            ))}
-                                        </>
-                                        : null
-                                }
+                                {podcasts ? <PodcastsHome query={query} /> : null}
+                                {!podcasts && searching && !hasResults ? <div className={m['center']}><Spinner /></div> : null}
+                                {!podcasts && none ? <div className={m['note']}>{`Nothing found for “${query.trim()}”.`}</div> : null}
+                                {!podcasts && results ? <Results results={results} addons={addons} current={current} onPlay={(tracks, i) => playQueue(tracks, i)} /> : null}
+                                {!podcasts && !typing && section !== 'podcasts' ? <Discover section={section} addons={addons} recent={recent} catalogs={rows} /> : null}
                             </>
                         )
                     }

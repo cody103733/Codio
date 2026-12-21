@@ -2,7 +2,7 @@ import SwiftUI
 
 // Lyrics and downloaded songs: the Music screens' parts for them (DESIGN.md "Lyrics" and "Music downloads").
 
-/// The Downloaded row at the top of Music: songs kept on the iPhone, and what is still downloading.
+/// The Downloaded row of Your music: songs kept on the iPhone, and what is still downloading.
 struct DownloadsStrip: View {
     @ObservedObject private var downloads = MusicDownloads.shared
     @ObservedObject private var player = MusicPlayer.shared
