@@ -1,2 +1,1 @@
-** BUILD FAILED **
-error: lstat(/Users/runner/work/Codio/Codio/lock/access-lock.json): No such file or directory (2) (in target 'Codio' from project 'Codio')
+** BUILD SUCCEEDED **

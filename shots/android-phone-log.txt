@@ -1,0 +1,60 @@
+12-21 23:24:28.579   524  1001 W ActivityManager: Slow operation: 104ms so far, now at attachApplicationLocked: immediately after bindApplication
+12-21 23:24:28.579   524  1001 W ActivityManager: Slow operation: 104ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+12-21 23:24:28.658   524  1810 W ActivityManager: Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+12-21 23:24:28.658   524  1810 W ActivityManager: Unbind failed: could not find connection for android.os.BinderProxy@6168658
+12-21 23:24:29.178   524   555 W ActivityManager: Slow operation: 57ms so far, now at startProcess: returned from zygote!
+12-21 23:24:29.272   524   555 W ActivityManager: Slow operation: 151ms so far, now at startProcess: done updating battery stats
+12-21 23:24:29.272   524   555 W ActivityManager: Slow operation: 151ms so far, now at startProcess: building log message
+12-21 23:24:29.272   524   555 W ActivityManager: Slow operation: 151ms so far, now at startProcess: starting to update pids map
+12-21 23:24:29.273   524   555 W ActivityManager: Slow operation: 152ms so far, now at startProcess: done updating pids map
+12-21 23:24:29.891   524   553 W ActivityManager: SLOW OOM ADJ: 278ms for pid 1831 = 915
+12-21 23:24:30.016   524   555 W ActivityManager: Slow operation: 95ms so far, now at startProcess: returned from zygote!
+12-21 23:24:30.017   524   555 W ActivityManager: Slow operation: 96ms so far, now at startProcess: done updating battery stats
+12-21 23:24:30.018   524   555 W ActivityManager: Slow operation: 97ms so far, now at startProcess: building log message
+12-21 23:24:30.018   524   555 W ActivityManager: Slow operation: 97ms so far, now at startProcess: starting to update pids map
+12-21 23:24:30.018   524   555 W ActivityManager: Slow operation: 97ms so far, now at startProcess: done updating pids map
+12-21 23:24:31.880   524   555 W ActivityManager: Slow operation: 102ms so far, now at startProcess: returned from zygote!
+12-21 23:24:31.901   524   578 E ActivityManager: Unable to freeze binder for 4110: -11
+12-21 23:24:32.032   524  2291 W ActivityManager: finishReceiver: no app for android.os.BinderProxy@1e0772d
+12-21 23:24:32.035   524   555 W ActivityManager: Slow operation: 257ms so far, now at startProcess: done updating battery stats
+12-21 23:24:32.035   524   555 W ActivityManager: Slow operation: 257ms so far, now at startProcess: building log message
+12-21 23:24:32.035   524   555 W ActivityManager: Slow operation: 257ms so far, now at startProcess: starting to update pids map
+12-21 23:24:32.036   524   555 W ActivityManager: Slow operation: 258ms so far, now at startProcess: done updating pids map
+--------- beginning of main
+12-21 23:24:32.166   524   828 E ActivityManager: Sending non-protected broadcast com.android.settings.battery.action.PERIODIC_JOB_RECHECK from system 1051:com.android.settings/1000 pkg com.android.settings
+12-21 23:24:32.166   524   828 E ActivityManager: java.lang.Throwable
+12-21 23:24:32.166   524   828 E ActivityManager: 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14306)
+12-21 23:24:32.166   524   828 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLockedTraced(ActivityManagerService.java:15131)
+12-21 23:24:32.166   524   828 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14370)
+12-21 23:24:32.166   524   828 E ActivityManager: 	at com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(ActivityManagerService.java:15336)
+12-21 23:24:32.166   524   828 E ActivityManager: 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2653)
+12-21 23:24:32.166   524   828 E ActivityManager: 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+12-21 23:24:32.166   524   828 E ActivityManager: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-21 23:24:32.166   524   828 E ActivityManager: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-21 23:24:44.162   524   555 W ActivityManager: Slow operation: 130ms so far, now at startProcess: returned from zygote!
+12-21 23:24:44.162   524   555 W ActivityManager: Slow operation: 130ms so far, now at startProcess: done updating battery stats
+12-21 23:24:44.162   524   555 W ActivityManager: Slow operation: 130ms so far, now at startProcess: building log message
+12-21 23:24:44.166   524   555 W ActivityManager: Slow operation: 134ms so far, now at startProcess: starting to update pids map
+12-21 23:24:44.166   524   555 W ActivityManager: Slow operation: 134ms so far, now at startProcess: done updating pids map
+12-21 23:24:44.166   524   555 W ActivityManager: Slow operation: 117ms so far, now at startProcess: asking zygote to start proc
+12-21 23:24:44.494   524   555 W ActivityManager: Slow operation: 446ms so far, now at startProcess: returned from zygote!
+12-21 23:24:44.495   524   555 W ActivityManager: Slow operation: 446ms so far, now at startProcess: done updating battery stats
+12-21 23:24:44.495   524   555 W ActivityManager: Slow operation: 446ms so far, now at startProcess: building log message
+12-21 23:24:44.495   524   555 W ActivityManager: Slow operation: 447ms so far, now at startProcess: starting to update pids map
+12-21 23:24:44.496   524   555 W ActivityManager: Slow operation: 447ms so far, now at startProcess: done updating pids map
+12-21 23:24:44.496   524   555 W ActivityManager: Slow operation: 433ms so far, now at startProcess: asking zygote to start proc
+12-21 23:24:44.625   524   555 W ActivityManager: Slow operation: 562ms so far, now at startProcess: returned from zygote!
+12-21 23:24:44.637   524   555 W ActivityManager: Slow operation: 574ms so far, now at startProcess: done updating battery stats
+12-21 23:24:44.638   524   555 W ActivityManager: Slow operation: 575ms so far, now at startProcess: building log message
+12-21 23:24:44.638   524   555 W ActivityManager: Slow operation: 575ms so far, now at startProcess: starting to update pids map
+12-21 23:24:44.638   524   555 W ActivityManager: Slow operation: 575ms so far, now at startProcess: done updating pids map
+12-21 23:24:47.999   524  1810 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.apps.messaging/com.google.apps.tiktok.concurrent.InternalForegroundService
+12-21 23:25:03.762   524  2294 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-21 23:25:03.915   524  2294 W ActivityManager: Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+12-21 23:25:09.965   524  1813 W ActivityManager: Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+12-21 23:25:10.966   524  1100 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+12-21 23:25:14.140   524   894 W ActivityManager: Unable to start service Intent { act=android.settings.hats.START_SERVICE pkg=com.google.android.settings.intelligence (has extras) } U=0: not found
+12-21 23:25:14.220   524   578 E ActivityManager: Unable to freeze binder for 4275: -11
+12-21 23:25:14.245   524   578 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 1000ms for connection
+12-21 23:25:14.246   524   578 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 10999ms for connection
+12-21 23:25:14.246   524   578 W ActivityManager: Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 20999ms for connection
