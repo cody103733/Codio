@@ -12,10 +12,10 @@
     "notes": "Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music."
   },
   "windows": {
-    "version": "1.24.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.24.0/CodioSetup-1.24.0.exe",
-    "size": 66668858,
-    "sha256": "479744a9fa260b0e72edc3af6d1a0da667fb0ea35beccc0a3a1f0dc7c55fd834",
-    "notes": "Music is now in four parts: For you, Browse, Your music and Podcasts. Liked albums and artists are kept in Your music, and the search field finds podcasts too."
+    "version": "1.25.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.25.0/CodioSetup-1.25.0.exe",
+    "size": 66674054,
+    "sha256": "0c5e416972a16dad957afce25ca1c0203eb5073e12a51c3110acd4740ee1e0df",
+    "notes": "Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music."
   }
 }
