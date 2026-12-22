@@ -30,6 +30,8 @@ final class SelfTest {
         await withCheckedContinuation { k in web.evaluateJavaScript(s) { k.resume(returning: ($0, $1)) } }
     }
     func check(_ n: String, _ code: String) async { let r = await js(code); ok(n, r == "1" || r == "true", r) }
+    /// Waits for the share sheet, which a busy test machine can take a while to open.
+    func sheet() async { for _ in 0..<200 where !(c.presentedViewController is UIActivityViewController) { await wait(0.1) }; await wait(1) }
     func dismiss() async { if c.presentedViewController != nil { await withCheckedContinuation { k in c.dismiss(animated: false) { k.resume() } } } }
 
     func run() async {
@@ -59,11 +61,11 @@ final class SelfTest {
 
         // files that leave the app
         await js("$('#settings').click();await until(()=>$('dialog .btn'));press('Back up or restore','dialog');await until(()=>$('dialog h2').textContent==='Backup');press('Save a backup','dialog')")
-        await wait(3)
+        await sheet()
         ok("backup opens the share sheet", c.presentedViewController is UIActivityViewController, String(describing: c.presentedViewController))
         await shot("5-share"); await dismiss()
         await js("$('#dialog').close();const s=$('.tools select');s.value='study';s.dispatchEvent(new Event('change',{bubbles:true}));await wait(500);press('Lesson','.body');await until(()=>$('.block textarea'))")
-        await js("press('Word','.body')"); await wait(3)
+        await js("press('Word','.body')"); await sheet()
         ok("Word file opens the share sheet", c.presentedViewController is UIActivityViewController, String(describing: c.presentedViewController)); await dismiss()
         await js("window.print=()=>{};press('Print','.body');await wait(800)")
         let r = UIPrintPageRenderer(); r.addPrintFormatter(web.viewPrintFormatter(), startingAtPageAt: 0)
