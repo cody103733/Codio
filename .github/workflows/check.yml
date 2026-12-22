@@ -1,0 +1,27 @@
+name: Compile check (branch only)
+on:
+  push:
+    branches: ['claude/project-thread-7l0f0f']
+jobs:
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - working-directory: ios
+        run: |
+          xcodegen generate && pod install --repo-update
+          xcodebuild -workspace Codio.xcworkspace -scheme Codio -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build.log 2>&1 || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)|(Station|MusicPlayer)\.swift.*warning:" build.log | sort -u
+          grep -q "BUILD SUCCEEDED" build.log
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: pnpm/action-setup@v4
+        with: { package_json_file: web/package.json }
+      - run: node windows/assemble.js && cd windows/.app && pnpm install --frozen-lockfile && pnpm build
