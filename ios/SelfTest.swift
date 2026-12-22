@@ -1,0 +1,87 @@
+import UIKit
+import WebKit
+
+/// Built into the simulator app only. With LANTERN_SELFTEST set it uses the app through the page
+/// and prints "ok" or "FAIL" lines, and "SHOT name" when ios/test.sh should take a picture.
+@MainActor
+final class SelfTest {
+    let c: ReaderController
+    var web: WKWebView { c.web }
+    init(_ c: ReaderController) { self.c = c }
+
+    static let mode = ProcessInfo.processInfo.environment["LANTERN_SELFTEST"]
+    func say(_ s: String) { print(s); fflush(stdout) }
+    func ok(_ n: String, _ good: Bool, _ more: String = "") { say((good ? "ok   " : "FAIL ") + n + (good ? "" : " " + more)) }
+    func wait(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
+    func shot(_ n: String) async { say("SHOT " + n); await wait(4) }
+    @discardableResult func js(_ code: String) async -> String {
+        let helpers = "const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ms)),press=(t,root='body')=>{const e=$$(root+' button').find(e=>e.textContent.trim()===t||e.title===t);if(!e)throw new Error('no button '+t);e.click()},until=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await wait(60)){try{if(f())return true}catch{}}throw new Error('waited for '+f)};"
+        do { return String(describing: try await web.callAsyncJavaScript(helpers + code, arguments: [:], in: nil, contentWorld: .page) ?? "") }
+        catch { return "error: \((error as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? error)" }
+    }
+    func check(_ n: String, _ code: String) async { let r = await js(code); ok(n, r == "1" || r == "true", r) }
+    func dismiss() async { if c.presentedViewController != nil { await withCheckedContinuation { k in c.dismiss(animated: false) { k.resume() } } } }
+
+    func run() async {
+        await check("page loads", "return await until(()=>$('.chapter-title'))")
+        if Self.mode == "again" { // second launch: what was saved, and a real answer over https
+            await check("work was kept", "return $('.hl-gold')!==null && $('#version span').textContent==='BSB'")
+            await check("https works", "const r=await fetch('/api/key',{method:'POST',body:JSON.stringify({key:'not-a-real-key'})});const b=await r.json();if(!/did not accept/.test(b.error))throw new Error(b.error);return true")
+            return say("DONE")
+        }
+        await check("runs as the iOS app", "return document.documentElement.classList.contains('ios')")
+        await check("nothing wider than the screen", "return document.documentElement.scrollWidth<=innerWidth")
+        await check("safe area", "return getComputedStyle(document.body).paddingTop!=='0px'||innerWidth>700")
+        await shot("1-first")
+        await check("word study", "$$('.w').find(e=>e.textContent==='loved').click();return await until(()=>$('#panel-a').textContent.normalize('NFC').includes('ἀγαπάω')&&$('.why'))")
+        await shot("2-word")
+        for (t, has) in [("Verse", ".iw"), ("Commentary", ".vol"), ("Guide", ".outline"), ("Notes", "textarea")] {
+            await check(t, "press('\(t)','.tabs');return await until(()=>$('.body \(has)'))")
+        }
+        await check("map draws", "const s=$('.tools select');s.value='atlas';s.dispatchEvent(new Event('change',{bubbles:true}));await until(()=>$('.map canvas'));await wait(2500);const m=$('.map canvas'),d=m.getContext('2d').getImageData(0,0,m.width,m.height).data,k=new Set();for(let i=0;i<d.length;i+=4004)k.add(d[i]+','+d[i+1]);return k.size>20")
+        await shot("3-map")
+        await check("highlight is saved", "$('.vn[data-v=\"16\"]').click();await until(()=>$('#versebar .sw'));$('#versebar .sw').click();await wait(900);const s=await(await fetch('/api/start')).json();return s.state.marks['43003016']==='gold'")
+        await js("press('Copy','#versebar')"); await wait(0.6)
+        ok("copy", UIPasteboard.general.string?.contains("(John 3:16 BSB)") == true, UIPasteboard.general.string ?? "nothing")
+        await shot("4-verse")
+        await check("add a Bible", "const f=new File(['Genesis 1:1 In the start God made it all.\\nJohn 3:16 For God so loved.\\nJohn 3:17 For God did not send.'],'My Test Bible.txt');const r=await fetch('/api/library?kind=bible&name=My%20Test%20Bible.txt',{method:'POST',body:f});const b=await r.json();if(!r.ok)throw new Error(b.error);await fetch('/api/library/'+b.added[0],{method:'DELETE'});return b.added.length===1")
+
+        // files that leave the app
+        await js("$('#settings').click();await until(()=>$('dialog .btn'));press('Back up or restore','dialog');await until(()=>$('dialog h2').textContent==='Backup');press('Save a backup','dialog')")
+        await wait(3)
+        ok("backup opens the share sheet", c.presentedViewController is UIActivityViewController, String(describing: c.presentedViewController))
+        await shot("5-share"); await dismiss()
+        await js("$('#dialog').close();const s=$('.tools select');s.value='study';s.dispatchEvent(new Event('change',{bubbles:true}));await wait(500);press('Lesson','.body');await until(()=>$('.block textarea'))")
+        await js("press('Word','.body')"); await wait(3)
+        ok("Word file opens the share sheet", c.presentedViewController is UIActivityViewController, String(describing: c.presentedViewController)); await dismiss()
+        await js("window.print=()=>{};press('Print','.body');await wait(800)")
+        let r = UIPrintPageRenderer(); r.addPrintFormatter(web.viewPrintFormatter(), startingAtPageAt: 0)
+        r.setValue(CGRect(x: 0, y: 0, width: 612, height: 792), forKey: "paperRect"); r.setValue(CGRect(x: 36, y: 36, width: 540, height: 720), forKey: "printableRect")
+        let pages = r.numberOfPages, pdf = NSMutableData()
+        UIGraphicsBeginPDFContextToData(pdf, CGRect(x: 0, y: 0, width: 612, height: 792), nil)
+        for i in 0..<min(pages, 3) { UIGraphicsBeginPDFPage(); r.drawPage(at: i, in: UIGraphicsGetPDFContextBounds()) }
+        UIGraphicsEndPDFContext()
+        pdf.write(to: FileManager.default.temporaryDirectory.appendingPathComponent("print.pdf"), atomically: true)
+        ok("study prints", pages >= 1 && pages < 6, "\(pages) pages"); say("PDF " + FileManager.default.temporaryDirectory.path)
+
+        // the ESV, from the stand-in server
+        await check("ESV key", "$('#version select').value='ESV';$('#version select').dispatchEvent(new Event('change'));await until(()=>$('dialog input'));$('dialog input').value='good';press('Turn on the ESV','dialog');return await until(()=>$('#credit').textContent.includes('Crossway')&&$('.fn'))")
+        await shot("6-esv")
+        await check("back to the BSB", "$('#version select').value='BSB';$('#version select').dispatchEvent(new Event('change'));await until(()=>$('#version span').textContent==='BSB'&&$('.hl-gold'));await wait(700);return true")
+
+        // typing: the page must end above the keyboard
+        await js("press('Notes','.tabs');await until(()=>$('.body textarea'))")
+        let full = web.frame.height
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil, userInfo: [UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: CGRect(x: 0, y: c.view.bounds.height - 300, width: c.view.bounds.width, height: 300))])
+        ok("makes room for the keyboard", web.frame.height == full - 300, "\(web.frame.height) of \(full)")
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil, userInfo: [UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: CGRect(x: 0, y: c.view.bounds.height, width: c.view.bounds.width, height: 300))])
+        ok("and takes it back", web.frame.height == full)
+
+        // leaving the app with a note not saved yet, then coming back
+        say("LEAVE"); await js("const t=$('.body textarea');t.value='Written just before leaving';t.dispatchEvent(new Event('input',{bubbles:true}))")
+        await wait(12)
+        await check("answers after coming back", "const s=await(await fetch('/api/start')).json();return JSON.stringify(s.state.notes||[]).includes('just before leaving')")
+        await js("$$('.vn')[0].scrollIntoView()")
+        await shot("7-back"); say("DONE")
+    }
+}

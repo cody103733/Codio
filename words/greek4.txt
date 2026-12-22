@@ -1,0 +1,217 @@
+@G1321
+d: Didaskō was to teach, a skill as much as a doctrine, and was used of training a chorus.
+w teach|taught|instruct: The verb is direct. In the Gospels it is the main thing Jesus is said to do in synagogues.
+@G1320
+d: A didaskalos was a schoolmaster or a trainer. The Gospels use it for the Jewish title rabbi.
+w teacher|master: “Teacher” is clear today. The KJV's “Master” meant schoolmaster.
+@G1322
+d: Didachē was teaching, either the act or what is taught.
+w teach|doctrin|instruct: “Teaching” leaves open whether the act or the content is meant.
+@G1125
+d: Graphō was to scratch, draw, and then to write. “It is written” was a set phrase for quoting law.
+w writ|wrote|describ: The Greek tense in “it is written” means it stands written, still in force.
+@G1124
+d: Graphē was a writing or a drawing. Jews used it for their sacred writings.
+w scriptur|writing: In the New Testament it always means holy writings, at this stage what we call the Old Testament.
+@G4396
+d: A prophētēs spoke for a god, interpreting an oracle, as at Delphi. The Greek Old Testament used the word for Hebrew navi.
+w prophet: Speaking God's message is the core. Telling the future is only part of it.
+@G4395
+d: Prophēteuō was to speak as the voice of a god.
+w prophe|foret: “Prophesy” can mislead if heard only as prediction. Speaking God's message to people is the main idea.
+@G4592
+d: A sēmeion was a mark that lets you know something: a seal, a signal, an omen.
+w sign|mark|signal: John chooses this word for the miracles because they point to who Jesus is.
+w miracle: The event itself is named, but the idea of pointing beyond itself is lost.
+@G5059
+d: A teras was an omen or portent, something that makes people stare.
+w wonder|portent: It is always joined with “signs” in the New Testament, never used alone.
+@G3466
+d: A mystērion was a secret rite known only to those admitted, as at Eleusis. In Jewish writing such as Daniel it is God's secret plan, which he makes known.
+w myster|secret: Not something puzzling, but something once hidden and now told. “Mystery” is traditional, and “secret” may be clearer.
+@G602
+d: Apokalypsis was an uncovering, taking away a veil.
+w revel|reveal|disclos|unveil: “Revelation” means the same through Latin, drawing back a veil. The sense of disaster in “apocalypse” is modern.
+@G601
+d: Apokalyptō was to uncover what was hidden.
+w reveal|disclos: God is the one who draws back the cover, which is why the verb is so often passive.
+@G5319
+d: Phaneroō was to make visible or known.
+w reveal|appear|manifest|show|disclos|made known|clear|expos: The stress is on being out in the open for all to see.
+@G3952
+d: Parousia was presence or arrival. It was the usual word for the state visit of a king or emperor, for which cities made costly preparations.
+w coming|presence|visit|arriv: “Coming” is the normal choice for Christ's return. The royal visit in the background is hard to show in English.
+@G2540
+d: Kairos was the right or critical moment, a season, as distinct from chronos, time as it passes.
+w time|season|opportun|moment|hour|day: English has one common word, “time”, for both. “Appointed time” or “season” brings out this one.
+@G5550
+d: Chronos was time as a length.
+w time|while|long|period|delay|season|age|year: Greek has two words for time. This one is time as a length, so “time”, “while” or “long” is meant, not a decisive moment.
+@G5610
+d: Hōra was a season, then an hour, one twelfth of the daylight, which varied in length through the year.
+w hour|time|moment|once|while|season: In John “the hour” is the appointed time of Jesus' death and glory, so the word is best kept.
+@G2250
+d: Hēmera was the daylight, the full day, or a time in general. The prophets spoke of “the day of the LORD”.
+w day|time|daily|daylight|year|age: The word is simple but gathers weight when it means the day God acts.
+@G746
+d: Archē was a beginning, the first cause of things for philosophers, and also first place, rule or office.
+w beginning|first|origin|elementary|start: Time or origin is meant. The opening of John uses the first words of Genesis in Greek.
+w ruler|principal|power|domain|author|position|corner: The other half of the word is meant, those who hold first place.
+@G758
+d: An archōn was a ruler or magistrate, in Athens one of the chief officials.
+w ruler|leader|prince|official|magistrate|authorit: The office depends on the setting, a synagogue leader, a council member or a spiritual power.
+@G5056
+d: Telos was the end toward which something moves: completion, goal, outcome, and also a tax.
+w end|goal|outcome|fulfil|final|last|finish|aim|result|complet: English must pick between “stop” and “goal”. In Romans 10:4 that choice matters a great deal.
+w tax|custom|revenue|toll: This is a separate everyday sense, a duty paid to the state, perhaps because it is something that must be completed.
+@G5055
+d: Teleō was to bring to its end, to finish, to carry out or to pay.
+w finish|fulfil|complet|accomplish|end|perform|keep|pay|carr|over|perfect: The word on the cross says that a task is carried through, not merely over.
+@G5046
+d: Teleios was complete, full-grown, having reached its purpose. It was used of adults, of unblemished sacrifices and of those fully initiated.
+w perfect|complet: “Perfect” suggests having no flaw. The Greek is closer to whole or complete.
+w matur|full-grown|adult|grown: The contrast in the setting is with children, so the word's sense of having reached full growth is brought out.
+@G4137
+d: Plēroō was to fill something up, a jar, a ship with crew, or to complete a time or a promise.
+w fulfil: Scripture is pictured as a vessel being filled to the top. It can mean that a prediction happens, or that an earlier pattern reaches its full meaning.
+w fill|full|complet|finish|perfect|suppl|pass: The plain picture is meant, something filled up until there is no room left.
+@G4138
+d: Plērōma was what fills something, or the state of being full.
+w full|complet|fulfil|patch|content: “Fullness” keeps both senses open, what fills and what is filled.
+@G2537
+d: Kainos was new in kind, fresh, not seen before. Neos was more often new in time, young.
+w new|fresh|anew: “New” serves for both words. In “new creation” the point is a different quality and not just a later date.
+@G1242
+d: Diathēkē in ordinary Greek was a will, one person's arrangement for his property. The Greek Old Testament chose it for Hebrew berit, probably because God alone sets the terms, unlike synthēkē, an agreement between equals.
+w covenant: “Covenant” marks a solemn, binding relationship and not a bargain between two equal sides.
+w will|testament: The common Greek meaning is used here, because the passage speaks about a death that puts it into effect.
+@G1860
+d: Epangelia was an announcement or a promise freely made.
+w promis: In the New Testament it is almost always God's promise, a gift he binds himself to give.
+@G2817
+d: Klēronomia was property received by lot or by inheritance.
+w inherit|possess: Behind it stands Israel's share in the promised land, so it is about belonging to a family as well as receiving something.
+@G5206
+d: Hyiothesia was adoption, a legal act well known in Rome. An adopted son, often an adult, took the new father's name and full rights and lost his old debts.
+w adopt|son: “Adoption” is exact. Versions that say “sonship” keep the word “son” in view because the rights of an heir are meant.
+@G4061
+d: Peritomē was cutting around, circumcision, the mark of the covenant with Abraham. Greeks and Romans often mocked it.
+w circumcis|jew: The word can stand for the rite or for the Jewish people as a group.
+@G1484
+d: Ethnos was a group living together, a people or nation. Jews used the plural for all other peoples, as with Hebrew goyim.
+w gentile|pagan|heathen: Non-Jews are meant. “Gentiles” comes from the Latin word for nations.
+w nation|people: All peoples are in view without setting them against the Jews, so “nations” is better than “Gentiles”.
+@G2992
+d: Laos was the people as a body. In the Greek Old Testament it is nearly always Israel, God's own people.
+w people|crowd: The word often carries that note of a people belonging to God.
+@G3793
+d: An ochlos was a crowd, often with the sense of a mob or the masses without rank.
+w crowd|multitude|people|throng|mob|number|many: “Crowd” is neutral. It is different from laos, the people of God.
+@G4172
+d: A polis was a city, the center of Greek life, where being a citizen meant having a part in public affairs.
+w city|cities|town: The size may be only a village by our standards, so “town” is sometimes used.
+@G3624
+d: Oikos was the house and also the household with family, slaves and property.
+w house$|houses|home|temple: The building is meant here, or God's house, the temple, not the people who live in it.
+w household|family|descend|line|people: “House” stood for everyone who belonged to it, slaves included. The people are meant here, so “household” or “family” is clearer.
+@G3614
+d: Oikia was a house and those who live in it.
+w house|home|household|famil: It overlaps almost completely with oikos.
+@G3485
+d: Naos comes from the verb “to dwell”. It was the inner building where the god's image stood, not the whole precinct.
+w temple|sanctuary|shrine: English says “temple” for this and for hieron, the whole complex. When Paul calls believers a naos, he means the place where God himself lives.
+@G2411
+d: Hieron was the whole sacred area, with its courts and buildings.
+w temple: Jesus taught in the courts, not in the inner building, though English uses “temple” for both.
+@G4864
+d: Synagōgē was a gathering together, of people or things. It became the name for the Jewish local assembly and then its building.
+w synagogue|assembl|meeting|congregat: The Greek word has passed into English for the Jewish place of meeting.
+@G749
+d: An archiereus was a chief priest, a title also used in the imperial cult.
+w high priest: The one priest who held the highest office is meant. Only he could enter the inmost room of the temple.
+w chief priest|leading|ruling: More than one is named, so the leading priestly families of Jerusalem are meant and not only the one in office.
+@G2409
+d: A hiereus was one who offered sacrifices for a god. Every Greek city had them, often as a civic office.
+w priest: The word is about bringing people and God together through sacrifice. The New Testament never uses it as a title for a church leader.
+@G5330
+d: Pharisaios probably comes from a Hebrew word for “separated”. They were a lay movement known for exact keeping of the law and respected by ordinary people.
+w pharisee: The name is carried over. “Pharisee” as a word for hypocrite is later English.
+@G1122
+d: A grammateus was a clerk or secretary. Among Jews he was a trained expert in the law.
+w scribe|teacher|expert|lawyer: “Scribe” sounds like a copyist. They were the scholars and lawyers of the day, so “teacher of the law” is an explanation.
+w clerk: At Ephesus the Greek civic official is meant, a powerful post.
+@G4245
+d: A presbyteros was an older man, and so a member of a village or city council.
+w elder|old|leader|ancest|ancient|men of old: Whether age, office or earlier generations is meant depends on the setting. The church office grew out of the Jewish one.
+@G1985
+d: An episkopos was an overseer, an inspector sent to manage a city or a building project.
+w overseer|bishop|guardian: “Overseer” gives the plain sense. “Bishop” comes from the same Greek word but suggests a later church office.
+@G4166
+d: A poimēn was a shepherd, and since Homer a common picture for a king.
+w shepherd|pastor: “Pastor” is the Latin for shepherd. The picture is of feeding, guarding and leading.
+@G2378
+d: A thysia was an offering burned to a god, usually followed by a meal of the meat.
+w sacrific|offer: The word covers the act and the thing offered. Paul can use it for a life given to God.
+@G129
+d: Haima was blood, and also bloodshed or kinship.
+w blood|bleed: In sacrifice blood stands for a life given up in death, so “blood” is kept and not replaced by “death”.
+@G4716
+d: A stauros was an upright stake, and under Rome the instrument of execution for slaves and rebels. Polite people avoided the word.
+w cross: “Cross” is right for the Roman practice. Modern readers have to work to feel the disgrace it carried.
+@G4717
+d: Stauroō was to fence with stakes, then to crucify.
+w crucif: The act was meant to humiliate as well as kill, and was done beside busy roads.
+@G3958
+d: Paschō was to have something happen to one, good or bad, and most often to suffer.
+w suffer|endur|experienc|went through|happen|pain: Of Jesus it means the whole ordeal leading to his death.
+@G2347
+d: Thlipsis was pressure, a squeezing or crushing, and so distress.
+w tribulat|afflict|troubl|distress|suffer|persecut|hardship|pressure|anguish: The picture is being pressed hard. “Tribulation” comes from a Latin word for a threshing sledge.
+@G3986
+d: Peirasmos was a test or trial, to find out what something is made of.
+w tempt: The test is meant to make someone fall, so English calls it temptation.
+w trial|test|proving: The test shows or strengthens faith. Greek does not separate the two, which is why Matthew 6:13 is debated.
+@G3985
+d: Peirazō was to try, to attempt, to put to the test.
+w tempt: The person who does the testing wants the other to fail, so the test is a temptation.
+w test|tr[yi]|examin|attempt: The act of testing or trying is meant without implying an evil purpose.
+@G1939
+d: Epithymia was strong desire of any kind, good or bad. Stoic teachers warned that it takes away self-control.
+w lust|passion|evil|covet|crav: The desire is out of place, so a darker word is used. “Lust” once meant any strong desire and is now only sexual, so it can be too narrow.
+w desir|long|eager: The Greek word is neutral, any strong wanting. Nothing here makes the desire wrong, so a neutral English word is right.
+@G4202
+d: Porneia came from pornē, a prostitute, a woman sold. Jews used it for all sexual relations outside marriage. Much of this was accepted for men in Greek society.
+w sexual|immoral|fornicat|unchast|unfaithful: “Sexual immorality” is wide enough. “Fornication” is exact but no longer common.
+@G3431
+d: Moicheuō was to violate another man's marriage. Under Greek and Roman law it depended on the woman's married status.
+w adulter: English “adultery” is close. Jesus widens it to the look and to husbands who divorce.
+@G4190
+d: Ponēros was at first burdened with toil, then in bad condition, then worthless or wicked.
+w evil|wicked|bad|malign|vicious|crime: This is not just poor quality but active harm, someone or something bent on damage, so “evil” is stronger than “bad”.
+w evil one: With “the” it can mean the devil or evil in general. The Greek form is the same for both, so versions differ.
+w envi|eye|painful|sore|worthless|poor|unhealthy: The older sense of being in bad condition is behind the wording.
+@G2556
+d: Kakos was bad in the broadest sense: ugly, cowardly, of poor quality, harmful.
+w evil|wrong|bad|harm|wicked|vile: It is the broad opposite of good, so English picks “evil”, “wrong” or “harm” to suit what is being described.
+@G18
+d: Agathos was good, first in the sense of noble and brave, then useful, then morally good.
+w good|kind|gracious|generous|right|benefi: The word points to what is good in itself and does good to others.
+@G2570
+d: Kalos was beautiful, fine, honorable, just as a thing should be. For Greeks beauty and goodness went together.
+w good|right|well: English “good” misses the beauty in it. The “good shepherd” is good in this sense, fine and noble.
+w beautiful|noble|fine|honorable|better|excellent: The attractive side of the word is brought out.
+@G2513
+d: Katharos was clean, clear, free of anything mixed in. It was used of water, grain, metal and people fit for worship.
+w pure|clean|clear|innocent|genuine: “Pure in heart” means undivided, with nothing mixed in, as well as free of sin.
+@G2511
+d: Katharizō was to make clean, physically or for worship.
+w clean|cleans|purif: With leprosy it means both healing and being allowed back into worship and society.
+@G169
+d: Akathartos was dirty, or not fit for worship.
+w unclean|impur|evil|defil: “Unclean” keeps the link with purity laws, which “evil spirits” would hide.
+@G37
+d: Hagiazō is hardly found outside biblical Greek. It means to make holy, to set apart for God.
+w sanctif|holy|consecrat|hallow|set apart|sacred: “Sanctify” is from the Latin for “make holy”. “Set apart” explains the first step, belonging to God.
+@G38
+d: Hagiasmos was the act of making holy or the state that results.
+w sanctif|holi: Versions differ over whether a process (“sanctification”) or a condition (“holiness”) is meant.

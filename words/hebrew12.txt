@@ -1,0 +1,494 @@
+H1976 | Hallazeh is “that one there”. | “That” is direct.
+H1982 | Helekh was a traveler, or a flow. | “Traveler” or “stream” is direct.
+H1999 | Hamullah was a roar as of a storm. | “Roar” or “tumult” is direct.
+H2016 | Hephekh is the opposite. | “Contrary” or “different” is direct.
+H2070 | Zevuv was a fly. | “Fly” is direct. Beelzebub, “lord of flies”, is a mocking name.
+H2096 | Zohar was bright shining. The later Jewish book of mystery has this name. | “Brightness” is direct.
+H2097 | Zo is “this”. | “This” or “that” is direct.
+H2106 | Zavit was a corner. | “Corner” is direct.
+H2107 | Zul was to pour out or think cheap. | “Lavish” or “despise” is direct.
+H2118 | Zachach was to come loose. | “Come loose” is direct.
+H2179 | Zinnev was to cut off the tail, to attack the rear. | “Attack the rear” is direct.
+H2189 | Zaavah was a thing to tremble at. | “Horror” is direct.
+H2198 | Zaeph is upset. | “Vexed” is direct.
+H2210 | Zaqaph was to raise up. | “Raise up” is direct.
+H2221 | Zerua was what is sown. | “Sown” is direct.
+H2229 | Zaram was to pour down. | “Pour” or “sweep away” is direct.
+H2231 | Zirmah was a flow. | “Issue” is polite for a coarse picture.
+H2235 | Zeroa was food from seeds. | “Vegetables” is direct.
+H2261 | Chavatstselet was a wild flower that grows from a bulb. | “Rose” is the old choice. “Crocus” is closer.
+H2264 | Chibbuq was a folding of hands. | “Folding” is direct.
+H2304 | Chedvah was joy, a late word. | “Joy” is direct.
+H2312 | Chedeq was a thorn bush. | “Brier” or “thorns” is direct.
+H2352 | Chur was a hole. | “Hole” or “den” is direct.
+H2353 | Chur was white cloth. | “White” is direct.
+H2390 | Chazeq is growing stronger. | “Louder” or “stronger” is direct.
+H2415 | Choter was a shoot from a stump. | “Shoot” is direct. It is the new king from Jesse's line.
+H2481 | Chali was jewelry. | “Ornament” or “jewel” is direct.
+H2488 | Chalitsah was what is stripped from the slain. | “Spoil” is direct.
+H2500 | Cheleph is “in exchange for”. | “In return for” is direct.
+H2525 | Cham is hot. | “Hot” or “warm” is direct.
+H2551 | Chemlah was pity. | “Compassion” or “pity” is direct.
+H2559 | Chamaq was to turn away. | “Turn” or “waver” is direct.
+H2565 | Chamorah was a heap. | “Heaps” is direct. Samson plays on it with “donkey”.
+H2614 | Chanaq was to strangle. | “Strangle” is direct.
+H2629 | Chasam was to stop up. | “Muzzle” or “block” is direct.
+H2634 | Chason is strong. | “Strong” is direct.
+H2639 | Cheser was want. | “Want” or “poverty” is direct.
+H2669 | Chophshut was separation. | “Separate” house is direct, a polite word for a place apart.
+H2684 | Chotsen was the front fold of a robe. | “Arms” or “fold” is direct.
+H2687 | Chatsats was gravel. | “Gravel” is direct.
+H2711 | Cheqeq was a decree or resolve. | “Decrees” or “searchings” is direct.
+H2747 | Cheret was a tool to engrave. | “Graving tool” or “pen” is direct.
+H2754 | Charit was a bag. | “Bag” or “handbag” is direct.
+H2770 | Chermesh was a sickle. | “Sickle” is direct.
+H2784 | Chartsubbah was a bond, or a pang. | “Bonds” or “pangs” is direct.
+H2791 | Cheresh is in secret. | “Secretly” is direct.
+H2794 | Choresh was a craftsman. | “Forger” or “craftsman” is direct.
+H2810 | Chishavon was a clever plan. | “Schemes” or “engines” is direct.
+H2842 | Chashash was dry grass. | “Dry grass” or “chaff” is direct.
+H2853 | Chatal was to wrap a newborn in cloths. | “Wrapped in swaddling cloths” is direct.
+H2872 | Tabbur was the middle or navel. | “Center” is direct.
+H2892 | Tohar was purity. | “Purifying”, “splendor” or “clearness” is direct.
+H2901 | Tavah was to spin thread. | “Spin” is direct.
+H2910 | Tuchot are the hidden inner parts. | “Inward being” is direct.
+H2914 | Techorim were tumors or sores. | “Tumors” is direct.
+H2924 | Taleh was a young lamb. | “Lamb” is direct. It is close to the “talitha” of Mark 5.
+H2946 | Taphach was to spread out, or raise children. | “Spread out” or “hold” is direct.
+H2951 | Tiphsar was a military scribe, an Akkadian word. | “Marshal” or “scribe” is direct.
+H2956 | Tarad was to drive on without a stop. | “Continual” dripping is direct.
+H2960 | Torach was a burden. | “Burden” or “weight” is direct.
+H2961 | Tari is fresh. | “Fresh” or “raw” is direct.
+H2965 | Taraph was a leaf just picked. | “Freshly plucked” is direct.
+H2988 | Yaval was a stream. | “Running with water” is direct.
+H2993 | Yavam was a dead husband's brother. | “Husband's brother” is direct.
+H3006 | Yabbeshet was dry land. | “Dry land” is direct.
+H3009 | Yagav was to farm. | “Plowmen” is direct.
+H3016 | Yagor is afraid. | “Afraid” is direct.
+H3093 | Yahir is proud. | “Arrogant” is direct.
+H3121 | Yaven was mud. | “Miry” is direct.
+H3138 | Yoreh was the first rain, in October and November, that softens the ground. | “Early rain” is direct.
+H3180 | Yachmur was a kind of deer. | “Roebuck” is direct.
+H3217 | Yallephet was a skin disease. | “Scabs” is direct.
+H3235 | Yamar was to change or boast. | “Change” or “boast” is direct.
+H3304 | Yepheh-phiyyah is very pretty. | “Beautiful” is direct.
+H3314 | Yiphah was splendor. | “Splendor” is direct.
+H3333 | Yetsuqah was a casting. | “Cast” is direct.
+H3349 | Yiqqahah was obedience. | “Obedience” is direct.
+H3350 | Yeqod was a burning. | “Burning” is direct.
+H3399 | Yarat was to throw down, to be reckless. | “Perverse” or “cast” is direct.
+H3424 | Yereshah was a possession. | “Dispossessed” is direct.
+H3455 | Yasam was to set. | “Set” or “put” is direct.
+H3502 | Yitrah was saved-up wealth. | “Abundance” is direct.
+H3523 | Kevir was a net or cover of goat hair. | “Pillow” or “quilt” is a guess.
+H3525 | Kevel was a chain. | “Fetters” is direct.
+H3539 | Kadkod was a red stone. | “Agate” or “rubies” is a guess.
+H3554 | Kavah was to burn. | “Scorched” or “burned” is direct.
+H3555 | Keviyyah was a burn. | “Burn” is direct.
+H3558 | Kumaz was a gold ornament. | “Armlet” or “bead” is a guess.
+H3561 | Kavvan was a cake for the goddess, an Akkadian word. | “Cakes” is direct.
+H3596 | Kilay was a scoundrel. | “Scoundrel” is direct.
+H3624 | Kelach was full strength. | “Vigor” or “ripe old age” is direct.
+H3628 | Keli was confinement. | “Prison” is direct.
+H3631 | Killayon was a complete end. | “Destruction” or “failing” is direct.
+H3634 | Kalal was to make complete. | “Made perfect” is direct.
+H3677 | Kese was the full moon. | “Full moon” is direct.
+H3681 | Kasuy was a cover. | “Covering” is direct.
+H3683 | Kasach was to cut off. | “Cut down” is direct.
+H3690 | Kislah was trust, good or foolish. | “Confidence” or “folly” is direct.
+H3697 | Kasam was to trim hair. | “Trim” is direct.
+H3704 | Keset was a band with a charm on the wrist. | “Magic bands” is direct.
+H3710 | Keph was a rock. Cephas, Peter's name, is the Aramaic. | “Rocks” is direct.
+H3720 | Kaphan was hunger. | “Famine” or “hunger” is direct.
+H3723 | Kaphar was a village. Capernaum has the word. | “Village” is direct.
+H3749 | Karkov was a rim. | “Ledge” is direct.
+H3769 | Karar was to whirl. | “Dance” is direct.
+H3814 | Lat was secrecy. | “Softly” or “secretly” is direct.
+H3839 | Livneh was a tree with white wood. | “Poplar” is direct.
+H3856 | Lahah was to faint, or act mad. | “Languish” or “madman” is direct.
+H3859 | Laham was to swallow greedily. | “Delicious morsels” is direct.
+H3860 | Lahen is “for them” or “therefore”. | “Therefore” is direct.
+H3880 | Livyah was a wreath. | “Garland” is direct.
+H3886 | Lua was to swallow, or talk wildly. | “Swallow” or “rash” is direct.
+H3894 | Lachum was the flesh or bowels. | “Flesh” is direct.
+H3910 | Lot was a sweet resin. | “Myrrh” or “ladanum” is a guess at the plant.
+H3934 | Laeg is mocking. | “Mockers” or “stammering” is direct.
+H3951 | Leqet was what is left to pick up. | “Gleanings” is direct.
+H3954 | Leqesh was the growth after the late rain. | “Latter growth” is direct.
+H3955 | Leshad was juicy fat. | “Strength” or “cakes baked with oil” gives the sense.
+H3958 | Leshem was a precious stone. | “Jacinth” is a guess.
+H3960 | Lashan was to use the tongue against. | “Slander” is direct.
+H3980 | Maakholet was food for fire. | “Fuel” is direct.
+H3998 | Mevukhah was confusion. | “Confusion” is direct.
+H4004 | Mivchor was the best. | “Choice” is direct.
+H4008 | Mivta was a word said too fast. | “Thoughtless utterance” is direct.
+H4034 | Megorah was fear. | “Fears” is direct.
+H4035 | Megurah was fear, or a barn. | “Barn” or “dread” depends on the setting.
+H4038 | Maggal was a sickle. | “Sickle” is direct.
+H4048 | Magar was to throw down. | “Given over” or “cast” is direct.
+H4063 | Medev was a robe. | “Garments” is direct.
+H4064 | Madveh was a disease. | “Diseases” is direct.
+H4071 | Medurah was a pile of wood. | “Pyre” is direct.
+H4095 | Madregah was a steep path. | “Cliff” is direct.
+H4097 | Midrash was a study or story. Later it named a whole kind of Jewish writing. | “Story” or “commentary” is direct.
+H4112 | Mahalumot were blows. | “Beating” is direct.
+H4117 | Mahar was to pay the price for a bride. | “Give the bride-price” is direct.
+H4126 | Mova was an entrance. | “Coming in” is direct.
+H4143 | Musad was a foundation. | “Foundation” is direct.
+H4145 | Musadah was a set thing. | “Appointed” or “foundation” is direct.
+H4166 | Mutsaqah was cast metal or a pipe. | “Cast” or “lips” is direct.
+H4168 | Moqed was a hearth. | “Furnace” or “burnings” is direct.
+H4184 | Mush was to feel with the hand. | “Feel” is direct.
+H4202 | Mazon was food. | “Food” or “provision” is direct.
+H4214 | Mizreh was a fork to toss grain. | “Winnowing fork” is direct.
+H4220 | Meach was a fat animal. | “Fattened” is direct.
+H4224 | Machave was a hiding place. | “Hiding place” is direct.
+H4226 | Mechabberot were clamps or beams that join. | “Clamps” or “binders” is direct.
+H4253 | Machlaphot were braids of hair. | “Locks” is direct.
+H4254 | Machalatsot were festive clothes. | “Festal robes” or “pure vestments” is direct.
+H4257 | Machalat is a music note over two psalms. | “Mahalath” is kept, since its sense is lost.
+H4262 | Machmud was a precious thing. | “Precious” is direct.
+H4275 | Mechetsah was a half. | “Half” is direct.
+H4290 | Machteret was a break-in. | “Breaking in” is direct.
+H4304 | Mitpachat was a large wrap. | “Cloak” or “garment” is direct.
+H4358 | Mikhlol was perfection. | “Full armor” or “splendor” is direct.
+H4364 | Makhmar was a net. | “Net” is direct.
+H4373 | Mikhsah was a number or amount. | “Number” or “amount” is direct.
+H4378 | Makkar was a friend or giver. | “Friends” is a guess at the word.
+H4384 | Makhshelah was a ruin. | “Heap of ruins” is direct.
+H4388 | Makhtesh was a hollow or mortar. | “Hollow” or “mortar” is direct.
+H4412 | Melunah was a hut for a night watchman. | “Lodge” or “hut” is direct.
+H4418 | Melach was a rag. | “Rags” is direct.
+H4426 | Melitsah was a dark or mocking saying. | “Saying” or “scoffing” is direct.
+H4453 | Meltsar was a guard or steward at the Babylonian court. | “Steward” is direct.
+H4454 | Malaq was to pinch off a bird's head. | “Wring” is direct.
+H4463 | Mamot was death. | “Deadly” or “death” is direct.
+H4464 | Mamzer was a child of a forbidden union. | “Forbidden union” or “mongrel” is direct.
+H4469 | Mamsakh was wine with spice. | “Mixed wine” is direct.
+H4477 | Mamtaqqim are sweet things. | “Sweet” is direct.
+H4482 | Men was a string of a lyre. | “Strings” is direct.
+H4489 | Moneh was a time. | “Times” is direct.
+H4491 | Minhag was a way to drive. | “Driving” is direct. The watchman knew Jehu by it.
+H4499 | Menusah was a flight. | “Flight” is direct.
+H4545 | Massekhet was the web on a loom. | “Web” is direct.
+H4551 | Massa was a stone quarry. | “Quarry” is direct.
+H4555 | Mispachah was a veil. | “Veils” is direct.
+H4560 | Masar was to hand over. | “Provided” or “act” is direct.
+H4575 | Maadannot were bonds, or a cheerful mood. | “Chains” or “cheerfully” are two readings.
+H4580 | Maog was a cake. | “Baked” or “feast” is direct.
+H4618 | Maanah was a furrow. | “Furrows” is direct.
+H4621 | Maatsad was a cutting tool. | “Ax” is direct.
+H4629 | Maareh was a bare place. | “Maareh-geba” keeps it as a name.
+H4642 | Maashaqqot was oppression. | “Oppressor” or “unjust gain” is direct.
+H4651 | Mappal was what falls: chaff, or folds of flesh. | “Chaff” or “folds” is direct.
+H4666 | Miphras was a spreading. | “Spreading” or “sail” is direct.
+H4675 | Matstsavah was a guard. | “Garrison” or “guard” is direct.
+H4684 | Mitshalot was neighing. | “Neighing” is direct.
+H4690 | Matsuq was a pillar of the earth. | “Pillars” is direct.
+H4707 | Mitspeh was a lookout. | “Watchtower” is direct.
+H4715 | Matsreph was a pot to melt metal. | “Crucible” is direct.
+H4716 | Maq was rot. | “Rottenness” is direct.
+H4718 | Maqqevet was a hammer, or a hole in the rock. | “Hammer” or “quarry” is direct.
+H4721 | Maqhel was a gathering. | “Congregation” is direct.
+H4730 | Miqteret was a pan for incense. | “Censer” is direct.
+H4738 | Miqsam was divination. | “Divination” is direct.
+H4742 | Mequtsah was a corner. | “Corners” is direct.
+H4747 | Meqerah was coolness. | “Cool” is direct.
+H4750 | Miqshah was a field of cucumbers. | “Cucumber field” is direct.
+H4754 | Mara was to spring up. | “Rouse” or “flap” is a guess.
+H4765 | Marvad was a bed cover. | “Coverings” is direct.
+H4766 | Marbeh was increase. | “Increase” is direct.
+H4769 | Marbets was a place where animals lie. | “Lair” or “resting place” is direct.
+H4802 | Marcheshet was a deep pan. | “Pan” is direct.
+H4808 | Merivah was a quarrel. | “Strife” or “quarreling” is direct.
+H4836 | Martsea was a tool to make a hole. | “Awl” is direct.
+H4839 | Maraq was the water meat is boiled in. | “Broth” is direct.
+H4841 | Merqachah was spice. | “Spices” or “ointment” is direct.
+H4859 | Mashshaah was a loan. | “Loan” or “debt” is direct.
+H4862 | Mishalah was a request. | “Petitions” or “desires” is direct.
+H4876 | Mashshuot were ruins. | “Ruin” is direct.
+H4880 | Mashot was an oar. | “Oars” is direct.
+H4881 | Mesukhah was a thorn hedge. | “Hedge” is direct.
+H4893 | Mishchat was a being spoiled in looks. | “Marred” is direct.
+H4895 | Mastemah was hatred. Later Jews used it as a name for the devil. | “Hatred” is direct.
+H4897 | Meshi was costly cloth. | “Silk” is the usual guess.
+H4901 | Meshekh was a leather bag, or a price. | “Bag” or “price” is direct.
+H4917 | Mishlachat was a group sent, or a release. | “Company” or “discharge” is direct.
+H4942 | Mishpetayim were sheep pens, or saddlebags. | “Sheepfolds” is the usual choice.
+H4949 | Mishqelet was a leveling tool. | “Plumb line” is direct.
+H4951 | Misrah was rule. | “Government” is direct, on the child's shoulder in Isaiah 9.
+H4955 | Misraphot was a burning. | “Burned” is direct.
+H4986 | Meteq was sweetness. | “Sweetness” is direct.
+H5004 | Niuphim was adultery. | “Adulteries” is direct.
+H5008 | Naaq was to groan. | “Groan” is direct.
+H5010 | Naar was to reject. | “Renounce” or “disown” is direct.
+H5056 | Naggach is known to gore. | “Accustomed to gore” is direct.
+H5099 | Naham was a growl. | “Growling” is direct.
+H5100 | Nehamah was a groan. | “Tumult” or “groaning” is direct.
+H5101 | Nahaq was to bray. | “Bray” is direct.
+H5108 | Niv was fruit. | “Fruit” is direct.
+H5115 | Navah was to praise, or stay at home. | “Praise” or “rest” is direct.
+H5118 | Nuach was rest. | “Rest” is direct.
+H5165 | Nechamah was comfort. | “Comfort” is direct.
+H5170 | Nachar was a snort. | “Snorting” is direct.
+H5173 | Nachash was a spell or omen. | “Enchantment” or “omens” is direct.
+H5188 | Netiphah was a drop-shaped jewel. | “Pendants” is direct.
+H5198 | Nataph was a drop, or a sweet resin. | “Drops” or “stacte” is direct.
+H5214 | Nir was to plow new ground. | “Break up” is direct.
+H5219 | Nekhot was a plant gum. | “Gum” or “spices” is direct.
+H5235 | Nekher was bad luck. | “Misfortune” or “disaster” is direct.
+H5238 | Nekhot was a treasure house, an Akkadian word. | “Treasure” is direct.
+H5244 | Nemalah was an ant. | “Ant” is direct.
+H5264 | Nasas was to raise a flag, or shine. | “Flee” or “shine” is a guess.
+H5285 | Naatsuts was a thorn bush. | “Thornbush” is direct.
+H5296 | Neoret was the waste of flax, quick to burn. | “Tinder” or “flax” is direct.
+H5328 | Nitstsah was a blossom. | “Blossom” is direct.
+H5332 | Netsach was juice, and so blood. | “Lifeblood” is direct.
+H5349 | Noqed was one who raises sheep. | “Shepherds” or “sheep breeder” is direct. Amos was one.
+H5363 | Noqeph was a beating of olive trees. | “Beaten” is direct.
+H5366 | Neqarah was a crack in the rock. | “Cleft” is direct.
+H5384 | Nasheh was the nerve of the hip. | “Sinew of the thigh” is direct. Jews still do not eat it.
+H5390 | Neshiqah was a kiss. | “Kisses” is direct.
+H5398 | Nashaph was to blow. | “Blow” is direct.
+H5406 | Nishtevan was a letter, a Persian word. | “Letter” is direct.
+H5427 | Neter was a soda from Egypt, used to wash. | “Lye” or “soda” is direct. With vinegar it fizzes.
+H5440 | Savakh was to weave together. | “Entangled” or “entwine” is direct.
+H5458 | Segor was what closes the heart. | “Tear open” gives the sense. In Job it is fine gold.
+H5465 | Sad was a wooden block for the feet. | “Stocks” is direct.
+H5494 | Sur is turned bad. | “Degenerate” or “turn aside” is direct.
+H5499 | Sechavah was a rag. | “Rags” is direct.
+H5502 | Sachaph was to beat down. | “Beating rain” is direct.
+H5533 | Sakhan was to be in danger, or poor. | “Endangered” is direct.
+H5544 | Sillon was a thorn. | “Briers” is direct.
+H5558 | Seleph was crookedness. | “Crookedness” or “perverseness” is direct.
+H5568 | Samar was to have one's hair rise. | “Tremble” or “stand up” is direct.
+H5589 | Seappah was a branch. | “Boughs” is direct.
+H5597 | Sappachat was a rash. | “Eruption” is direct.
+H5602 | Sephel was a large bowl. | “Bowl” is direct.
+H5607 | Sepheq was scoffing, or plenty. | “Scoffing” or “sufficiency” are two readings.
+H5613 | Sapher was a scribe. | “Scribe” is direct.
+H5630 | Siryon was armor. | “Armor” is direct.
+H5657 | Avuddah were all the servants of a house. | “Servants” is direct.
+H5669 | Avur was the crop. | “Produce” is direct.
+H5679 | Avarah was a ford. | “Ford” is direct.
+H5690 | Egev was strong desire. | “Lustful” is direct.
+H5693 | Agur was a bird that comes in season. | “Crane” or “thrush” is a guess.
+H5694 | Agil was a ring for the ear. | “Earrings” is direct.
+H5728 | Aden is “still, yet”. | “Still” or “yet” is direct.
+H5764 | Ul was a baby at the breast. | “Nursing child” or “infant” is direct.
+H5765 | Aval was to do wrong. | “Deal corruptly” or “unjust” is direct.
+H5779 | Uts was to make a plan. | “Take counsel” is direct.
+H5781 | Uq was to press, or creak like a loaded cart. | “Press down” is direct.
+H5808 | Izzuz is mighty. | “Strong” or “warrior” is direct.
+H5822 | Ozniyyah was a bird of prey. | “Black vulture” or “osprey” is a guess.
+H5860 | It was to swoop with a scream. | “Railed at” or “pounced on” is direct.
+H5890 | Ephah was darkness. | “Darkness” is direct.
+H5908 | Akkavish was a spider. | “Spider” is direct.
+H5914 | Ekhes was an ankle ring. | “Anklets” is direct.
+H5942 | Illi is upper. | “Upper” is direct.
+H5958 | Elem was a youth. The feminine is the “almah” of Isaiah 7. | “Young man” is direct.
+H6027 | Oneg was delight. | “Delight” or “pleasant” is direct. The Sabbath is to be called this.
+H6029 | Anad was to tie on. | “Bind” is direct.
+H6037 | Anvah was gentleness. | “Gentleness” or “meekness” is direct.
+H6066 | Onesh was a fine. | “Penalty” or “tribute” is direct.
+H6075 | Aphal was to swell with pride. | “Presumed” or “puffed up” is direct.
+H6103 | Atslah was laziness. | “Slothfulness” is direct.
+H6128 | Aqalqal is winding. | “Crooked” or “byways” is direct.
+H6143 | Iqqeshut was crookedness. | “Crooked” is direct.
+H6145 | Ar was an enemy, the Aramaic form. | “Enemy” is direct.
+H6156 | Arev is sweet. | “Sweet” is direct.
+H6161 | Arubbah was a pledge or token. | “Token” or “security” is direct.
+H6176 | Aroer was a lone desert bush. | “Shrub” or “juniper” is direct.
+H6188 | Aral was to treat as uncircumcised. | “Forbidden” is direct, of fruit not yet to be eaten.
+H6196 | Armon was a tree that sheds its bark. | “Plane tree” is direct.
+H6201 | Araph was to drip. | “Drop” or “drip” is direct.
+H6207 | Araq was to gnaw. | “Gnaw” is direct.
+H6226 | Ashen is smoking. | “Smoking” is direct.
+H6245 | Ashat was to be sleek, or to think of. | “Sleek” or “give thought” are two verbs.
+H6257 | Atad was to get ready. | “Get ready” or “destined” is direct.
+H6267 | Attiq is old, or taken away. | “Ancient” or “taken from” is direct.
+H6280 | Atar was to be too much. | “Multiply” or “profuse” is direct.
+H6282 | Atar was a worshiper, or thick smoke. | “Worshipers” or “fragrant cloud” are two nouns.
+H6289 | Parur was a color of the face in fear. | “Grow pale” is the usual view.
+H6294 | Pega was what one runs into. | “Chance” or “misfortune” is direct.
+H6296 | Pagar was to be too tired to go on. | “Exhausted” is direct.
+H6321 | Pol were beans. | “Beans” is direct.
+H6328 | Puq was to stagger. | “Stumble” is direct.
+H6333 | Purah was a winepress. | “Winepress” is direct.
+H6339 | Pazaz was to leap. | “Leaping” or “agile” is direct.
+H6348 | Pachaz was to be reckless. | “Reckless” is direct.
+H6366 | Peyah was an edge. | “Two edges” is direct.
+H6368 | Piach was soot. | “Soot” is direct.
+H6383 | Pili is too wonderful. | “Wonderful” is direct.
+H6425 | Peles was a scale. | “Balance” or “scales” is direct.
+H6478 | Patsal was to peel. | “Peel” is direct.
+H6493 | Piqqeach is seeing. | “Clear-sighted” or “seeing” is direct.
+H6495 | Peqach-qoach was an opening. | “Opening of the prison” is direct. It may mean opening of eyes.
+H6520 | Perazon were villagers, or their leaders. | “Villagers” is the usual choice.
+H6538 | Peres was a vulture that breaks bones. | “Bearded vulture” is direct.
+H6550 | Parosh was a flea. | “Flea” is direct.
+H6563 | Pereq was a fork in the road, or plunder. | “Crossroads” or “plunder” is direct.
+H6575 | Parashah was an exact statement. | “Exact sum” or “full account” is direct.
+H6589 | Pasaq was to open wide. | “Open wide” or “offer” is direct.
+H6596 | Pot was a socket for a door. | “Sockets” or “hinges” is direct.
+H6599 | Pitgam was a decree, a Persian word. | “Decree” or “sentence” is direct.
+H6610 | Pitchon was an opening. | “Open” is direct.
+H6628 | Tseelim were bushes by the water. | “Lotus” is a guess.
+H6638 | Tsavah was to swell. | “Swell” is direct.
+H6646 | Tseviyyah was a female gazelle. The name Tabitha is the Aramaic. | “Gazelle” is direct.
+H6660 | Tsediyyah was lying in wait. | “Lying in wait” is direct.
+H6674 | Tso is filthy. | “Filthy” is direct.
+H6688 | Tsuph was honey in the comb. | “Honeycomb” is direct.
+H6712 | Tsechoq was laughter. | “Laughter” is direct.
+H6724 | Tsayon was dry land. | “Dry place” is direct.
+H6736 | Tsir was a shaped image, or form. | “Idols” or “form” is direct.
+H6751 | Tsalal was to grow dark. | “Grow dark” is direct.
+H6782 | Tsammim was a trap. | “Trap” or “thirsty” are two readings.
+H6783 | Tsemitut was for good, with no way back. | “In perpetuity” is direct.
+H6791 | Tsen was a thorn. | “Thorns” is direct.
+H6792 | Tsoneh were sheep. | “Sheep” is direct.
+H6794 | Tsinnor was a shaft or channel for water. | “Water shaft” or “waterfalls” is direct.
+H6796 | Tsanin was a thorn. | “Thorns” is direct.
+H6800 | Tsana was to be modest. | “Humbly” is direct. It is in Micah 6: walk so with your God.
+H6856 | Tsipporen was a fingernail, or a hard point. | “Nail” or “point” is direct.
+H6864 | Tsor was flint. | “Flint” is direct.
+H6873 | Tsarach was to shout. | “Cry aloud” is direct.
+H6907 | Qubbaat was a cup. | “Bowl” is direct.
+H6916 | Qiddah was a spice like cinnamon. | “Cassia” is direct.
+H6920 | Qaddachat was fever. | “Fever” is direct.
+H6952 | Qehillah was an assembly. | “Assembly” is direct.
+H6959 | Qova was a helmet. | “Helmet” is direct.
+H6971 | Qoph was an ape, a word from Egypt or India. | “Apes” is direct.
+H6977 | Qevutstsah was a lock of hair. | “Locks” is direct.
+H6980 | Qur was a thread. | “Web” is direct.
+H6995 | Qoten was the little finger. | “Little finger” is direct.
+H7037 | Qallachat was a cooking pot, from Egyptian. | “Cauldron” is direct.
+H7044 | Qalal is polished. | “Burnished” is direct.
+H7057 | Qimmosh was a weed. | “Nettles” or “thistles” is a guess.
+H7059 | Qamat was to grab. | “Snatched away” or “shriveled” is direct.
+H7060 | Qamal was to rot. | “Rot away” is direct.
+H7072 | Qanno is jealous, said of God. | “Jealous” is direct.
+H7094 | Qatsav was to cut. | “Cut” or “shorn” is direct.
+H7106 | Qatsa was to scrape. | “Scraped” is direct.
+H7124 | Qore was a partridge, the “caller”. | “Partridge” is direct.
+H7132 | Qeravah was coming near. | “Near” is direct.
+H7148 | Qari was one called. | “Chosen” or “called” is direct.
+H7159 | Qaram was to spread over. | “Cover” is direct.
+H7164 | Qaras was to sink down. | “Stoop” is direct, of idols that must be carried.
+H7166 | Qarsol was the ankle. | “Feet” or “ankles” is direct.
+H7188 | Qashach was to make hard. | “Harden” or “deal cruelly” is direct.
+H7189 | Qoshet was truth, or a bow. | “Bow” or “truth” are two readings.
+H7196 | Qishurim were sashes of a bride. | “Sashes” or “attire” is direct.
+H7215 | Ramot were precious things from the sea. | “Coral” is the usual guess.
+H7232 | Ravav was to shoot arrows. | “Shot at” or “hurled” is direct. In Psalm 144 it is “ten thousands”.
+H7242 | Ravid was a neck chain. | “Chain” is direct.
+H7255 | Rova was a fourth. | “Fourth part” is direct.
+H7263 | Regev was a clod of earth. | “Clods” is direct.
+H7285 | Regesh was a noisy crowd. | “Throng” is direct.
+H7289 | Radid was a wide wrap. | “Veil” or “cloak” is direct.
+H7305 | Revach was space, and so relief. | “Space” or “relief” is direct.
+H7309 | Revachah was relief. | “Respite” or “relief” is direct.
+H7310 | Revayah was plenty to drink. | “Overflows” or “abundance” is direct.
+H7318 | Romam was high praise. | “High praise” is direct.
+H7329 | Razah was to make thin. | “Famish” or “grow lean” is direct.
+H7330 | Razeh is thin. | “Lean” or “poor” is direct.
+H7334 | Razi was wasting away. | “I waste away” is direct.
+H7338 | Rachav was wide space. | “Broad place” or “expanse” is direct.
+H7360 | Racham was a carrion bird. | “Carrion vulture” is direct.
+H7366 | Rachats was washing. | “Washbasin” is direct.
+H7367 | Rachtsah was a washing of sheep. | “Washing” is direct.
+H7383 | Riphot was crushed grain. | “Grain” is direct.
+H7388 | Rir was spit or slime. | “Spittle” or “juice” is direct.
+H7405 | Rakhas was to tie. | “Bind” is direct.
+H7447 | Rasis was a drop. | “Drops” is direct. In Amos it is “bits”.
+H7454 | Rea was a thought. | “Thoughts” is direct.
+H7492 | Raats was to smash. | “Shatter” is direct.
+H7511 | Raphas was to humble oneself. | “Trample” or “hasten” is a guess.
+H7524 | Retsach was a crushing. | “Deadly wound” or “slaughter” is direct.
+H7537 | Raqav was to rot. | “Rot” is direct.
+H7545 | Roqach was a spice mix. | “Perfume” or “blended” is direct.
+H7567 | Rashash was to beat down. | “Shattered” or “beat down” is direct.
+H7618 | Shevo was a banded stone. | “Agate” is direct.
+H7635 | Shevil was a path. | “Path” is direct.
+H7660 | Shavats was to weave in a pattern. | “Weave” or “set” is direct.
+H7664 | Sever was hope. | “Hope” is direct.
+H7670 | Shivron was a breaking. | “Breaking” or “destruction” is direct.
+H7679 | Saga was to make great. | “Extol” or “make great” is direct.
+H7689 | Saggi is great. | “Great” is direct.
+H7694 | Shegal was a queen beside the king. | “Queen” is direct.
+H7700 | Shed was a spirit. In Babylon it was a guardian by the gate. | “Demons” is direct.
+H7705 | Shiddah is a word no one is sure of. | “Concubines” is a guess from the setting.
+H7753 | Sukh was to fence in with thorns. | “Hedge” is direct.
+H7754 | Sokh was a branch. | “Brushwood” or “bundle” is direct.
+H7769 | Shua was a cry for help. | “Cry for help” is direct.
+H7809 | Shachad was to give a bribe. | “Bribe” is direct.
+H7823 | Shachis was grain that grows by itself. | “Springs of the same” is direct.
+H7825 | Shechit was a pit. | “Destruction” or “pit” is direct.
+H7828 | Shachaph was a sea bird. | “Sea gull” is direct.
+H7829 | Shachephet was a wasting disease. | “Wasting disease” is direct.
+H7830 | Shachats was pride. | “Proud” is direct.
+H7846 | Set was one who turns away. | “Revolters” or “fall away” is direct.
+H7867 | Siv was to be gray. | “Gray” is direct.
+H7874 | Sid was to cover with lime. | “Plaster” is direct.
+H7885 | Shayit was an oar. | “Oars” is direct.
+H7890 | Shayin was urine. | “Urine” is direct.
+H7897 | Shit was a garment. | “Garment” or “dressed” is direct.
+H7913 | Shakheach is forgetting. | “Forget” is direct.
+H7938 | Sekher was pay. | “Reward” or “pay” is direct.
+H7947 | Shalav was to join. | “Fitting together” is direct.
+H7952 | Shalah was to be careless. | “Negligent” or “deceive” is direct.
+H7983 | Shilton was power. | “Supreme” is direct.
+H7994 | Shalakh was a bird that dives. | “Cormorant” is direct.
+H8078 | Shimmamon was horror. | “Dismay” is direct.
+H8102 | Shemets was a whisper. | “Whisper” is direct.
+H8107 | Shimmurim was a night of watching. | “Watching” is direct: God keeps watch, and so do they.
+H8143 | Shenhabbim were elephants' teeth. | “Ivory” is direct.
+H8162 | Shaatnez was cloth of wool and linen together. | “Cloth made of two kinds” explains the word.
+H8166 | Seirah was a female goat. | “Goat” is direct.
+H8183 | Searah was a storm. | “Tempest” or “storm” is direct.
+H8196 | Shephot was judgment. | “Judgment” is direct.
+H8211 | Shephekh was a place to pour out ashes. | “Ash heap” is direct.
+H8216 | Shephel was a low place in life. | “Low estate” is direct.
+H8240 | Shephattayim were hooks or pens. | “Hooks” or “sheepfolds” is direct.
+H8250 | Shiqquy was drink. | “Drink” or “refreshment” is direct.
+H8261 | Shaquph was a frame. | “Frames” is direct.
+H8268 | Shoqet was a trough. | “Trough” is direct.
+H8270 | Shor was the cord of the navel. | “Cord” or “navel” is direct.
+H8273 | Sharav was burning heat. | “Scorching” or “burning sand” is direct.
+H8276 | Sarag was to weave together. | “Knit together” is direct.
+H8280 | Sarah was to struggle. Israel's name is explained by it. | “Strive” is direct.
+H8288 | Serokh was a sandal strap. | “Strap” is direct.
+H8296 | Seret was a cut in the skin for the dead. | “Cuts” is direct.
+H8312 | Sarappim were troubled thoughts. | “Cares” or “thoughts” is direct.
+H8335 | Sharet was service. | “Service” is direct.
+H8350 | Shashar was red paint. | “Vermilion” is direct.
+H8356 | Shatot are foundations. | “Foundations” or “pillars” is direct.
+H8357 | Shet was the seat of the body. | “Hips” or “buttocks” is direct.
+H8365 | Shatam was to open, or to close. | “Opened” is the usual view. No one is sure.
+H8371 | Shatat was to set. | “Appointed” or “set” is direct.
+H8373 | Taav was to long for. | “Long” is direct.
+H8377 | Teo was a wild horned animal. | “Antelope” is a guess.
+H8382 | Taam was to be double. | “Double” or “bear twins” is direct.
+H8385 | Taanah was the time of heat. | “Lust” or “heat” is direct.
+H8386 | Taaniyyah was mourning. | “Moaning” is direct. It rhymes with the next word.
+H8391 | Teashur was an evergreen. | “Pine” or “cypress” is a guess.
+H8397 | Tevel was a mixing that should not be. | “Perversion” is direct.
+H8410 | Tidhar was a tree of Lebanon. | “Plane” or “elm” is a guess.
+H8427 | Tavah was to make a mark. | “Mark” is direct.
+H8442 | Toah was an error, or harm. | “Error” or “confusion” is direct.
+H8464 | Tachmas was an unclean bird. | “Nighthawk” or “owl” is a guess.
+H8473 | Tachara was a strong garment with an edge. | “Garment” or “coat of mail” is a guess.
+H8474 | Tacharah was to compete. | “Compete” is direct.
+H8490 | Timarah was a column of smoke. | “Columns” is direct.
+H8498 | Tekhunah was a fixed place or store. | “Seat” or “treasure” is direct.
+H8500 | Tukki was an animal from far away. | “Peacocks” is the usual guess.
+H8506 | Tokhen was a set amount. | “Number” or “quota” is direct.
+H8508 | Tokhnit was a perfect plan. | “Perfection” or “plan” is direct.
+H8511 | Tala was to hang. | “Hang” or “bent on” is direct.
+H8541 | Timmahon was confusion of mind. | “Confusion” or “panic” is direct.
+H8546 | Temutah was death. | “Doomed to die” is direct.
+H8560 | Tomer was a palm, or a scarecrow. | “Palm” or “scarecrows” is direct.
+H8566 | Tanah was to hire. | “Hired” is direct.
+H8567 | Tanah was to tell or sing of. | “Repeat” or “lament” is direct.
+H8569 | Tenuah was a cause to oppose. | “Displeasure” or “occasions” is direct.
+H8586 | Taalulim is cruel childish play. | “Infants” or “harsh treatment” is direct.

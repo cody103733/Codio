@@ -1,0 +1,14 @@
+Lantern is a personal, non-commercial Bible study app. It contains no ESV text: each reader
+loads that from Crossway with their own key.
+
+Hebrew and Greek texts, lexicons, names and word tags: STEPBible-Data, Tyndale House, Cambridge
+  (CC BY 4.0; the ESV word tags, which hold positions only, are CC BY-NC 4.0). stepbible.org
+Berean Standard Bible, KJV, ASV, YLT: public domain
+Cross references and place data: OpenBible.info (CC BY 4.0)
+Map relief: Natural Earth (public domain) and Terrain Tiles (Mapzen and its sources)
+Robertson's Word Pictures: copyrighted, free non-commercial distribution. Other commentaries and
+  dictionaries: public domain, from the CrossWire Bible Society's modules
+Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
+Word definitions, the passage guide and the timeline were written by Claude, an AI.
+
+Because of the non-commercial parts, this may not be sold.

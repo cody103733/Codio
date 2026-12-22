@@ -1,0 +1,207 @@
+G2968 | Kōmē was a village without a wall, usually dependent on a city. | “Village” fits: a cluster of farmhouses with no wall or civic rights of its own.
+G4214 | Posos asked “how much?” or “how many?”. | English divides it into “how much” for amounts and “how many” for things that can be counted.
+G772 | Asthenēs was without strength: weak, poor or ill. | sick|ill|invalid|crippl|disab :: Lack of strength was the usual way to speak of illness. | The wider sense is meant, weakness of body, standing or conscience.
+G1752 | Heneka gave the reason or the person for whose sake something is done. | “For the sake of” suits a person or cause, “because of” suits a reason.
+G1893 | Epei was “after” or “since”, of time and then of reason. | otherwise|else :: “Since, if it were not so” is shortened in English to “otherwise”. | It gives a reason both sides already accept.
+G2240 | Hēkō was to have come, to be here already. | The verb looks at the arrival as complete, so “has come” is often better than “comes”.
+G3076 | Lypeō was to cause pain or grief. | “Grieve” or “make sorrowful” keeps the hurt of the heart in front, as opposed to physical injury.
+G3660 | Omnymi was to swear an oath, naming a god as witness. | “Swear” means a solemn oath here, not bad language.
+G3768 | Oupō was “not yet”. | “Not yet” keeps the door open for later. John uses it of Jesus' “hour”.
+G4152 | Pneumatikos in Greek science described what moves by wind or air. Paul gave it a new meaning: belonging to God's Spirit. | “Spiritual” should be read with the Spirit in mind. It does not mean immaterial or religious in a general way.
+G4674 | Sos is a stressed “your”, to one person. | English “your” cannot show the stress. “Your own” sometimes does.
+G4757 | A stratiōtēs was a professional soldier, serving for pay. | “Soldier” is direct. Roman soldiers signed on for about 25 years.
+G4920 | Syniēmi was to bring together, and so to put the pieces together in the mind. | “Understand” is right. It is more than hearing the words: it is seeing how they fit.
+G5503 | Chēra was a widow. Without a husband's or son's support she was often poor. | “Widow” is direct. The church kept a list of widows it supported.
+G79 | Adelphē was a sister. In Egypt husbands could call wives “sister”. | “Sister” is kept for the woman who belongs to the family of faith as well.
+G308 | Anablepō was to look up or to see again. | sight|see again :: The verb's other sense, to see again, was the regular word for a blind person's cure. | The eyes are lifted, often in prayer.
+G1107 | Gnōrizō was to make known or point out. | “Make known” says that something formerly unknown is now told, often by God.
+G1186 | Dendron was a tree, especially one that bears fruit. | “Tree” is direct. Its fruit shows what kind it is, a common proverb.
+G1859 | Heortē was a religious festival with sacrifices and a holiday from work. | “Feast” or “festival” means the great Jewish pilgrim festivals and not only a meal.
+G2753 | Keleuō was to urge on or order. | “Order” suits the officials and officers who usually do this in the New Testament.
+G3022 | Leukos was bright, and from that white. | Brightness is part of it, so white robes are shining as well as clean.
+G3129 | Manthanō was to learn, by study or by practice. The word for disciple comes from it. | “Learn” is direct. It includes picking up a way of living.
+G3507 | Nephelē was a cloud. | “Cloud” is plain, but in the Bible clouds also mark God's presence.
+G189 | Akoē was hearing: the sense, the ear, and the thing heard, a report. | ear|hearing|hear :: The act or organ of hearing is meant. | What is heard is meant, a report or message.
+G337 | Anaireō was to take up, and also to take out of the way. | “Kill” or “put to death” is the usual sense. In Acts 7:21 the older sense of lifting up a child appears.
+G792 | Astēr was a star. Many believed stars ruled human fate. | “Star” is direct. The New Testament treats them as signs and lights that God controls.
+G1992 | Epistolē was anything sent by messenger, a letter. | “Letter” is plainer than the old “epistle”, which now sounds like a formal essay.
+G2641 | Kataleipō was to leave behind, also by a will. | It is stronger than plain “leave”: a person or place is left for good, or someone is left over.
+G2749 | Keimai was to lie, to be laid, and so to be set or appointed. | appoint|destined|set|made :: What has been laid down is fixed, so the word can mean “appointed”. | Something or someone is lying in a place.
+G3501 | Neos was new in time, and so young. | young :: Of people, new in time means young. | “New” overlaps with kainos, which looks more to a new kind.
+G3816 | Pais was a child, and like “boy” in older English also a servant. | servant|attendant :: The setting is service, and in Acts it echoes Isaiah's Servant of the LORD. | A young person is meant.
+G3918 | Pareimi was to be beside, to be present. | “Be here” or “have come” fits, since the word looks at someone having arrived.
+G4008 | Peran was on the far side of water. | “Beyond” or “the other side” was also a set name for the land east of the Jordan.
+G4130 | Pimplēmi was to fill. | complet|came|pass|fulfil :: A period of time has filled up, that is, come to its end. | In Luke people are often “filled” with the Spirit, with anger or with fear, so that it controls them.
+G4337 | Prosechō was to hold toward: to bring a ship to land, or turn one's mind to something. | beware|watch|careful|guard|heed :: The mind is turned to a danger, so “beware”. | The mind is held on something, so “pay attention” or “devote”.
+G290 | Ampelōn was a vineyard. | “Vineyard” is direct. Isaiah 5 had made it a well-known picture of Israel.
+G321 | Anagō was to lead up. Sailors used it for putting out to sea, since the open water looked higher. | sail|sea|embark|launch :: This is the sailors' term for leaving port. | Someone is led or brought up.
+G837 | Auxanō was to make or become larger. | “Grow” or “increase” fits plants, children, faith and the word of God alike.
+G1360 | Dioti was “because of the fact that”. | It gives a reason, often to introduce a quotation from Scripture.
+G1658 | Eleutheros was free as opposed to slave, the main legal division between people. | “Free” is direct. Paul uses the legal term for freedom from sin and from the law's condemnation.
+G2226 | Zōon was anything alive, usually an animal. | creature :: In Revelation the beings around the throne are living and more than beasts, so “living creatures”. | Ordinary animals are meant.
+G2379 | Thysiastērion was a word made by Jews writing Greek, to keep God's altar apart from pagan ones, called bōmos. | “Altar” is right, but English cannot show that a separate word was chosen.
+G2723 | Katēgoreō was to speak against someone in court. | “Accuse” or “bring charges” keeps the court setting.
+G2836 | Koilia was a hollow, and so the belly or womb. | womb|birth|born :: A mother is spoken of. | The stomach is meant. In John 7:38 it stands for a person's inmost self.
+G2872 | Kopiaō was to grow tired, and to work until tired. | wear|tired :: The tiredness itself is meant. | “Labor” or “work hard” is right. Paul uses it of the work of the gospel.
+G2967 | Kōlyō was to hold back or stop. | “Hinder”, “forbid” or “prevent” depends on whether the block is a word or a deed.
+G3403 | Mimnēskomai was to call to mind. | As with Hebrew zakhar, when God remembers he acts, so it is more than not forgetting.
+G3983 | Peinaō was to be hungry, to starve. | “Hunger” is kept when the longing is for righteousness, since the poor knew what real hunger was.
+G4016 | Periballō was to throw around, and so to put on a cloak. | “Clothed” or “wrapped” suits garments that were wound around the body.
+G4632 | Skeuos was any tool or container. | possess|goods|property|belong|article|object|stuff :: Household goods in general are meant. | A container is meant. Paul pictures people as clay jars that hold something precious.
+G5048 | Teleioō was to bring to completion. | “Perfect” in Hebrews means brought to the goal, fit to come before God. It does not hint at earlier faults in Jesus.
+G5483 | Charizomai was to do someone a favor, to give freely. | forg :: The favor is dropping a debt or an offense. | A gift is given freely, which “grant” or “graciously give” shows.
+G5505 | Chilias was a group of a thousand. | “Thousand” is exact. In Revelation the large round numbers may well stand for completeness.
+G50 | Agnoeō was not to know or not to recognize. | “I do not want you to be unaware” is how Paul brings in something important.
+G1127 | Grēgoreō was a late verb, to be awake. | “Keep watch” or “stay awake” is used for being ready, as a guard is at night.
+G1189 | Deomai was to lack, and so to ask because of need. | “Beg” or “plead” shows the need. Toward God it is a word for prayer.
+G2300 | Theaomai was to gaze at, as at a show. “Theater” is related. | It is more than a glance: people look with attention or wonder.
+G2518 | Katheudō was to sleep. | “Sleep” is direct, and also a picture for being unprepared or for death.
+G2548 | Kakeinos is “and that one” run together. | English says “and he” or “they too”, which loses the pointing in the Greek.
+G2716 | Katergazomai was to work something through to a result. | “Produce” or “bring about” stresses the result. In Philippians 2:12 it is “work out”, put into effect, not “work for”.
+G3371 | Mēketi is “no longer”, in commands and purposes. | “No longer” shows a habit that is to stop.
+G4053 | Perissos was beyond the normal amount. | “More” or “abundantly” shows an overflow, going past what is needed.
+G4127 | Plēgē was a blow, or the wound it leaves. | plague :: In Revelation the blows come from God and recall the plagues of Egypt. | A beating or wound is meant.
+G4149 | Ploutos was wealth, also a Greek god. | “Riches” is kept where Paul speaks of the riches of God's grace.
+G4453 | Pōleō was to offer for sale. | “Sell” is direct.
+G4892 | Synedrion was a sitting together, a council. In Jerusalem it was the high court under the high priest. | sanhedrin :: The Greek word went into Hebrew and came back to us in this form. | A council or local court is meant.
+G5062 | Tesserakonta is forty. | The number itself recalls the forty days of the flood and of Moses and the forty years in the desert.
+G936 | Basileuō was to be king. | “Reign” is direct. Paul can also say that sin, death or grace reigns.
+G1319 | Didaskalia was teaching or training. | “Teaching” or “doctrine” means what is taught, with its effect on life in view.
+G1754 | Energeō was to be at work and have an effect. “Energy” is related. | “Work” is used mostly of power from beyond people, whether God's or not.
+G2106 | Eudokeō was to be pleased with or to agree. | “Well pleased” at Jesus' baptism echoes Isaiah 42 and includes choice as well as approval.
+G2186 | Ephistēmi was to stand by or over, often suddenly. | “Came up to” or “stood before” fits. Luke likes it for angels and for sudden arrivals.
+G2325 | Therizō was to do summer work, to harvest grain. | “Reap” is kept for the picture of getting back what one has sown.
+G2525 | Kathistēmi was to set down or put in office. | “Appoint” or “put in charge” is used for duties. In Romans 5:19 “made” tells how people come to stand before God.
+G3000 | Latreuō was at first to work for wages, and then to serve a god. | worship :: The service is given to God, above all in worship. | “Serve” keeps the thought of work done for God.
+G3421 | Mnēmoneuō was to keep in mind or to mention. | “Remember” calls for more than recall: it is to let the memory guide one.
+G4762 | Strephō was to turn or turn round. | “Turn” is direct. In Matthew 18:3 it is a change of the whole person.
+G5057 | A telōnēs bought the right to collect tolls and kept what he could get above it. | “Tax collector” is clear. They were despised as cheats and as helpers of Rome.
+G5091 | Timaō was to value or set a price, and so to honor. | “Honor” your parents included supporting them in old age.
+G5506 | A chiliarchos led a thousand men, in Rome a tribune. | “Commander” is a general word for a rank that English has no equal for.
+G5616 | Hōsei was “as if”, or “about” with numbers. | about|almost|nearly :: A rough number is given. | A comparison is made.
+G156 | Aitia was a cause, or a charge in court. | charge|accus|crime|guilt|basis :: The legal sense, a ground for a case, is meant. | A reason is meant.
+G203 | Akrobystia is a Jewish-Greek word for the foreskin. | Paul uses it as a label for non-Jews, as Jews did. Versions choose the milder “uncircumcised”.
+G694 | Argyrion was silver, and so a silver coin and money. | silver|drachma :: The metal or the coins are meant. | Money in general is meant.
+G1085 | Genos was birth, stock, race or kind. | kind|sort :: A class of things is meant. | Descent is meant, a family or people.
+G1118 | Goneus was a father, in the plural parents. | “Parents” is direct.
+G1543 | Hekatontarchēs commanded nominally a hundred men, in practice about eighty. | “Centurion” is the Latin title for this officer. Those in the New Testament are mostly shown in a good light.
+G1922 | Epignōsis was recognition or full knowledge. | “Knowledge” is used, sometimes “full knowledge”. In Paul's letters it is mostly knowing God or the truth.
+G2232 | Hēgemōn was a leader or guide. | “Governor” fits Pilate, who ran Judea for the emperor.
+G2486 | Ichthys was a fish. | “Fish” is direct. Dried or salted fish from Galilee was a common food and trade.
+G3142 | Martyrion was a proof or a piece of evidence. | “Testimony” is used for evidence spoken or shown, as when a healed man goes to the priest.
+G3522 | Nēsteuō was to go without food. | “Fast” is direct. Jews did so in mourning, in prayer and on the Day of Atonement.
+G3570 | Nyni is a stronger “now”. | “But now” often marks the turn from the old situation to what God has done.
+G3586 | Xylon was wood and things made of it: a post, a club, the stocks. | tree|cross :: Following Deuteronomy 21, the word for a wooden pole is used for the cross. | club|stock :: A wooden object is meant. | The material is meant.
+G3757 | Hou was “where”. | “Where” is direct, for a place or a state of affairs.
+G4254 | Proagō was to lead forward or go ahead. | brought|bring :: Someone is led out before others. | Going ahead of others is meant.
+G4633 | Skēnē was a tent or hut, also the stage building of a theater. | tabernacle :: Israel's tent of worship is meant. | A temporary shelter or dwelling is meant.
+G4680 | Sophos was skilled, then wise. | “Wise” is direct. Paul can use it with irony for those who only think they are.
+G5118 | Tosoutos was so much, so many, so great. | English chooses “so many” for number and “so great” for size.
+G5143 | Trechō was to run. | “Run” is kept in Paul's picture of life as a race in the stadium.
+G5257 | Hypēretēs was originally perhaps a rower, then any assistant under orders. | officer|guard :: The temple's guards acted under orders and could arrest. | A helper or assistant is meant.
+G5312 | Hypsoō was to lift high or honor. | lift :: In John, being lifted up is both the cross and the honor, and “lift up” keeps both open. | High honor is meant.
+G568 | Apechō was to be distant, or to have received in full, a word written on receipts. | receiv|full|have|payment|enough :: This is the wording of a receipt, “paid in full”. | far|away|distan :: Distance is meant. | Keeping one's distance from something is meant.
+G908 | Baptisma is a word found first in Christian writing. | “Baptism” keeps the Greek, since a particular rite is meant and not any washing.
+G1092 | Geōrgos was one who works the land. | tenant :: In the parable they farm land rented from an owner. | A farmer or vine-keeper is meant.
+G1252 | Diakrinō was to separate, to distinguish or decide. | doubt|hesita|waver :: The mind is divided within itself, a sense first found in the New Testament. | A difference or judgment is being made.
+G1435 | Dōron was a gift, also one to a god. | “Gift” or “offering” depends on who receives it.
+G1869 | Epairō was to lift up. | “Lift” is direct, of eyes, hands or voice. “Lifting oneself up” is arrogance.
+G1883 | Epanō was above. | more :: A number is passed. | Place or rank over something is meant.
+G1949 | Epilambanomai was to take hold of. | “Take hold” ranges from a helping hand to an arrest, so the scene decides.
+G2032 | Epouranios was in or of heaven, used of the gods. | “Heavenly” is direct. In Ephesians “the heavenly places” is the unseen world where powers, good and evil, act.
+G2923 | Kritēs was a judge or umpire. | “Judge” is direct, also for the leaders in the book of Judges.
+G2927 | Kryptos was hidden. | “Secret” or “hidden” fits, with the thought that God sees and will reveal it.
+G2928 | Kryptō was to hide or cover. | “Hide” is direct.
+G2937 | Ktisis was the founding of a city, and in Jewish Greek creation. | institution|authority :: The older sense of something founded shows here. | “Creation” can be the act or everything made.
+G3309 | Merimnaō was to care about, to be anxious. | worr|anxious :: The care has become a burden that divides the mind. | concern|care :: The same feeling can be right when it is for others. | The word can be good or bad, and the setting decides.
+G3820 | Palaios was old, worn by time. | “Old” often stands against “new”: old wine, old self, old covenant.
+G3908 | Paratithēmi was to set beside, to serve food, or to leave something in someone's keeping. | entrust|commit|commend :: Something precious is left in another's care, as Jesus' spirit in the Father's hands. | Something is put in front of people.
+G4394 | Prophēteia was the gift of telling a god's will. | “Prophecy” is speaking a message from God, whether or not it tells the future.
+G230 | Alēthōs was truly, really. | “Truly” or “surely” confirms that something is real and not only claimed.
+G684 | Apōleia was destruction or loss. | waste :: The loss is of perfume that could have been sold. | Final ruin is meant, the opposite of salvation.
+G706 | Arithmos was a number, an amount. | “Number” is direct. In Revelation 13 numbers stand for letters, as they did in Greek and Hebrew.
+G988 | Blasphēmia was harmful speech, slander. | blasphem :: God is the one insulted. | People are the target, so “slander”.
+G1199 | Desmos was anything used to tie or chain. | “Chains” stand for prison itself, which was a place to wait for trial.
+G1531 | Eisporeuomai was to go in. | “Enter” or “go in” is direct.
+G1911 | Epiballō was to throw or lay on. | seiz|arrest :: “Laying hands on” someone meant arrest. | Something is put upon something else.
+G2010 | Epitrepō was to hand over, and so to allow. | “Permit” or “allow” keeps the authority of the one who grants it.
+G2605 | Katangellō was to announce publicly. | “Proclaim” suits a public message, here the good news.
+G2632 | Katakrinō was to pass sentence against someone. | “Condemn” is direct, a judge's sentence and not only strong dislike.
+G2756 | Kenos was empty: a jar, a hand, a speech without truth. | “In vain” gives the sense “with nothing to show for it”.
+G2816 | Klēronomeō was to receive a share by lot or inheritance. | “Inherit” tells that eternal life is received by family right and not earned.
+G2837 | Koimaomai was to go to sleep. Greeks and Jews used it of death, and “cemetery” comes from it. | sleep :: Of the dead, “sleep” is kept because it hints at waking. | The picture is explained: these people have died.
+G2873 | Kopos was a blow, and then hard work or trouble. | bother|troubl :: To “give someone trouble” is meant. | Work that wears one out is meant.
+G3376 | Mēn was a month, counted from new moon to new moon. | “Month” is direct, for the moon's month of 29 or 30 days.
+G3619 | Oikodomē was a building, or the act of building. | edif|upbuild|build|strength :: Paul uses it for the church as a structure and for helping it grow. | A structure is meant.
+G3916 | Parachrēma was on the spot. | “Immediately” is right. Luke uses it to show how sudden the healings were.
+G4171 | Polemos was war or a battle. | “War” or “battle” depends on the scale.
+G4178 | Pollakis was many times. | “Often” is direct.
+G4369 | Prostithēmi was to add. Copying Hebrew, it can mean to do something again. | proceed|again|further :: “He added to do” is Hebrew for doing something again or next. | Something is added.
+G4440 | Pylōn was a gateway with its tower or porch. | “Gate” is meant as a large entrance, not a garden gate.
+G5088 | Tiktō was to give birth, also of the earth bearing crops. | “Give birth” is direct.
+G5318 | Phaneros was visible, plain, well known. | “Clear” or “known” says that it lies in the open.
+G5552 | Chryseos was made of gold. | “Golden” is direct. Gold belongs to temples and kings.
+G318 | Anankē was force or necessity, for Greeks a power even gods obey. | distress|hardship|crisis :: The pressure is felt as suffering. | Something cannot be avoided.
+G700 | Areskō was to make friends with, to please. Inscriptions praise citizens who pleased the city. | “Please” is direct. Paul asks whom one is trying to please, God or people.
+G1033 | Brōma was food. | “Food” is right. The old “meat” once meant any food.
+G1540 | Hekaton is a hundred. | A number passes straight into English.
+G1651 | Elenchō was to test by questions, to prove wrong, to shame. | expos|bring to light :: What was hidden is shown up. | convict|convin|prov :: Someone is shown to be in the wrong. | A person is told of a fault.
+G1839 | Existēmi was to move out of place, and so out of one's senses. | mind|senses :: The literal picture is meant, a mind out of its place. | Amazement so strong that it unsettles people is meant.
+G1887 | Epaurion was on the next day. | “The next day” is direct. John 1 uses it to count the days of a first week.
+G2092 | Hetoimos was ready, at hand. | “Ready” is direct.
+G2344 | Thēsauros was a treasure or the place it is kept. | storeroom|chest :: The place is meant. | The precious things are meant.
+G2462 | Hippos was a horse, mostly a war animal. | “Horse” is direct. In Revelation, as in Zechariah, horses carry war and judgment.
+G2647 | Katalyō was to loosen: to tear down a building, to end a law, to unharness for the night. | lodg|guest :: Unharnessing the animals means stopping for the night. | A structure or law is taken apart.
+G2722 | Katechō was to hold down, hold back or hold fast. | restrain|suppress|hinder|detain|hold back|bound :: The hold keeps something from moving. | The hold keeps something from being lost.
+G2770 | Kerdainō was to make a profit. | “Gain” or “win” keeps the merchant's word that Jesus and Paul use for life and people.
+G3360 | Mechri was up to a limit. | “Until” is for time, “to the point of” for degree, as in obedience “to the point of death”.
+G3385 | Mēti asks a question and expects “no”, or leaves some doubt. | English needs “surely not?” or “could it be?” to show the tone.
+G3538 | Niptō was to wash a part of the body, hands, feet or face. | “Wash” is right. Greek has another verb for bathing the whole body, a difference that matters in John 13.
+G4057 | Perissōs was beyond measure. | The rising force is shown by “all the more” or “even more”.
+G4059 | Peritemnō was to cut around, to circumcise. | “Circumcise” is the Latin twin of the word.
+G4215 | Potamos was a river or stream. | flood|torrent :: A dry stream bed that fills after rain is meant. | “River” is direct.
+G4491 | Rhiza was a root, and also a source. | “Root” is kept for the picture. As a title of the Messiah it comes from Isaiah 11.
+G4506 | Rhyomai was to draw to oneself, to rescue. | “Deliver” or “rescue” pictures someone pulled out of danger.
+G4653 | Skotia was darkness. | “Darkness” is direct. John sets it against light as a world without God.
+G4851 | Sympherō was to bring together, and so to be useful. | “It is better” or “beneficial” asks what truly helps, not just what is allowed.
+G5015 | Tarassō was to stir up water, and so to upset people. | “Troubled” is used of the stirred pool and of the stirred heart.
+G5278 | Hypomenō was to stay behind or stand one's ground. | stay|remain :: The plain sense, staying where one is, is meant. | “Endure” is active: holding out under pressure.
+G5599 | Ō was used in everyday Greek when speaking to someone. In the New Testament it carries feeling. | English “O” is now only for prayer and strong emotion, which suits its rarer use here.
+G5615 | Hōsautōs was in just the same way. | “Likewise” or “in the same way” is direct.
+G114 | Atheteō was to set aside, to declare a contract void. | set aside|nullif|annul|frustrat :: A law or gift is treated as if it had no force. | A person is rejected, or a promise broken.
+G350 | Anakrinō was to question closely, as in a hearing. | “Examine” suits a court. For spiritual things “discern” or “judge” is used.
+G1062 | Gamos was a wedding with its feast, which could last a week. | “Wedding banquet” brings out the party. In Hebrews 13 marriage itself is meant.
+G1065 | Ge stresses the word beside it: “at least”, “indeed”. | English does this by tone of voice, so it is often left out.
+G1173 | Deipnon was the main meal, eaten late in the day. | “Supper” or “banquet” depends on the occasion. Paul uses it for the Lord's Supper.
+G1198 | Desmios was one who is bound. | “Prisoner” is direct. Paul calls himself “the prisoner of Christ”, not of Rome.
+G1220 | A denarius was a Roman silver coin, the usual pay for a day's work on the land. | The coin's name is kept, since any modern sum would soon be out of date.
+G1260 | Dialogizomai was to balance accounts, to reason or argue. | Whether people do this within themselves or with each other decides between “wonder” and “discuss”.
+G1299 | Diatassō was to arrange or give orders. | “Direct” or “order” fits officials, and also Paul's rules for the churches.
+G1372 | Dipsaō was to be thirsty. | “Thirst” is kept because longing for God is pictured in the same way as in the Psalms.
+G1614 | Ekteinō was to stretch out. | “Stretch out” the hand is used for healing, for help and for arrest.
+G1684 | Embainō was to step in, mostly into a boat. | “Get into” is direct.
+G1899 | Epeita was “next”. | “Then” or “after that” keeps the order of events.
+G1937 | Epithymeō was to set one's heart on. | covet|lust :: What is desired belongs to someone else, as in the tenth commandment. | The longing itself may be good, as when Jesus longs to eat the Passover.
+G1961 | Epimenō was to stay on or persist. | persist|continue|persever|kept|keep :: Someone goes on doing something. | A longer stay in a place is meant.
+G2040 | Ergatēs was one who works, often a hired farm hand. | evil|wrong :: “Workers of injustice” is a phrase from the Psalms. | “Worker” is direct.
+G2129 | Eulogia was fine speech, praise, and in Jewish Greek a blessing. | flatter|smooth :: The older Greek sense shows here, fine words that deceive. | generous|gift|bount :: A blessing can take the form of a gift. | Good spoken by God, or praise given to him.
+G2205 | Zēlos was heat of feeling: keen rivalry, zeal or jealousy. | jealous|envy|rivalry :: The heat is turned against another person. | zeal|earnest|enthus :: The heat is given to a good cause. | The same feeling can be good or bad.
+G2310 | Themelios was a foundation stone. | “Foundation” is direct, and a favorite picture for Christ and for the first teachers.
+G2560 | Kakōs was badly. | sick|ill|diseas|suffer :: “To have it badly” is Greek for being ill. | Something is done or said wrongly.
+G2579 | Kan is kai and ean run together. | “Even if”, or “at least” where only a little is asked.
+G2808 | Kleiō was to shut, with a bar or key. | “Shut” or “locked” depends on the door, and both suit the picture of the kingdom's key.
+G2812 | Kleptēs was one who steals by stealth, where a lēstēs used force. | “Thief” is direct. It pictures how suddenly the day of the Lord comes.
+G3077 | Lypē was pain of body or mind. | “Sorrow” or “grief” is right. In John 16 it turns to joy, like the pain of childbirth.
+G3566 | Nymphios was the bridegroom. | “Bridegroom” is direct. In the prophets God is Israel's husband, so the picture says a great deal when used of Jesus.
+G3763 | Oudepote was “not ever”. | “Never” is direct.
+G3804 | Pathēma was what one goes through, suffering or strong feeling. | passion|desire|affection :: Feelings that sweep one along are meant. | “Suffering” is usual, of Christ and of those who follow him.
+G3930 | Parechō was to supply or cause. | “To give someone troubles” is Greek for bothering them. Elsewhere it is “provide”.
+G4134 | Plērēs was full. | “Full” is used of people as well as baskets: full of grace, of faith, of the Spirit.
+G4328 | Prosdokaō was to expect. | “Wait for” or “look for” holds both hope and dread, as the setting decides.
+G4808 | Sykē was a fig tree, grown beside most houses. | “Fig tree” is direct. It stood for peace and plenty, and in the prophets sometimes for Israel.
+G4815 | Syllambanō was to seize, to conceive, or to lend a hand. | conceiv|pregnan :: The word was also the medical term for becoming pregnant. | help|assist :: Taking hold together is helping. | Someone is arrested or something caught.
+G4921 | Synistēmi was to set together: to introduce a person, to prove, or to hold together. | hold|consist|stand|form :: Things are held in one, as Colossians says of the world in Christ. | prov|show|demonstrat|highlight :: Placed side by side, the facts show something. | Someone is recommended to others.
+G4973 | Sphragis was a seal, the stone in a ring and the mark it left. | “Seal” is direct. It showed who owned or guaranteed something.
+G5111 | Tolmaō was to have the nerve to do something. | “Dare” covers both courage and cheek.
+G5160 | Trophē was nourishment. | “Food” is direct.
+G5302 | Hystereō was to arrive late, and so to fall behind or go without. | “Fall short” or “lack” keeps the sense of not reaching what was there to be had.

@@ -1,0 +1,633 @@
+@H1285
+d: Berit is a solemn bond with oath and duties. Many treaties from the Hittites and Assyrians survive, in which a great king binds a lesser one. Deuteronomy follows a similar outline.
+w covenant: “Covenant” is kept because “contract” is too thin. It creates a relationship much like kinship.
+w treaty|allian|agreement|all[iy]|pact|league|compact: The parties are people or states, so “treaty” is clear, though the word is the same as for God's covenant.
+@H3772
+d: Karat was to cut. A covenant was “cut”, probably from the animals cut in two at the ceremony.
+w ma[dk]e|covenant|enter|treaty|agreement: Hebrew says “cut a covenant”. English makes one, so the picture of the divided animals is lost.
+w cut|destroy|fell|chop|sever|fail|remov|lack|eliminat|wipe|crush|never|cease: The first sense is meant: a branch or tree cut down, or a person cut off from the people.
+@H7650
+d: Shava was to swear an oath, and seems connected with seven, sheva. An oath called on a god to punish the one who broke it.
+w sw[eo]|oath|vow|promis|pledg|charg: An oath is taken with God as witness. When God himself swears he can only swear by himself.
+@H1288
+d: Barakh in blessing means to fill someone with power for life: children, crops, victory. Said to God it is to thank and praise him. Phoenician and Aramaic inscriptions ask gods to bless in the same way.
+w bless|prais|thank|greet|congratulat|salut|farewell: The word goes both ways, from God to people and back.
+w curs: In a few places the scribes wrote “bless” to avoid writing “curse God”.
+w kn[ee]l: A look-alike verb linked with berekh, knee.
+@H1293
+d: Berakhah is a blessing, words that bring good and also the good itself, a gift.
+w bless|gift|present|peace|prosper|generous|prais: A father's blessing was thought of as real and could not be taken back.
+@H779
+d: Arar was to put under a curse. Assyrian araru is the same. Treaties end with lists of such curses.
+w curs: It is a judgment that takes away blessing and not just bad language.
+@H1984
+d: Halal was to shine and to shout praise, or to boast. “Hallelujah” is its command form with the short name Yah.
+w prais|boast|glor|sing|commend|thank|hallelujah|renown|exult: The praise is loud and public.
+w mad|fool|arrogan|insan|rav: A special form of the verb means to act without sense, perhaps from shouting wildly, so “mad” or “foolish”.
+@H3034
+d: Yadah was to acknowledge openly. It is linked with yad, hand, perhaps from raised hands.
+w thank|prais|give|glor: Telling others what God has done is its way of thanking.
+w confess|acknowledg|admit: What is owned up to is sin. Both are open admissions of what is true.
+@H7812
+d: The word is to bow to the ground, as subjects did before a king. In the Amarna letters vassals bow “seven times and seven times”.
+w worship: The act is bowing to the ground. God or an idol receives it here, so English says “worship”.
+w bow|prostrat|homage|fell|kn[ee]l|pay|honor: The same act was done to kings and guests. No worship is meant here, so “bow” is enough.
+@H6419
+d: Palal in this form is to pray, and seems related to judging or stepping between two parties.
+w pray|interced|plead|mediat: “Pray” is right, but the word leans toward speaking up on behalf of someone.
+@H2076
+d: Zavach was to slaughter for sacrifice. At first all killing of animals for meat was a holy act.
+w sacrific|offer|slaughter|kill|butcher: A meal usually followed, shared by God, priest and people.
+@H2077
+d: Zevach is a sacrifice of which the worshipers ate part.
+w sacrific|offer|feast: It is distinct from the burnt offering, of which nobody ate.
+@H5930
+d: Olah is “what goes up”, an offering burned whole. Ugarit had offerings burned whole as well.
+w burnt|offer|holocaust|sacrific: “Burnt offering” describes it. The gift was given completely.
+w st[ae][ip]|ascen: It is taken here as a stair, from the same root.
+@H4503
+d: Minchah was a gift or a tax paid to a king, and then an offering to God. In sacrifice lists it is grain.
+w grain|meal|cereal: In the priests' rules the word has narrowed to the offering of flour and oil, so “grain offering”.
+w offer|sacrific: No kind of offering is specified, as with Cain and Abel, so the general word is used.
+w tribut|gift|present: Paid to a human lord. The offering is shaped by the same idea.
+@H4196
+d: Mizbeach is a place of slaughter, an altar. Horned stone altars have been dug up at Beersheba and Megiddo.
+w altar: “Altar” is from Latin and does not show the link with “sacrifice”.
+@H3548
+d: Kohen is a priest, the word also in Phoenician and at Ugarit. In Arabic it became a word for soothsayer.
+w priest|minister: He served in the sanctuary, taught the law and gave decisions for God.
+@H5030
+d: Navi most likely means one called, or one who calls out. Assyrian nabu is to call. Prophets are known at Mari too, giving kings messages from gods.
+w prophe: The Greek translation chose prophētēs, one who speaks for a god. Prediction is only part of the work.
+@H5012
+d: Nava was to act or speak as a prophet, sometimes in a trance or with music.
+w prophes|rav|prophet: Both ordered speech and strange behavior could be called by this word.
+@H4397
+d: Malakh is one sent with a message, human or heavenly. It is found at Ugarit.
+w angel: The messenger comes from God. English took “angel” from Greek, which had just one word as well.
+w messenger|envoy|ambassador|delegat|scout: The one sent is a human being on a human errand, so “messenger” and not “angel”.
+@H4899
+d: Mashiach is someone smeared with oil. Kings and priests were anointed, and Hittite and Canaanite texts tell of anointing kings.
+w anoint|messiah|christ: In the Old Testament it is nearly always the present king. The hope of a coming king grew out of it and gave us “Messiah”.
+@H4886
+d: Mashach was to smear or pour oil on something.
+w anoint|spread|smear|paint|oil: The act marked a person as chosen and under God's protection.
+@H3519
+d: Kavod comes from “heavy”: weight, wealth, standing, and so splendor.
+w glor|splendor|majest: God's kavod is his weighty presence, often seen as cloud and fire.
+w honor|wealth|rich|reput|respect|dignit|noble|abundan|distinct: People and not God are in view, so the “weight” is their standing or wealth.
+w soul|heart|being|tongue: Some take it as the inner self in poetry.
+@H3513
+d: Kaved was to be heavy. It is used of wealth, a dull ear, Pharaoh's hard heart, and of giving someone weight.
+w honor|glor|respect|nobl|reward|rich|distinguish: The verb is in a form that means to treat as heavy, that is, to take someone seriously and respect them.
+w heav|hard|sever|burden|dull|grievous|unyield|weigh|harden|great|fierce|multipl|abound|load|weak: The first sense is meant, a weight that presses down, whether a load, a famine or a stubborn heart.
+@H8034
+d: Shem is a name, and with it reputation, memory and presence. In Mesopotamia a thing without a name did not yet exist.
+w name|call: “Name” is kept because in the Bible it stands for the person. God's name is God as people know him.
+w renown|fame|famous|reput|memor|honor|notor|well-known: What people say about someone is their “name”, so English says “fame” or “reputation”.
+@H2142
+d: Zakhar was to remember, and then to act on it, or to mention aloud.
+w remember|mindful|recall|think|consider|rememb: When God remembers, he acts, as with Noah or Israel in Egypt.
+w mention|invok|record|proclaim|commemorat|memorial|remind|boast|profess|extol|petition|burn: The memory is spoken aloud or written down, so “mention”, “proclaim” or “record” is used.
+@H7911
+d: Shakhach was to forget, or to act as if one had forgotten.
+w forg[eo]t|ignor|neglect|fail: Forgetting God is not a lapse of memory but a way of living.
+@H6485
+d: Paqad was to attend to, to look into. A superior checks on those under him, for good or ill. Assyrian paqadu is to entrust.
+w visit|attend|care|come|help|look|watch|concern|gracious: One who has power turns his attention to someone, and it brings help, so “visit” or “care for”.
+w punish|judg|hold|account|penal|reckon|deal: One who has power turns his attention to someone, and it brings a reckoning, so “punish”.
+w count|number|muster|register|total|list|census|miss: An officer goes over his troops, so English says “count” or “muster”.
+w appoint|charge|command|entrust|assign|put|overse|commit|set|stor|deposit: Attending to a task here means putting someone in charge of it, so “appoint”.
+@H977
+d: Bachar was to look over carefully and choose the best. In nearby cultures it was kings whom the gods chose. In Israel it is a whole people.
+w ch[oe]|select|elect|prefer|join|desir|best|pick|tr[iy]|elite: God's choice of Israel is explained only by his love.
+@H1350
+d: Gaal was the duty of the nearest relative: to buy back family land or a relative sold into slavery, or to avenge a killing.
+w redeem|kinsman|relativ|aveng|deliver|buy|ransom|guardian|claim|rescu|kin: No English word has the family duty in it. When Isaiah calls God Redeemer, he says God is next of kin.
+@H6299
+d: Padah was to free by paying a price, without the family duty of gaal.
+w redeem|ransom|deliver|rescu|releas|free|sav: For the exodus the stress is on the freeing. No one is paid.
+@H3467
+d: Yasha is to give help in danger, above all in war. An old explanation ties it to being wide or spacious, but the link with Arabic is now doubted.
+w sav|salv|deliver|rescu|preserv: “Save” should be heard first as rescue from real enemies.
+w victor|help|aveng|defend: The help comes in battle, where being saved means winning.
+@H3444
+d: Yeshuah is rescue or victory. The name Yeshua, Jesus, is close to it.
+w salvat|deliver|victor|help|sav|rescu|prosper|triumph|welfare: In the Old Testament this is mostly help within this life.
+@H3468
+d: Yesha is help, safety, rescue.
+w salvat|sav|victor|safe|deliver|help|secur: “God of my salvation” means the God who comes to my help.
+@H5337
+d: Natsal was to snatch away, as a shepherd pulls prey from a lion.
+w rescu|deliver|sav|snatch|escap|recover|spar|take|took|plunder|strip|depriv|separat|defend: The picture is of snatching someone out of a grip, so “rescue” or “deliver” is stronger than “help”.
+@H5545
+d: Salach was to forgive. Only God is ever its subject. Assyrian salahu is to sprinkle, in rites and medicine.
+w forg[ai]v|pardon|releas: People can overlook a wrong with other words, but this act belongs to God.
+@H5162
+d: Nacham is about a change of feeling, perhaps from breathing out hard. It gives both comfort and regret.
+w comfort|consol: The verb is about a change of feeling. Here someone helps another to breathe again after grief, so “comfort”.
+w relent|repent|regret|sorr|griev|chang|reconsider|pity|compass|mind: A decision is felt differently. Said of God it shows he truly responds, though other verses say he does not change as people do.
+w aveng|eas|get: Relief is found by acting on the feeling, so the same verb can come close to revenge.
+@H639
+d: Af is the nose, and since the nose flares and grows hot, anger.
+w anger|wrath|angry|patien|fury|rage|temper: The nose stands for anger, as English might say someone's nostrils flared. “Slow to anger” is literally “long of nose”.
+w nos|face|facedown|ground|breath|snout|brow: The body is meant, the nose or the whole face, as when someone bows with “nose” to the ground.
+@H2534
+d: Chemah is heat, also poison, and so hot anger.
+w wrath|anger|fury|rage|furious|hot|angry: The word is built on heat, so a strong term is chosen for anger that burns.
+w poison|venom: Heat in the body is what venom causes, so the same word means poison.
+@H2734
+d: Charah was to burn, nearly always of anger.
+w anger|angry|burn|kindl|furious|fret|enrag|incens|upset|distress|rage|compet|eager|jealous|displeas: Hebrew says “his nose burned”. English gives the sense.
+@H7665
+d: Shavar was to break in pieces, of pots, bones and hearts.
+w br[eo][ak]|shatter|smash|crush|demolish|wreck|destroy|injur|tear|cripple: A broken heart in Hebrew is a crushed will as well as sorrow.
+@H4191
+d: Mut was to die. A god called Mot, Death, appears in the myths of Ugarit.
+w kill|death|execut|slay|slain|murder|put|destroy|assassin: The verb is in a form that means “make die”, so English says “kill” or “put to death”.
+w d[iy]|dead|perish|corps: The plain sense is meant, the end of bodily life, whether by age, sickness or judgment.
+@H4194
+d: Mavet is death. At Ugarit Death was a god with a huge throat who swallowed people. Isaiah 25 has God swallow Death.
+w d[iey]|deadly|dead|pestilence|plague: Poets still give Death some features of a person.
+@H7585
+d: Sheol is the place of all the dead, deep under the earth, dark and silent. Its origin is unknown, and it is hardly known outside Hebrew.
+w sheol: The Hebrew name is kept, since no English word matches it.
+w grave|hell|death|pit|realm|depth|dead: “Hell” suggests punishment, which is not part of the word, so newer versions avoid it.
+@H2421
+d: Chayah was to live, stay alive or recover.
+w liv|reviv|surviv|recover|preserv|keep|kept|spar|restor|let|sav|well|renew|alive|heal|repair|nurtur: To live in the full sense is to have health and God's favor as well as breath.
+@H2416
+d: Chay is alive, fresh, running (of water). As a noun it is life or an animal.
+w life|live|living|alive|surely|livel|lifetime: “As the LORD lives” is an oath by the God who is really there.
+w beast|animal|creature|wild: “The living thing” of the field is an animal, usually wild as opposed to cattle.
+w fresh|raw|running|flowing|strength|kin|flourish|green|renew: Moving water or raw meat is “living” in Hebrew.
+@H2233
+d: Zera is seed: grain, semen, children. It is always singular in form, for one or for many.
+w seed|sow|grain|crop|plant: What is sown is meant, though Hebrew readers knew the same word for children.
+w descend|offspring|child|famil|line|people|race|son|semen|heir|posterity: The picture of seed is explained. In Genesis 3:15 and 22:18 whether one or many is meant has been debated.
+@H3205
+d: Yalad was to give birth, and in another form to become a father.
+w father|beg[eo]t|became|descend: The verb is used of the father's part. In family lists it can skip generations.
+w bore|bor[ne]|birth|bear|child|deliver|labor|midwi|son|had|pregnan|produc|brought|mother: The mother is the one acting, so English speaks of giving birth.
+@H5769
+d: Olam is time whose end or beginning is out of sight. In ordinary use it could be a lifetime, as of a slave “forever”.
+w forever|everlast|etern|always|never|permanen|endur|perpetual|ever|lasting|evermore|continu: Applied to God it really means without end. The word itself says only “as far as one can see”.
+w ancient|old|long|past|age|eternity|world: The word is time out of sight in either direction. It looks back here, so “ancient” or “of old”.
+@H6256
+d: Et is a point in time, the right moment for something.
+w time|season|when|day|moment|now|once|circumstan|whenever|always|period: It asks “what is it time for?” and not “how long?”.
+@H4150
+d: Moed is something fixed by appointment: a time, a feast or a meeting.
+w meeting|assembl|congregat: The “tent of meeting” is where God has agreed to meet Israel.
+w feast|festival|appoint|season|time|set|sacred|occasion: The calendar of festivals is a set of appointments with God.
+@H7676
+d: Shabbat is linked with stopping. Babylon had a day called shapattu at full moon, but a weekly day of rest for all, slaves included, is known only from Israel.
+w sabbath|rest: The Hebrew name is kept in English.
+@H7673
+d: Shavat was to stop.
+w rest|ceas|stop|end|remov|sabbath|cut|put|fail|eliminat|no|still|silence|banish: In Genesis 2 “rested” means that God finished his work, not that he was tired.
+@H5117
+d: Nuach was to settle down, come to rest.
+w rest|settl|le[fa]|set|plac|put|remain|relie|alon|quiet|eas|stay|la[yi]|let|spare|lower|satisf|wait|deposit: Rest from enemies in the land is often what is promised.
+@H5159
+d: Nachalah is property that stays in the family and should not be sold out of it.
+w inherit|heritage|possess|portion|estate|property|share|land|territor: Israel is God's nachalah, and the land is Israel's.
+@H3423
+d: Yarash was to take over someone's land or goods, as heir or as conqueror.
+w possess|inherit|heir|occup|t[ao]k|took|own|captur|seiz|hold: One people steps into another's place on the land, so “possess” or “inherit”.
+w dr[io]v|dispossess|destroy|disposs|poor|poverty|expel|cast|evict|empt: The same verb looks at the former owners, who are pushed out, so “drive out”.
+@H7704
+d: Sadeh is open country, wild or farmed, outside the walls.
+w field|land|countr|wild|ground|open|area|territor|soil|estate: An “animal of the field” is a wild animal.
+@H4057
+d: Midbar is grazing land with few people, not mainly sand.
+w wild|desert|pasture|open: “Wilderness” is better than “desert”, since flocks could feed there.
+@H5892
+d: Ir is a settlement, usually with a wall, however small.
+w cit[iy]|town|village|hometown: A wall and not the size makes it a “city”. Many had fewer than a thousand people.
+@H8179
+d: Shaar is a gate. Excavated city gates have benches in side rooms: here elders judged, traders sold and news was heard.
+w gate|cit[iy]|town|entranc|court|door: To sit in the gate was to have a say in public life.
+@H168
+d: Ohel is a tent of dark goat hair, the home of herders.
+w tent|home|tabernacle|dwell|nomad|camp|household|house: Words for home kept the memory of tents long after people lived in houses.
+@H4908
+d: Mishkan is a dwelling place, from a verb for settling. At Ugarit it is used of the tents of gods.
+w tabernacle|dwell|tent|home|resid|habitat: “Tabernacle” comes from the Latin for tent. The Hebrew says that God lives there.
+@H1964
+d: Hekhal goes back through Assyrian ekallu to Sumerian e-gal, “big house”, a palace.
+w temple|sanctuar|palac|main|nave: The temple is God's palace, where he is king.
+@H727
+d: Aron is a box or chest, also a coffin.
+w ark|chest|coffin|box: The “ark” of the covenant is a chest that held the tablets. It has nothing to do with Noah's boat, which is a different Hebrew word.
+@H2022
+d: Har is a hill or range. Gods were thought to live on mountains, Baal on Mount Zaphon in the north.
+w mount|hill|mountaintop|range|slope: “Hill country” is the central highlands. God's mountain is Sinai and then Zion.
+@H3220
+d: Yam is the sea, and because the Mediterranean lies west of Israel, also west. At Ugarit Yam was a god of chaos whom Baal fought.
+w sea|lake|ocean|seashore|basin: Water is meant and not the direction west. For Israel's neighbors the sea was a hostile god. In the Bible it obeys.
+w west: The Mediterranean lay to the west of Israel, so “toward the sea” means west.
+@H4325
+d: Mayim is water, always plural in form. The country lived on rain, wells and cisterns.
+w water|flood|sea|tears|rain|urin|juice|wave|stream: Too little or too much water meant death, so it can stand for life or for danger.
+@H784
+d: Esh is fire. It is a regular sign of God's presence, from the bush to Sinai.
+w fire|burn|flam|fier|lightning|blaz|coal: It gives light and it destroys, and both sides are used of God.
+@H216
+d: Or is light, made in Genesis before the sun, which other nations worshiped.
+w light|dawn|sun|bright|day|sunshine|shin|lightning: Life, joy and rescue are all called light.
+@H2822
+d: Choshekh is darkness, at the start of creation, in the grave and in trouble.
+w dark|gloom|obscur: Isaiah says God makes it too, against any idea of two equal powers.
+@H68
+d: Even is a stone, for building, weighing or throwing.
+w stone|rock|weight|gem|jewel|hail|plumb|pebble|differing: Weights were stones, hence the law on “a stone and a stone”.
+@H6697
+d: Tsur is a cliff or large rock, a safe place in hill country. It was used in names as a title for a god.
+w rock|cliff|boulder|stone|crag|flint|might|strength: As a name for God it means shelter that does not move.
+@H6086
+d: Ets is a tree, or its wood.
+w tree|wood|timber|log|stick|gallows|stalk|plank|lumber|staff|pole|carpent: A body hung on an ets was hung on a pole or tree, the verse Paul uses for the cross.
+@H3899
+d: Lechem is bread, the main food. In Arabic the same word means meat.
+w bread|loa[fv]|showbread|cake: Flat barley or wheat loaves.
+w food|meal|eat|feast|provision|grain|fruit|banquet|din: Bread was most of what people ate, so the word often means food in general.
+@H398
+d: Akhal was to eat, and of fire or sword to consume.
+w eat|ate|dine|feast|meal|food|feed|fed|graz|enjoy: A shared meal could seal an agreement.
+w consum|devour|burn|destroy: Fire, sword and sickness are pictured as eating people up, and English says “consume” or “devour”.
+@H8354
+d: Shatah was to drink.
+w dr[iau]nk|banquet|feast|toast: Drinking a cup is a picture for taking what God has assigned, joy or judgment.
+@H3196
+d: Yayin is wine, a daily drink and a sign of joy. The word is related to Greek oinos.
+w wine|drunk|grape|banquet|drink: The Bible praises it as a gift and warns about too much.
+@H8081
+d: Shemen is olive oil, used for cooking, lamps, skin, medicine and anointing.
+w oil|olive|perfum|ointment|rich|fertile|fat|lotion|wild: It stands for plenty and gladness.
+@H6629
+d: Tson is a mixed flock of sheep and goats, a family's main wealth.
+w flock|sheep|goat|animal|lamb: Israel is God's flock, a common picture for a king and his people.
+@H7462
+d: Raah was to pasture or graze. Kings of Babylon called themselves shepherds.
+w shepherd|tend|herds|feed|graz|pastur|keep|rul|watch|lead: The word is a participle, “one who pastures”. A shepherd fed, led and guarded the flock, and kings of the time took the title, so it says care and rule in one word.
+@H3701
+d: Kesef is silver, weighed out as payment. Coins came only after the exile.
+w silver: The metal is meant.
+w money|price|pay|cost|purchas|funds: Before coins, silver was weighed out to pay, so “money” or “price” gives the sense.
+@H2091
+d: Zahav is gold, brought to Israel from abroad.
+w gold: The amount used in the tabernacle and temple says that God is king.
+@H2719
+d: Cherev is a sword or knife. The older kind was curved, with the edge on the outside.
+w sword|kni[fv]|dagger|war|blade|tool|chisel: “To the mouth of the sword” is the Hebrew for a complete defeat.
+@H4421
+d: Milchamah is battle or war.
+w war|battle|fight|attack|combat|army|soldier|military: Neighboring kings, like Mesha of Moab, also described their wars as led by their god.
+@H6635
+d: Tsava is an army, military service, and also the stars as heaven's army.
+w host|almighty: “LORD of Hosts” calls God commander of all powers in heaven and on earth. Some versions say “Almighty” because “hosts” is no longer understood.
+w army|armies|troop|war|division|battle|military|serv|star|force|array|labor|company: An organized body of fighters is meant here, on earth and not in heaven.
+@H2428
+d: Chayil is strength in several forms: courage, troops, wealth, ability.
+w army|force|troop|soldier: The word means strength, and here it is the strength of a state, its army.
+w wealth|rich|goods|possess|treasur: The word means strength, and here it is the strength that comes from property.
+w valor|valiant|brave|strength|might|capab|noble|able|virtu|worth|excel|strong|power|character|skill|warrior|influen: Personal strength. Proverbs 31 uses it for a woman, the same word as for a war hero.
+@H1368
+d: Gibbor is a strong man, a warrior or champion.
+w might|warrior|hero|strong|champion|men|valiant|brave|power|man: In Isaiah 9 it is part of a royal title, “Mighty God”.
+@H341
+d: Oyev is one who is hostile.
+w enem|foe|adversar: The Psalms speak of real people who wish the speaker dead.
+@H2388
+d: Chazaq was to be strong, to take hold of.
+w strong|strength|courage|harden|prevail|firm|hard|encourag|stronger|sever|power|resol|support: Pharaoh's heart is “made strong”, that is, stubborn.
+w repair|hold|t[ao]k|took|seiz|grab|cling|help|grasp|caught|embrac|urg|la[iy]: A form of the verb means to take firm hold of something, and of a wall to make it firm again.
+@H2451
+d: Chokhmah is skill, of a craftsman, sailor or ruler, and then the skill of living. Egypt and Babylon had long traditions of wise sayings.
+w wis|skill|craft|ability|expert: In Israel its start is the fear of the LORD.
+@H2450
+d: Chakham is skilled, clever, wise.
+w wis|skill|craft|shrewd|expert: The word can apply to a craftsman, a royal adviser or a godly person.
+@H998
+d: Binah is insight, seeing the difference between things.
+w understand|insight|discern|wis|intellig|perceiv: It is linked with a word for “between”: telling one thing from another.
+@H995
+d: Bin was to see the difference, to understand.
+w understand|discern|consider|insight|perceiv|instruct|teach|prudent|attent|skill|notic|intellig|observ|look|explain|ponder|regard|care|learn: Close attention comes first and insight follows.
+@H1847
+d: Daat is knowledge, from experience and relationship.
+w know|understand|skill|unintent|learn|wis: The knowledge of God is living in loyalty to him, as Hosea shows.
+@H4148
+d: Musar is training by correction, of a child or a nation.
+w disciplin|instruct|correct|chasti|punish|warning|lesson: The aim is to form a person, so “discipline” is better than “punishment”.
+@H1892
+d: Hevel is a breath or vapor, gone at once. It is also the name Abel.
+w vanit|futil|meaningless|vain|useless|empt|worthless|breath|vapor|fleeting|idol|absurd|noth|delus: Ecclesiastes uses it about 38 times. Versions explain the picture in different ways: nothing gained, no meaning, or simply not lasting.
+@H8267
+d: Sheqer is deceit, a claim that will not hold.
+w l[iy]|false|decei|decept|vain|fraud|no|useless|without: It is the opposite of what can be trusted.
+@H7723
+d: Shav is emptiness, something with nothing behind it.
+w vain|false|worthless|empt|futil|idol|l[iy]|decei|vanit|delus|misus: Taking God's name “in vain” covers false oaths and any empty use.
+@H8441
+d: Toevah is something that disgusts, on religious or moral grounds. Phoenician tombs call grave robbing the same towards their goddess.
+w abominat|detest|abhor|repuls|loath|disgust|practic: It can be used of what one culture finds unacceptable in another, as Egyptians eating with Hebrews.
+@H6459
+d: Pesel is something carved, of wood or stone.
+w idol|image|carv|graven: “Graven” is an old word for carved. Other nations believed the god came to live in the image.
+@H6754
+d: Tselem is a statue or likeness. Kings set up images of themselves to mark their rule, and an Aramaic statue from Tell Fekheriye calls itself this. Egyptian and Assyrian kings were called the image of a god.
+w image|likeness|figur|phantom|idol|model|shadow: Genesis gives to all people, men and women, a title others kept for kings.
+@H1823
+d: Demut is likeness. It stands beside tselem on the same Aramaic statue.
+w liken|like|resembl|image|appear|figur|pattern|form: The pair of words says the same thing twice and not two separate things.
+@H226
+d: Ot is a sign: a mark, a reminder, a wonder that proves something.
+w sign|mark|miracul|banner|symbol|omen|wonder|emblem|account|token: What matters is what it points to.
+@H4159
+d: Mofet is a striking event, a portent.
+w wonder|sign|miracle|portent|symbol|omen: It is often joined with “signs” for the plagues in Egypt.
+@H6381
+d: Pala was to be beyond what one can do or understand.
+w wonder|marvel|miracl|difficult|hard|amaz|extraordinar|astound|special|astonish|beyond|might|fulfil: “Nothing is too wonderful for God” means nothing is too hard.
+@H1419
+d: Gadol is large, important, older or loud.
+w great|large|high|big|loud|old|mighty|heavy|important|huge|intens|elder|rich|much|terrible|grand|severe|chief: The noun beside it decides the English word.
+@H7227
+d: Rav is many, much, great. As a title it is chief, and “rabbi” comes from it.
+w many|much|great|abundan|numer|large|more|long|plent|enough|multitud|countless|vast|might|full|too|deep|rich|captain|chief|command|old|most|often|strong|high: English uses “many” for number, “much” for amount and “great” for importance, where Hebrew has one word.
+@H7235
+d: Ravah was to become many or great.
+w multipl|increas|many|more|much|great|numer|abundan|grew|grow|enlarg|very|large|long|exceed|lavish|heap|thorough|repeat|often: “Be fruitful and multiply” is a blessing as well as an order.
+@H259
+d: Echad is one, and also “a certain” or “the same”.
+w one|first|a|same|each|single|other|another|once|alone|only|unit|any|every|together: In Deuteronomy 6:4 it can be read as “the LORD is one” or “the LORD alone”.
+@H2009
+d: Hinneh points: “look, here!” It often lets readers see through the eyes of the person in the story.
+w behold|look|see|here|there|saw|now|indeed|sure|listen|suddenly|yes|if|just|this|in fact|when: “Behold” is old but exact. Many versions work the surprise into the sentence instead.
+@H2005
+d: Hen is a short form of “look” or “if”.
+w behold|look|see|sure|indeed|if|since|here|though|now|yes|even|when|how: The word asks the listener to take note, or sets up a case to be argued.
+@H3651
+d: Ken is “so, thus”, what matches what was said.
+w therefore|so|this|thus|same|like|what|as|right|then|why|that|just|after|too|such|very|yet|reason|because: With “on” or “to” before it, it makes “therefore”, which in the prophets often opens the sentence of judgment.
+@H1571
+d: Gam adds something, “also, even”.
+w also|even|too|and|both|indeed|yet|moreover|as well|likewise|yes|again|alike|though|either|or|neither|surely: Which word it stresses is shown by its place in the Hebrew sentence.
+w well: “As well” gives the sense of something added.
+@H518
+d: Im is “if”. It also opens oaths, where “if I do this” means “I will surely not”.
+w if|when|or|though|whether|unless|until|except|but|since|only|even|as|because: A condition or a choice between two things is set out, the plain use of the word.
+w not|never|no|sure|truly|certain: In an oath the curse is left unsaid, so “if” turns into “not”, and “if not” into “surely”.
+@H4480
+d: Min is “from, out of”. Hebrew also uses it to compare, “good from” meaning “better than”.
+w than|more|too|above|most|beyond|better|rather: The comparison is made by distance from something.
+w from|of|out|some|by|because|since|at|on|in|any|away|away|off|for|with|without|one|after|part: English needs different words for source, cause and part of a whole. Hebrew says “from” for all of them.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@H5704
+d: Ad is “up to, until”.
+w until|to|far|as|till|even|before|while|forever|how long|when|into|by|unto|and: It does not say that things change after that point.
+@H5973
+d: Im is with, in someone's company.
+w with|to|and|against|by|before|from|toward|beside|among|along|as|near|while|of|for|accompan|in: “God is with you” promises help and not just presence.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@H854
+d: Et is with, near. It looks the same as the marker for the object but is a different word.
+w with|to|from|and|beside|by|among|near|against|along|before|together|in|of|accompan|for|toward: Company or nearness is meant.
+@H310
+d: Achar is behind, and so after.
+w after|behind|follow|next|later|then|when|since|pursu|west|beyond|back|with|succeed|afterward|rear|other: Going “after” other gods is following them.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@H8478
+d: Tachat is under, and also in the place of.
+w under|below|beneath|foot|underneath|depth|control: The literal sense is meant, or being under someone's authority, which English pictures in the same way.
+w place|instead|for|because|succeed|exchang|return|rather|where|since|on: One thing takes the spot of another, as in “eye for eye”.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@H8432
+d: Tavekh is the middle.
+w among|middle|within|midst|in|between|center|through|out|from|with|into|amid|onto|inside|half: God living “in the midst” of Israel is the point of the tabernacle.
+@H7130
+d: Qerev is the inside, of a body or a group.
+w among|within|midst|in|heart|from|inside|through|with|inward|inner|near: The inside of a group is meant, so English says “among” or “in the midst of”.
+w entrail|inner parts|intestin|organs|bowel|body|belly|stomach|womb: The inside of a body is meant, usually of an animal being sacrificed.
+@H4994
+d: Na softens a request, “please”, or asks for attention.
+w please|now|pray|beg|o|let|then|come|here|may: Older versions said “I pray thee”. It is often left out, though it shows courtesy.
+@H5002
+d: Neum is a solemn utterance, nearly always God's, used almost like a signature in the prophets.
+w declar|say|oracle|declaration|utter|proph|speak: “Declares the LORD” marks the words as God's own.
+@H5046
+d: Nagad was to put something in front of someone, to report.
+w t[eo]l[ld]|report|declar|proclaim|explain|inform|reveal|announc|show|made|make|answer|messenger|known|expos|confess|disclos|speak|word|testif|warn: The word is about putting news in front of someone who did not have it, so “tell” or “report” and not just “say”.
+@H6030
+d: Anah was to answer, to respond to words or to a situation, and to testify in court.
+w answer|repl|respon|said|testif|spoke|shout|sing|sang|call|declar|speak|bear|ask|accus: When God answers, he acts and does not only speak.
+@H3789
+d: Katav was to write, on stone, clay, skin or papyrus.
+w writ|wrote|record|inscrib|enroll|describ|map|list|sign|register|engrav: What was written down had legal force.
+@H5612
+d: Sefer is any written document: a letter, deed, or scroll. Books with pages came later.
+w book|scroll|letter|writ|certificat|deed|record|document|read|literatur|indictment: “Scroll” gives the right picture. “Certificate” is used in the law on divorce.
+@H1129
+d: Banah was to build. To build a house can also mean to have children.
+w rebuil|buil|fort|establish|ma[dk]e|repair|construct|children|famil|restor|set: The plain sense is meant, though the same verb is used for building up a family.
+@H3559
+d: Kun was to be firm, set in place or ready.
+w establish|firm|secur|stead|fix|set|endur|sure|founded|stand|confirm|stead|sustain|right|certain: Something is set so firmly that it will not move, whether the world, a throne or a heart.
+w prepar|ready|provid|appoint|made|make|direct|aim|determin|arrang|suppl|stor: To set something firmly in place beforehand is to prepare it.
+@H4390
+d: Male was to be full or to fill. To “fill the hand” is to install a priest.
+w fil|full|complet|overflow|abound|satisf|fulfil|end|cover|finish|set|accomplish|pass|past: A space is filled, or a time or promise reaches its full measure.
+w ordain|consecrat|dedicat|install: The priest's hands are filled with his office.
+w whole|wholly|follow: To “be full after” God is to follow him without holding back.
+@H3615
+d: Kalah was to be complete, used up or finished.
+w finish|complet|end|accomplish|fulfil|carr|stop|over|determin|had: The work has been carried through to the end, so “finish” or “complete”.
+w consum|destroy|fail|perish|spent|vanish|gone|exterminat|languish|wast|annihilat|faint|put|yearn|wip|exhaust: What is finished here is used up or destroyed, so nothing is left of it.
+@H5674
+d: Avar was to cross over, pass by or go beyond.
+w transgress|violat|disobe|br[eo][ak]|overst|exceed|sin: A covenant or command is pictured as a line, and someone steps over it.
+w pass|cross|go|went|travel|send|sent|remov|over|through|t[ao]k|took|c[ao]me|march|proceed|move|continu|by|sweep|bring|brought|ov|let|put|shav|sound|spread|over|sacrific: The verb is about crossing from one side to the other. It is the key word for Israel going over the Jordan.
+@H5493
+d: Sur was to turn off the road, to go away or take away.
+w turn|remov|depart|t[ao]k|took|away|le[fa]|put|strip|ceas|stray|get|abolish|avoid|deviat|rid|aside|cut|stop|go: Kings are judged by whether they turned aside and whether they removed the high places.
+@H5186
+d: Natah was to stretch out or bend.
+w stretch|outstretch|extend|spread|pitch|rais|hold|held: God's “outstretched arm” echoes the way Egypt spoke of Pharaoh's strong arm.
+w turn|inclin|pervert|bend|bow|lean|den[iy]|withh|give|deprav|guid|show|offer|lower|sag|swerv|deflect|conspir|devis|depriv|let: To bend the ear is to listen. To bend justice is to twist it.
+@H5307
+d: Nafal was to fall, by accident, in battle or on one's face.
+w f[ae]ll|cast|allot|collaps|lie|lay|settl|desert|defect|down|surrend|perish|fail|slain|inferior|drop|bow|throw|threw|ly|die|divid|knock|overwhelm|prostrat: English also uses “fall” for soldiers and cities. Lots “fall” too, and people fall down out of respect.
+@H4672
+d: Matsa was to find or reach.
+w f[oi]u?nd|discover|present|encounter|met|c[ao]me|befall|g[ae]in|caught|catch|obtain|reach|sufficien|happen|captur|seiz|enough|overt|left|afford|secur|get|got|receiv|have|had|here: Finding may end a search or be pure chance, and the verb does not say which.
+@H1245
+d: Baqash was to look for, to try to get.
+w s[eo][eu]|search|look|ask|requir|want|try|tr[iy]|demand|request|beg|desir|inten|plead|plot|inquir|pursu|account: The verb is about effort to get something or someone. To seek God's face was first of all to go to his sanctuary.
+@H1875
+d: Darash was to inquire, to look into carefully. One consulted a god through a prophet or priest.
+w s[eo][eu]|inquir|consult|requir|search|car[ei]|ask|investig|demand|study|avenge|account|look|ponder|question|examin|call|hold|resort|delight: This is seeking by asking, as one consulted a prophet, so “inquire of” or “require” can also be right.
+@H5800
+d: Azav was to leave behind or let go.
+w fors|abandon|le[fa]|desert|neglect|reject|let|ignor|fail|give|entrust|unrestr|commit|refrain|withdr|help|releas|free|stop: Leaving someone you are bound to is desertion, so “forsake” is stronger than “leave”.
+@H5221
+d: Nakhah was to hit, wound, kill or defeat.
+w str[iu]|smit|smote|attack|kill|defeat|slew|slain|beat|slaughter|hit|wound|conquer|struck|conquer|slay|afflict|destroy|punish|cut|stab|blow|ravag|pound|send|sent|down|clap|pierc|captur: The verb runs from a slap to the defeat of an army, so English chooses by the size of the blow.
+@H2026
+d: Harag was to kill, by a person, an army or God.
+w kill|slay|slain|slew|murder|slaughter|execut|destroy|death|put: It is general, and not the word used in the Ten Commandments.
+@H7523
+d: Ratsach was to kill a person unlawfully, on purpose or by accident. It is not used for war.
+w murder|slay|manslay|kill: “Murder” fits the commandment better than “kill”, although the word can also cover manslaughter.
+@H8045
+d: Shamad was to wipe out.
+w destr|exterminat|annihilat|demolish|eliminat|overthr|perish|wip: The verb is about ending something completely, so “destroy” should be taken in its full sense.
+@H2763
+d: Charam was to hand something over to a god completely, which in war meant destroying it. Mesha of Moab (9th century BC) says he did this to an Israelite town for his god.
+w destr|devot|annihilat|exterminat|complet|kill|ban|dedicat|curs|doom|forfeit|slaughter: The idea is religious, a giving up of all gain, and “utterly destroy” shows only the effect.
+@H7843
+d: Shachat was to spoil or ruin.
+w destr|corrupt|ruin|spoil|ravag|deprav|perver|lay|wast|mar|blemish|wreck|deadly|devastat|slaughter|raid|act|batter: Genesis 6 plays on it: people had ruined the earth, so God would ruin them.
+@H6
+d: Avad was to be lost, to stray or to come to an end.
+w perish|destr|lost|los|d[iy]|ruin|vanish|gone|wander|stray|fail|expel|end|wast|escap|fad|broken: A lost sheep and a lost nation have the same verb.
+@H7919
+d: Sakhal was to have insight and to succeed through it.
+w wis|understand|insight|prosper|success|prudent|consider|skill|instruct|act|discern|teach|attention|ponder|regard|intellig: Understanding that shows in results.
+@H6743
+d: Tsalach was to succeed, to go well, and of God's Spirit to rush upon someone.
+w prosper|succe|thriv|accomplish|victor|useful|profit: Things go well for someone, and in the Bible this is regularly said to be God's gift.
+w rush|c[ao]me|sweep|power|upon: The Spirit comes with force, as on Samson and Saul.
+@H6960
+d: Qavah was to wait with tension, perhaps linked with a cord, qav.
+w wait|hop|look|expect|long|trust: English splits waiting from hoping. In Hebrew they are one act.
+w gather|collect: A look-alike verb of water being collected.
+@H8615
+d: Tiqvah is hope, and in Joshua 2 a cord.
+w hop|expect|future|wait|prospect|long|desir: Hope here is something to hold on to while waiting, not a vague wish.
+w cord|rope|line: Rahab's scarlet cord.
+@H3176
+d: Yachal was to wait.
+w hop|wait|expect|delay|linger: The waiting rests on what someone has said, usually God, so “hope” or “wait” both fit.
+@H1523
+d: Gil was to rejoice loudly, perhaps with circling or dancing.
+w rejoic|glad|exult|joy|shout|delight|trembl: “Rejoice” is right, but the Hebrew joy is loud and can be seen.
+@H8055
+d: Samach was to be glad, of feasts, weddings and harvests.
+w rejoic|glad|joy|happ|cheer|merr|delight|gloat|enjoy|celebrat|pleas: Israel is commanded to rejoice before God, together with servants and strangers.
+@H8057
+d: Simchah is joy, often with food and music.
+w joy|glad|rejoic|happ|pleas|festiv|mirth|celebrat|delight|jubil: It is mostly shared joy, not a private mood.
+@H1058
+d: Bakhah was to weep aloud, as mourners did.
+w w[e]e?p|cr[iy]|mourn|wail|tear|sob|bewail: Grief was public and had set forms.
+@H6817
+d: Tsaaq was to cry for help. In law it was an appeal by someone wronged.
+w cr[iy]|summon|appeal|call|plead|scream|shout: When Israel cried out in Egypt it was a plea to a judge as well as a cry of pain.
+@H6041
+d: Ani is poor, bent down, oppressed.
+w poor|afflict|needy|oppress|humbl|lowly|helpless|weak|miser: Need is joined with dependence on God.
+@H6035
+d: Anav is one who is humble before God, often because of hardship.
+w humbl|meek|poor|afflict|oppress|lowly|needy|gentle: Jesus' “blessed are the meek” quotes a psalm with this word.
+@H34
+d: Evyon is one in want, who has to ask.
+w need|poor|destitut|beggar: The law gives such people a claim on the harvest and on fair courts.
+@H1616
+d: Ger is someone living among a people not his own, without land or family to protect him.
+w foreign|stranger|sojourn|alien|resident|immigrant|exile: Israel must love the ger because it was one in Egypt. No single English term gives both “foreign” and “settled here”.
+@H490
+d: Almanah is a widow without a man to support her.
+w widow|desolat|palace|strong: Kings across the ancient East claimed to protect widows. In Israel God does.
+@H3490
+d: Yatom is a child without a father.
+w fatherless|orphan: “Fatherless” is more exact, since the mother might still be alive.
+@H7453
+d: Rea is a companion, friend, neighbor or just the other person.
+w neighbor|friend|companion|fellow|lover|associat|husband|opponent: In Leviticus 19:18 it is first a fellow Israelite, and a few verses later the stranger is included.
+w another|other|together: “A man and his neighbor” is “each other”.
+@H1330
+d: Betulah is a young woman of marriageable age, as a rule a virgin. The word is known at Ugarit and in Assyrian.
+w virgin|maiden|young|girl: The laws use it where virginity matters.
+@H5959
+d: Almah is a young woman old enough to marry. The word speaks of age and does not itself state virginity.
+w virgin: In Isaiah 7:14 this follows the Greek parthenos and Matthew's quotation.
+w young|maid|girl|wom[ae]n: This is the plain sense. An unmarried young woman was expected to be a virgin, so the two are close.
+@H8414
+d: Tohu is wasteland, emptiness, nothing to build on.
+w formless|empt|chaos|waste|vain|nothing|void|futil|meaningless|confus|desolat|useless|wild|false|without: The picture is a desert without paths. In Genesis 1 it is the state before God gives order.
+@H8415
+d: Tehom is the deep water under the earth. It is related to Tiamat, the sea goddess whom Marduk kills in the Babylonian creation story. In Genesis it is only water.
+w deep|depth|ocean|sea|spring|water: “The deep” keeps some of its mystery without making it a person.
+@H7549
+d: Raqia comes from beating metal thin. The sky looked like a solid sheet holding back water.
+w expans|firmament|vault|dome|sky: “Firmament”, from Latin, stresses solidity. “Expanse” stresses spread. The Hebrew has both.
+@H3742
+d: Keruv is a winged guardian. Statues with animal bodies, wings and human heads stood at palaces and temples in Assyria and Syria.
+w cherub: They mark the way to God's throne. They have nothing to do with chubby children in later art.
+@H7854
+d: Satan is an opponent, in war or in court.
+w satan: With “the” it seems to be a role, the accuser. In 1 Chronicles 21 it may be a name.
+w adversar|accus|oppos|enem: No name is meant. Anyone who stands in the way can be a satan, even an angel.
+@H5945
+d: Elyon is highest. It was a title for a god in Canaan and in Aramaic treaties.
+w most high|highest: Israel used the title for the LORD, above all others.
+w upper|high|top|above|over: Simply the upper one of two.
+@H7706
+d: Shaddai is an old name for God. It may come from a word for mountain. An inscription from Deir Alla speaks of beings called shaddayin.
+w almighty: “Almighty” follows the Greek and Latin translations. The original meaning is uncertain.
+@H3050
+d: Yah is the short form of the divine name, as in “hallelujah” and in many names such as Isaiah and Jeremiah.
+w lord|yah|god: LORD in capitals is used as for the full name.
+@H4872
+d: Mosheh is explained from a Hebrew verb “to draw out”. It is also like the Egyptian mose, “born of”, found in names such as Thutmose.
+w moses: English has it through the Greek form.
+@H1732
+d: David probably means “beloved”. The Tel Dan stone (9th century BC) mentions his “house”.
+w david: The name is unchanged in English.
+@H3063
+d: Yehudah is linked in Genesis with praise. It is a son of Jacob, a tribe, and the southern kingdom. “Jew” comes from it.
+w jud: One name serves for the person, the tribe and the kingdom.
+@H3389
+d: Yerushalaim is known from Egyptian texts of the 19th century BC and the Amarna letters. It probably means “foundation of Shalem”, a god of evening, though people heard shalom, peace, in it.
+w jerusalem: The name comes through Greek.
+@H4714
+d: Mitsrayim has an ending that looks like a pair, perhaps for Upper and Lower Egypt. Assyrians used the same name.
+w egypt|mizraim: “Egypt” is from Greek. The people's own name for the country was Kemet, “black land”.
+@H6726
+d: Tsiyyon was the fortress David took, then the temple hill and the whole city.
+w zion: The name is kept and stands for the city as God's home.
+@H8210
+d: Shafakh was to pour out liquid, blood or one's heart.
+w pour|shed|spill|spilt|empt|build|buil|cast|slip|throw: Shedding blood is murder, and pouring out one's soul is prayer.
+@H7819
+d: Shachat was to cut an animal's throat.
+w slaughter|kill|slay|slain|sacrific|sl[ei]: The word is plain and concrete, used for sacrifice and at times for people.
+@H6999
+d: Qatar was to make smoke, of a sacrifice or incense. Several neighboring languages have it.
+w burn|incense|smoke|offer|sacrific: The smoke carries the gift upward.
+@H7311
+d: Rum was to be high or lifted up.
+w exalt|high|lift|rais|arrogan|haught|proud|loft|tall|present|remov|extol|set|offer|up|promot|heave|contribut: Height is good in God and dangerous in people.
+@H2490
+d: Chalal in one form is to pierce or to break something holy, and in another to begin.
+w profan|defil|desecrat|pollut|violat|dishonor: To treat what is holy as common is to profane it.
+w b[eu]g|start|first: The same form of this verb also means to begin, which has nothing to do with holiness.
+w pierc|wound|slain: The bodily sense is meant, a wound that goes through, as in Isaiah 53.
+@H954
+d: Bosh was to be ashamed, to be let down in public by what one trusted.
+w asham|sham|disgrac|disappoint|embarrass|dismay|confus|humiliat: It is less a guilty feeling than public loss of honor.
+@H6869
+d: Tsarah is a tight place, distress.
+w troubl|distress|anguish|adversit|afflict|calamit|hardship|tribulat: Hebrew pictures trouble as narrow and help as a wide space.
+@H6862
+d: Tsar is narrow, and also one who presses in, an enemy.
+w enem|foe|adversar|oppress|oppon: The word is about pressure. Here a person does the pressing, so he is a foe.
+w distress|troubl|narrow|tight|anguish|affliction|small|confin: The word is about being in a narrow place, which English calls distress.
+@H2620
+d: Chasah was to run for shelter.
+w refug|trust|shelter: The Psalms use it of finding cover with God, as chicks do under wings.
+@H5828
+d: Ezer is help, and nearly always God's help in danger.
+w help: In Genesis 2 the word does not mean an assistant of lower rank. It is most often used of God himself.

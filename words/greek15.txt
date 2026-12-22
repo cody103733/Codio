@@ -1,0 +1,368 @@
+G3965 | Patria was descent from one father, a clan. | “Family” is direct. Paul plays on patēr, father.
+G3971 | Patrōos was handed down from the fathers. | “Of our fathers” is direct.
+G3976 | Pedē was a chain for the feet. | “Shackle” is direct.
+G4005 | Pentēkostē was “fiftieth”. | “Pentecost” is the fiftieth day after Passover, the Feast of Weeks.
+G4022 | Perierchomai was to go from place to place. | =
+G4028 | Perikalyptō was to cover all round. | “Blindfold” or “cover” is direct.
+G4045 | Peripiptō was to fall in among, as with robbers. | “Meet” trials or “fall among” robbers is direct.
+G4046 | Peripoieō was to save or gain for oneself. | “Obtain” or “gain” is direct.
+G4064 | Peripherō was to carry about. | =
+G4109 | Plax was a flat stone. | “Tablet” is direct, those of Moses.
+G4115 | Platynō was to make wide. | “Open wide” is used of the heart, “broad” of tassels.
+G4120 | Plekō was to weave. | “Twist together” is direct, of the crown of thorns.
+G4144 | Ploos was a sailing. | “Voyage” is direct.
+G4148 | Ploutizō was to make rich. | =
+G4150 | Plynō was to wash clothes. | “Wash” is right. Greek has other verbs for hands and body.
+G4155 | Pnigō was to choke. | =
+G4156 | Pniktos was choked, of meat with the blood left in. | “Strangled” is direct. Leviticus 17 forbids blood.
+G4185 | Polytelēs was very costly. | =
+G4186 | Polytimos was of great price. | =
+G4199 | Portheō was to sack a city. | “Destroy” is direct, and violent.
+G4212 | Posakis was “how often”. | =
+G4213 | Posis was drinking, or a drink. | =
+G4244 | Presbyterion was a body of elders. | “Council of elders” is direct.
+G4246 | Presbytēs was an old man, from about fifty on. | =
+G4271 | Prodēlos was clear to all. | “Evident” is direct.
+G4273 | Prodotēs was a traitor. | =
+G4289 | Prothymos was willing. | =
+G4297 | Prokopē was progress. The Stoics used it for growth in virtue. | =
+G4301 | Prolambanō was to take before, or by surprise. | “Go ahead” is direct at the meal in Corinth. In Galatians 6 someone is “caught”.
+G4306 | Pronoeō was to think ahead for. | “Provide” or “take care” is direct.
+G4318 | Prosagōgē was being led into the presence of a great person. | “Access” is direct.
+G4319 | Prosaiteō was to ask for more, to beg. | =
+G4370 | Prostrechō was to run up to. | =
+G4388 | Protithemai was to set before oneself or in public. | “Purpose” or “put forward” depends on whether a plan or a showing is meant.
+G4400 | Procheirizomai was to choose ahead for a task. | “Appoint” is direct.
+G4403 | Prymna was the back of a ship. | “Stern” is direct.
+G4429 | Ptyō was to spit. | “Spit” is direct. Spittle was thought to heal.
+G4432 | Ptōcheia was the life of a beggar. | “Poverty” is direct.
+G4437 | Pyknos was close packed, and so often. | “Frequent” is direct.
+G4450 | Pyrros was the color of fire. | “Red” is direct, a sign of war and blood.
+G4451 | Pyrōsis was burning. | “Fiery trial” is direct, the fire that tests metal.
+G4457 | Pōrōsis was the growing of hard skin or bone. | “Hardness” is the loss of feeling.
+G4475 | Rhapisma was a slap or a blow. | “Slap” is direct.
+G4511 | Rhysis was a flow. | “Discharge” is the woman's bleeding, which made her unclean in law.
+G4563 | Saroō was to sweep. | =
+G4575 | Sebastos was “worthy of awe”, the Greek for Augustus. | “Emperor” is direct.
+G4587 | Semnotēs was serious worth. | “Dignity” is direct.
+G4597 | Sēs was the moth whose young eat cloth. | “Moth” is direct. Fine clothes were part of a person's wealth.
+G4618 | Siteutos was fed with grain. | “Fattened” is direct, an animal kept for a feast.
+G4626 | Skaptō was to dig. | =
+G4627 | Skaphē was a small boat towed by a ship. | “Lifeboat” is direct.
+G4628 | Skelos was the leg. | “Leg” is direct. Breaking the legs brought a quicker death.
+G4638 | Skēnōma was a tent. | “Tent” or “dwelling” is direct. Peter uses it for his body.
+G4640 | Skirtaō was to skip like a young animal. | “Leap” is direct.
+G4641 | Sklērokardia is a Jewish-Greek word. | “Hardness of heart” is a stubborn will, more than lack of feeling.
+G4652 | Skoteinos was dark. | “Full of darkness” is direct.
+G4656 | Skotoō was to make dark. | =
+G4682 | Sparassō was to tear or shake. | “Convulse” is direct.
+G4699 | Spongos was a sponge. | =
+G4700 | Spodos was ash. | “Ashes” is direct, a sign of mourning.
+G4702 | Sporimos was sown land. | “Grainfield” is direct.
+G4705 | Spoudaios was eager, serious. | =
+G4709 | Spoudaiōs was “eagerly”. | “Earnestly” or “do your best” is direct.
+G4718 | Staphylē was a bunch of grapes. | =
+G4721 | Stegē was a roof. | =
+G4728 | Stenos was narrow. | “Narrow” is direct.
+G4729 | Stenochōreō was to crowd into a tight place. | “Crushed” or “restricted” is direct.
+G4732 | Stereoō was to make firm. | “Strengthen” is direct.
+G4737 | Stephanoō was to give a winner's wreath. | “Crown” is direct.
+G4772 | Syngeneia was family. | “Relatives” is direct.
+G4790 | Synkoinōneō was to share with. | “Take part in” or “share” is direct.
+G4793 | Synkrinō was to put together, to compare. | “Compare” or “interpret” are both possible in 1 Corinthians 2:13.
+G4800 | Syzaō was to live together with. | “Live with” is direct, here with Christ.
+G4828 | Symmartyreō was to support as a second witness. | “Bear witness with” is direct.
+G4845 | Symplēroō was to fill up. | swamp|water|fill|danger :: A boat fills with water. | “Arrived” is meant: the days are complete.
+G4867 | Synathroizō was to gather together. | =
+G4868 | Synairō logon was a business phrase. | “Settle accounts” is direct.
+G4869 | Synaichmalōtos was a prisoner with others. | “Fellow prisoner” is direct, literally of war.
+G4870 | Synakoloutheō was to follow along with. | =
+G4874 | Synanamignymi was to mix together. | “Associate with” is direct.
+G4879 | Synapagō was to lead away with. | “Carried away” is direct. In Romans 12 it is to go along with the lowly.
+G4880 | Synapothnēskō was to die with. | =
+G4891 | Synegeirō is a Jewish and Christian word, to raise together. | “Raised with” Christ is direct.
+G4914 | Synētheia was being used to one another, custom. | “Custom” is direct.
+G4929 | Syntassō was to put in order, to direct. | =
+G4933 | Syntēreō was to keep safe. | “Preserve” or “treasure” is direct.
+G4936 | Syntrechō was to run together. | “Join” or “run together” is direct.
+G4967 | Sphagē was killing by the knife. | “Slaughter” is direct.
+G4975 | Schedon was “nearly”. | =
+G4997 | Sōphrosynē was soundness of mind, one of the four chief Greek virtues. | “Self-control” or “good sense” is direct.
+G5058 | Telōnion was the place where tolls were paid. | “Tax booth” is direct.
+G5074 | Tetrapous was a four-footed animal. | =
+G5075 | Tetraarcheō was to be tetrarch. | =
+G5078 | Technē was skill, craft or art. “Technical” comes from it. | “Trade” or “skill” is direct.
+G5084 | Tērēsis was guarding, or a place of guard. | “Custody” or “keeping” depends on the setting.
+G5089 | Tillō was to pluck. | “Pluck” is direct. Deuteronomy 23 allowed it in a neighbor's field.
+G5106 | Toinyn was “so then”. | =
+G5121 | Tounantion was “on the contrary”. | =
+G5141 | Tremō was to tremble. | =
+G5147 | Tribos was a worn track. | “Path” is direct, from Isaiah 40.
+G5166 | Trygaō was to gather grapes. | “Gather” is direct.
+G5186 | Typhloō was to blind. | =
+G5187 | Typhoō was to wrap in smoke, and so to make foolishly proud. | “Conceited” is direct.
+G5193 | Hyalinos was made of glass. | “Glass” is direct. Clear glass was rare and costly.
+G5196 | Hybris was violence from arrogance, a crime in Greek law. | “Insult” suits people, “damage” a storm.
+G5201 | Hydria was a water jar. | =
+G5222 | Hypantēsis was a going to meet. | =
+G5229 | Hyperairō was to lift above. | “Exalt oneself” or “become conceited” is direct.
+G5231 | Hyperanō was “high above”. | =
+G5255 | Hypēkoos was one who listens and obeys. | “Obedient” is direct.
+G5256 | Hypēreteō was to be an assistant. | “Serve” is direct.
+G5265 | Hypodeō was to tie on under the foot. | “Put on” shoes is direct.
+G5280 | Hypomnēsis was a reminder. | =
+G5282 | Hyponoeō was to suspect. | “Suppose” is direct.
+G5297 | Hypopherō was to carry from below. | “Endure” is direct.
+G5320 | Phanerōs was “openly”. | =
+G5333 | Pharmakos was a mixer of drugs and spells. | “Sorcerer” is direct.
+G5335 | Phaskō was to claim. | =
+G5338 | Phengos was light, often of the moon. | “Light” is direct.
+G5350 | Phthengomai was to make a sound. | “Speak” is direct.
+G5382 | Philoxenos was a friend of strangers. | “Hospitable” is direct. Travelers had few safe inns.
+G5389 | Philotimeomai was to love honor. | “Make it one's ambition” is direct.
+G5398 | Phoberos was causing fear. | “Fearful” or “terrifying” is direct.
+G5420 | Phrassō was to fence in, to stop up. | “Stop” is direct, of mouths.
+G5441 | Phylax was a guard. | =
+G5446 | Physikos was by nature. “Physical” comes from it. | “Natural” is direct.
+G5453 | Phyō was to bring forth, to grow. | “Grow up” or “spring up” is direct.
+G5504 | Chthes was yesterday. | “Yesterday” is direct.
+G5545 | Chrisma was oil for anointing. | “Anointing” is direct. The word echoes “Christ”.
+G5571 | Pseudēs was lying, false. | =
+G5586 | Psēphos was a pebble, used for voting and counting. | vote :: He threw his pebble against them. | “Stone” is direct. A white one could mean “not guilty” or serve as a ticket.
+G5592 | Psychos was cold. | =
+G5598 | Omega is the last letter. | The letter's name is kept: the end, as Alpha is the beginning.
+G5605 | Ōdinō was to be in labor. | “Birth pains” is direct.
+G14 | Agathoergeō was to do good. | =
+G30 | Angeion was a jar or flask. | “Container” or “flask” is direct.
+G31 | Angelia was a message. | =
+G41 | Hagiotēs is a Jewish-Greek word for holiness. | =
+G46 | Agnaphos was not treated by the cloth worker. | “Unshrunk” explains why the patch tears.
+G47 | Hagneia was purity, also for a rite. | =
+G54 | Hagnotēs was purity. | =
+G56 | Agnōsia was not knowing. | “Ignorance” of God is meant.
+G60 | Agoraios was of the marketplace. | court :: The market square was where courts met. | “Men of the marketplace” were idlers for hire.
+G61 | Agra was a hunt or a catch. | =
+G65 | Agrielaios was a wild olive. | “Wild olive” is direct. It gives poor fruit.
+G70 | Agrypnia was lack of sleep. | “Sleepless nights” is direct.
+G81 | Adelphotēs is a Jewish-Greek word for the group of brothers. | “Brotherhood” is the whole family of believers.
+G82 | Adēlos was unclear or unseen. | “Unmarked” suits graves, “indistinct” a trumpet.
+G88 | Adialeiptos was without a break. | “Unceasing” is direct.
+G101 | Adynateō was to lack power, to be impossible. | “Impossible” is direct, from Genesis 18:14.
+G111 | Athemitos was against custom or divine law. | “Unlawful” is direct.
+G113 | Athesmos was breaking all custom. | “Lawless” is direct.
+G115 | Athetēsis was the canceling of a document. | “Set aside” or “put away” is direct.
+G117 | Athēnaios was a person from Athens. | =
+G118 | Athleō was to compete in the games. | “Compete” is direct. “Athlete” comes from this verb.
+G121 | Athōos was free from punishment. | “Innocent” is direct.
+G126 | Aïdios was everlasting. | “Eternal” is direct.
+G136 | Ainos was praise. | =
+G146 | Aischrokerdēs was after shameful profit. | “Greedy for gain” is direct.
+G160 | Aiphnidios was sudden. | =
+G172 | Akakos was without harm in it. | naive|simple|unsuspect :: Such people are easy to fool. | “Innocent” is direct.
+G174 | Akanthinos was made of thorns. | =
+G177 | Akatakalyptos was uncovered. | =
+G178 | Akatakritos is known only from Acts: not tried. | “Uncondemned” is direct. Beating a Roman citizen without trial was a crime.
+G182 | Akatastatos was unsteady. | “Unstable” or “restless” is direct.
+G192 | Akrasia was lack of self-control. | “Self-indulgence” is direct.
+G198 | Akriboō was to find out exactly. | “Ascertained” or “learned” is direct.
+G204 | Akrogōniaios is a Jewish-Greek word, at the outermost corner. | “Cornerstone” is direct, from Isaiah 28.
+G212 | Alazoneia was the talk of a boaster. | “Pride” or “arrogance” is direct.
+G213 | Alazōn was a wandering seller of false cures, and so a boaster. | “Boastful” is direct.
+G214 | Alalazō was to raise a loud cry. | clang :: The noise of a cymbal is meant. | “Wail” is direct.
+G224 | Aleuron was wheat flour. | =
+G226 | Alētheuō was to speak or live the truth. | “Speaking the truth” is direct.
+G229 | Alēthō was to grind grain. | “Grinding” was women's work at a hand mill.
+G233 | Halizō was to salt. | =
+G237 | Allachothen was “from another place”. | “Another way” is direct.
+G257 | Halōn was a threshing floor. | “Threshing floor” is direct, a hard, windy place.
+G269 | Amachos was not fighting. | “Peaceable” is direct.
+G274 | Amemptōs was “without blame”. | =
+G275 | Amerimnos was free from care. | =
+G276 | Ametathetos was not to be changed, as a will. | “Unchangeable” is direct.
+G278 | Ametamelētos was not to be regretted. | “Irrevocable” means that God does not take back.
+G280 | Ametros was without measure. | “Beyond limits” is direct.
+G304 | Anabathmos was a flight of stairs. | =
+G313 | Anagennaō was a rare word, to beget again. | “Born again” is direct.
+G322 | Anadeiknymi was to show or announce the choice of someone. | “Appoint” is direct.
+G324 | Anadechomai was to welcome, to take on. | =
+G326 | Anazaō was to come to life again. | “Come alive” is direct.
+G333 | Anatheōreō was to look at closely. | “Consider” is direct.
+G338 | Anaitios was without guilt. | =
+G339 | Anakathizō was to sit up, used by doctors of patients. | =
+G341 | Anakainoō is known first from Paul. | “Renew” is direct.
+G342 | Anakainōsis is known first from Paul. | “Renewal” is direct.
+G343 | Anakalyptō was to uncover. | “Unveil” is direct, of Moses' veil.
+G346 | Anakephalaioō was to sum up a speech. | “Sum up” is direct. In Ephesians everything finds its head in Christ.
+G355 | Analiskō was to use up. | “Consume” is direct.
+G360 | Analyō was to untie, as a ship or tent. | return :: Coming home from a wedding is meant. | “Depart” is Paul's gentle word for dying.
+G376 | Anapeiros was crippled. | =
+G379 | Anapologētos was without a defense. | “Without excuse” is direct.
+G381 | Anaptō was to set alight. | “Kindle” is direct.
+G383 | Anaseiō was to stir up. | =
+G385 | Anaspaō was to pull up. | =
+G394 | Anatithemai was to lay a matter before someone. | “Laid before” is direct.
+G398 | Anaphainō was to come into view. | “Sighted” is the sailors' word, “appear” the usual one.
+G421 | Anexichniastos is from the Greek Job: that cannot be tracked. | “Unsearchable” loses the picture of footprints that end.
+G426 | Anetazō was to question, also under the whip. | “Examine” is mild for this.
+G429 | Aneuriskō was to find by searching. | =
+G439 | Anthrakia was a heap of burning charcoal. | “Charcoal fire” is direct. John has it at Peter's denial and at his being restored.
+G441 | Anthrōpareskos is a Jewish-Greek word. | “People-pleaser” is direct.
+G449 | Aniptos was unwashed. | “Unwashed” is direct, about the rite, not dirt.
+G454 | Anoia was lack of sense. | “Folly” or “fury” is direct.
+G456 | Anoikodomeō was to build again. | “Rebuild” is direct, from Amos 9.
+G460 | Anomōs was “without law”. | “Without the law” means without Moses' law.
+G462 | Anosios was unholy, against divine order. | =
+G463 | Anochē was a holding back, a truce. | “Forbearance” is direct: punishment is held off for a time.
+G465 | Antallagma was a thing given in exchange. | “In exchange” is direct.
+G468 | Antapodoma was a repayment, good or bad. | “Repaid” is direct.
+G470 | Antapokrinomai was to answer back. | =
+G489 | Antimisthia is known only from Christian writers. | “Penalty” or “exchange” is what is given in return.
+G492 | Antiparerchomai is known mainly from Luke. | “Passed by on the other side” takes all these words in English.
+G499 | Antitypos was the mark that answers to a stamp. | “Copy” is the earthly tent, “corresponds” is baptism beside the flood.
+G508 | Anagaion was a room upstairs. | =
+G511 | Anōteros was higher. | =
+G512 | Anōphelēs was useless. | =
+G513 | Axinē was an ax. | =
+G523 | Apaiteō was to demand back, as a loan. | “Required” is direct: a life is on loan.
+G527 | Hapalos was soft. | “Tender” is direct.
+G528 | Apantaō was to meet. | =
+G546 | Apeileō was to threaten. | =
+G554 | Apekdyomai is known first from Paul: to strip off. | “Disarmed” or “put off” is direct.
+G573 | Haplous was single, simple. | “Healthy” or “clear” may include generous, since a “bad eye” was a stingy one.
+G577 | Apoballō was to throw off. | “Throw away” is direct.
+G580 | Apobolē was a throwing away. | “Rejection” or “loss” is direct.
+G582 | Apographē was a list of people and property. | “Census” or “registration” is direct.
+G587 | Apodektos was welcome. | “Pleasing” is direct.
+G594 | Apodochē was full approval, a word of honor on inscriptions. | “Acceptance” is direct.
+G595 | Apothesis was a laying aside. | “Removal” or “putting off” is direct.
+G603 | Apokaradokia is known only from Christian writers: watching with outstretched head. | “Eager expectation” is direct.
+G616 | Apokyeō was to give birth. | =
+G619 | Apolausis was enjoyment. | =
+G628 | Apolouō was to wash off. | “Wash away” is direct.
+G635 | Apoplanaō was to lead astray. | =
+G638 | Apopnigō was to choke or drown. | =
+G646 | Apostasia was a revolt. | “Rebellion” or “falling away” is direct.
+G658 | Apoteleō was to bring to completion. | “Fully grown” is direct.
+G660 | Apotinassō was to shake off. | =
+G663 | Apotomia was sharpness, as of a cut. | “Severity” is direct.
+G664 | Apotomōs was “sharply”. | “Severely” is direct.
+G673 | Apochōrizō was to separate. | “Part” is direct, of the sky rolled up like a scroll.
+G733 | Arsenokoitēs is known first from Paul, from the words for “male” and “bed” in Leviticus 20:13. | Most versions take it of men who have sex with men. Its exact range is debated.
+G743 | Archangelos was a chief angel, a Jewish word. | “Archangel” is the same word.
+G757 | Archō was to be first, to rule. | “Rule” is direct.
+G761 | Asaleutos was not shaken. | “Unshakable” suits the kingdom, “immovable” the stuck ship.
+G787 | Assarion was a small copper coin, a sixteenth of a denarius. | “Penny” gives the feel of it.
+G791 | Asteios was of the city, and so fine or pretty. | “Beautiful” is direct, from Exodus 2:2.
+G793 | Astēriktos was without support. | “Unstable” is direct.
+G794 | Astorgos was without family love. | “Heartless” is direct.
+G797 | Astraptō was to flash like lightning. | =
+G807 | Aschēmoneō was to act against good form. | “Improperly” or “rudely” is direct.
+G808 | Aschēmosynē was what is not decent. | “Shameless acts” or “nakedness” is meant.
+G814 | Ataktōs was “out of line”, as a soldier. | “In idleness” is what the disorder came to in Thessalonica.
+G815 | Ateknos was childless. | =
+G817 | Ater was “without”. | =
+G822 | Atmis was steam or smoke. | “Vapor” or “mist” is direct.
+G829 | Authadēs was pleasing oneself. | “Arrogant” or “self-willed” is direct.
+G830 | Authairetos was of one's own choice. | “Of their own accord” is direct.
+G834 | Aulētēs was a piper. | “Flute players” were hired for funerals.
+G835 | Aulizomai was to camp in the open, to lodge. | “Spend the night” is direct.
+G838 | Auxēsis was growth. | =
+G840 | Austēros was dry on the tongue, then harsh. | “Severe” is direct. “Austere” is the same word.
+G841 | Autarkeia was needing no one, an ideal of Greek thinkers. | “Contentment” is direct, though Paul's rests on Christ.
+G844 | Automatos was acting by itself. | “By itself” is direct. “Automatic” comes from it.
+G856 | Aphedrōn was a toilet. | Many versions soften it to “is expelled”.
+G860 | Haphē was a touch, and so a joint. | =
+G866 | Aphilargyros was not fond of money. | “Free from the love of money” is direct.
+G872 | Aphoraō was to look away to one thing. | “Fix our eyes” is direct.
+G875 | Aphrizō was to foam. | =
+G884 | Acharistos was without thanks. | “Ungrateful” is direct.
+G887 | Achlys was a mist, in Homer the one that dims dying eyes. | “Mist” is direct.
+G888 | Achreios was useless. | “Unworthy” is modest speech of servants who did only their duty.
+G892 | Achyron was the husk of grain. | “Chaff” is direct.
+G894 | Apsinthos was wormwood, a very bitter plant. | “Wormwood” is direct, a sign of bitter judgment.
+G917 | Bareōs was “heavily”. | “Hardly hear” or “dull” is direct, from Isaiah 6.
+G934 | Basileios was royal, and so a palace. | “King's courts” or “royal” is direct.
+G948 | Bdelyssomai was to feel sick at, to loathe. | “Abhor” is direct.
+G951 | Bebaiōsis was a legal guarantee. | “Confirmation” is direct.
+G953 | Bebēloō was to treat as common. | “Profane” or “desecrate” is direct.
+G956 | Belos was a missile. | “Dart” or “arrow” is direct. Soldiers set them on fire.
+G971 | Biazomai was to use force, or to suffer it. | The sayings in Matthew 11 and Luke 16 are hard: force may be against the kingdom, or an eager push into it.
+G984 | Blaptō was to harm. | =
+G996 | Boētheia was help. | ropes|cable|support|undergird|tackle|supplies|measures :: Gear to hold the ship together is meant. | =
+G1001 | Bolizō was to drop a weight to measure depth. | “Took soundings” is direct.
+G1005 | Borras was the north wind. | “North” is direct.
+G1010 | Bouleutēs was a member of a council. | =
+G1015 | Bounos was a hill. | “Hill” is direct, from Isaiah 40.
+G1017 | Brabeion was the prize in the games. | =
+G1019 | Bradynō was to be slow. | “Delay” is direct.
+G1028 | Brochē was rain. | =
+G1036 | Bythizō was to sink. | “Sink” or “plunge” is direct.
+G1070 | Gelaō was to laugh. | =
+G1076 | Genealogia was the tracing of a family line. | “Genealogy” is the same word.
+G1077 | Genesia was a birthday feast. | =
+G1084 | Gennētos was born. | “Born of women” is Hebrew for human beings.
+G1095 | Gēraskō was to grow old. | =
+G1101 | Glōssokomon was a case for reeds of a pipe, and then any box. | “Moneybag” or “money box” is direct.
+G1165 | Deigmatizō was to make a public show of. | shame|disgrac|expose :: Joseph did not want Mary put on show. | “Public spectacle” recalls a Roman victory march.
+G1171 | Deinōs was “terribly”. | =
+G1183 | Dekatoō is a Jewish-Greek word, to take or pay a tenth. | “Tithe” is direct.
+G1193 | Dermatinos was made of leather. | “Leather” is direct. It marks John as another Elijah.
+G1202 | Desmōtēs was a prisoner. | =
+G1226 | Diabebaioomai was to state firmly. | “Insist” is direct.
+G1231 | Diaginōskō was to decide a case. | “Determine” or “decide” is direct.
+G1234 | Diagongyzō was to mutter among one another. | “Grumble” is direct.
+G1236 | Diagō was to spend one's life. | “Lead” or “live” is direct.
+G1244 | Diaireō was to divide out. | =
+G1245 | Diakatharizō was to clean right through. | “Clear” is direct, of the threshing floor.
+G1255 | Dialaleō was to talk over. | =
+G1278 | Diaponeomai was to be worn out by something. | “Greatly annoyed” is direct.
+G1282 | Diapriō was to saw through. | “Enraged” gives the sense: cut to the heart.
+G1285 | Diasapheō was to make quite clear. | “Explain” is direct.
+G1288 | Diaspaō was to tear apart. | =
+G1296 | Diatagē was an order. | “Ordinance” or “direction” is direct.
+G1301 | Diatēreō was to keep carefully. | “Treasured” or “keep” is direct.
+G1306 | Diaugazō was to shine through. | “Dawns” is direct.
+G1315 | Diacheirizō was to handle, and so to kill. | “Killed” is direct.
+G1317 | Didaktikos was skilled in teaching. | “Able to teach” is direct.
+G1323 | Didrachmon was a coin of two drachmas. | “Two-drachma tax” is the yearly temple tax for each man.
+G1333 | Dietia was two years. | =
+G1340 | Diischyrizomai was to state strongly. | “Insist” is direct.
+G1348 | Dikastēs was a judge or juror. | =
+G1353 | Diodeuō was to travel through. | =
+G1355 | Dioper was “for this very reason”. | “Therefore” is direct.
+G1357 | Diorthōsis was a setting straight, as of a bone or a text. | “Reformation” is the time of the new order.
+G1365 | Distazō was to stand in two ways. | “Doubt” is direct.
+G1370 | Dichostasia was a standing apart. | “Division” is direct.
+G1371 | Dichotomeō was to cut in two. | “Cut in pieces” is a harsh, real punishment of the time.
+G1374 | Dipsychos is known first from James: with two souls. | “Double-minded” is direct.
+G1383 | Dokimion was the testing, or what a test shows to be real. | “Testing” or “genuineness” is direct.
+G1394 | Dosis was a giving. | “Gift” or “giving” is direct.
+G1403 | Dochē was a reception. | “Banquet” is direct.
+G1412 | Dynamoō was to give power. | “Strengthen” is direct.
+G1416 | Dynō was to sink, of the sun. | “Set” is direct. The Sabbath was then over.
+G1419 | Dysbastaktos was hard to carry. | =
+G1426 | Dysphēmia was evil talk. | “Slander” is direct.
+G1434 | Dōrēma was a gift. | =
+G1457 | Enkainizō is a Jewish-Greek word, to open something new. | “Inaugurate” or “open” is direct.
+G1462 | Enklēma was a charge in court. | =
+G1467 | Enkrateuomai was to be master of oneself. | “Self-control” is direct, as an athlete's.
+G1503 | Eoika was to be like. | =
+G1506 | Eilikrinēs was unmixed. | “Pure” or “sincere” is direct.
+G1516 | Eirēnikos was for peace. | “Peaceable” is direct.
+G1555 | Ekdiēgeomai was to tell in full. | =
+G1558 | Ekdikos was one who sees that justice is done. | “Avenger” is direct, here an office and not anger.
+G1566 | Ekeise was “to that place”. | “There” is direct.
+G1571 | Ekkathairō was to clean out. | “Cleanse” or “get rid of” is direct, as leaven before Passover.
+G1574 | Ekkenteō was to pierce. | “Pierce” is direct, from Zechariah 12.
+G1576 | Ekkleiō was to shut out. | “Exclude” is direct.
+G1592 | Ekmyktērizō is a Jewish-Greek word, to turn up the nose. | “Ridicule” or “sneer” is direct.
+G1596 | Hekousiōs was “by choice”. | “Willingly” or “deliberately” is direct.
+G1597 | Ekpalai was “for a long time”. | =
+G1599 | Ekpempō was to send out. | =
+G1615 | Ekteleō was to finish. | =
+G1619 | Ektenōs was “stretched out”. | “Earnestly” is direct.
+G1625 | Ektrephō was to feed and bring up. | =
+G1630 | Ekphobos was terrified. | “Terrified” is direct.
+G1631 | Ekphyō was to put out leaves. | =
+G1635 | Hekōn was willing. | =
+G1645 | Elaphros was light in weight. | “Light” is direct.

@@ -1,0 +1,39 @@
+name: iPhone app
+# Lives on its own branch and does not touch the rest of the repository.
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Run it on a simulated iPhone and iPad first
+        type: boolean
+        default: true
+  push:
+    branches: [lantern]
+permissions:
+  contents: read
+concurrency: { group: lantern-ios, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env: { BUILD_NUMBER: "${{ github.run_number }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - run: ios/build.sh device
+      - uses: actions/upload-artifact@v4
+        with: { name: Lantern-unsigned, path: out/Lantern-unsigned.ipa, retention-days: 2, compression-level: 0 }
+      - if: github.event_name == 'push' || inputs.test
+        run: |
+          ios/build.sh simulator
+          xcrun simctl list devices available | grep -E "iPhone|iPad" | head -20
+          phone=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')
+          pad=$(xcrun simctl list devices available | grep -E "^ +iPad Air 11" | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/')
+          bad=0
+          ios/test.sh "$phone" out/shots/phone || bad=1
+          ios/test.sh "$pad" out/shots/pad || bad=1
+          exit $bad
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: out/shots, retention-days: 2, if-no-files-found: ignore }

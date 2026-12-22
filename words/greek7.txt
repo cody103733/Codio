@@ -1,0 +1,173 @@
+G2228 | Ē was the ordinary “or” from Homer on. After a comparison it means “than”. | than :: A comparison comes first in the sentence, so the word marks the second side of it. | Two possibilities are set side by side, so “or” is all it needs.
+G5037 | Te is a light “and” that binds two things into a pair, closer than kai. It was a mark of careful style. Luke and Hebrews use it most. | The word shows that two things belong together. English says “and” or “both”, or leaves the closeness unsaid.
+G3779 | Houtōs meant “in this way”, pointing back to what was said or ahead to what follows. | way|manner|how|this is|likewise|same :: It points to the manner of something, so “in this way” is its first sense. | English “so” can mean “in this way” or “so much”. The Greek is mainly about manner, a point worth knowing at John 3:16.
+G2531 | Kathōs is a later Greek word, “just as”, which purists avoided in favor of older forms. | It sets one thing beside another as its pattern. With “it is written” it presents Scripture as the standard.
+G3303 | Men tells the listener that a second half is coming, usually marked by de: “on the one hand … on the other”. | English has no light word for this. “On the one hand” is too heavy, so it is often left out or shown only by a “but” in the next clause.
+G302 | An has no meaning of its own. It makes a statement depend on a condition: “would”, “might”, “-ever”. | English shows it through other words, such as “would”, “if” or the ending “-ever”.
+G5119 | Tote meant “at that time”, looking to the past or the future. Matthew uses it to move a story on. | “Then” covers both uses, a particular time and simply what came next.
+G2193 | Heōs marked the point reached in time, place or degree: “until”, “as far as”. | until|till :: The limit is a moment in time. Like English “until”, it does not say what happened afterwards. | The limit is a place or a degree here, or a stretch of time, so “until” would not fit.
+G3568 | Nyn was “now”, the present moment. Paul uses it for the new time that began with Christ. | “Now” is the plain match. Whether it means this minute or this age comes from the setting.
+G3761 | Oude carries a denial one step further: “and not”, “not even”. | even :: The word reaches the extreme case, so “not even”. | One denial is added to another, so “nor” or “neither”.
+G3825 | Palin first meant “back”, and then “again”. In lists it can mean “furthermore”. | back :: The older sense shows here, a return to an earlier place or state. | Something is repeated or added, so “again” is the usual word.
+G3748 | Hostis meant “anyone who” or “the sort of person who”. By New Testament times it was often no more than “who”. | whoever|anyone|everyone|if :: The general sense is meant, whoever fits the description. | A particular person or thing is meant, so plain “who” or “which” is enough.
+G1417 | Dyo is the number two. Jewish law asked for at least two witnesses, which gives the number weight in some passages. | A number passes straight into English.
+G4862 | Syn meant “together with”, a closer word than meta. In Paul it speaks of dying and rising with Christ. | “With” is the only common English word for it, so the extra closeness is not visible.
+G3752 | Hotan is “when” joined to a word of uncertainty: “whenever”. | English says “when” or “whenever”. The time is expected but not fixed.
+G4459 | Pōs asked “how?”, of manner or possibility. | “How” is exact. As in English it can be a real question or a protest that something is impossible.
+G565 | Aperchomai was to go away from a place. | follow|spread|sp :: The going leads somewhere, so the goal gets more attention than the departure. | The first part of the verb means “away”, so “go away” or “leave” fits. Where the leaving is not important, “went” is enough.
+G3745 | Hosos asked about size or number: “as much as”, “as many as”. | English turns “as many as” into “all who”, “whatever” or “how much”, because the literal phrase sounds stiff.
+G3753 | Hote was “when”, of a definite time. | “When” is the direct match, for something that really happened or will.
+G240 | Allēlōn is built by doubling the word for “other”. It is used only of action that goes both ways. | “One another” is exact. It turns many New Testament commands into shared duties within the community.
+G2046 | Erō is the future form of a Greek verb “to speak”. | ask :: What is said is a question, so English says “ask”. | “Say”, “tell” and “speak” are all one verb here, and the setting picks among them.
+G1563 | Ekei was “there”, a place away from the speaker. Poets also used it for the world of the dead. | “There” is the plain match. English sometimes names the place again to be clear.
+G1799 | Enōpion comes from ops, “face”: in front of someone's eyes. It is rare in older Greek and common in Jewish Greek, where it follows a Hebrew phrase. | sight|presence|eyes :: The picture in the word, being under someone's gaze, is kept. | “Before” is short and still means being in someone's presence.
+G2089 | Eti meant “still”, “yet”, or with a negative “no longer”. | more|longer|further|again|another :: Something is added or, with a negative, comes to an end. | The situation goes on, so “still” or “yet”.
+G5315 | Phagein is the past form of the Greek verb for eating. Early Greeks also used it for wild animals devouring and for eating up one's wealth. | “Eat” is the plain sense. In John 6 the plainness of the word is part of what shocked the hearers.
+G2521 | Kathēmai was to be seated: at table, as a judge in court, or idle. | dwell|liv :: People “sit” where they are settled, a Hebrew way of speaking, so “live” or “dwell”. | “Sit” is direct. Judges, kings and teachers did their work seated, so sitting can be a sign of authority.
+G3367 | Mēdeis was “not even one”, used in commands and wishes, where oudeis states a fact. | The person or thing excluded decides between “no one” and “nothing”. Greek may double the negative for force.
+G2033 | Hepta is seven. In Israel and Babylon it was the number of completeness, linked with the week. | A number passes straight into English. In Revelation the count itself is meant as a sign of fullness.
+G2112 | Eutheōs comes from “straight”: straight away, without a detour. | “Immediately” or “at once” gives the sense. The picture of a straight line is lost.
+G3777 | Oute comes in pairs, “neither … nor”. | English uses “neither” for the first and “nor” for the rest, where Greek repeats one word.
+G4334 | Proserchomai was to come up to someone: a friend, an enemy, a court or a god at the altar. | draw|drew|near :: The setting is worship, where approaching God is meant, so “draw near”. | Someone comes up to a person, so “came to” or “approached”.
+G756 | Archomai is a form of the verb “to be first”. It meant to begin. | “Began” is exact. The Gospels often write “began to say” where English could just say “said”.
+G2504 | Kagō is kai and egō run together, “and I”. | too|also :: The speaker is adding himself to others, so “I too”. | “And I” is exact. It often puts some weight on the speaker.
+G5620 | Hōste drew a result: “so that”, “with the result that”. | therefore|so then|so$|then :: The word opens a new sentence, a conclusion drawn from what came before. | It states what something led to. In John 3:16 the giving of the Son is the result of the love.
+G305 | Anabainō was to go up: a hill, a ship, a horse, a river inland. | Jews always “went up” to Jerusalem, which stands high. English says “ascended” only when heaven is the goal.
+G1538 | Hekastos picked out the members of a group one by one. | “Each” or “every” fits. The word makes sure that nobody is left out.
+G3699 | Hopou was “where”, or “wherever”. | “Where” is the plain match, for a real place or a situation.
+G2597 | Katabainō was to go down: from a horse, from the hills to the coast, into the ring for a contest. | One leaves Jerusalem by going down. “Descended” is kept for what comes from heaven, the same verb in Greek.
+G3123 | Mallon was “more”, or “rather” when one thing is preferred. | rather|instead|contrary :: A choice is made between two things and not a comparison of amounts. | A greater amount or degree is meant.
+G5217 | Hypagō was in older Greek to lead under or draw off. In everyday later Greek it was simply “go away”. | John uses it for Jesus' going to the Father, but the word itself is as ordinary as “go”.
+G455 | Anoigō was to open: a door, a letter, the mouth, the sea to a ship. | “Open” works for eyes, scrolls, heaven and doors alike, as in Greek.
+G1699 | Emos is a strong form of “my”, less common than the plain mou, “of me”. | English “my” does not show the stress. “My own” or “mine” does so when it matters.
+G1427 | Dōdeka is twelve, the number of the tribes of Israel. | The number is plain, but choosing twelve disciples spoke of Israel being gathered again.
+G615 | Apokteinō was to kill, also to have someone condemned to death. | “Kill” is direct. Where officials act, “put to death” is clearer.
+G4095 | Pinō was to drink. Drinking a cup could be a picture for accepting what is given. | “Drink” is the plain match, and the picture of the cup works in English too.
+G5140 | Treis is three. | A number passes straight into English. “On the third day” counts the first and last day, as was usual then.
+G3440 | Monon is “only”, from the word for alone. | “Only” is right, and in English as in Greek its place decides what is being limited.
+G4143 | Ploion was any vessel that floats, from a fishing boat to a cargo ship. A Galilean boat of the time, found in 1986, is about 8 meters long. | ship|sail|aground|board :: On the open sea a large vessel is meant, so “ship”. | On the lake of Galilee a small working vessel is meant, so “boat”.
+G5346 | Phēmi was to declare or claim, often to report someone's very words. | “Said” is enough. “Declared” or “replied” is chosen where the scene has more weight.
+G1535 | Eite … eite is “whether … or”, built from “if”. | It lists cases that make no difference to the main point, which English does with “whether” and “or”.
+G2068 | Esthiō was to eat, and of fire, sores or worry to eat away. | Plain “eat” fits. To eat with someone was to accept them, which is why it caused so much offense in the Gospels.
+G1854 | Exō was outside, out of doors. | outsid :: A position is meant. With “those” it can mean people outside the community. | Movement out is meant, so “out” or “away”.
+G3735 | Oros was a mountain or a hill. In Egypt it was also the desert edge above the river. | hill :: The land is not high, so “hill” gives a truer picture. | “Mountain” is kept, since in Matthew it recalls Sinai, though most of these heights are modest.
+G2235 | Ēdē was “by this time”, “already”. | It says that something expected later has come sooner, which “already” or “now” shows.
+G3571 | Nyx was night, which the Romans divided into four watches. Early Greeks made her a goddess. | “Night” is plain. John lets the reader feel more in it, as when Judas went out “and it was night”.
+G5602 | Hōde was “thus” in Homer, and later “here”. | “Here” is the usual sense in the New Testament. The older “thus” has almost gone.
+G782 | Aspazomai was to welcome with an embrace, to greet, and at parting to say goodbye. Letters ended with such greetings. | goodbye|farewell|leave :: The greeting comes at a parting, so English says goodbye. | “Greet” covers a word, a kiss or an embrace. It was more than a nod.
+G2440 | Himation was the outer garment, a large cloth wrapped around the body. The poor slept in it. | cloak|robe|coat :: The outer garment is meant as distinct from the tunic worn beneath. | In the plural it is clothing in general.
+G3037 | Lithos was a stone: for building, a gravestone or a gem. | jewel|gem|precious :: The setting speaks of value and beauty, so a gem is meant. | “Stone” fits both a rock and a dressed block for building.
+G3319 | Mesos was middle, in the middle. | “Middle” is literal. Of a group English says “among”, or in older style “in the midst”.
+G4412 | Prōton was first in time or in importance. | Whether earlier or more important is meant has to be judged, as in “seek first the kingdom”.
+G3366 | Mēde adds one more “not” to a command or wish. | even :: It reaches the extreme case, “not even”. | English joins the prohibitions with “or” or “nor”.
+G5108 | Toioutos was “of this kind”. | “Such” is exact, but often sounds formal, so versions also say “like this” or “these”.
+G1905 | Eperōtaō was to put a question to someone, or to consult an oracle. | “Asked” is enough. In a court or debate “questioned” shows the pressure.
+G5154 | Tritos is third. Greeks counted both the first and the last day. | “On the third day” means the day after tomorrow by our count, since the starting day is included.
+G2896 | Krazō was first the croak of a raven, then any loud, rough shout. | “Cry out” or “shout” keeps the loudness. It is used of beggars, demons and crowds, and of the Spirit's “Abba”.
+G4119 | Pleiōn is more in number, size or worth. “The more” can mean the majority. | most|majority|greater part :: With the article it is the larger part of a group. | A comparison is made, so “more” or “greater”.
+G1188 | Dexios is on the right side. Greeks thought omens from the right lucky, and the seat at the right was the place of honor. | “Right” is plain. “At the right hand” of a king means sharing his rule.
+G1352 | Dio was “because of which”, drawing a conclusion. | “Therefore” or “for this reason” shows that the next point rests on the last.
+G3704 | Hopōs was “how”, and then “in order that”. | It states an aim, so “so that” or “to”.
+G3780 | Ouchi is a stronger “not”. In a question it expects the answer yes. | English cannot always show the expected “yes” without adding “surely”.
+G4687 | Speirō was to scatter seed by hand. Greeks also used it of begetting children and spreading reports. | “Sow” is the farmer's word and keeps the pictures of the parables clear.
+G5185 | Typhlos was blind, and also dull of understanding. | “Blind” works for the eyes and for the mind, a double sense that John 9 builds on.
+G2094 | Etos is a year. | “Year” is direct. With a number it often gives someone's age.
+G3880 | Paralambanō was to take along or take over. It was also the word for receiving a teaching handed down. | receiv|accept|learned|heard :: A tradition is received from teachers and passed on, a set term also among the rabbis. | Someone is taken along or taken home.
+G5532 | Chreia was need, lack or a needed task. | “Need” fits most uses. For a duty that has to be done English says “task” or “necessary”.
+G591 | Apodidōmi was to give back or give what is due: debts, wages, vows. | sold|sell :: To give up in return for payment is to sell. | Something is owed, so “pay”, “repay” or “render” is stronger than “give”.
+G686 | Ara was a small word for “so it seems”, drawing a conclusion. | “Then” or “therefore” marks the conclusion. A hint of surprise in the Greek is usually lost.
+G891 | Achri was “up to”, of time or place. | “Until” or “as far as” marks the limit and says nothing certain about what lies beyond it.
+G2048 | Erēmos was empty, lonely land without settlers, not mainly sand. The word gave us “hermit”. | “Wilderness” or “desolate place” fits better than “desert”. It recalls Israel's forty years with God.
+G3765 | Ouketi is “no longer”. | It says that something true before has stopped, so “no longer” or “not anymore”.
+G1715 | Emprosthen was in front of, or earlier. | “Before” or “in front of” is meant literally, or of standing in someone's presence.
+G4253 | Pro was “before”, in place or time. | It speaks of time in most New Testament uses, so “before” or “ago”.
+G4374 | Prospherō was to bring to someone, and of gifts to a god to offer. | off|sacrific|present :: What is brought is for God, so it is an offering. | A person or thing is brought to someone.
+G5438 | Phylakē was guarding, a guard, a prison, and a watch of the night. | watch :: The night was divided into watches kept by guards, and that division is meant. | The place where people are guarded is meant.
+G518 | Apangellō was to bring back a report, as a messenger does. | “Report” or “tell” is the everyday sense. “Proclaim” is used where the news is about God.
+G2342 | Thērion was a wild animal, especially one that is hunted or dangerous. | beast :: In Revelation, as in Daniel 7, beasts stand for cruel empires, so the stronger word is right. | A wild creature is meant, and once in Acts a snake.
+G2523 | Kathizō was to seat someone or to sit down. | stay|remain|wait :: To sit in a place is to stay there. | Sitting down is the plain act, taken by teachers and judges before they speak.
+G3398 | Mikros was small in size, age, time or standing. | least|little ones|lowly|unimportant :: Low standing is meant more than size. | “Little” or “small” fits, also for a short time.
+G4226 | Pou asked “where?”. | “Where” is direct. It can also be a challenge, “where is the wise man?”, that expects no answer.
+G2730 | Katoikeō was to settle down as a permanent resident, as opposed to paroikeō, to live as a stranger. | “Live” or “dwell” is right, with the thought of having settled for good.
+G3664 | Homoios was like, of the same kind. | “Like” makes a comparison. In Revelation it reminds the reader that a vision resembles things and is not a plain description.
+G1208 | Deuteros is second in time or order. | “Second” is direct. “The second death” in Revelation contrasts with the death all people die.
+G1921 | Epiginōskō was to recognize or find out exactly. | “Recognize” or “know” is used. Whether it says more than plain ginōskō is debated.
+G1074 | Genea was birth, family, and all who live at the same time. | “Generation” is the usual sense. In Matthew 24:34 some have suggested “race” or “kind”, which the word also allows.
+G4572 | Seautou is “of yourself”. | “Yourself” is exact. It turns the action back on the one spoken to.
+G5455 | Phōneō was to make a sound: to speak loudly, to call, and of a rooster to crow. | crow :: The one making the sound is a rooster. | A raised voice calls to someone, so “call” or “summon”.
+G1330 | Dierchomai was to go all the way through. | “Pass through” or “cross” shows the first part of the verb, dia, “through”. News that “goes through” a land spreads.
+G1448 | Engizō was to come near. | “Is near” or “has come near” is used of the kingdom of God. Whether it means about to arrive or already here is a famous question.
+G3313 | Meros was a part or share. In the plural it could be a district. | district|region|area :: The “parts” of a country are its regions. | A share of something is meant.
+G3641 | Oligos was little or few. | few :: Things that can be counted are meant. | An amount or a time is meant, so “little” or “short”.
+G4219 | Pote with this accent asks “when?”. | “When” is direct. “How long” translates “until when”, the cry of the Psalms.
+G514 | Axios was having the same weight, as on scales, and so worth as much as. | “Worthy” keeps the thought of true weight. Of things that match it can also be “deserving” or “in keeping with”.
+G3618 | Oikodomeō was to build a house. | edif|strengthen|encourag|embolden :: Paul uses the builder's word for helping people grow. “Edify” is from the Latin for the same picture. | An actual building is meant, or the church pictured as one.
+G3842 | Pantote is a later Greek word for “always”. | “Always” is direct. In commands to pray and rejoice it means at every occasion.
+G3936 | Paristēmi was to place beside, or to stand by someone ready to help or serve. | present|offer|yield|prov|show :: Something is placed before a person or God. | Someone stands near, often to serve or support.
+G4594 | Sēmeron is today. | “Today” is direct. Hebrews takes the word from Psalm 95 and makes it an urgent present.
+G5064 | Tessares is four. | A number passes straight into English. In Revelation four stands for the whole earth with its corners and winds.
+G5565 | Chōris was separately, apart from. | “Without” or “apart from” is meant. “Apart from me” in John 15 keeps the older sense of being separated.
+G2090 | Hetoimazō was to get ready. | “Prepare” is direct, for a meal, a room or a road for a king.
+G2425 | Hikanos was enough, and so capable or fit. In later Greek it could mean a good many. | worthy|adequate|competent|fit|qualified|sufficient|enough :: Enough for the need is meant, also of a person's fitness for a task. | A large number or amount is meant.
+G2799 | Klaiō was to cry aloud, to wail. | “Weep” or “cry” fits. It is noisy grief, unlike the quiet tears of John 11:35, where another verb is used.
+G3062 | Loipos was what is left. | finally|further|henceforth|now on|beyond :: “As for the rest” leads to a last point or to the time ahead. | The others in a group are meant.
+G3419 | Mnēmeion was a memorial, something to remember a person by, and so a tomb. | “Tomb” is right for the rock-cut burial places of Judea. The link with memory is lost.
+G2007 | Epitithēmi was to put on or add. | “Lay” is used for hands laid in blessing or healing, a gesture known from the Old Testament.
+G2374 | Thyra was the door of a house or room. | gate|entrance :: The opening of a tomb, fold or court is meant. | “Door” fits. In John 10 Jesus calls himself this.
+G4002 | Pente is five. | A number passes straight into English.
+G1683 | Emautou is “of myself”. | “Myself” is exact. In John, “not from myself” says that Jesus acts together with the Father.
+G3854 | Paraginomai was to be at someone's side, to arrive. | “Came” or “arrived” is enough in English, though the word can suggest a public appearance.
+G68 | Agros was a field or farmland, and the country as opposed to the town. | countr :: The contrast is with the town. | A piece of land that is owned and farmed is meant.
+G737 | Arti was “just now”, a sharper word than nyn. | “Now” or “just now” fits. It often looks at the present as a short time before something greater.
+G1014 | Boulomai was to want after thinking, to plan. It often leaned to intention where thelō leaned to wish. | “Want” or “wish” is common. Of God or an official, “will” or “choose” shows that a decision is meant.
+G2573 | Kalōs was beautifully, finely, rightly. | “Well” or “rightly” fits. When Jesus says “well” of a quotation it can have an edge.
+G3775 | Ous was the ear. | “Ear” is direct. “He who has ears, let him hear” calls for understanding and not just listening.
+G5618 | Hōsper is a stronger “just as”. | It opens a comparison that a “so also” usually completes.
+G680 | Haptō was to fasten or to light a fire, and in the middle form to touch or cling to. | sexual|marr :: Touching was a polite way to speak of sex. | “Touch” is right, though at John 20:17 “cling to” may be closer.
+G3694 | Opisō was behind, back. | follow :: To come “behind” a teacher is to be his follower. | “After” or “behind” gives place or time.
+G3784 | Opheilō was to owe money, and then to be under a duty. | ow|debt :: Money or something like it is due. | The debt has become a duty, so “ought” or “must”. English “ought” is itself an old form of “owed”.
+G5290 | Hypostrephō was to turn back. | “Returned” is plain. Luke is fond of it, and ends many scenes with people going home.
+G975 | Biblion was a strip or sheet of papyrus, a scroll or a document. | certificate|bill|notice :: A legal document is meant, the paper of divorce. | “Scroll” gives the right picture, since bound books were only just appearing.
+G3196 | Melos was a limb. The plural was also a tune. | member :: English “member” once meant a limb, so it suits Paul's picture of the church as a body. | “Part” is the plainer modern word for a limb or organ.
+G3383 | Mēte … mēte is “neither … nor” in commands and wishes. | English alternates “neither” and “nor”, or simply “or”, for one repeated Greek word.
+G1166 | Deiknyō was to point out, to show, to prove. | “Show” fits both pointing something out and making it known by explanation.
+G1607 | Ekporeuomai was to go out or march out. | “Proceeds” is used of the Spirit in John 15:26 and became a key word in the creeds. Elsewhere “go out” or “come out” is enough.
+G4169 | Poios asked “of what kind?”, and later just “which?”. | “What” or “which” is normal. “What kind of” brings back the older sense where it matters.
+G314 | Anaginōskō was to recognize, and so to read, since letters are recognized again. Reading was normally aloud. | “Read” is right, usually aloud to a group, since few people owned scrolls.
+G537 | Hapas is a stronger form of pas, “all together”. | “All” or “everything” is used. The added force seldom shows in English.
+G1415 | Dynatos was able, strong or possible. | possible :: The question is what can be done, and with God the answer has no limit. | A person's ability or influence is meant.
+G2246 | Hēlios was the sun, widely worshiped as a god. | “Sun” is plain. The New Testament treats it as something God made and can darken.
+G417 | Anemos was wind, and the four winds were the four directions. | “Wind” is direct. In Ephesians it pictures teaching that blows people about.
+G1832 | Exesti was “it is allowed” or “it is possible”. | “Lawful” is chosen where the law of Moses is the question. Elsewhere “permitted” or “may” will do.
+G3668 | Homoiōs was in the same way. | “Likewise” or “in the same way” carries a comparison forward to a new case.
+G3853 | Parangellō was to pass an order along the line, a soldier's word. | “Command” or “instruct” keeps the authority in it, stronger than “tell”.
+G4128 | Plēthos was a great number or the crowd. In city life it could be the full assembly. | assembl|congregat|community|church :: A gathered body with some standing is meant. | A great number is meant, of people, fish or stars.
+G4133 | Plēn was “except”, and then “but” to break off and come to the point. | only|except :: One exception is being made. | It sets aside what was said and moves to what matters.
+G4221 | Potērion was a drinking cup. | “Cup” is plain. In the prophets the cup is what God gives someone to drink, blessing or judgment.
+G5316 | Phainō was to bring to light, to shine, and in the passive to appear. | sh[io]n|light|bright :: Giving light is meant. | Something comes into view, or seems so.
+G5443 | Phylē was a tribe. Greek cities also divided citizens into tribes. | “Tribe” is right, mainly for the twelve tribes of Israel.
+G1451 | Engys was near, in place or time. | “Near” serves for place, time and closeness to God.
+G1941 | Epikaleō was to call on a god or a witness, to give a surname, or to appeal to a higher court. | appeal :: A Roman citizen could appeal to the emperor's court, and this was the legal word. | known|nam|surname|bear :: An added name is meant. | God or a witness is called on for help.
+G4218 | Pote without an accent was “at some time”. | “Once” or “formerly” looks back to how things used to be. With a negative it is “never”.
+G4905 | Synerchomai was to come together, to travel with, or to unite. | liv|marri :: Coming together is a polite phrase for married life. | People gather or travel together.
+G2008 | Epitimaō was to set a value on, and then to lay a penalty on or to scold. | “Rebuke” is a strong word for telling someone to stop. Jesus uses it on demons, a storm and a fever.
+G2478 | Ischyros was strong, of bodies, walls, storms and arguments. | “Strong” or “mighty” is used to suit the noun.
+G3162 | Machaira was a large knife or short sword, the sidearm of a Roman soldier. | “Sword” is right. It can stand for violence or for a ruler's right to punish.
+G3408 | Misthos was pay for work done. | reward :: The pay comes from God, so “reward” fits. In the Gospels it still has the ring of wages. | Money for work is meant.
+G3928 | Parerchomai was to go by, and of time to be past. | “Pass away” is used for things that come to an end, as when heaven and earth pass away but Jesus' words do not.
+G3957 | Pascha is Aramaic for Hebrew pesach, the feast of the exodus, its meal or its lamb. | lamb :: The animal is meant, and Paul calls Christ this. | The feast is meant. “Passover” was invented by William Tyndale to match the Hebrew.
+G4159 | Pothen asked “from where?”, also of origin or cause. | how|why :: “From where” has become “how can that be?”. | The question is about origin, and in John where Jesus comes from is a constant question.
+G4341 | Proskaleō was to call to oneself, also to summon to court. | “Called to him” or “summoned” shows that the caller has some authority.
+G5343 | Pheugō was to run away, to escape or to keep clear of. | “Flee” is a little old, but strong enough for running from danger and from sin.
+G91 | Adikeō was to do wrong, to injure or to cheat. | harm|hurt|injur|damage :: The damage is in front and not the guilt. | An injustice is done to someone, or simply a wrong deed.
+G1060 | Gameō was to marry, usually said of the man. | “Marry” is direct. In Jewish and Greek custom a betrothal came first and was already binding.
+G1746 | Endyō was to put on clothes or armor. | “Clothe” or “put on” is kept where Paul speaks of putting on Christ, as one puts on a new garment.
+G2233 | Hēgeomai was to lead, and also to hold an opinion. | lead|led|rul|govern|chief :: Someone goes in front, so “leader”. | A judgment is formed, so “consider” or “regard”.
+G2364 | Thygatēr was a daughter, and a kindly way to address a woman. | “Daughter” is direct. “Daughter of Zion” is a Hebrew picture for the city.
+G2480 | Ischyō was to be strong, to be able, or to have force. | “Can” or “able” is usual. Where a contest is in view, “prevail” or “overpower”.
+G5561 | Chōra was an open space, a country or farmland. | field|land|ground|crop :: Cultivated land is meant. | A region or countryside is meant.
+G941 | Bastazō was to lift and carry a load. | bear|endur|tolerat|support|put up :: The load is a hardship or another person's weakness. | Something is really carried.
+G1176 | Deka is ten. | A number passes straight into English.
+G1564 | Ekeithen was “from that place”. | English says “from there” or names the place.
+G1632 | Ekcheō was to pour out. | shed|spill|spilt :: What is poured out is blood, and the phrase means violent death. | “Pour out” keeps the picture of plenty when the Spirit or love is given.
+G2673 | Katargeō was to leave idle or out of work. Paul made much of it for putting something out of action. | “Abolish”, “nullify” and “destroy” all say that something no longer has any power, which is closer than saying it no longer exists.

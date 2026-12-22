@@ -1,0 +1,37 @@
+// Joins a backup with the work already here. Nothing the reader wrote is lost:
+// when both sides changed the same note, both texts are kept.
+
+const byKey = (list, key) => new Map((list || []).map(x => [key(x), x]));
+/** One list from two. pick(mine, theirs) settles items that both have. */
+function union(mine, theirs, key, pick) {
+  const out = byKey(mine, key);
+  for (const x of theirs || []) { const k = key(x); out.set(k, out.has(k) ? pick(out.get(k), x) : x); }
+  return [...out.values()];
+}
+const newer = (a, b) => (b.updated || 0) > (a.updated || 0) ? b : a;
+export function joinText(a = '', b = '') {
+  const x = a.trim(), y = b.trim();
+  return !y || x.includes(y) ? a : !x || y.includes(x) ? b : `${a.trimEnd()}\n\n${b.trimStart()}`;
+}
+
+export function merge(mine, theirs) {
+  const out = { ...theirs, ...mine };
+  if (mine.notes || theirs.notes) out.notes = union(mine.notes, theirs.notes, n => n.ref, (a, b) => ({ ...newer(a, b), text: joinText(newer(a, b).text, (newer(a, b) === a ? b : a).text) }));
+  if (mine.marks || theirs.marks) out.marks = { ...theirs.marks, ...mine.marks };
+  if (mine.topics || theirs.topics) {
+    // The same topic may have been made on two computers, so names count too.
+    const ids = new Map((mine.topics || []).map(t => [t.name.toLowerCase(), t.id]));
+    const came = (theirs.topics || []).map(t => ({ ...t, id: (mine.topics || []).some(x => x.id === t.id) ? t.id : ids.get(t.name.toLowerCase()) || t.id }));
+    out.topics = union(mine.topics, came, t => t.id, (a, b) => ({ ...a, about: joinText(a.about, b.about), items: union(a.items, b.items, i => `${i.a}-${i.z}`, x => x) }));
+  }
+  if (mine.studies || theirs.studies) out.studies = union(mine.studies, theirs.studies, s => s.id, newer);
+  if (mine.plans || theirs.plans) out.plans = union(mine.plans, theirs.plans, p => p.id, (a, b) => ({ ...a, done: { ...b.done, ...a.done } }));
+  if (mine.memory || theirs.memory) out.memory = union(mine.memory, theirs.memory, m => `${m.a}-${m.z}`, (a, b) => (b.last || 0) > (a.last || 0) ? b : a);
+  return out;
+}
+
+const LABELS = { notes: ['note', 'notes'], marks: ['highlighted verse', 'highlighted verses'], topics: ['topic', 'topics'], studies: ['study', 'studies'], plans: ['reading plan', 'reading plans'], memory: ['memory verse', 'memory verses'] };
+export function summary(state) {
+  const parts = Object.entries(LABELS).map(([k, [one, many]]) => { const v = state[k], n = !v ? 0 : Array.isArray(v) ? v.length : Object.keys(v).length; return n && `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`; }).filter(Boolean);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] || 'settings only';
+}
