@@ -267,7 +267,7 @@ struct MusicView: View {
             if !tracks.isEmpty {
                 MusicSectionHead(title: "Songs")
                 ForEach(Array(tracks.enumerated()), id: \.offset) { i, t in
-                    TrackRow(track: t) { player.play(tracks, at: i) }
+                    TrackRow(track: t) { player.playSong(tracks, at: i) }
                 }
             }
         } else if searching {
@@ -280,12 +280,13 @@ struct MusicView: View {
 
     // MARK: The rows
 
+    /// playAll: your own list, a tap plays it from there; else a tap plays that song and then songs like it.
     private func songRow(_ title: String, _ list: [MusicTrack], playAll: Bool = false) -> some View {
         Group {
             if !list.isEmpty {
                 MusicStrip(title: title, action: playAll ? (label: "Play all", run: { player.play(list, at: 0, shuffled: false) }) : nil) {
                     ForEach(Array(list.enumerated()), id: \.offset) { i, t in
-                        SongTile(track: t) { player.play(list, at: i) }
+                        SongTile(track: t) { if playAll { player.play(list, at: i) } else { player.playSong(list, at: i) } }
                     }
                 }
             }
@@ -315,7 +316,7 @@ struct MusicView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         LazyHStack(alignment: .top, spacing: 12) {
                             ForEach(Array(list.enumerated()), id: \.offset) { i, t in
-                                SongTile(track: t, number: i + 1) { player.play(list, at: i) }
+                                SongTile(track: t, number: i + 1) { player.playSong(list, at: i) }
                             }
                         }
                         .padding(.horizontal, 16)

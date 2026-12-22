@@ -131,7 +131,7 @@ final class PhoneMusicDownloads extends PhoneUi.Page {
         }
         if (!done.isEmpty()) {
             body.addView(PhoneUi.sectionTitle(c, "Songs"));
-            MusicKit.trackList(ui, body, done, false);
+            MusicKit.trackList(ui, body, done, false, MusicKit.wholeList(done));
         }
         TextView clear = PhoneKit.link(c, "Remove all downloads", PhoneKit.DESTRUCTIVE);
         clear.setPadding(dp(16), dp(22), dp(16), dp(8));

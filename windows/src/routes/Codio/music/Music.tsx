@@ -11,7 +11,7 @@ import { buildDailyMix, savedMix, today } from './dailymix';
 import { appleMusicUrl, chartNewReleases, chartSource, genreName, genreSongs, GENRES, moreFrom, newReleases, popularAlbums, popularArtists, popularSongs, similarArtists } from './discovery';
 import { clearAll, clearHistory, getTaste, hideAlbum, hideArtist, isLikedAlbum, isLikedArtist, mergeSimilar, toggleLikeAlbum, toggleLikeArtist, topSeeds, unhide, unhideAll, useTaste, visibleAlbums, visibleArtists, visibleTracks } from './taste';
 import { artistPhotoUrl } from './musicbrainz';
-import { playQueue, recentTracks, useCurrentTrackId } from './player';
+import { playQueue, playSong, recentTracks, useCurrentTrackId } from './player';
 import { hideTrack, toggleLikeTrack } from './taste';
 import type { MusicAddon, MusicAlbum, MusicArtist, MusicTrack, SearchResults } from './types';
 import { signIn, signOut, syncNow, useListenBrainz, waitingListens } from './listenbrainz';
@@ -478,7 +478,7 @@ const Discover = ({ section, addons, recent, catalogs }: { section: Exclude<Musi
                 {withPlay ? <button className={m['mini-button']} onClick={() => playQueue(list, 0, false)}>Play all</button> : null}
             </div>
             <Strip className={m['row-strip']}>
-                {list.map((t, i) => <Tile key={`${t.addon}/${t.id}`} title={t.title} sub={t.artist} art={t.artworkURL} onClick={() => playQueue(list, i)}
+                {list.map((t, i) => <Tile key={`${t.addon}/${t.id}`} title={t.title} sub={t.artist} art={t.artworkURL} onClick={() => withPlay ? playQueue(list, i) : playSong(list, i)}
                     liked={taste.likedTracks.some((x) => x.id === t.id && x.addon === t.addon)} onLike={() => toggleLikeTrack(t)} onHide={() => hideTrack(t)} />)}
             </Strip>
         </div>
@@ -494,7 +494,7 @@ const Discover = ({ section, addons, recent, catalogs }: { section: Exclude<Musi
             </div>
             {credit ? <div className={m['chart-credit']}>{credit}</div> : null}
             <Strip className={m['row-strip']}>
-                {list.map((t, i) => <Tile key={t.id} title={`${i + 1}. ${t.title}`} sub={t.artist} art={t.artworkURL} onClick={() => playQueue(list, i)}
+                {list.map((t, i) => <Tile key={t.id} title={`${i + 1}. ${t.title}`} sub={t.artist} art={t.artworkURL} onClick={() => playSong(list, i)}
                     liked={taste.likedTracks.some((x) => x.id === t.id && x.addon === t.addon)} onLike={() => toggleLikeTrack(t)} onHide={() => hideTrack(t)} />)}
             </Strip>
         </div>
@@ -508,7 +508,7 @@ const Discover = ({ section, addons, recent, catalogs }: { section: Exclude<Musi
                     <Tile key={item.id} title={item.title} sub={item.artist} art={item.artworkURL} onClick={() => openAlbum(navigate, item, addons)} />
                     : row.type === 'artist' ?
                         <Tile key={item.id} round title={item.name} sub={item.detail} art={item.artworkURL} onClick={() => openArtist(navigate, item, addons)} />
-                        : <Tile key={item.id} title={item.title} sub={item.artist} art={item.artworkURL} onClick={() => playQueue(row.items as MusicTrack[], row.items.indexOf(item))} />)}
+                        : <Tile key={item.id} title={item.title} sub={item.artist} art={item.artworkURL} onClick={() => playSong(row.items as MusicTrack[], row.items.indexOf(item))} />)}
             </Strip>
         </div>
     );
@@ -655,7 +655,7 @@ const Music = () => {
                                 {podcasts ? <PodcastsHome query={query} /> : null}
                                 {!podcasts && searching && !hasResults ? <div className={m['center']}><Spinner /></div> : null}
                                 {!podcasts && none ? <div className={m['note']}>{`Nothing found for “${query.trim()}”.`}</div> : null}
-                                {!podcasts && results ? <Results results={results} addons={addons} current={current} onPlay={(tracks, i) => playQueue(tracks, i)} /> : null}
+                                {!podcasts && results ? <Results results={results} addons={addons} current={current} onPlay={(tracks, i) => playSong(tracks, i)} /> : null}
                                 {!podcasts && !typing && section !== 'podcasts' ? <Discover section={section} addons={addons} recent={recent} catalogs={rows} /> : null}
                             </>
                         )

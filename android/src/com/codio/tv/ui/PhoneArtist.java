@@ -157,6 +157,10 @@ final class PhoneArtist extends PhoneUi.Page {
         hideButton.setText(Taste.isHiddenArtist(artist()) ? "Hidden: undo" : "Not interested");
     }
 
+    private void playArtist(int from) {
+        MusicPlayer.playArtist(preview.addon == null ? preview.id : null, name, top, from);
+    }
+
     private void draw() {
         Context c = ctx();
         body.removeAllViews();
@@ -200,14 +204,14 @@ final class PhoneArtist extends PhoneUi.Page {
             play.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    MusicPlayer.playQueue(top, 0, false);
+                    playArtist(MusicPlayer.ARTIST_PLAY);
                 }
             });
             TextView shuffle = PhoneKit.button(c, "Shuffle", false);
             shuffle.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    MusicPlayer.playQueue(top, 0, true);
+                    playArtist(MusicPlayer.ARTIST_SHUFFLE);
                 }
             });
             actions.addView(play);
@@ -241,7 +245,12 @@ final class PhoneArtist extends PhoneUi.Page {
         styleToggles();
         if (!top.isEmpty()) {
             body.addView(PhoneUi.sectionTitle(c, "Popular songs"));
-            MusicKit.trackList(ui, body, top, true);
+            MusicKit.trackList(ui, body, top, true, new MusicKit.Tap() {
+                @Override
+                public void play(int index) {
+                    playArtist(index);
+                }
+            });
         }
         for (int i = 0; i < groups.size(); i++) {
             body.addView(MusicKit.row(c, groupTitles.get(i), MusicKit.albumTiles(ui, groups.get(i))));

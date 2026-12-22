@@ -76,7 +76,7 @@ export const madeForYou = async (user: string): Promise<{ jams: MusicTrack[], ex
     return { jams, explore };
 };
 
-const norm = (s: string) => s.toLowerCase().replace(/\s*[([].*?[)\]]\s*/g, ' ').replace(/\s+-\s+.*$/, '').replace(/[^a-z0-9\u00c0-\uffff]+/g, ' ').trim();
+export const norm = (s: string) => s.toLowerCase().replace(/\s*[([].*?[)\]]\s*/g, ' ').replace(/\s+-\s+.*$/, '').replace(/[^a-z0-9\u00c0-\uffff]+/g, ' ').trim();
 const songKey = (t: MusicTrack) => `${norm(t.artist)}|${norm(t.title)}`;
 const artistKey = (t: MusicTrack) => t.artistMbid || norm(t.artist);
 

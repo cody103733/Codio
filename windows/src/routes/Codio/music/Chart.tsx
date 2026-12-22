@@ -6,7 +6,7 @@ import { useNavigate, useParams } from 'react-router';
 import { NavBar, CodioButton, Spinner, styles } from '../components';
 import { musicStyles as m, TrackRow } from './parts';
 import { appleMusicUrl, chartSongs, chartSource, chartTitle } from './discovery';
-import { playQueue, useCurrentTrackId } from './player';
+import { playQueue, playSong, useCurrentTrackId } from './player';
 import { useTaste, visibleTracks } from './taste';
 import type { MusicTrack } from './types';
 import { usePlatform } from 'stremio/common';
@@ -46,7 +46,7 @@ const Chart = () => {
                             <div className={m['tracks']}>
                                 {shown.map((t, i) => {
                                     const apple = appleMusicUrl(t);
-                                    return <TrackRow key={t.id} track={t} number={i + 1} canHide current={current === t.id} onPlay={() => playQueue(shown, i)}
+                                    return <TrackRow key={t.id} track={t} number={i + 1} canHide current={current === t.id} onPlay={() => playSong(shown, i)}
                                         link={apple ? { label: 'Listen on Apple Music', onOpen: () => platform.openExternal(apple) } : null} />;
                                 })}
                             </div>

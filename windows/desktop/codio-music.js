@@ -3,7 +3,8 @@
 //   GET /api/music/mb?p=/ws/2/...[&base=https://mirror]   MusicBrainz (or a mirror), one request a second, cached on disk
 //   GET /api/music/lb?p=/1/{popularity,stats/sitewide,explore/fresh-releases}/...   ListenBrainz (charts, new releases, an artist's top tracks), cached
 //   GET /api/music/lb?p=/1/user/<name>/playlists/createdfor?... and /1/playlist/<mbid>   playlists made for you (Daily Jams), cached
-//   GET /api/music/labs?p=/similar-artists/json?...        ListenBrainz Labs (artists like an artist), cached
+//   GET /api/music/artist-top?name=...                     an artist's most played songs (Deezer), cached
+//   GET /api/music/labs?p=/{similar-artists,similar-recordings,acr-lookup}/json?...   ListenBrainz Labs (artists like an artist, songs like a song, a song's ids by name), cached
 //   GET /api/music/lrclib?p=/api/get?... or /api/search?... song lyrics from LRCLIB, cached
 //   GET /api/music/chart?cc=us&country=United%20States     the country's most played songs (Apple Music chart, or Last.fm's
 //                                                           with header X-Lastfm-Key) matched to MusicBrainz ids, plus the
@@ -359,6 +360,31 @@ const deezerCover = async (artist, title) => {
     const hit = list.find((t) => t && t.artist && plain(t.artist.name) === lead) || list[0];
     const cover = hit && hit.album ? hit.album.cover_big || hit.album.cover_medium : null;
     return typeof cover === 'string' && cover.startsWith('https://') && !cover.includes('/cover//') ? cover : null;
+};
+
+// An artist's most played songs on Deezer (up to 100), by exact name: used when ListenBrainz has none or won't say.
+const deezerJson = async (p, ttl) => {
+    let body = readCache(DEEZER + p, ttl);
+    if (!body) {
+        const res = await spaced(DEEZER, () => fetchUrl(DEEZER + p), 120);
+        if (res.status !== 200) return [];
+        body = res.body;
+        // Deezer says "too many requests" with a 200
+        if (JSON.parse(body.toString('utf8')).error) return [];
+        writeCache(DEEZER + p, body);
+    }
+    const j = JSON.parse(body.toString('utf8'));
+    return Array.isArray(j.data) ? j.data : [];
+};
+const deezerTop = async (name) => {
+    const same = (a, b) => (plain(a) || plain(b) ? plain(a) === plain(b) : String(a).trim().toLowerCase() === String(b).trim().toLowerCase());
+    const found = await deezerJson(`/search/artist?q=${encodeURIComponent(name)}&limit=10`, 30 * DAY);
+    const artist = found.filter((a) => a && same(a.name, name)).sort((a, b) => (b.nb_fan || 0) - (a.nb_fan || 0))[0];
+    if (!artist) return [];
+    return (await deezerJson(`/artist/${artist.id}/top?limit=100`, 7 * DAY)).filter((t) => t && t.id && t.title).map((t) => ({
+        id: t.id, title: t.title, artist: artist.name, album: t.album ? t.album.title : null, seconds: t.duration || 0,
+        art: t.album ? t.album.cover_big || t.album.cover_medium || null : null,
+    }));
 };
 
 // Apple's 100px artwork, bigger.
@@ -793,11 +819,16 @@ const handle = (request, response, pathname) => {
     }
     if (pathname === '/api/music/labs') {
         const p = url.searchParams.get('p') || '';
-        if (!p.startsWith('/similar-artists/')) {
+        if (!/^\/(similar-artists|similar-recordings|acr-lookup)\/json\?/.test(p)) {
             response.writeHead(400).end();
             return true;
         }
-        metadata(response, LABS, p, 7 * DAY);
+        metadata(response, LABS, p, p.startsWith('/acr-lookup/') ? 30 * DAY : 7 * DAY);
+        return true;
+    }
+    if (pathname === '/api/music/artist-top') {
+        const name = String(url.searchParams.get('name') || '').slice(0, 200);
+        deezerTop(name).then((list) => send(response, 200, JSON.stringify(list)), () => fail(response, 502, 'Couldn\'t reach Deezer'));
         return true;
     }
     if (pathname === '/api/music/chart') {

@@ -7,6 +7,7 @@ import { loadAddons, onNotice } from './addons';
 import { findAudio } from './match';
 import { getRecordingIsrc } from './musicbrainz';
 import { recordPlay } from './taste';
+import { artistStation, nextSongs, songStation, type Station } from './station';
 import { recordListen } from '../stats';
 import { listened, playingNow } from './listenbrainz';
 import { heard as podcastHeard, isPodcast, resumeAt, setPlayed } from './podcastData';
@@ -78,6 +79,7 @@ const startListening = (t: MusicTrack) => {
     if (!isPodcast(t)) playingNow(t);
 };
 const countListening = (position: number) => {
+    if (position > 1) unheard = 0;
     const cur = current();
     if (isPodcast(cur)) {
         // a podcast keeps its place instead (and is never sent to ListenBrainz)
@@ -155,15 +157,62 @@ export const recentTracks = (): MusicTrack[] => {
     }
 };
 
+// A song or an artist you picked goes on with music like it (station.ts): the queue is filled up before it runs out.
+let station: Station | null = null;
+let filling: Station | null = null;
+// The queue ran out while more songs were still being looked for: the first one plays as soon as it's there.
+let waiting = false;
+// The songs the station added, so a song you add yourself goes before them.
+const added = new Set<MusicTrack>();
+// Songs started since one was really heard. When nothing plays (addon down), the station stops adding more.
+let unheard = 0;
+const GIVE_UP = 8;
+
+const setStation = (next: Station | null) => {
+    station = next;
+    waiting = false;
+    unheard = 0;
+    added.clear();
+};
+
+const fill = async () => {
+    const s = station;
+    if (!s || filling === s) return;
+    filling = s;
+    const found: MusicTrack[] = await nextSongs(s, state.queue).catch(() => []);
+    if (filling === s) filling = null;
+    if (station !== s) return;
+    // Copies, so they are told apart from the same song added by hand.
+    const more = (found.length > 0 ? found : s.rest).map((t) => ({ ...t }));
+    s.rest = [];
+    more.forEach((t) => added.add(t));
+    if (more.length > 0) set({ queue: [...state.queue, ...more] });
+    if (!waiting) {
+        if (found.length > 0) keepFilled();
+        return;
+    }
+    waiting = false;
+    if (state.index < state.queue.length - 1) void load(state.index + 1);
+    else set({ loading: false, preparing: null, playing: false, position: 0 });
+};
+
+// Songs left after this one: with only a few, the station finds more.
+const keepFilled = () => {
+    if (station && state.repeat !== 'all' && unheard < GIVE_UP && state.queue.length - state.index <= 5) void fill();
+};
+
 // Loads and starts the track at index in the queue.
 const load = async (index: number) => {
     const t = state.queue[index];
     if (!t) return;
     const a = ensureAudio();
     const mine = ++token;
+    waiting = false;
+    unheard++;
     a.pause();
     set({ index, loading: true, preparing: null, position: 0, duration: t.durationMs ? t.durationMs / 1000 : 0, quality: null, source: null });
     publishToSystem(t);
+    keepFilled();
     // A podcast episode plays straight from the show's own link, where you left off.
     if (isPodcast(t)) {
         if (!t.streamURL) {
@@ -200,7 +249,7 @@ const load = async (index: number) => {
         set({ loading: false, preparing: null });
         say(`No source available for “${t.title}”`);
         // Move on so a queue doesn't stall on one missing song.
-        if (state.index < state.queue.length - 1) setTimeout(() => { if (mine === token) advance(true); }, 1500);
+        if (state.index < state.queue.length - 1 || station) setTimeout(() => { if (mine === token) advance(true); }, 1500);
         return;
     }
     a.src = found.url;
@@ -231,8 +280,15 @@ const advance = (auto: boolean) => {
     }
     const last = state.index >= state.queue.length - 1;
     if (last) {
-        if (state.repeat === 'all') void load(0);
-        else set({ playing: false, position: 0 });
+        if (state.repeat === 'all') {
+            void load(0);
+        } else if (station && (!auto || unheard < GIVE_UP)) {
+            token++;
+            audio?.pause();
+            waiting = true;
+            set({ loading: true, preparing: 'Finding similar songs…' });
+            void fill();
+        } else set({ playing: false, position: 0 });
         return;
     }
     void load(state.index + 1);
@@ -247,8 +303,28 @@ const shuffled = <T,>(list: T[]) => {
     return copy;
 };
 
-export const playQueue = (tracks: MusicTrack[], start = 0, shuffleOn = state.shuffle) => {
+// Plays these songs and stops at the end of them: albums, charts, mixes, downloads, podcasts.
+export const playQueue = (tracks: MusicTrack[], start = 0, shuffleOn = state.shuffle) => begin(tracks, start, shuffleOn, null);
+
+// Plays one song you picked from a list (search results, a chart, Recently played), then songs like it.
+export const playSong = (list: MusicTrack[], index: number) => {
+    const song = list[index];
+    if (!song) return;
+    if (isPodcast(song) || loadAddons().length === 0) { playQueue(list, index); return; }
+    begin([song], 0, state.shuffle, songStation(song, list.slice(index + 1)));
+};
+
+// Plays an artist: 'play' = their top songs in order, 'pick' = the song at index first, 'shuffle' = any of them first.
+// More of their songs follow (not just the ones shown), then music like theirs. id = their MusicBrainz id, when known.
+export const playArtist = (id: string | null, name: string, top: MusicTrack[], how: 'play' | 'pick' | 'shuffle', index = 0) => {
+    if (top.length === 0) return;
+    const at = how === 'shuffle' ? Math.floor(Math.random() * top.length) : index;
+    begin(how === 'play' ? top : [top[at]], 0, how === 'shuffle', artistStation(id, name, top, how !== 'play'));
+};
+
+const begin = (tracks: MusicTrack[], start: number, shuffleOn: boolean, from: Station | null) => {
     if (tracks.length === 0) return;
+    setStation(from);
     let queue = tracks.slice();
     let index = Math.max(0, Math.min(start, queue.length - 1));
     if (shuffleOn) {
@@ -258,6 +334,7 @@ export const playQueue = (tracks: MusicTrack[], start = 0, shuffleOn = state.shu
     }
     set({ queue, index: -1, shuffle: shuffleOn });
     void load(index);
+    if (from) void fill();
 };
 
 export const playNext = (track: MusicTrack) => {
@@ -269,7 +346,11 @@ export const playNext = (track: MusicTrack) => {
 
 export const addToQueue = (track: MusicTrack) => {
     if (state.queue.length === 0) { playQueue([track]); return; }
-    set({ queue: [...state.queue, track] });
+    // Before the songs the station added, after the ones you added earlier.
+    const at = state.queue.findIndex((t, i) => i > state.index && added.has(t));
+    const queue = state.queue.slice();
+    queue.splice(at < 0 ? queue.length : at, 0, track);
+    set({ queue });
 };
 
 export const playIndex = (index: number) => void load(index);
@@ -303,6 +384,7 @@ export const removeFromQueue = (index: number) => {
 };
 export const stop = () => {
     token++;
+    setStation(null);
     if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
     set({ queue: [], index: -1, playing: false, loading: false, preparing: null, position: 0, duration: 0, quality: null, source: null });
 };

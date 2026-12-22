@@ -618,8 +618,8 @@ final class PhoneMusic extends PhoneUi.Page {
         int before = content.getChildCount();
         List<Artist> merged = similar();
         Set<String> liked = likedIds(merged);
-        addTracks(c, "Daily mix", mixRaw == null ? new ArrayList<Track>() : Taste.visibleTracks(mixRaw));
-        addTracks(c, "Recently played", Taste.visibleTracks(MusicPlayer.recent()));
+        addTracks(c, "Daily mix", mixRaw == null ? new ArrayList<Track>() : Taste.visibleTracks(mixRaw), true);
+        addTracks(c, "Recently played", Taste.visibleTracks(MusicPlayer.recent()), false);
         if (!seeds.isEmpty()) addArtists(c, "Because you played " + seeds.get(0).name, sims.get(0));
         if (!seeds.isEmpty() && more != null) addAlbums(c, "More from " + seeds.get(0).name, Taste.visibleAlbums(more));
         List<Album> forYou = new ArrayList<>();
@@ -652,7 +652,7 @@ final class PhoneMusic extends PhoneUi.Page {
         downloadsSig = MusicKit.downloadStatus() + "|" + MusicDownloads.doneTracks().size();
         LinearLayout saved = MusicKit.downloadsRow(ui);
         if (saved != null) content.addView(saved);
-        addTracks(c, "Liked songs", new ArrayList<>(Taste.likedTracks()));
+        addTracks(c, "Liked songs", new ArrayList<>(Taste.likedTracks()), true);
         addAlbums(c, "Liked albums", new ArrayList<>(Taste.likedAlbums()));
         addArtists(c, "Liked artists", new ArrayList<>(Taste.likedArtists()));
         if (content.getChildCount() == before) content.addView(MusicKit.note(c, "Songs, albums and artists you heart are kept here, and so are the songs you download."));
@@ -684,7 +684,7 @@ final class PhoneMusic extends PhoneUi.Page {
             } else {
                 List<Track> ts = new ArrayList<>();
                 for (Object o : row.items) ts.add((Track) o);
-                tiles = MusicKit.trackTiles(ui, ts);
+                tiles = MusicKit.trackTiles(ui, ts, false);
             }
             if (!tiles.isEmpty()) content.addView(MusicKit.row(c, row.name, tiles));
         }
@@ -710,9 +710,10 @@ final class PhoneMusic extends PhoneUi.Page {
         return out.size() > max ? new ArrayList<>(out.subList(0, max)) : out;
     }
 
-    private void addTracks(Context c, String heading, List<Track> list) {
+    /** whole: your own list, a tap plays it from there; else a tap plays that song and then songs like it. */
+    private void addTracks(Context c, String heading, List<Track> list, boolean whole) {
         if (list == null || list.isEmpty()) return;
-        content.addView(MusicKit.row(c, heading, MusicKit.trackTiles(ui, list)));
+        content.addView(MusicKit.row(c, heading, MusicKit.trackTiles(ui, list, whole)));
     }
 
     private void addAlbums(Context c, String heading, List<Album> list) {
@@ -745,7 +746,7 @@ final class PhoneMusic extends PhoneUi.Page {
         List<Track> ts = Taste.visibleTracks(results.tracks);
         if (!ts.isEmpty()) {
             content.addView(PhoneUi.sectionTitle(c, "Songs"));
-            MusicKit.trackList(ui, content, ts, false);
+            MusicKit.trackList(ui, content, ts, false, MusicKit.oneSong(ts));
         }
     }
 }

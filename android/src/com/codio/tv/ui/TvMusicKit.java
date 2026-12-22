@@ -259,7 +259,7 @@ final class TvMusicKit {
         return out;
     }
 
-    /** OK on a tile or a line: a song plays (with the songs around it as the queue), an album or artist opens. */
+    /** OK on a tile or a line: a song plays (then songs like it, see MusicStrip.Items), an album or artist opens. */
     static void open(TvView tv, Object o, List<?> around) {
         if (o instanceof SeeAll) {
             tv.push(new MusicChartScreen(tv, ((SeeAll) o).chartId));
@@ -273,7 +273,11 @@ final class TvMusicKit {
         } else if (o instanceof Model.Track) {
             List<Model.Track> tracks = tracksOf(around);
             int i = Math.max(0, tracks.indexOf(o));
-            play(tv, tracks, i, MusicPlayer.shuffle());
+            if (noAddon(tv)) return;
+            MusicStrip.Items row = around instanceof MusicStrip.Items ? (MusicStrip.Items) around : null;
+            if (row != null && row.whole) MusicPlayer.playQueue(tracks, i, MusicPlayer.shuffle());
+            else if (row != null && row.artistName != null) MusicPlayer.playArtist(row.artistId, row.artistName, tracks, i);
+            else MusicPlayer.playSong(tracks, i);
         } else if (o instanceof Model.Album) {
             tv.push(new MusicAlbumScreen(tv, (Model.Album) o));
         } else if (o instanceof Model.Artist) {
@@ -282,12 +286,15 @@ final class TvMusicKit {
         }
     }
 
+    /** Says so when there is no music addon to play songs with. */
+    static boolean noAddon(TvView tv) {
+        if (!Addons.load().isEmpty()) return false;
+        tv.toast("No music addon yet. Add one in Music settings.");
+        return true;
+    }
+
     static void play(TvView tv, List<Model.Track> tracks, int index, boolean shuffle) {
-        if (tracks.isEmpty()) return;
-        if (Addons.load().isEmpty()) {
-            tv.toast("No music addon yet. Add one in Music settings.");
-            return;
-        }
+        if (tracks.isEmpty() || noAddon(tv)) return;
         MusicPlayer.playQueue(tracks, index, shuffle);
     }
 

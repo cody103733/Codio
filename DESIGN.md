@@ -89,6 +89,25 @@ The part you were on is kept while the app runs. The first time, Music opens on 
 there (plays, hearts, a ListenBrainz account), else on Browse. While you type in the search field, the choice becomes
 Music / Podcasts. Addons, charts, the account and your taste are in "Music settings" (a sliders icon on phones).
 
+### What plays after a song
+
+- **A song you pick** from search results, a chart, Recently played, an addon's row or Your stats plays, then songs like
+  it, without end: songs people play in the same sittings (ListenBrainz similar recordings), songs by similar artists and
+  now and then another by the same artist. Never the rest of the search results.
+- **An artist** (Play, Shuffle or one of the popular songs): up to 50 of their most played songs, not just the 10 shown,
+  then similar music without end. Play goes in order of popularity; a song you pick plays first and the rest is mixed.
+- **Lists** play as they are and stop at the end: albums, Daily mix, Liked songs, downloads, Play / Shuffle / Play all on
+  a chart, podcasts.
+- No song twice, nothing marked Not interested, at most two songs per artist in each batch of about 20. More are found
+  when 5 or fewer are left (not with Repeat all). "Add to queue" goes before the songs Codio added. With nothing similar
+  to be found (offline), the list the song was picked from plays on. After 8 songs in a row that won't play, no more are
+  added. While waiting: "Finding similar songs…".
+- Sources need no account: similar songs, similar artists and the name lookup come from ListenBrainz Labs. An artist's
+  most played songs come from ListenBrainz, which since 2026 answers 401 for artists it hasn't got at hand, and then from
+  Deezer (by exact name). The first four similar songs come at once, the rest a little later.
+- Code: `music/station.ts` + `player.ts` (Windows), `music/Station.java` + `MusicPlayer.java` (Android),
+  `Music/Station.swift` + `MusicPlayer.swift` (iPhone); the three stations follow the same rules.
+
 Songs that are still being prepared: when a music addon answers a song with "not ready yet" (503, 202 or 425, or a `status` like "downloading"; this is what a TorBox-backed addon sends while TorBox caches the song), Codio shows the addon's notice or "Preparing song on <addon>…" where "Finding a source…" was, waits as long as the addon asks (2 to 30 s, Retry-After) and asks again, for up to 3 minutes. A real answer (404, an error notice, a reply with no link) shows "No source available" at once; an addon that can't be reached gets two more tries. Skipping the song stops the wait. Code: `streamFor`/`isPreparing` in `windows/.../music/addons.ts`, `Addons.streamFor` in `android/.../music/Addons.java`, `MusicAddonClient.stream` in `ios/Codio/Music/MusicAddons.swift`.
 
 Search filter: Both, Movies, Shows. Empty search shows "Recent searches" with "Clear recent searches" as the last row.

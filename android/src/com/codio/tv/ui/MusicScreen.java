@@ -341,6 +341,14 @@ final class MusicScreen extends MusicPage {
         return list.size() > n ? new ArrayList<T>(list.subList(0, n)) : list;
     }
 
+    /** A list of your own: OK on a song plays the list from there. */
+    private void own(List<MusicStrip> out, String title, List<Model.Track> items) {
+        if (items.isEmpty()) return;
+        MusicStrip strip = new MusicStrip(title, items);
+        strip.items.whole = true;
+        out.add(strip);
+    }
+
     private void row(List<MusicStrip> out, String title, List<?> items) {
         if (items != null && !items.isEmpty()) out.add(new MusicStrip(title, items));
     }
@@ -374,7 +382,7 @@ final class MusicScreen extends MusicPage {
         if (part == MusicSections.FOR_YOU) forYou(out, liked);
         else if (part == MusicSections.BROWSE) browse(out, liked);
         else {
-            row(out, "Liked songs", new ArrayList<Model.Track>(Taste.likedTracks()));
+            own(out, "Liked songs", new ArrayList<Model.Track>(Taste.likedTracks()));
             row(out, "Liked albums", new ArrayList<Model.Album>(Taste.likedAlbums()));
             row(out, "Liked artists", new ArrayList<Model.Artist>(Taste.likedArtists()));
         }
@@ -383,7 +391,7 @@ final class MusicScreen extends MusicPage {
 
     private void forYou(List<MusicStrip> out, Set<String> liked) {
         if (mixRaw == null) mixRaw = DailyMix.saved();
-        if (mixRaw != null) row(out, "Daily mix", Taste.visibleTracks(mixRaw));
+        if (mixRaw != null) own(out, "Daily mix", Taste.visibleTracks(mixRaw));
         row(out, "Recently played", Taste.visibleTracks(MusicPlayer.recent()));
         if (seeds.size() > 0 && sims.size() > 0) row(out, "Because you played " + seeds.get(0).name, Taste.visibleArtists(sims.get(0)));
         if (seeds.size() > 0 && more != null) row(out, "More from " + seeds.get(0).name, Taste.visibleAlbums(more));

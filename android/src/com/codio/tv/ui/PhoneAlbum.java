@@ -296,6 +296,6 @@ final class PhoneAlbum extends PhoneUi.Page {
         body.addView(toggles);
         styleToggles();
         if (tracks.isEmpty()) body.addView(MusicKit.note(c, "No songs found for this album."));
-        MusicKit.trackList(ui, body, tracks, true);
+        MusicKit.trackList(ui, body, tracks, true, MusicKit.wholeList(tracks));
     }
 }

@@ -428,12 +428,88 @@ public final class MusicBrainz {
         return isrcs != null && isrcs.length() > 0 ? isrcs.optString(0) : null;
     }
 
-    /** The artist's most listened-to tracks (ListenBrainz; MusicBrainz itself has no popularity). Empty if unavailable. */
+    /** An artist's id by name (or by the first name of "A & B", "A feat. B"), or null. */
+    static String artistIdByName(String name) {
+        if (name == null || name.trim().isEmpty()) return null;
+        String lead = LEAD.split(name)[0].trim();
+        List<String> names = new ArrayList<>();
+        names.add(name);
+        if (!lead.isEmpty() && !lead.equals(name)) names.add(lead);
+        for (String id : artistIdsByNames(names)) if (id != null) return id;
+        return null;
+    }
+
     public static List<Track> getTopTracks(String artistId, String artistName) {
+        return getTopTracks(artistId, artistName, 10);
+    }
+
+    /**
+     * The artist's most listened-to tracks, up to max: from ListenBrainz (MusicBrainz itself has no popularity), or from
+     * Deezer when ListenBrainz has none or asks for an account, which it does for many artists. Empty if unavailable.
+     */
+    public static List<Track> getTopTracks(String artistId, String artistName, int max) {
+        List<Track> found = artistId != null ? listenBrainzTopTracks(artistId, artistName, max) : new ArrayList<Track>();
+        return !found.isEmpty() ? found : deezerTopTracks(artistId, artistName, max);
+    }
+
+    private static final String DEEZER = "https://api.deezer.com";
+
+    private static JSONArray deezer(String path, long ttl) throws Exception {
+        byte[] body = MusicNet.readCache(DEEZER + path, ttl);
+        if (body == null) {
+            MusicNet.spaced(DEEZER, 120);
+            MusicNet.Reply r = MusicNet.get(DEEZER + path, 15000);
+            // Deezer says "too many requests" with a 200
+            if (r.status != 200 || MusicNet.obj(r.json()).has("error")) return new JSONArray();
+            body = r.body;
+            MusicNet.writeCache(DEEZER + path, body);
+        }
+        return MusicNet.arr(new JSONObject(new String(body, java.nio.charset.StandardCharsets.UTF_8)).optJSONArray("data"));
+    }
+
+    private static boolean sameName(String a, String b) {
+        String x = plain(a), y = plain(b);
+        return x.length() > 0 || y.length() > 0 ? x.equals(y) : a.trim().equalsIgnoreCase(b.trim());
+    }
+
+    /** By the artist's exact name. No MusicBrainz ids: the addons find these songs by title and artist. */
+    private static List<Track> deezerTopTracks(String artistId, String artistName, int max) {
+        List<Track> out = new ArrayList<>();
+        if (artistName == null || artistName.trim().isEmpty()) return out;
+        try {
+            JSONArray people = deezer("/search/artist?q=" + enc(artistName) + "&limit=10", 30 * MusicNet.DAY);
+            JSONObject artist = null;
+            for (int i = 0; i < people.length(); i++) {
+                JSONObject a = people.optJSONObject(i);
+                if (a == null || !sameName(a.optString("name"), artistName)) continue;
+                if (artist == null || a.optInt("nb_fan") > artist.optInt("nb_fan")) artist = a;
+            }
+            if (artist == null) return out;
+            JSONArray songs = deezer("/artist/" + artist.optLong("id") + "/top?limit=100", 7 * MusicNet.DAY);
+            for (int i = 0; i < Math.min(max, songs.length()); i++) {
+                JSONObject r = songs.optJSONObject(i);
+                if (r == null || Model.str(r, "title") == null) continue;
+                JSONObject album = MusicNet.obj(r.optJSONObject("album"));
+                Track t = new Track();
+                t.id = "deezer:" + r.optLong("id");
+                t.title = r.optString("title");
+                t.artist = artistName;
+                t.artistMbid = artistId;
+                t.album = Model.str(album, "title");
+                t.artworkURL = Model.str(album, "cover_big");
+                t.durationMs = r.optLong("duration", 0) * 1000;
+                out.add(t);
+            }
+        } catch (Exception ignored) {
+        }
+        return out;
+    }
+
+    private static List<Track> listenBrainzTopTracks(String artistId, String artistName, int max) {
         List<Track> out = new ArrayList<>();
         try {
             JSONArray list = MusicNet.arr(MusicNet.metadata(Discovery.LB, "/1/popularity/top-recordings-for-artist/" + artistId, MusicNet.DAY));
-            for (int i = 0; i < Math.min(10, list.length()); i++) {
+            for (int i = 0; i < Math.min(max, list.length()); i++) {
                 JSONObject r = list.optJSONObject(i);
                 if (r == null || Model.str(r, "recording_mbid") == null) continue;
                 Track t = new Track();

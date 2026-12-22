@@ -564,6 +564,47 @@ public final class Discovery {
         return out;
     }
 
+    /** {recording id, artist id or null} a song by name stands for (ListenBrainz Labs' name lookup; the main API's now asks for an account), or null. */
+    static String[] lookupSong(String artist, String title) {
+        try {
+            JSONObject j = MusicNet.obj(MusicNet.arr(MusicNet.metadata(LABS, "/acr-lookup/json?artist_credit_name=" + MusicBrainz.enc(artist) + "&recording_name=" + MusicBrainz.enc(title), 30 * MusicNet.DAY)).optJSONObject(0));
+            String id = Model.str(j, "recording_mbid");
+            return id == null ? null : new String[] {id, first(j.optJSONArray("artist_mbids"))};
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Songs played in the same sittings as this one (ListenBrainz Labs), closest first. Empty if the service doesn't answer. */
+    static List<Track> similarSongs(String mbid) {
+        Object j = lb("/similar-recordings/json?recording_mbids=" + mbid + "&algorithm=" + SIMILAR, true);
+        List<JSONObject> rows = new ArrayList<>();
+        for (int i = 0; j instanceof JSONArray && i < ((JSONArray) j).length(); i++) {
+            JSONObject r = ((JSONArray) j).optJSONObject(i);
+            if (r != null && Model.str(r, "recording_mbid") != null && Model.str(r, "recording_name") != null && !mbid.equals(r.optString("recording_mbid"))) rows.add(r);
+        }
+        java.util.Collections.sort(rows, new java.util.Comparator<JSONObject>() {
+            @Override
+            public int compare(JSONObject a, JSONObject b) {
+                return Integer.compare(b.optInt("score", 0), a.optInt("score", 0));
+            }
+        });
+        List<Track> out = new ArrayList<>();
+        for (JSONObject r : rows) {
+            Track t = new Track();
+            t.mbid = r.optString("recording_mbid");
+            t.id = "mbid:" + t.mbid;
+            t.title = r.optString("recording_name");
+            t.artist = r.optString("artist_credit_name", "");
+            t.album = Model.str(r, "release_name");
+            String release = Model.str(r, "caa_release_mbid") != null ? Model.str(r, "caa_release_mbid") : Model.str(r, "release_mbid");
+            t.artworkURL = release != null ? MusicBrainz.releaseCoverUrl(release) : null;
+            t.artistMbid = first(r.optJSONArray("artist_credit_mbids"));
+            out.add(t);
+        }
+        return out;
+    }
+
     /** More albums by an artist, most played first. */
     public static List<Album> moreFrom(String artistMbid) {
         Object j = lb("/1/popularity/top-release-groups-for-artist/" + artistMbid, false);

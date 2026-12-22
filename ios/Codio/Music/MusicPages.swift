@@ -159,15 +159,15 @@ struct ArtistPageView: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 8)
                 HeroButtons(canPlay: !top.isEmpty, liked: taste.data.isLiked(artist: artist.id), hidden: taste.data.isHidden(artist: artist.id),
-                            play: { player.play(top, at: 0, shuffled: false) },
-                            shuffle: { player.play(top, at: Int.random(in: 0..<max(1, top.count)), shuffled: true) },
+                            play: { play(.top) },
+                            shuffle: { play(.shuffle) },
                             like: { taste.toggleLike(artist) },
                             hide: { if taste.data.isHidden(artist: artist.id) { taste.unhide(.artist, artist.id) } else { taste.hide(artist: artist.id, name: artist.name) } })
                 if !top.isEmpty {
                     MusicSectionHead(title: "Popular songs")
                     LazyVStack(spacing: 0) {
                         ForEach(Array(top.enumerated()), id: \.offset) { i, t in
-                            TrackRow(track: t) { player.play(top, at: i, shuffled: false) }
+                            TrackRow(track: t) { play(.pick(i)) }
                         }
                     }
                 }
@@ -211,6 +211,10 @@ struct ArtistPageView: View {
             top = await LBData.topTracks(artist.id, name: a.name)
         }
     }
+
+    private func play(_ start: MusicPlayer.ArtistStart) {
+        player.playArtist(artist.addon == nil ? artist.id : nil, name: artist.name, top: top, from: start)
+    }
 }
 
 /// A whole chart as a numbered list (the Top 100 or a genre's top 100), opened from its row on the Music page.
@@ -244,7 +248,7 @@ struct ChartPageView: View {
                 }
                 LazyVStack(spacing: 0) {
                     ForEach(Array(tracks.enumerated()), id: \.offset) { i, t in
-                        TrackRow(track: t, number: i + 1) { player.play(tracks, at: i, shuffled: false) }
+                        TrackRow(track: t, number: i + 1) { player.playSong(tracks, at: i) }
                     }
                 }
             }

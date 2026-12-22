@@ -154,7 +154,7 @@ final class MusicChartScreen extends Screen implements TvMusicKit.Listening {
             if (focus > 0) focus--;
             else zone = BUTTONS;
         } else if (k == TvView.DOWN && focus < tracks.size() - 1) focus++;
-        else if (k == TvView.OK && focus < tracks.size()) TvMusicKit.play(tv, tracks, focus, false);
+        else if (k == TvView.OK && focus < tracks.size()) TvMusicKit.open(tv, tracks.get(focus), tracks);
         return true;
     }
 }
