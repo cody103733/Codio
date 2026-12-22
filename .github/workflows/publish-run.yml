@@ -1,0 +1,14 @@
+name: Publish an earlier build
+on:
+  push:
+    branches: [lantern-publish]
+permissions: { contents: write, actions: read }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: Lantern-unsigned, run-id: 51103043836, github-token: "${{ github.token }}", path: out }
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: ios/publish.sh out/Lantern-unsigned.ipa 1.0.82

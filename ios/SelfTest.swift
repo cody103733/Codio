@@ -33,6 +33,7 @@ final class SelfTest {
     func dismiss() async { if c.presentedViewController != nil { await withCheckedContinuation { k in c.dismiss(animated: false) { k.resume() } } } }
 
     func run() async {
+        for _ in 0..<200 where web.url == nil || web.isLoading || web.url?.query != nil { await wait(0.1) } // the first address leads to another
         await check("page loads", "return await until(()=>$('.chapter-title'))")
         if Self.mode == "again" { // second launch: what was saved, and a real answer over https
             await check("work was kept", "return $('.hl-gold')!==null && $('#version span').textContent==='BSB'")

@@ -22,5 +22,5 @@ The copy in `C:\claude\Lantern` is the working one: `web/` is read from disk whe
 The app in `ios/` is a small Swift shell around the same Go server and the same `web/` interface: `phone.go` runs the server, `phone_ios.go` is what Swift calls, and `Reader.swift` shows the page and handles printing, sharing files, the keyboard and links. `web/phone.js` turns the study panel into a sheet on small screens, on every platform.
 
 - `ios/build.sh device` makes `out/Lantern-unsigned.ipa`. `tools/shrink.py` first repacks the data so the app stays under GitHub's 100 MB limit for one file. It needs a Mac with Xcode and Go. `data/` holds the four data files and `library-packs/` the included commentaries and dictionaries.
-- `.github/workflows/ios.yml` does that on GitHub's Mac, then runs `ios/test.sh`, which uses the app on a simulated iPhone and iPad. It runs on every push to the `lantern` branch, and `ios/publish.sh` then puts the app and the SideStore list on the `lantern-app` branch.
+- `.github/workflows/lantern.yml` does that on GitHub's Mac, then runs `ios/test.sh`, which uses the app on a simulated iPhone and iPad. It runs on every push to the `lantern` branch, and `ios/publish.sh` then puts the app and the SideStore list on the `lantern-app` branch.
 - `test/ui/phone.mjs` checks the phone and tablet layouts in Chrome.
