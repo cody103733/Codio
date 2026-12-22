@@ -49,7 +49,7 @@ export default function study(app) {
   app.verseBlock = () => ({ t: 'verse', a: T.vid(S.b, S.c, S.v), z: T.vid(S.b, S.c, S.end || S.v), ver: S.shown });
   /** What Crossway allows in one work: up to 500 verses, and less than half of any one book. */
   function tooMuch(s) {
-    const by = new Map(), set = new Set(); for (const b of s.blocks) if (b.t === 'verse' && b.ver === 'ESV') for (let v = b.a; v <= b.z; v++) set.add(v);
+    const by = new Map(), set = new Set(); for (const b of s.blocks) if ((b.t === 'verse' || b.t === 'diagram') && b.ver === 'ESV') for (let v = b.a; v <= b.z; v++) set.add(v);
     for (const v of set) { const k = T.unvid(v).b; by.set(k, (by.get(k) || 0) + 1); }
     if (set.size > 500) return `This study quotes ${set.size} ESV verses. The publisher allows 500 without written permission.`;
     for (const [b, n] of by) if (n * 2 > S.books[b - 1].v.reduce((x, y) => x + y)) return `This study quotes more than half of ${S.books[b - 1].name} from the ESV. The publisher allows up to half of a book without written permission.`;
@@ -76,7 +76,7 @@ export default function study(app) {
   const noteDialog = put => app.dialog('Add one of my notes', S.notes.length ? h('div.hits', [...S.notes].sort((a, b) => a.ref - b.ref).map(n => h('button.hit', { onclick: () => { put({ t: 'note', ref: n.ref, text: n.text }); $('#dialog').close(); } }, h('strong', T.refName(n.ref)), n.text.slice(0, 220)))) : empty('You have no notes yet. Write one in the Notes tab.'));
 
   const grow = (b, s, key, ph, rows = 2) => { const a = h('textarea.field', { value: b[key] || '', rows, placeholder: ph, 'aria-label': ph, oninput: () => { b[key] = a.value; touch(s); } }); return a; };
-  const NAMES = { heading: 'Heading', text: 'Text', verse: 'Passage', word: 'Word', note: 'Note', quote: 'Commentary', guide: 'Guide', place: 'Place', person: 'Person' };
+  const NAMES = { heading: 'Heading', text: 'Text', verse: 'Passage', word: 'Word', note: 'Note', quote: 'Commentary', guide: 'Guide', place: 'Place', person: 'Person', diagram: 'Diagram' };
   function blockView(s, b, i, draw) {
     const move = d => { s.blocks.splice(i, 1); s.blocks.splice(i + d, 0, b); touch(s); draw(); };
     const bodyOf = {
@@ -89,6 +89,7 @@ export default function study(app) {
       quote: () => [h('p.quiet', b.source), grow(b, s, 'text', 'Quotation')],
       guide: () => [h('b', b.title), grow(b, s, 'text', 'Text'), b.list?.length ? h('ul', b.list.map(x => h('li', x))) : null],
       place: () => [h('b', b.name), grow(b, s, 'text', 'About this place')], person: () => [h('b', b.name), grow(b, s, 'text', 'About this person')],
+      diagram: () => { const p = h('div.lines.still', empty('Loading…')); app.diagramLines(b).then(l => p.replaceChildren(...l.map(x => h(`div.dline${x.m ? '.main' : ''}`, { style: `--d:${x.d}` }, h('div.dtext', x.k ? h('span.dkind', x.k) : null, x.text, x.n ? h('span.dnote', x.n) : null)))), e => p.replaceChildren(h('span.bad', e.message))); return [h('p.quiet', `${refOf(b)} (${app.label(b.ver)})`), p]; },
     }[b.t];
     const el = h('section.block' + (b === after ? '.at' : ''), { 'data-t': b.t, onfocusin: () => mark(), onclick: () => mark() }, h('header', h('span', NAMES[b.t] || 'Part'), iconBtn('up', 'Move up', () => move(-1), { disabled: !i }), iconBtn('down', 'Move down', () => move(1), { disabled: i === s.blocks.length - 1 }), iconBtn('trash', 'Remove', () => { s.blocks.splice(i, 1); touch(s); draw(); undo('Removed', () => { s.blocks.splice(i, 0, b); touch(s); app.refresh('study'); }); })), bodyOf ? bodyOf() : null), mark = () => { if (!s.blocks.includes(b)) return; after = b; for (const x of el.parentNode?.children || []) x.classList.toggle('at', x === el); };
     return el;
@@ -97,6 +98,7 @@ export default function study(app) {
   async function fillVerse(p, b) { try { const vs = await app.passage(b.a, b.z, b.ver); p.replaceChildren(...(vs.length ? numbered(vs).flat() : [empty(`${app.label(b.ver)} does not include this passage.`)])); } catch (e) { p.replaceChildren(h('span.bad', e.message)); } }
 
   // ---------- paper and Word
+  app.output = output;
   async function output(s, how) {
     const no = tooMuch(s); if (no) return app.dialog('Too much of the ESV', h('p', no), h('p', { style: 'margin-top:10px' }, 'Change some passages to another version, or ask Crossway for permission, and try again.'));
     toast('Preparing…'); const paras = [{ style: 'Title', runs: [{ t: s.title || 'Untitled' }] }], add = (style, ...runs) => paras.push({ style, runs: runs.filter(Boolean) }), lines = (style, text) => { for (const l of (text || '').split(/\n+/)) if (l.trim()) add(/^[-*•]\s/.test(l) ? 'Bullet' : style, { t: l.replace(/^[-*•]\s+/, '') }); }, used = new Set(), lang = t => /[\u0590-\u05ff]/.test(t) ? 'he' : 'grc'; let ai = false;
@@ -105,6 +107,7 @@ export default function study(app) {
         if (b.t === 'heading') { if (b.text.trim()) add('Heading1', { t: b.text }); }
         else if (b.t === 'text') lines('', b.text);
         else if (b.t === 'verse') { const vs = await app.passage(b.a, b.z, b.ver); used.add(b.ver); add('Quote', ...(vs.length > 1 ? vs.flatMap(([v, t]) => [{ t: v % 1000 + ' ', soft: true }, { t: t + ' ' }]) : [{ t: (vs[0]?.[1] || '') + ' ' }]), { t: `${refOf(b)} (${app.label(b.ver)})`, b: true }); }
+        else if (b.t === 'diagram') { used.add(b.ver); for (const l of await app.diagramLines(b)) { paras.push({ style: '', indent: l.d, runs: [l.k ? { t: l.k + ': ', i: true } : null, { t: l.text, b: !!l.m }, l.n ? { t: `  (${l.n})`, i: true } : null].filter(Boolean) }); } add('Small', { t: `${refOf(b)} (${app.label(b.ver)})` }); }
         else if (b.t === 'word') { add('Heading2', { t: b.lemma, lang: lang(b.lemma) }, { t: ` ${b.tr}, “${b.gloss}”` }); if (b.ref) add('Small', { t: `As used in ${T.refName(b.ref)}` }); lines('', b.text); ai ||= !!b.ai; }
         else if (b.t === 'note') { add('Heading2', { t: `Note on ${T.refName(b.ref)}` }); lines('', b.text); }
         else if (b.t === 'quote') { lines('Quote', b.text); add('Small', { t: b.source }); }
@@ -122,7 +125,7 @@ export default function study(app) {
       return;
     }
     const tag = { Title: 'h1', Heading1: 'h2', Heading2: 'h3', Quote: 'blockquote', Bullet: 'p.bullet', Small: 'p.fine' };
-    $('#paper')?.remove(); document.body.append(h('div#paper'.replace('#paper', ''), { id: 'paper' }, paras.map(p => h(tag[p.style] || 'p', p.runs.map(r => r.soft ? h('sup', r.t) : r.b ? h('b', r.t) : r.lang ? h('span', { lang: r.lang, dir: 'auto' }, r.t) : r.t)))));
+    $('#paper')?.remove(); document.body.append(h('div#paper'.replace('#paper', ''), { id: 'paper' }, paras.map(p => h(tag[p.style] || 'p', p.indent ? { style: `margin-left:${p.indent * 20}pt` } : null, p.runs.map(r => r.soft ? h('sup', r.t) : r.i ? h('i', r.t) : r.b ? h('b', r.t) : r.lang ? h('span', { lang: r.lang, dir: 'auto' }, r.t) : r.t)))));
     $('#toast').classList.remove('on'); const name = document.title; document.title = s.title || 'Study'; addEventListener('afterprint', () => { document.title = name; }, { once: true }); print();
   }
 }

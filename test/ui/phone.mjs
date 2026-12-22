@@ -1,8 +1,8 @@
 import puppeteer from 'puppeteer-core'; import {spawn} from 'node:child_process'; import fs from 'node:fs';
 // Phone layout in Chrome with touch. DIR=unzipped data, RUN=folder with lantern, data and library, OUT=screenshots
 const {DIR='/tmp/dd',RUN='/tmp/run',OUT='/tmp/npm',MOCK=new URL('../mock_esv.mjs',import.meta.url).pathname}=process.env,home=fs.mkdtempSync('/tmp/lanternhome');
-const mock=spawn('node',[MOCK,'8821'],{env:{...process.env,DIR},stdio:'inherit'});
-const srv=spawn(RUN+'/lantern',[],{env:{...process.env,LANTERN_PLATFORM:'ios',LANTERN_ROOT:RUN,LANTERN_HOME:home,LANTERN_PORT:'8820',LANTERN_NO_WINDOW:'1',LANTERN_ESV_BASE:'http://127.0.0.1:8821'}});
+const mock=spawn('node',[MOCK,'8861'],{env:{...process.env,DIR},stdio:'inherit'});
+const srv=spawn(RUN+'/lantern',[],{env:{...process.env,LANTERN_PLATFORM:'ios',LANTERN_ROOT:RUN,LANTERN_HOME:home,LANTERN_PORT:'8860',LANTERN_NO_WINDOW:'1',LANTERN_ESV_BASE:'http://127.0.0.1:8861'}});
 const url=await new Promise(r=>srv.stdout.on('data',d=>r(String(d).trim())));srv.stderr.on('data',d=>console.log('SRV',String(d)));
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--no-proxy-server']});
 const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>m.type()==='error'&&errs.push(m.text()));
@@ -16,7 +16,7 @@ try{
  ok('word opens sheet',await sheet()==='open'&&(await txt('#panel-a')).includes('ἀγαπάω'));await fits('word');
  ok('word still in view',await p.evaluate(()=>{const r=document.querySelector('.w.on').getBoundingClientRect(),b=document.querySelector('#reader').getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}));
  for(const t of ['Verse','Commentary','Guide','Notes']){await tapText(t,'.tabs');await wait(500);await shot('3-'+t);await fits(t);ok(t+' has content',(await txt('.body')).length>40)}
- for(const t of ['xref','search','atlas','study','plans']){await p.select('.tools select',t);await wait(900);await shot('4-'+t);await fits(t)}
+ for(const t of ['xref','search','atlas','study','plans','speakers','quotes','manuscripts','gospels','diagram']){await p.select('.tools select',t);await wait(900);await shot('4-'+t);await fits(t)}
  await tapText('Word','.tabs');await wait(300);await tapText('Word','.tabs');await wait(300);ok('same tab shuts it',await sheet()==='shut');
  await p.evaluate(()=>document.querySelector('.vn[data-v="16"]').scrollIntoView({block:'center'}));await (await p.$('.vn[data-v="16"]')).tap();await wait(300);await p.$eval('.vn[data-v="18"]',e=>e.scrollIntoView({block:'start'}));await (await p.$('.vn[data-v="18"]')).tap();await wait(300);await shot('5-range');await fits('verse bar');
  ok('range by tapping',(await txt('#place'))==='John 3:16–18',await txt('#place'));await p.$eval('.vn[data-v="16"]',e=>e.scrollIntoView({block:'start'}));await (await p.$('.vn[data-v="16"]')).tap();await wait(200);ok('range closes',await p.$eval('#versebar',e=>e.hidden));

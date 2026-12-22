@@ -27,10 +27,11 @@ export function merge(mine, theirs) {
   if (mine.studies || theirs.studies) out.studies = union(mine.studies, theirs.studies, s => s.id, newer);
   if (mine.plans || theirs.plans) out.plans = union(mine.plans, theirs.plans, p => p.id, (a, b) => ({ ...a, done: { ...b.done, ...a.done } }));
   if (mine.memory || theirs.memory) out.memory = union(mine.memory, theirs.memory, m => `${m.a}-${m.z}`, (a, b) => (b.last || 0) > (a.last || 0) ? b : a);
+  if (mine.diagrams || theirs.diagrams) out.diagrams = union(mine.diagrams, theirs.diagrams, d => d.id, newer);
   return out;
 }
 
-const LABELS = { notes: ['note', 'notes'], marks: ['highlighted verse', 'highlighted verses'], topics: ['topic', 'topics'], studies: ['study', 'studies'], plans: ['reading plan', 'reading plans'], memory: ['memory verse', 'memory verses'] };
+const LABELS = { notes: ['note', 'notes'], marks: ['highlighted verse', 'highlighted verses'], topics: ['topic', 'topics'], studies: ['study', 'studies'], plans: ['reading plan', 'reading plans'], memory: ['memory verse', 'memory verses'], diagrams: ['diagram', 'diagrams'] };
 export function summary(state) {
   const parts = Object.entries(LABELS).map(([k, [one, many]]) => { const v = state[k], n = !v ? 0 : Array.isArray(v) ? v.length : Object.keys(v).length; return n && `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`; }).filter(Boolean);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] || 'settings only';

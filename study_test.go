@@ -125,7 +125,7 @@ func TestFindWords(t *testing.T) {
 
 func TestDocxIsWellFormed(t *testing.T) {
 	var b bytes.Buffer
-	if err := writeDocx(&b, "Grace & <truth>", []docPara{{"Title", []docRun{{Text: "Grace & <truth>\x01"}}}, {"Quote", []docRun{{Text: "חֶסֶד", Lang: "he"}, {Text: "two\nlines", I: true}}}}); err != nil {
+	if err := writeDocx(&b, "Grace & <truth>", []docPara{{Style: "Title", Runs: []docRun{{Text: "Grace & <truth>\x01"}}}, {Style: "Quote", Runs: []docRun{{Text: "חֶסֶד", Lang: "he"}, {Text: "two\nlines", I: true}}}, {Indent: 2, Runs: []docRun{{Text: "a supporting line"}}}}); err != nil {
 		t.Fatal(err)
 	}
 	z, err := zip.NewReader(bytes.NewReader(b.Bytes()), int64(b.Len()))

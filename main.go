@@ -193,13 +193,17 @@ func newApp(root, dir string) (*app, error) {
 			a.files[f.Name] = f
 		}
 	}
-	// The guide, the atlas and the word index. Without this file the rest still works.
-	if z, err := zip.OpenReader(filepath.Join(root, "data", "study.zip")); err == nil {
+	// study: the guide, the atlas and the word index. deeper: speakers, quotations, manuscripts, the Gospels
+	// side by side and the Greek Old Testament. Without these files the rest still works.
+	for _, n := range []string{"study", "deeper"} {
+		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
+		if err != nil {
+			log.Print(n+".zip: ", err)
+			continue
+		}
 		for _, f := range z.File {
 			a.files[f.Name] = f
 		}
-	} else {
-		log.Print("study.zip: ", err)
 	}
 	if err := a.read("books.json", &a.books); err != nil {
 		return nil, err

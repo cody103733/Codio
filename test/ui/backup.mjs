@@ -9,7 +9,7 @@ try{
  await p.keyboard.press('Escape');
  await p.$eval('.panel textarea',e=>{e.value='Changed later';e.dispatchEvent(new Event('input'))});await wait(700);
  await p.click('#settings');await wait(200);await press('Back up or restore','dialog');await wait(500);
- const inp=await p.$('dialog input[type=file]');await inp.uploadFile('/tmp/dl/'+f[0]);await wait(700);await k.shot('b2');ok('preview',(await txt('dialog .why')).includes('It holds 1 note'));
+ const inp=await p.$('dialog input[type=file]');await inp.uploadFile(k.dl+'/'+f[0]);await wait(700);await k.shot('b2');ok('preview',(await txt('dialog .why')).includes('It holds 1 note'));
  await press('Add to what I have','dialog');await wait(2200);ok('both texts kept',/Changed later\n\nFor God so loved/.test(k.state().notes[0].text),JSON.stringify(k.state().notes));
  ok('told',(await txt('#toast')).includes('added to your work'));
  await p.click('#settings');await wait(200);await press('Back up or restore','dialog');await wait(500);ok('safety copy listed',(await txt('.copies'))?.includes('Before a restore'));

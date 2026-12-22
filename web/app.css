@@ -218,6 +218,26 @@ dialog.wide{width:96vw;height:93vh;max-height:none;max-width:none}dialog.wide .d
 #paper{display:none}
 @media print{html,body{height:auto!important;overflow:visible!important;background:#fff!important;color:#000}body{display:block!important}body>*:not(#paper){display:none!important}#paper{display:block;font:11.5pt/1.5 Georgia,serif;color:#000}#paper h1{font-size:21pt;margin:0 0 14pt}#paper h2{font-size:15pt;margin:16pt 0 5pt;break-after:avoid}#paper h3{font-size:12.5pt;margin:12pt 0 3pt;break-after:avoid}#paper p{margin:0 0 7pt}#paper blockquote{margin:6pt 0 9pt 18pt}#paper .bullet{padding-left:16pt;text-indent:-10pt}#paper .bullet::before{content:"•  "}#paper .fine{font-size:9pt;color:#444}@page{margin:20mm}}
 
+/* ---- speakers, quotations, diagrams, manuscripts, Gospels side by side */
+.speaker::before{content:attr(data-speaker);font:700 11.5px/1.3 var(--ui);color:var(--teal);background:var(--teal-soft);border-radius:5px;padding:2px 6px;margin-right:6px;vertical-align:.16em;white-space:normal;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.alsos{display:grid;border:1px solid var(--line);border-radius:10px;background:var(--page);overflow:hidden}.also{display:block;text-align:left;padding:7px 12px;font-size:14.5px;line-height:1.45}.also+.also{border-top:1px solid var(--line)}.also:hover{background:var(--fill)}.also span{display:block;font-size:12.5px;font-weight:700;color:var(--teal)}
+.talks{display:grid}.talk{display:grid;grid-template-columns:62px 1fr;gap:8px;text-align:left;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px;line-height:1.45}.talk:hover b{text-decoration:underline}.talk .quiet{font-variant-numeric:tabular-nums;font-size:13px;padding-top:1px}
+.pair{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:8px;font-size:14px}
+.uses{display:grid;gap:9px}.use{padding:0}.use>summary{padding:10px 14px;line-height:1.45}.use>:not(summary){margin:0 14px 10px}.use h4{font:700 12.5px var(--ui);color:var(--teal);margin-bottom:0}.use>p{line-height:1.6}.usenote{border-left:3px solid var(--lamp);padding-left:10px}
+.pairs{display:grid;gap:8px;container-type:inline-size}.pairhead{font-weight:700;font-size:14px;border-top:1px solid var(--line);padding-top:8px}.pair2{display:grid;gap:10px}.pair2 p{font:15.5px/1.6 var(--read)}.pair2 p.quiet{font:13px var(--ui)}.pair2 p+p{margin-top:5px}@container(min-width:520px){.pair2{grid-template-columns:1fr 1fr;gap:18px}}
+.size{float:right;font-size:12px;font-weight:700;border-radius:5px;padding:1px 7px;margin-left:8px;background:var(--fill)}.size.s3{background:var(--lamp-soft)}.size.s1{font-weight:500;color:var(--soft)}
+.smalls{display:grid;gap:9px;margin-top:8px}.smalls ul{padding-left:18px;margin:2px 0 0}.smalls li{font-size:14.5px;line-height:1.5}
+.gospels{display:grid;gap:16px}.gospels section{min-width:0}.gospels h4{font:700 14px var(--ui);display:flex;gap:9px;align-items:baseline;border-bottom:3px solid var(--g);padding-bottom:4px;margin-bottom:7px}.gospels h4 .link{font-weight:500}.gospels p{font:16px/1.65 var(--read)}.gospels sup{font:600 10.5px var(--ui);color:var(--soft);margin-right:3px}
+.gospels [data-g="0"]{--g:var(--h-blue)}.gospels [data-g="1"]{--g:var(--h-green)}.gospels [data-g="2"]{--g:var(--h-rose)}.gospels [data-g="3"]{--g:var(--h-violet)}.gospels mark{background:var(--g)}
+.gospels.wide{grid-template-columns:repeat(var(--n),minmax(210px,1fr));gap:26px;overflow-x:auto;align-items:start}
+.nowrap{flex-wrap:nowrap}.nowrap select.field{width:auto}
+.lines{display:grid;gap:4px}.dline{display:flex;gap:4px;margin-left:calc(var(--d)*var(--in,18px));border-left:3px solid var(--line);background:var(--page);border-radius:0 8px 8px 0;padding:5px 9px 6px 2px;cursor:pointer;font:15.5px/1.5 var(--read)}.full .lines{--in:34px;max-width:1000px}.full .dline{font-size:17px}
+.dline.main{border-color:var(--lamp);background:var(--lamp-soft);font-weight:600}.dline.sel{box-shadow:0 0 0 2px var(--teal);cursor:default}.dline.lift{opacity:.4}.dline:focus-visible{outline:2px solid var(--teal)}.dtext{flex:1;min-width:0}.dline sup{font:600 10.5px var(--ui);color:var(--soft);margin-right:3px}
+.grab{cursor:grab;touch-action:none;color:var(--soft);font:18px/1.3 var(--ui);padding:0 5px;user-select:none;-webkit-user-select:none}.grab:active{cursor:grabbing}
+.dkind{display:inline-block;font:700 11.5px var(--ui);color:var(--teal);background:var(--teal-soft);border-radius:5px;padding:1px 6px;margin-right:7px;vertical-align:.1em}.dkind.star{background:var(--lamp);color:#2a2005}.dnote{display:block;font:13.5px/1.45 var(--ui);font-weight:400;color:var(--soft)}
+.dmark{height:4px;border-radius:3px;background:var(--teal);margin-left:calc(var(--d)*var(--in,18px))}.linetools{font:14px var(--ui);display:grid;gap:7px;margin-top:8px;cursor:default}.linetools .icon{width:30px;height:30px}.linetools .field{padding:5px 9px}
+.cutword{font:inherit;border-bottom:2px dotted var(--teal);padding:0}.cutword:hover{background:var(--teal);color:var(--on-teal)}.lines.still .dline{cursor:default;padding-left:9px}
+
 /* ---- floating */
 #tip{position:fixed;z-index:30;max-width:340px;background:var(--ink);color:var(--page);border-radius:9px;padding:9px 13px;font-size:14px;box-shadow:var(--shadow);pointer-events:none}
 #tip .o{font-size:21px;line-height:1.35}#tip em{opacity:.75;font-family:var(--read)}#tip .q{font:14.5px/1.5 var(--read)}
@@ -275,7 +295,7 @@ audio{height:36px;width:270px}
 /* fingers need larger targets, and iOS zooms in on boxes with small type */
 @media (pointer:coarse){
   input,textarea,select,.block textarea{font-size:16px!important}
-  .grip{touch-action:none}.icon,.tabs .icon{min-width:36px;min-height:36px}.vol>header .icon,.block header .icon,.withbtn .icon{width:36px;height:36px}
+  .grip{touch-action:none}.icon,.tabs .icon{min-width:36px;min-height:36px}.grab{padding:4px 9px;font-size:21px}.vol>header .icon,.block header .icon,.withbtn .icon{width:36px;height:36px}
   .vn{padding:.5em .45em;margin:-.25em .2em -.25em -.15em}.chip{padding:6px 11px}.link{padding:3px 0}.sw{width:30px;height:30px}
   .w:hover:not(.on,.same){background:none}
   audio{max-width:100%}

@@ -1,0 +1,219 @@
+# The Gospels side by side. Written by Claude for Lantern; the order of events is one reasonable arrangement among several.
+# = section
+# title | Matthew | Mark | Luke | John | what differs
+= Beginnings
+How each Gospel opens | 1:1 | 1:1 | 1:1-4 | 1:1-18 | Matthew starts with a family line from Abraham, Mark with John the Baptist, Luke with a note on his research, and John before creation.
+The family line of Jesus | 1:1-17 | | 3:23-38 | | Matthew comes down from Abraham through David's son Solomon. Luke goes up to Adam through David's son Nathan. The lists agree from Abraham to David and then share only a few names. Some think that Luke gives Mary's line, others that one list is legal and the other physical.
+John's birth is announced | | | 1:5-25 | |
+Mary is told of Jesus | | | 1:26-38 | | Matthew tells of an angel who speaks to Joseph. Luke tells of Gabriel's visit to Mary.
+Mary visits Elizabeth | | | 1:39-56 | |
+John is born | | | 1:57-80 | |
+Joseph's dream | 1:18-25 | | | |
+Jesus is born in Bethlehem | 1:25 | | 2:1-7 | | Only Luke tells of the census and the manger.
+The shepherds | | | 2:8-20 | |
+Jesus in the temple as a baby | | | 2:21-38 | |
+The wise men | 2:1-12 | | | |
+To Egypt and back | 2:13-23 | | 2:39-40 | | Matthew tells of the flight to Egypt before Nazareth. Luke goes straight from Jerusalem to Nazareth.
+Jesus at twelve | | | 2:41-52 | |
+= Getting ready
+John the Baptist preaches | 3:1-12 | 1:2-8 | 3:1-20 | 1:19-28 | Luke dates it by the rulers of the time and gives John's advice to tax collectors and soldiers. In John, the leaders question him and he quotes Isaiah about himself.
+Jesus is baptized | 3:13-17 | 1:9-11 | 3:21-22 | 1:29-34 | In Matthew the voice says "This is My Son"; in Mark and Luke, "You are My Son". Matthew has John try to stop Him. Luke adds that He was praying. John's Gospel gives the Baptist's memory of the dove, not the baptism itself.
+The temptation | 4:1-11 | 1:12-13 | 4:1-13 | | Matthew and Luke have the same three tests, with the last two in a different order. Mark has only two verses, and mentions wild animals.
+The first disciples meet Jesus | | | | 1:35-51 |
+The wedding at Cana | | | | 2:1-12 |
+The temple is cleared (early) | | | | 2:13-25 | John tells of this at the start, the others in the last week. See "The temple is cleared". It may have happened twice, or John may have moved it to the front.
+Nicodemus | | | | 3:1-21 |
+John the Baptist's last witness | | | | 3:22-36 |
+The Samaritan woman | | | | 4:1-42 |
+= In Galilee
+Jesus begins in Galilee | 4:12-17 | 1:14-15 | 4:14-15 | 4:43-45 |
+The official's son | | | | 4:46-54 |
+Rejected at Nazareth | 13:53-58 | 6:1-6 | 4:16-30 | | Luke puts this first and gives the sermon and the attempt to throw Him off a cliff. Mark says that He could do no miracle there except heal a few; Matthew, that He did not do many.
+Four fishermen are called | 4:18-22 | 1:16-20 | 5:1-11 | | Only Luke has the great catch of fish.
+The man with an unclean spirit in Capernaum | | 1:21-28 | 4:31-37 | |
+Peter's mother-in-law | 8:14-17 | 1:29-34 | 4:38-41 | | Matthew adds a quotation from Isaiah 53.
+Jesus goes out to pray and preach | 4:23-25 | 1:35-39 | 4:42-44 | |
+A leper is healed | 8:1-4 | 1:40-45 | 5:12-16 | | Mark says what Jesus felt, and that the man told everybody although he was told not to.
+The paralyzed man | 9:1-8 | 2:1-12 | 5:17-26 | | Mark and Luke tell how the friends opened the roof. In Matthew there is no roof.
+Matthew (Levi) is called | 9:9-13 | 2:13-17 | 5:27-32 | | The tax collector is called Matthew in the first Gospel, and Levi in Mark and Luke.
+A question about fasting | 9:14-17 | 2:18-22 | 5:33-39 | | John's disciples ask in Matthew, "people" in Mark. Only Luke has the last line, about old wine being good.
+Healing at the pool of Bethesda | | | | 5:1-47 |
+Grain on the Sabbath | 12:1-8 | 2:23-28 | 6:1-5 | | Only Mark says that the Sabbath was made for man. Mark also names Abiathar, though in 1 Samuel 21 the priest is Ahimelech, his father.
+The man with a withered hand | 12:9-14 | 3:1-6 | 6:6-11 | | Mark says that Jesus looked round in anger. Luke says it was the right hand. Matthew adds the sheep in a pit.
+Crowds by the lake | 12:15-21 | 3:7-12 | 6:17-19 | |
+The twelve are chosen | 10:1-4 | 3:13-19 | 6:12-16 | | Matthew and Mark have Thaddaeus where Luke has Judas son of James. The two are probably the same man.
+The Sermon on the Mount | 5:1-7:29 | | 6:20-49 | | Matthew has a mountain and three chapters. Luke has a level place and thirty verses, with woes beside the blessings. Much of the rest is found in other parts of Luke.
+The blessings | 5:3-12 | | 6:20-26 | | "Poor in spirit" in Matthew is "you who are poor" in Luke.
+Salt and light | 5:13-16 | 9:50 | 14:34-35 | |
+Love your enemies | 5:38-48 | | 6:27-36 | | "Be perfect" in Matthew is "be merciful" in Luke.
+The Lord's Prayer | 6:9-15 | 11:25 | 11:1-4 | | Luke's form is shorter, and is the answer to "teach us to pray". Matthew has "debts" where Luke has "sins".
+Do not worry | 6:25-34 | | 12:22-34 | | Birds in Matthew are ravens in Luke.
+Do not judge | 7:1-5 | 4:24 | 6:37-42 | |
+Ask, seek, knock | 7:7-11 | | 11:9-13 | | "Good things" in Matthew is "the Holy Spirit" in Luke.
+Two builders | 7:24-27 | | 6:46-49 | | In Matthew the choice is between rock and sand. In Luke one man digs deep and the other has no foundation.
+The centurion's servant | 8:5-13 | | 7:1-10 | | In Matthew the officer comes himself. In Luke he sends elders and then friends.
+The widow's son at Nain | | | 7:11-17 | |
+John's question from prison | 11:2-19 | | 7:18-35 | |
+Woe to the towns | 11:20-24 | | 10:13-16 | |
+"Come to Me" | 11:25-30 | | 10:21-24 | | Only Matthew has "Come to Me, all you who are weary".
+A sinful woman anoints Jesus' feet | | | 7:36-50 | | This is not the anointing at Bethany in the last week, although both hosts are called Simon.
+The women who travel with Jesus | | | 8:1-3 | |
+By whose power? (Beelzebul) | 12:22-37 | 3:20-30 | 11:14-23 | | Only Mark says that His family thought He was out of His mind. "By the Spirit of God" in Matthew is "by the finger of God" in Luke.
+The sign of Jonah | 12:38-42 | 8:11-12 | 11:29-32 | | Matthew links Jonah's three days in the fish with the burial. Luke speaks only of his preaching. In Mark no sign is given at all.
+The unclean spirit returns | 12:43-45 | | 11:24-26 | |
+True happiness | | | 11:27-28 | |
+The eye is the lamp | 6:22-23 | | 11:33-36 | |
+Jesus' mother and brothers | 12:46-50 | 3:31-35 | 8:19-21 | |
+= Parables of the kingdom
+The sower | 13:1-9 | 4:1-9 | 8:4-8 | | The yield is told downwards in Matthew (a hundred, sixty, thirty) and upwards in Mark. Luke has only a hundredfold.
+Why parables? | 13:10-17 | 4:10-12 | 8:9-10 | | Matthew: "because" they do not see. Mark and Luke: "so that" they may not see.
+The sower explained | 13:18-23 | 4:13-20 | 8:11-15 | |
+A lamp on a stand | 5:15 | 4:21-25 | 8:16-18 | |
+The seed that grows by itself | | 4:26-29 | | | The only parable found in Mark alone.
+The weeds | 13:24-30 | | | |
+The mustard seed | 13:31-32 | 4:30-32 | 13:18-19 | |
+The yeast | 13:33 | | 13:20-21 | |
+Teaching only in parables | 13:34-35 | 4:33-34 | | |
+The weeds explained, treasure, pearl and net | 13:36-52 | | | |
+= Around the lake
+The storm | 8:23-27 | 4:35-41 | 8:22-25 | | The disciples' words are "Lord, save us!" in Matthew, "Teacher, don't You care?" in Mark, and "Master, Master!" in Luke. Mark alone has the cushion.
+Legion and the pigs | 8:28-34 | 5:1-20 | 8:26-39 | | Matthew has two men, Mark and Luke one. The place name differs too.
+Jairus' daughter and the woman who touched Him | 9:18-26 | 5:21-43 | 8:40-56 | | In Matthew the girl has already died when her father comes. In Mark and Luke she is dying, and the news comes on the way. Only Mark keeps the Aramaic words, "Talitha koum".
+Two blind men | 9:27-31 | | | |
+A man who could not speak | 9:32-34 | | | |
+The twelve are sent out | 9:35-10:15 | 6:7-13 | 9:1-6 | | In Mark they may take a staff and sandals. In Matthew and Luke, not even a staff.
+Sheep among wolves | 10:16-11:1 | 13:9-13 | 12:2-12 | |
+The death of John the Baptist | 14:1-12 | 6:14-29 | 9:7-9 | | Mark tells the story at length. Luke only mentions it, and has Herod want to see Jesus.
+Five thousand are fed | 14:13-21 | 6:30-44 | 9:10-17 | 6:1-15 | The only miracle before the last week that is in all four. John adds the boy, the barley loaves, Philip and Andrew, and the wish to make Him king. Mark has green grass and groups of hundreds and fifties.
+Walking on the water | 14:22-33 | 6:45-52 | | 6:16-21 | Only Matthew has Peter walking on the water. Matthew ends with worship, Mark with hard hearts.
+Healings at Gennesaret | 14:34-36 | 6:53-56 | | |
+The bread of life | | | | 6:22-71 |
+What makes a person unclean | 15:1-20 | 7:1-23 | | | Mark explains Jewish washing for readers who did not know it, and adds that Jesus made all foods clean.
+The Canaanite woman | 15:21-28 | 7:24-30 | | | She is a Canaanite in Matthew, and a Greek born in Syrian Phoenicia in Mark.
+A deaf man is healed | 15:29-31 | 7:31-37 | | | Matthew speaks of many healings, Mark of one man, with the word "Ephphatha".
+Four thousand are fed | 15:32-39 | 8:1-10 | | |
+A sign from heaven is refused | 16:1-4 | 8:11-13 | 12:54-56 | | In Matthew and Luke Jesus speaks of people who can read the weather but not the times. The lines in Matthew 16:2-3 are not in the oldest copies.
+The yeast of the Pharisees | 16:5-12 | 8:14-21 | 12:1 | | Mark names Herod beside the Pharisees; Matthew has the Sadducees.
+The blind man of Bethsaida | | 8:22-26 | | |
+= The turning point
+"You are the Christ" | 16:13-20 | 8:27-30 | 9:18-21 | 6:67-71 | Peter's words grow from Mark ("You are the Christ") to Luke ("the Christ of God") to Matthew ("the Christ, the Son of the living God"). Only Matthew has the rock and the keys.
+Jesus first speaks of His death | 16:21-23 | 8:31-33 | 9:22 | | Luke leaves out Peter's protest and the answer, "Get behind Me, Satan".
+Take up your cross | 16:24-28 | 8:34-9:1 | 9:23-27 | 12:25-26 | Luke adds "daily".
+The transfiguration | 17:1-8 | 9:2-8 | 9:28-36 | | Six days later in Matthew and Mark, about eight in Luke. Luke says that they spoke about His departure, and that the three were sleepy.
+The question about Elijah | 17:9-13 | 9:9-13 | | |
+The boy with a spirit | 17:14-20 | 9:14-29 | 9:37-43 | | Mark is the longest and has the father's cry, "I believe; help my unbelief!"
+Jesus speaks of His death again | 17:22-23 | 9:30-32 | 9:43-45 | |
+The temple tax | 17:24-27 | | | |
+Who is the greatest? | 18:1-5 | 9:33-37 | 9:46-48 | |
+"He is not one of us" | | 9:38-41 | 9:49-50 | |
+Causing others to stumble | 18:6-9 | 9:42-50 | 17:1-2 | |
+The lost sheep | 18:10-14 | | 15:1-7 | | In Matthew the sheep is a believer who strays. In Luke it is a sinner who is found.
+When a brother sins | 18:15-20 | | 17:3 | |
+The servant who would not forgive | 18:21-35 | | 17:4 | |
+= On the way to Jerusalem
+Jesus goes to the festival in secret | | | 9:51 | 7:1-13 | 
+A Samaritan village refuses Him | | | 9:52-56 | |
+The cost of following | 8:18-22 | | 9:57-62 | |
+Teaching at the Feast of Tabernacles | | | | 7:14-52 |
+The woman caught in adultery | | | | 7:53-8:11 | Not in the oldest copies of John. See "Manuscript differences".
+The light of the world | | | | 8:12-59 |
+The man born blind | | | | 9:1-41 |
+The good shepherd | | | | 10:1-21 |
+The seventy-two are sent out | | | 10:1-20 | |
+The good Samaritan | | | 10:25-37 | |
+Mary and Martha | | | 10:38-42 | |
+The friend at midnight | | | 11:5-8 | |
+Woes to the Pharisees and lawyers | 23:1-36 | 12:38-40 | 11:37-54 | | Matthew has these in Jerusalem in the last week, Luke at a meal on the way.
+The rich fool | | | 12:13-21 | |
+Be ready for the master | 24:42-51 | 13:33-37 | 12:35-48 | |
+Not peace but division | 10:34-36 | | 12:49-53 | |
+Settle with your accuser | 5:25-26 | | 12:57-59 | |
+Repent or perish; the fig tree | | | 13:1-9 | |
+The woman bent over | | | 13:10-17 | |
+The Feast of Dedication | | | | 10:22-42 |
+The narrow door | 7:13-14 | | 13:22-30 | |
+Sorrow over Jerusalem | 23:37-39 | | 13:31-35 | |
+A man healed at a meal | | | 14:1-14 | |
+The great banquet | 22:1-14 | | 14:15-24 | | Matthew has a king, a wedding and a guest without the right clothes. Luke has a man, a dinner and a second search for guests.
+Counting the cost | 10:37-39 | | 14:25-33 | | "Hate" in Luke is "love more than Me" in Matthew.
+The lost coin and the lost son | | | 15:8-32 | |
+The dishonest manager | | | 16:1-15 | |
+The rich man and Lazarus | | | 16:19-31 | |
+The law and the kingdom | 5:17-20 | | 16:16-17 | |
+Faith like a mustard seed; servants who only did their duty | 17:20 | | 17:5-10 | |
+Ten lepers | | | 17:11-19 | |
+Lazarus is raised | | | | 11:1-44 |
+The plot after Lazarus | | | | 11:45-57 |
+The coming of the kingdom | 24:23-28 | 13:21-23 | 17:20-37 | |
+The persistent widow | | | 18:1-8 | |
+The Pharisee and the tax collector | | | 18:9-14 | |
+A question about divorce | 19:1-12 | 10:1-12 | 16:18 | | Only Matthew has the exception for sexual immorality. Only Mark speaks of a wife who divorces her husband.
+Jesus and the children | 19:13-15 | 10:13-16 | 18:15-17 | |
+The rich young man | 19:16-30 | 10:17-31 | 18:18-30 | | He is young in Matthew, a ruler in Luke, and rich in all three. Mark says that Jesus loved him.
+The workers in the vineyard | 20:1-16 | | | |
+Jesus speaks of His death a third time | 20:17-19 | 10:32-34 | 18:31-34 | |
+James and John ask for the best places | 20:20-28 | 10:35-45 | 22:24-30 | | In Matthew their mother asks. In Mark they ask themselves. Luke has the teaching at the Last Supper.
+Blind Bartimaeus | 20:29-34 | 10:46-52 | 18:35-43 | | Matthew has two men. Mark gives the name. Luke has Jesus going into Jericho, the others leaving it.
+Zacchaeus | | | 19:1-10 | |
+The money left with servants | 25:14-30 | 13:34 | 19:11-27 | | Talents in different amounts in Matthew. One mina each in Luke, where the master goes away to be made king.
+= The last week
+Mary anoints Jesus at Bethany | 26:6-13 | 14:3-9 | | 12:1-11 | In John it is Mary, six days before Passover, and she anoints His feet. In Matthew and Mark an unnamed woman anoints His head, and the story stands two days before. In John it is Judas who complains.
+Jesus rides into Jerusalem | 21:1-11 | 11:1-11 | 19:28-44 | 12:12-19 | Only Matthew has two animals. Only John has palm branches by name. Only Luke has Jesus weep over the city.
+The fig tree withers | 21:18-22 | 11:12-14 | | | In Matthew it withers at once. In Mark the disciples see it the next morning (11:20-25).
+The temple is cleared | 21:12-17 | 11:15-19 | 19:45-48 | 2:13-22 | On the day He arrives in Matthew, the next day in Mark. John has it at the start of his Gospel, with a whip of cords.
+Lessons from the fig tree | | 11:20-25 | | |
+Some Greeks ask to see Jesus | | | | 12:20-50 |
+"By what authority?" | 21:23-27 | 11:27-33 | 20:1-8 | |
+Two sons | 21:28-32 | | | |
+The wicked tenants | 21:33-46 | 12:1-12 | 20:9-19 | | In Matthew and Luke the son is thrown out and then killed. In Mark he is killed and then thrown out.
+Taxes to Caesar | 22:15-22 | 12:13-17 | 20:20-26 | |
+A question about the resurrection | 22:23-33 | 12:18-27 | 20:27-40 | |
+The greatest commandment | 22:34-40 | 12:28-34 | 10:25-28 | | In Mark the scribe is friendly and is praised. In Matthew he is testing Jesus. In Luke the expert gives the answer himself, and the good Samaritan follows.
+Whose son is the Christ? | 22:41-46 | 12:35-37 | 20:41-44 | |
+Beware of the scribes | 23:1-12 | 12:38-40 | 20:45-47 | |
+The widow's offering | | 12:41-44 | 21:1-4 | |
+The temple will fall | 24:1-14 | 13:1-13 | 21:5-19 | | Matthew: the disciples ask about the sign of His coming. Mark names the four who ask.
+The great distress | 24:15-28 | 13:14-23 | 21:20-24 | | "The abomination of desolation" in Matthew and Mark is "Jerusalem surrounded by armies" in Luke.
+The Son of Man comes | 24:29-31 | 13:24-27 | 21:25-28 | |
+The fig tree and the unknown day | 24:32-41 | 13:28-32 | 21:29-36 | |
+Jesus teaches in the temple each day | | | 21:37-38 | |
+Ten virgins | 25:1-13 | | | |
+The sheep and the goats | 25:31-46 | | | |
+The plot to kill Jesus | 26:1-5 | 14:1-2 | 22:1-2 | 11:47-53 |
+Judas agrees to betray Him | 26:14-16 | 14:10-11 | 22:3-6 | 13:2 | Only Matthew gives the price, thirty pieces of silver.
+= The night before
+Getting the Passover ready | 26:17-19 | 14:12-16 | 22:7-14 | | John seems to put the crucifixion on the day the lambs were killed (18:28, 19:14), a day earlier than the other three. There are several ways of explaining it.
+Jesus washes the disciples' feet | | | | 13:1-20 | John tells this, and not the bread and the cup.
+"One of you will betray Me" | 26:20-25 | 14:17-21 | 22:21-23 | 13:21-30 | Luke has this after the bread and cup, Matthew and Mark before.
+The bread and the cup | 26:26-29 | 14:22-25 | 22:15-20 | | Luke mentions a cup before the bread as well, and agrees with Paul (1 Corinthians 11) on the "new" covenant and "in remembrance of Me".
+Peter's denial is foretold | 26:30-35 | 14:26-31 | 22:31-34 | 13:36-38 | Mark says before the rooster crows twice. Luke and John have it at the table, Matthew and Mark on the way out.
+The new command and the last talk with the disciples | | | | 13:31-16:33 |
+Jesus prays for His own | | | | 17:1-26 |
+Two swords | | | 22:35-38 | |
+Gethsemane | 26:36-46 | 14:32-42 | 22:39-46 | 18:1 | Mark keeps the word "Abba". Three times of prayer in Matthew and Mark, one in Luke, who has the angel and the sweat like blood. John has a similar prayer at 12:27.
+Jesus is arrested | 26:47-56 | 14:43-52 | 22:47-53 | 18:2-12 | John names Peter and Malchus. Luke has the ear healed. Mark has the young man who runs away naked. In John there is no kiss, and the soldiers fall to the ground.
+Peter denies Jesus | 26:69-75 | 14:66-72 | 22:54-62 | 18:15-27 | The people who question him differ a little. Luke has Jesus turn and look at him.
+Before Annas and Caiaphas | 26:57-68 | 14:53-65 | 22:63-71 | 18:12-24 | John has a hearing before Annas first. In Luke the council meets when day comes.
+= The day He died
+The council's decision | 27:1-2 | 15:1 | 23:1 | 18:28 |
+Judas dies | 27:3-10 | | | | Acts 1:18-19 tells of his death in a different way.
+Jesus before Pilate | 27:11-14 | 15:2-5 | 23:2-5 | 18:28-38 | John gives a long talk about truth and a kingdom not of this world.
+Jesus before Herod | | | 23:6-12 | |
+Barabbas is set free | 27:15-26 | 15:6-15 | 23:13-25 | 18:39-19:16 | Only Matthew has Pilate's wife and the washing of hands. Luke has Pilate say three times that Jesus is innocent. John puts the whipping before the sentence.
+Soldiers mock Jesus | 27:27-31 | 15:16-20 | | 19:2-3 | The robe is scarlet in Matthew, purple in Mark and John.
+The way to the cross | 27:32-34 | 15:21-23 | 23:26-32 | 19:17 | The first three have Simon carry the cross. John says that Jesus carried it Himself; He may have begun and Simon finished. Only Luke has the weeping women.
+Jesus is crucified | 27:35-44 | 15:24-32 | 23:33-43 | 19:18-27 | The words on the sign differ slightly in all four. In Matthew and Mark both criminals insult Him; in Luke one of them repents. John has His mother and the disciple He loved.
+Jesus dies | 27:45-56 | 15:33-41 | 23:44-49 | 19:28-37 | Last words: "My God, My God, why have You forsaken Me?" in Matthew and Mark; "Father, into Your hands" in Luke; "It is finished" in John. Matthew has an earthquake and opened tombs. John has the spear.
+Jesus is buried | 27:57-61 | 15:42-47 | 23:50-56 | 19:38-42 | John adds Nicodemus and the great weight of spices.
+A guard at the tomb | 27:62-66 | | | |
+= He is risen
+The empty tomb | 28:1-8 | 16:1-8 | 24:1-12 | 20:1-10 | One angel in Matthew, a young man in Mark, two men in Luke. In John, Mary Magdalene comes first and runs to Peter and the other disciple. The women named are not the same in each. In Mark they say nothing to anyone; in Matthew and Luke they tell the disciples.
+Jesus appears to Mary Magdalene and the women | 28:9-10 | 16:9-11 | | 20:11-18 | Mark 16:9-20 is not in the oldest copies.
+The guards are bribed | 28:11-15 | | | |
+The road to Emmaus | | 16:12-13 | 24:13-35 | |
+Jesus appears to the disciples | | 16:14 | 24:36-49 | 20:19-23 | Luke has Him eat fish. John has Him breathe on them.
+Thomas | | | | 20:24-29 |
+Breakfast by the lake | | | | 21:1-25 |
+The disciples are sent to the nations | 28:16-20 | 16:15-18 | 24:46-49 | 20:21 | On a mountain in Galilee in Matthew, in Jerusalem in Luke.
+Jesus goes up to heaven | | 16:19-20 | 24:50-53 | | Acts 1:3-11 says it was after forty days.
+Why the book was written | | | 1:1-4 | 20:30-31 | John ends a second time at 21:24-25.

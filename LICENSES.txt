@@ -5,10 +5,14 @@ Hebrew and Greek texts, lexicons, names and word tags: STEPBible-Data, Tyndale H
   (CC BY 4.0; the ESV word tags, which hold positions only, are CC BY-NC 4.0). stepbible.org
 Berean Standard Bible, KJV, ASV, YLT: public domain
 Cross references and place data: OpenBible.info (CC BY 4.0)
+Speakers in the text: MACULA Quotation and Speaker Data, Clear Bible (CC BY 4.0), based on Glyssen,
+  SIL and Faith Comes By Hearing (MIT). Names simplified and listeners added for Lantern by Claude, an AI.
+Greek Old Testament: Brenton, 1851 (public domain), with his English as updated by Adam Boyd (CC0)
 Map relief: Natural Earth (public domain) and Terrain Tiles (Mapzen and its sources)
 Robertson's Word Pictures: copyrighted, free non-commercial distribution. Other commentaries and
   dictionaries: public domain, from the CrossWire Bible Society's modules
 Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
-Word definitions, the passage guide and the timeline were written by Claude, an AI.
+Word definitions, the passage guide, the timeline, and the notes on quotations, manuscripts and
+  the Gospels were written by Claude, an AI.
 
 Because of the non-commercial parts, this may not be sold.

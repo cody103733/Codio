@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core'; import {spawn} from 'node:child_process'; import fs from 'node:fs';
 fs.rmSync('/tmp/home',{recursive:true,force:true});
-const mock=spawn('node',['/home/user/app/test/mock_esv.mjs','8801'],{env:{...process.env,DIR:'/tmp/dd'},stdio:'inherit'});
+const mock=spawn('node',[process.env.MOCK||'/home/user/codio/test/mock_esv.mjs','8801'],{env:{...process.env,DIR:'/tmp/dd'},stdio:'inherit'});
 const srv=spawn('/tmp/run/lantern',[],{env:{...process.env,LANTERN_ROOT:'/tmp/run',LANTERN_HOME:'/tmp/home',LANTERN_PORT:'8800',LANTERN_NO_WINDOW:'1',LANTERN_ESV_BASE:'http://127.0.0.1:8801'}});
 const url=await new Promise(r=>srv.stdout.on('data',d=>r(String(d).trim())));srv.stderr.on('data',d=>console.log('SRV',String(d)));
 const b=await puppeteer.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox','--no-proxy-server'],defaultViewport:{width:1500,height:940}});

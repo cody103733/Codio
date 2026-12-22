@@ -22,8 +22,9 @@ type docRun struct {
 	Lang string `json:"lang"` // he or grc
 }
 type docPara struct {
-	Style string   `json:"style"` // Title, Subtitle, Heading1, Heading2, Quote, Note, Small, Bullet or empty
-	Runs  []docRun `json:"runs"`
+	Style  string   `json:"style"` // Title, Subtitle, Heading1, Heading2, Quote, Note, Small, Bullet or empty
+	Runs   []docRun `json:"runs"`
+	Indent int      `json:"indent"` // level in a passage diagram
 }
 
 func esc(s string) string {
@@ -42,6 +43,8 @@ func writeDocx(w io.Writer, title string, paras []docPara) error {
 		b.WriteString(`<w:p>`)
 		if p.Style != "" {
 			b.WriteString(`<w:pPr><w:pStyle w:val="` + esc(p.Style) + `"/></w:pPr>`)
+		} else if p.Indent > 0 {
+			b.WriteString(fmt.Sprintf(`<w:pPr><w:ind w:left="%d"/></w:pPr>`, 440*min(p.Indent, 12)))
 		}
 		for _, r := range p.Runs {
 			b.WriteString(`<w:r><w:rPr>`)

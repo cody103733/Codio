@@ -11,7 +11,7 @@ export default function backup(app) {
     await app.saveNow();
     const mine = S.lib.filter(m => m.user), msg = h('p', { role: 'status' }), look = h('div');
     const books = h('input', { type: 'checkbox', checked: mine.length > 0 }), key = h('input', { type: 'checkbox' });
-    const now = () => ({ notes: S.notes, marks: S.marks, topics: S.topics, studies: S.studies, plans: S.plans, memory: S.memory });
+    const now = () => ({ notes: S.notes, marks: S.marks, topics: S.topics, studies: S.studies, plans: S.plans, memory: S.memory, diagrams: S.diagrams });
     const save = h('button.btn', { onclick: () => {
       h('a', { href: `/api/backup?books=${+books.checked}&key=${+key.checked}`, download: '' }).click();
       msg.className = ''; msg.textContent = S.ios ? 'Choose “Save to Files” or send the backup to yourself. Keep a copy somewhere besides this device.' : 'The backup is in your Downloads folder. Keep a copy somewhere else too, such as a USB drive or a cloud folder.';

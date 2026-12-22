@@ -108,6 +108,10 @@ func (a *app) textSearch(w http.ResponseWriter, r *http.Request) {
 	if to == 0 {
 		to = 66
 	}
+	most := 300
+	if n, _ := strconv.Atoi(q.Get("max")); n > 0 {
+		most = n
+	}
 	s := strings.TrimSpace(q.Get("q"))
 	phrase := len(s) > 2 && s[0] == '"' && s[len(s)-1] == '"'
 	want := words(s)
@@ -139,7 +143,7 @@ func (a *app) textSearch(w http.ResponseWriter, r *http.Request) {
 			if ok {
 				total++
 				books[id/1000000]++
-				if len(out) < 300 {
+				if len(out) < most {
 					out = append(out, found{id, t.text[id]})
 				}
 			}

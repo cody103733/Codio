@@ -7,6 +7,11 @@ import study from './study.js';
 import topics from './topics.js';
 import plans from './plans.js';
 import find from './find.js';
+import speakers from './speakers.js';
+import quotes from './quotes.js';
+import diagram from './diagram.js';
+import manuscripts from './manuscripts.js';
+import gospels from './gospels.js';
 import phone, { HERE, TAP, native, narrow, two } from './phone.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -51,10 +56,10 @@ function data(path) {
 const shard = s => s[0] + Math.floor(+s.slice(1) / 100);
 const plainStrong = s => s.replace(/^([HG])0*(\d+).*/, '$1$2');
 
-const S = { b: 43, c: 3, v: 0, end: 0, words: [], word: null, set: {}, marks: {}, notes: [], topics: [], studies: [], plans: [], memory: [], past: [], future: [], footnotes: {} };
+const S = { b: 43, c: 3, v: 0, end: 0, words: [], word: null, set: {}, marks: {}, notes: [], topics: [], studies: [], plans: [], memory: [], diagrams: [], past: [], future: [], footnotes: {} };
 const DEFAULTS = { version: 'ESV', theme: '', size: 20, csize: 16, red: false, shown: ['mhcc', 'jfb', 'calvincommentaries', 'rwp'], tabs: ['word', 'comment'], split: null, a: 420, bw: 410 };
 /** What is kept on this computer, by name. */
-const KEPT = { settings: () => ({ ...S.set, place: [S.b, S.c, S.v] }), notes: () => S.notes, marks: () => S.marks, topics: () => S.topics, studies: () => S.studies, plans: () => S.plans, memory: () => S.memory };
+const KEPT = { settings: () => ({ ...S.set, place: [S.b, S.c, S.v] }), notes: () => S.notes, marks: () => S.marks, topics: () => S.topics, studies: () => S.studies, plans: () => S.plans, memory: () => S.memory, diagrams: () => S.diagrams };
 const saving = {};
 function save(key) {
   clearTimeout(saving[key]?.t);
@@ -127,7 +132,7 @@ async function load() {
     out.append(h('nav.pages', prevOf() ? h('a.link', { href: '#', onclick: e => { e.preventDefault(); step(-1); } }, '← ' + chapterName(prevOf())) : h('span'), nextOf() ? h('a.link', { href: '#', onclick: e => { e.preventDefault(); step(1); } }, chapterName(nextOf()) + ' →') : null));
     if (isESV(shown)) linkESV(); else if (text) linkByMatching(english); else linkBSB();
     S.loaded = err ? '' : key;
-    credit(); notice(err); bar(); paintMarks(); markVerse();
+    credit(); notice(err); bar(); paintMarks(); markVerse(); app.paintSpeakers();
   } catch (e) { if (t === turn) $('#text').replaceChildren(h('p.bad', e.message)); }
   finally { if (t === turn) $('#text').removeAttribute('aria-busy'); }
 }
@@ -356,8 +361,8 @@ function paintMarks() {
 
 // ---------- panels
 const TABS = { word: 'Word', verse: 'Verse', comment: 'Commentary', guide: 'Guide', notes: 'Notes' };
-const TOOLS = { xref: 'Linked passages', search: 'Search', atlas: 'People and places', study: 'Study builder', plans: 'Reading and memory' };
-const FOLLOWS = { word: ['word', 'verse'], verse: ['verse'], comment: ['verse'], xref: ['verse'], notes: ['verse', 'notes'], search: ['search'], guide: ['verse', 'guide'], atlas: ['atlas', 'chapter'], study: ['study'], plans: ['plans'] };
+const TOOLS = { xref: 'Linked passages', search: 'Search', atlas: 'People and places', speakers: 'Who’s speaking', quotes: 'Old Testament in the New', diagram: 'Passage diagram', manuscripts: 'Manuscript differences', gospels: 'Gospels side by side', study: 'Study builder', plans: 'Reading and memory' };
+const FOLLOWS = { word: ['word', 'verse'], verse: ['verse'], comment: ['verse'], xref: ['verse'], notes: ['verse', 'notes'], search: ['search'], guide: ['verse', 'guide'], atlas: ['atlas', 'chapter'], study: ['study'], plans: ['plans'], speakers: ['speakers', 'chapter'], quotes: ['verse', 'quotes'], diagram: ['diagram'], manuscripts: ['verse', 'manuscripts'], gospels: ['gospels', 'verse'] };
 const panels = [];
 function drawPanels() {
   const both = two(S);
@@ -376,7 +381,7 @@ function drawPanels() {
 /** The tab that opens the list of tools. It shows the name of the one in use. */
 function toolMenu(i, tab) {
   const s = h('select', { 'aria-label': 'More tools', onchange: () => setTab(i, s.value) }, h('option', { value: '', disabled: true, hidden: true, selected: !TOOLS[tab] }, 'Tools'), Object.entries(TOOLS).filter(([k]) => VIEWS[k]).map(([k, n]) => h('option', { value: k, selected: k === tab }, n)));
-  return h('label.tab.tools', { 'aria-selected': String(!!TOOLS[tab]) }, { xref: 'Links', search: 'Search', atlas: 'Places', study: 'Study', plans: 'Reading' }[tab] || 'Tools', icon('down'), s);
+  return h('label.tab.tools', { 'aria-selected': String(!!TOOLS[tab]) }, { xref: 'Links', search: 'Search', atlas: 'Places', study: 'Study', plans: 'Reading', speakers: 'Speakers', quotes: 'OT in NT', diagram: 'Diagram', manuscripts: 'Copies', gospels: 'Gospels' }[tab] || 'Tools', icon('down'), s);
 }
 function setTab(i, k) { if (two(S) && S.set.tabs[1 - i] === k) S.set.tabs[1 - i] = S.set.tabs[i]; S.set.tabs[i] = k; saveSet(); drawPanels(); }
 function show(k) { app.reveal?.(); const open = two(S) ? [0, 1] : [0]; if (!open.some(i => S.set.tabs[i] === k)) setTab(k === 'comment' && two(S) ? 1 : 0, k); }
@@ -491,13 +496,23 @@ VIEWS.verse = async () => {
   const v = S.v || 1, ws = (S.orig[v] || []), he = S.b < 40;
   const id = T.vid(S.b, S.c, v), own = await Promise.all(added().map(async m => [m.abbr, (await api(`/api/verses?v=${m.id}&ids=${id}`))[0]?.text]));
   const [kjv, asv, ylt, bsb] = await Promise.all([data(`KJV/${S.b}/${S.c}.json`), data(`ASV/${S.b}/${S.c}.json`), data(`YLT/${S.b}/${S.c}.json`), api(`/api/verses?v=BSB&ids=${T.vid(S.b, S.c, v)}`)]);
-  const other = [['BSB', bsb[0]?.text], ['KJV', kjv?.[v]], ['ASV', asv?.[v]], ['YLT', ylt?.[v]]];
-  return [h('h3.gloss', T.refName({ b: S.b, c: S.c, v })),
+  const other = [['BSB', bsb[0]?.text], ['KJV', kjv?.[v]], ['ASV', asv?.[v]], ['YLT', ylt?.[v]]], more = await alsoHere(id), lxx = he ? await app.greekOT(id, id).catch(() => null) : null;
+  return [h('h3.gloss', T.refName({ b: S.b, c: S.c, v })), more,
     h('div', h('div.sub', he ? 'Hebrew, word by word' : 'Greek, word by word'), ws.length ? h('div.inter' + (he ? '.rtl' : ''), ws.map((w, i) => h('button.iw' + (w.e ? '.var' : '') + (S.word?.v === v && S.word.oi === i ? '.on' : ''), { title: w.e ? 'Not in the text most modern versions follow' : '', onclick: () => pickOriginal(v, i) }, h('span.o', orig(w.t)), h('span.t', w.x), h('span.g', w.g.replace(/[<>]/g, ''))))) : empty('No original text is recorded for this verse. It may be missing from the oldest manuscripts.')),
     S.footnotes[v] && S.shown === 'ESV' ? h('div', h('div.sub', 'ESV footnotes'), S.footnotes[v].map(t => h('p', t))) : null,
     h('div', h('div.sub', 'Compare translations'), h('div.versions', S.shown === 'ESV' ? h('div', h('b', 'ESV'), verseText(v)) : null, [...own, ...other].map(([n, t]) => h('div', h('b', n), t || h('span.quiet', 'Not in this version'))))),
+    lxx ? h('div', h('div.sub', 'Greek Old Testament'), h('div.versions', h('div', lxx)), h('p.quiet', { style: 'margin-top:6px' }, 'The Septuagint, a Jewish translation begun about 250 BC and the Old Testament most New Testament writers quote. Brenton’s edition, with English updated by Adam Boyd.')) : null,
     empty('KJV 1769, American Standard Version 1901, Young’s Literal Translation 1898.')];
 };
+
+/** What the other tools have on a verse, as buttons that open them. */
+async function alsoHere(id) {
+  const [said, uses, differ, beside] = await Promise.all([app.speakersAt(id), app.quotesAt(id), app.differAt(id), app.gospelsAt(id)].map(p => p.catch(() => [])));
+  const row = (name, text, open) => h('button.also', { onclick: open }, h('span', name), text), first = (l, n = 2) => l.slice(0, n).join('; ') + (l.length > n ? ` and ${l.length - n} more` : '');
+  const out = [said.length ? row('Speaking', first(said), () => app.show('speakers')) : null, uses.length ? row(S.b > 39 ? 'Old Testament' : 'In the New Testament', first(uses), () => app.openQuotes()) : null,
+    differ.length ? row('Copies differ', differ.map(d => d.title).join('; '), () => app.openDiffer()) : null, beside.length ? row('Other Gospels', beside[0].title, () => app.openGospels(id)) : null].filter(Boolean);
+  return out.length ? h('div.alsos', out) : null;
+}
 
 // ---------- commentary
 /** Parses HTML that the program itself cleaned, or lexicon text, into a few safe tags. */
@@ -705,7 +720,7 @@ function settingsDialog() {
   dialog('Settings', h('div.set', choice('Colors', [['', S.ios ? 'Automatic' : 'Match my computer'], ['light', 'Light'], ['sepia', 'Sepia'], ['dark', 'Dark']], () => S.set.theme, v => S.set.theme = v), slide('Bible text size', 'size', 15, 32), slide('Commentary text size', 'csize', 13, 24), choice('Words of Christ', [[false, 'Plain'], [true, 'Red (ESV)']], () => S.set.red, v => S.set.red = v),
     h('span', 'ESV key'), h('div.row', S.hasKey ? [h('span', `Saved on ${HERE()}`), h('button.link', { onclick: keyDialog }, 'Change'), h('button.link', { onclick: async () => { await api('/api/key', { method: 'POST', body: '{"key":""}' }); S.hasKey = false; $('#dialog').close(); bar(); await load(); refresh('verse'); } }, 'Remove')] : h('button.btn', { onclick: keyDialog }, 'Add a key')),
     h('span', 'My work'), h('div.row', h('button.btn', { onclick: () => app.backupDialog() }, 'Back up or restore'), S.ios ? null : h('span.quiet', S.folder))),
-    h('details', h('summary', 'Sources and licenses'), h('ul.steps', src('https://www.openbible.info/geo/', 'OpenBible.info Bible Geocoding', 'where places were and how sure scholars are (CC BY 4.0).'), src('https://www.naturalearthdata.com', 'Natural Earth and Terrain Tiles', 'map relief, coasts and rivers. Natural Earth is public domain. Terrain Tiles were assembled by Mapzen from public elevation data, including SRTM, GMTED2010 and ETOPO1.'), src('https://github.com/STEPBible/STEPBible-Data', 'STEPBible proper names', 'people, families and places (CC BY 4.0, Tyndale House). Some of its short descriptions were first drafted with AI.'), h('li', h('b', 'Passage guide, timeline dates and journeys'), ' written for Lantern by Claude, an AI. Dates are approximate.'), src('https://www.esv.org', 'ESV®', 'text © Crossway, fetched with your key for personal use. Not for commercial use.'), src('https://github.com/STEPBible/STEPBible-Data', 'STEPBible.org, Tyndale House Cambridge', 'Hebrew and Greek texts, grammar and lexicons, CC BY 4.0; ESV word tags, CC BY-NC 4.0. Reformatted for Lantern; repeated words in a verse are matched in order.'), h('li', 'Definitions and explanations of 11,536 Greek and Hebrew words and names: written for Lantern in 2026 by Claude, an AI made by Anthropic, without the ESV text. The other 1,668 are rare names, put together from STEPBible’s name records.'), h('li', 'Brown-Driver-Briggs Hebrew lexicon, 1906, public domain. Unabridged digital text prepared by Eliran Wong. Liddell-Scott-Jones Greek lexicon, from STEPBible.'), src('https://berean.bible', 'Berean Standard Bible', 'and its translation tables, public domain.'), src('https://www.openbible.info/labs/cross-references/', 'OpenBible.info', 'cross references, CC BY.'), src('https://www.crosswire.org/sword/modules/', 'CrossWire Bible Society', 'digital editions of the commentaries and dictionaries. Robertson’s Word Pictures: copyrighted, free non-commercial distribution. The others are public domain.'), h('li', 'Fonts: Literata, Figtree and Noto Serif Hebrew, SIL Open Font License.'))));
+    h('details', h('summary', 'Sources and licenses'), h('ul.steps', src('https://www.openbible.info/geo/', 'OpenBible.info Bible Geocoding', 'where places were and how sure scholars are (CC BY 4.0).'), src('https://www.naturalearthdata.com', 'Natural Earth and Terrain Tiles', 'map relief, coasts and rivers. Natural Earth is public domain. Terrain Tiles were assembled by Mapzen from public elevation data, including SRTM, GMTED2010 and ETOPO1.'), src('https://github.com/STEPBible/STEPBible-Data', 'STEPBible proper names', 'people, families and places (CC BY 4.0, Tyndale House). Some of its short descriptions were first drafted with AI.'), h('li', h('b', 'Passage guide, timeline dates and journeys'), ' written for Lantern by Claude, an AI. Dates are approximate.'), src('https://github.com/Clear-Bible/speaker-quotations', 'MACULA speaker data', 'who speaks and where each speech begins and ends, by Clear Bible (CC BY 4.0), based on Glyssen by SIL and Faith Comes By Hearing (MIT). Names were made plainer, and the listeners added, by Claude, an AI.'), h('li', h('b', 'Greek Old Testament'), ' edited by Lancelot Brenton, 1851, with his English translation updated by Adam Boyd. Public domain.'), h('li', h('b', 'Old Testament in the New, manuscript differences and the Gospels side by side'), ' written for Lantern by Claude, an AI. Not checked by a scholar.'), src('https://www.esv.org', 'ESV®', 'text © Crossway, fetched with your key for personal use. Not for commercial use.'), src('https://github.com/STEPBible/STEPBible-Data', 'STEPBible.org, Tyndale House Cambridge', 'Hebrew and Greek texts, grammar and lexicons, CC BY 4.0; ESV word tags, CC BY-NC 4.0. Reformatted for Lantern; repeated words in a verse are matched in order.'), h('li', 'Definitions and explanations of 11,536 Greek and Hebrew words and names: written for Lantern in 2026 by Claude, an AI made by Anthropic, without the ESV text. The other 1,668 are rare names, put together from STEPBible’s name records.'), h('li', 'Brown-Driver-Briggs Hebrew lexicon, 1906, public domain. Unabridged digital text prepared by Eliran Wong. Liddell-Scott-Jones Greek lexicon, from STEPBible.'), src('https://berean.bible', 'Berean Standard Bible', 'and its translation tables, public domain.'), src('https://www.openbible.info/labs/cross-references/', 'OpenBible.info', 'cross references, CC BY.'), src('https://www.crosswire.org/sword/modules/', 'CrossWire Bible Society', 'digital editions of the commentaries and dictionaries. Robertson’s Word Pictures: copyrighted, free non-commercial distribution. The others are public domain.'), h('li', 'Fonts: Literata, Figtree and Noto Serif Hebrew, SIL Open Font License.'))));
 }
 function look() {
   const dark = matchMedia('(prefers-color-scheme:dark)').matches, r = document.documentElement;
@@ -739,7 +754,7 @@ document.addEventListener('pointerover', e => {
 
 // ---------- the other tools, each in its own file
 const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, commentaries, workName, noteParts, keyWords, studyStrong, search, versions: () => [...BUILT_IN, ...added()] };
-for (const part of [phone, backup, study, topics, plans, find, guide, atlas]) part(app);
+for (const part of [phone, backup, study, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels]) part(app);
 
 // ---------- wiring
 $('#text').addEventListener('click', e => {
@@ -779,7 +794,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', look);
   try {
     const s = await api('/api/start');
     S.books = s.books; S.lib = s.library; S.hasKey = s.hasKey; S.folder = s.folder; S.ios = s.platform === 'ios'; document.documentElement.classList.toggle('ios', S.ios);
-    S.set = { ...DEFAULTS, ...s.state.settings }; S.marks = s.state.marks || {}; for (const k of ['notes', 'topics', 'studies', 'plans', 'memory']) S[k] = s.state[k] || [];
+    S.set = { ...DEFAULTS, ...s.state.settings }; S.marks = s.state.marks || {}; for (const k of ['notes', 'topics', 'studies', 'plans', 'memory', 'diagrams']) S[k] = s.state[k] || [];
     if (S.set.split === null) S.set.split = innerWidth >= 1340;
     T.setBooks(S.books); look();
     if (!S.ios) new EventSource('/api/alive'); // tells the desktop program that its window is open

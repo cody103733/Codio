@@ -20,7 +20,14 @@ Study
   Guide tab            writer, date, setting, outline, key words and all commentaries on a chapter
   Notes tab            notes, topics such as Grace or Prayer, and highlights by color
   Tools tab            linked passages, search, maps with people and a timeline,
-                       the study builder, reading plans and memory verses
+                       the study builder, reading plans, memory verses, and the tools below
+
+Look deeper (Tools tab)
+  Who's speaking        who says what to whom, and a search of everything one person said
+  Old Testament in New  quotations and allusions side by side, with the Greek Old Testament
+  Passage diagram       a passage as a main point and supporting points; drag to rearrange
+  Manuscripts           where ancient copies differ, in plain words
+  Gospels side by side  the same event in each Gospel, with the differences marked
 
 Search by grammar
   Tools > Search > Original and grammar finds Hebrew and Greek words by form,
