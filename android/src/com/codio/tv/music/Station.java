@@ -27,8 +27,8 @@ import java.util.concurrent.FutureTask;
  * marked Not interested.
  */
 final class Station {
-    /** How many songs of an artist play before similar music, and how many songs are added at a time. */
-    private static final int ARTIST_SONGS = 50, BATCH = 20;
+    /** How many songs of an artist play before similar music, how many songs are added at a time, and how many the first time. */
+    private static final int ARTIST_SONGS = 50, BATCH = 20, FIRST = 4;
 
     /** The song it started from; null when it started from an artist. */
     private final Track song;
@@ -44,7 +44,8 @@ final class Station {
     // What is left to draw from.
     private List<Track> songs = new ArrayList<Track>();
     private List<Artist> artists = new ArrayList<Artist>();
-    private boolean ready;
+    /** The similar songs / similar artists have been found. */
+    private boolean asked, ready;
     /** Artists' ids by name: similar songs come with the artist's name only. */
     private final Map<String, String> ids = new HashMap<String, String>();
     private final Set<String> visited = new HashSet<String>(), used = new HashSet<String>();
@@ -116,29 +117,31 @@ final class Station {
         return list;
     }
 
-    /** Finds out who and what the line starts from, once. */
-    private void prepare() {
-        if (ready) return;
-        String knownMbid = null;
-        if (song != null) {
+    /** The songs like the picked one, once. */
+    private void findSongs() {
+        if (song == null || asked) return;
+        if (song.mbid != null) songs = Discovery.similarSongs(song.mbid);
+        if (songs.isEmpty() || artistId == null) {
+            // the id may be of a version nobody plays, or missing: ask by name
             String[] known = Discovery.lookupSong(song.artist, song.title);
             if (known != null) {
-                knownMbid = known[0];
                 if (artistId == null) artistId = known[1];
+                if (songs.isEmpty() && !known[0].equals(song.mbid)) songs = Discovery.similarSongs(known[0]);
             }
         }
-        if (artistId == null) artistId = MusicBrainz.artistIdByName(artistName);
-        if (song != null) {
-            if (song.mbid != null) songs = Discovery.similarSongs(song.mbid);
-            if (songs.isEmpty() && knownMbid != null && !knownMbid.equals(song.mbid)) songs = Discovery.similarSongs(knownMbid);
-        }
-        if (artistId != null) {
-            visited.add(artistId);
-            ids.put(DailyMix.norm(artistName), artistId);
-            artists = like(artistId);
-        }
         // Nothing found (no connection?): look again next time.
-        ready = !songs.isEmpty() || !artists.isEmpty();
+        asked = !songs.isEmpty();
+    }
+
+    /** The artists like the one it started from, once. */
+    private void findArtists() {
+        if (ready) return;
+        if (artistId == null) artistId = MusicBrainz.artistIdByName(artistName);
+        if (artistId == null) return;
+        visited.add(artistId);
+        ids.put(DailyMix.norm(artistName), artistId);
+        artists = like(artistId);
+        ready = !artists.isEmpty();
     }
 
     /** Artists like the ones already played, once the closest ones have all had their turn. */
@@ -173,7 +176,14 @@ final class Station {
             if (mixed) Collections.shuffle(mine);
             if (!mine.isEmpty()) return mine;
         }
-        prepare();
+        boolean first = !asked;
+        findSongs();
+        if (first && !songs.isEmpty()) {
+            // A few right away, so there is something to skip to; the rest takes several more requests.
+            List<Track> quick = claim(draw(songs, FIRST), FIRST, hidden);
+            if (!quick.isEmpty()) return quick;
+        }
+        findArtists();
         artists = fresh(artists, hidden);
         if (artists.isEmpty()) widen(hidden);
         List<Artist> turn = draw(artists, 6);

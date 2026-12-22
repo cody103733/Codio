@@ -413,6 +413,7 @@ public final class MusicPlayer {
                     return;
                 }
                 changed();
+                if (found != null && !found.isEmpty()) keepFilled();
             }
         });
     }

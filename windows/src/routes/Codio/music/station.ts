@@ -14,9 +14,10 @@ import { similarArtists, similarSongs } from './discovery';
 import { artistIdByName, getTopTracks, lookupSong } from './musicbrainz';
 import { getTaste, isHiddenArtist, isHiddenTrack } from './taste';
 
-// How many songs of an artist play before similar music, and how many songs are added at a time.
+// How many songs of an artist play before similar music, how many songs are added at a time, and how many the first time.
 const ARTIST_SONGS = 50;
 const BATCH = 20;
+const FIRST = 4;
 
 export type Station = {
     // The song it started from; null when it started from an artist.
@@ -31,6 +32,8 @@ export type Station = {
     // What is left to draw from.
     songs: MusicTrack[],
     artists: MusicArtist[],
+    // The similar songs / similar artists have been found.
+    asked: boolean,
     ready: boolean,
     // Artists' ids by name: similar songs come with the artist's name only.
     ids: Map<string, string>,
@@ -39,7 +42,7 @@ export type Station = {
 };
 
 const make = (patch: Partial<Station>): Station => ({
-    song: null, artistId: null, artistName: '', own: null, mixed: false, rest: [], songs: [], artists: [], ready: false,
+    song: null, artistId: null, artistName: '', own: null, mixed: false, rest: [], songs: [], artists: [], asked: false, ready: false,
     ids: new Map<string, string>(), visited: new Set<string>(), used: new Set<string>(), ...patch,
 });
 
@@ -96,23 +99,30 @@ const like = async (s: Station, id: string): Promise<MusicArtist[]> => {
 
 const quiet = <T,>(job: Promise<T[]>): Promise<T[]> => job.catch(() => []);
 
-// Finds out who and what the line starts from, once.
-const prepare = async (s: Station) => {
-    if (s.ready) return;
+// The songs like the picked one, once.
+const findSongs = async (s: Station) => {
     const song = s.song;
-    const known = song ? await lookupSong(song.artist, song.title).catch(() => null) : null;
-    if (!s.artistId) s.artistId = known?.artistMbid ?? await artistIdByName(s.artistName).catch(() => null);
-    if (song) {
-        const ids = [song.mbid, known?.mbid].filter((id, i, all) => !!id && all.indexOf(id) === i) as string[];
-        for (let i = 0; i < ids.length && s.songs.length === 0; i++) s.songs = await quiet(similarSongs(ids[i]));
-    }
-    if (s.artistId) {
-        s.visited.add(s.artistId);
-        s.ids.set(norm(s.artistName), s.artistId);
-        s.artists = await like(s, s.artistId);
+    if (!song || s.asked) return;
+    if (song.mbid) s.songs = await quiet(similarSongs(song.mbid));
+    if (s.songs.length === 0 || !s.artistId) {
+        // the id may be of a version nobody plays, or missing: ask by name
+        const known = await lookupSong(song.artist, song.title).catch(() => null);
+        if (!s.artistId) s.artistId = known?.artistMbid ?? null;
+        if (s.songs.length === 0 && known && known.mbid !== song.mbid) s.songs = await quiet(similarSongs(known.mbid));
     }
     // Nothing found (no connection?): look again next time.
-    s.ready = s.songs.length > 0 || s.artists.length > 0;
+    s.asked = s.songs.length > 0;
+};
+
+// The artists like the one it started from, once.
+const findArtists = async (s: Station) => {
+    if (s.ready) return;
+    if (!s.artistId) s.artistId = await artistIdByName(s.artistName).catch(() => null);
+    if (!s.artistId) return;
+    s.visited.add(s.artistId);
+    s.ids.set(norm(s.artistName), s.artistId);
+    s.artists = await like(s, s.artistId);
+    s.ready = s.artists.length > 0;
 };
 
 // Artists like the ones already played, once the closest ones have all had their turn.
@@ -133,7 +143,14 @@ export const nextSongs = async (s: Station, queue: MusicTrack[]): Promise<MusicT
         s.own = null;
         if (mine.length > 0) return s.mixed ? shuffled(mine) : mine;
     }
-    await prepare(s);
+    const first = !s.asked;
+    await findSongs(s);
+    if (first && s.songs.length > 0) {
+        // A few right away, so there is something to skip to; the rest takes several more requests.
+        const quick = claim(s, draw(s.songs, FIRST), FIRST);
+        if (quick.length > 0) return quick;
+    }
+    await findArtists(s);
     const taste = getTaste();
     s.artists = s.artists.filter((a) => !s.visited.has(a.id) && !isHiddenArtist(taste, a));
     if (s.artists.length === 0) await widen(s);

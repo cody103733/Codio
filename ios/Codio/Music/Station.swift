@@ -10,9 +10,10 @@ import Foundation
 /// marked Not interested.
 @MainActor
 final class Station {
-    /// How many songs of an artist play before similar music, and how many songs are added at a time.
+    /// How many songs of an artist play before similar music, how many songs are added at a time, and how many the first time.
     private static let artistSongs = 50
     private static let batch = 20
+    private static let first = 4
 
     /// The song it started from; nil when it started from an artist.
     private let song: MusicTrack?
@@ -28,6 +29,8 @@ final class Station {
     // What is left to draw from.
     private var songs: [MusicTrack] = []
     private var artists: [MusicArtist] = []
+    /// The similar songs / similar artists have been found.
+    private var asked = false
     private var ready = false
     /// Artists' ids by name: similar songs come with the artist's name only.
     private var ids: [String: String] = [:]
@@ -102,23 +105,29 @@ final class Station {
         return list
     }
 
-    /// Finds out who and what the line starts from, once.
-    private func prepare() async {
-        if ready { return }
-        if let song = song {
+    /// The songs like the picked one, once.
+    private func findSongs() async {
+        guard let song = song, !asked else { return }
+        if let m = song.mbid { songs = await LBData.similarSongs(m) }
+        if songs.isEmpty || artistId == nil {
+            // the id may be of a version nobody plays, or missing: ask by name
             let known = await LBData.lookup(song.artist, song.title)
             if artistId == nil { artistId = known?.artistMbid }
-            if let m = song.mbid { songs = await LBData.similarSongs(m) }
             if songs.isEmpty, let m = known?.mbid, m != song.mbid { songs = await LBData.similarSongs(m) }
         }
-        await findArtist()
-        if let id = artistId {
-            visited.insert(id)
-            ids[DailyMix.norm(artistName)] = id
-            artists = await like(id)
-        }
         // Nothing found (no connection?): look again next time.
-        ready = !songs.isEmpty || !artists.isEmpty
+        asked = !songs.isEmpty
+    }
+
+    /// The artists like the one it started from, once.
+    private func findArtists() async {
+        if ready { return }
+        await findArtist()
+        guard let id = artistId else { return }
+        visited.insert(id)
+        ids[DailyMix.norm(artistName)] = id
+        artists = await like(id)
+        ready = !artists.isEmpty
     }
 
     private func fresh(_ list: [MusicArtist]) -> [MusicArtist] {
@@ -143,7 +152,14 @@ final class Station {
             own = nil
             if !mine.isEmpty { return mixed ? mine.shuffled() : mine }
         }
-        await prepare()
+        let first = !asked
+        await findSongs()
+        if first && !songs.isEmpty {
+            // A few right away, so there is something to skip to; the rest takes several more requests.
+            let quick = claim(Station.draw(&songs, Station.first), Station.first)
+            if !quick.isEmpty { return quick }
+        }
+        await findArtists()
         artists = fresh(artists)
         if artists.isEmpty { await widen() }
         let turn = Station.draw(&artists, 6)

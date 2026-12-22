@@ -187,7 +187,10 @@ const fill = async () => {
     s.rest = [];
     more.forEach((t) => added.add(t));
     if (more.length > 0) set({ queue: [...state.queue, ...more] });
-    if (!waiting) return;
+    if (!waiting) {
+        if (found.length > 0) keepFilled();
+        return;
+    }
     waiting = false;
     if (state.index < state.queue.length - 1) void load(state.index + 1);
     else set({ loading: false, preparing: null, playing: false, position: 0 });

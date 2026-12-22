@@ -180,7 +180,10 @@ final class MusicPlayer: ObservableObject {
             s.rest = []
             self.added.formUnion(more.map { $0.key })
             self.queue += more
-            guard self.waiting else { return }
+            guard self.waiting else {
+                if !found.isEmpty { self.keepFilled() }
+                return
+            }
             self.waiting = false
             if self.index < self.queue.count - 1 { self.load(self.index + 1) } else {
                 self.loading = false
