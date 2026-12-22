@@ -1,0 +1,169 @@
+import Foundation
+
+/// What plays after a song or an artist you picked: an endless line of music like it
+/// (the same rules as windows/src/routes/Codio/music/station.ts and android/src/com/codio/tv/music/Station.java).
+///
+/// A song: songs people play in the same sittings as that one (ListenBrainz similar recordings), best-known songs by
+/// artists like its artist (ListenBrainz similar artists), and now and then another one by the same artist.
+/// An artist: up to 50 of their most played songs (not just the 10 on their page), then music like theirs, as above.
+/// When the similar artists run out, the line goes on from the artists it has played. No song comes twice, nothing you
+/// marked Not interested.
+@MainActor
+final class Station {
+    /// How many songs of an artist play before similar music, and how many songs are added at a time.
+    private static let artistSongs = 50
+    private static let batch = 20
+
+    /// The song it started from; nil when it started from an artist.
+    private let song: MusicTrack?
+    private var artistId: String?
+    private let artistName: String
+    /// An artist's own songs, as shown on their page; nil once they have been handed out (or for a song).
+    private var own: [MusicTrack]?
+    /// The artist's songs in any order, else most played first.
+    private let mixed: Bool
+    /// The songs around the picked one: played when nothing similar can be found (offline, unknown song).
+    var rest: [MusicTrack] = []
+
+    // What is left to draw from.
+    private var songs: [MusicTrack] = []
+    private var artists: [MusicArtist] = []
+    private var ready = false
+    private var visited = Set<String>()
+    private var used = Set<String>()
+
+    init(song: MusicTrack, rest: [MusicTrack]) {
+        self.song = song
+        artistId = song.artistMbid
+        artistName = song.artist
+        own = nil
+        mixed = false
+        self.rest = rest
+    }
+
+    init(artistId: String?, name: String, top: [MusicTrack], mixed: Bool) {
+        song = nil
+        self.artistId = artistId
+        artistName = name
+        own = top
+        self.mixed = mixed
+    }
+
+    /// Takes `count` from the front of the list, not always the same ones: any of the first twice as many.
+    private static func draw<T>(_ list: inout [T], _ count: Int) -> [T] {
+        let at = Array(Array(0..<min(count * 2, list.count)).shuffled().prefix(count))
+        let picked = at.map { list[$0] }
+        for i in at.sorted(by: >) { list.remove(at: i) }
+        return picked
+    }
+
+    private static func artistKey(_ t: MusicTrack) -> String {
+        if let a = t.artistMbid, !a.isEmpty { return a }
+        return DailyMix.norm(t.artist)
+    }
+
+    /// The same song can come with another id, or with a guest in the artist's name.
+    private static func keys(_ t: MusicTrack) -> [String] {
+        var title = DailyMix.norm(t.title)
+        if title.isEmpty { title = t.title.lowercased() }
+        var k = [DailyMix.norm(t.artist) + "|" + title, artistKey(t) + "|" + title]
+        if let m = t.mbid { k.append(m) }
+        return k
+    }
+
+    /// The songs that may still play, each once; they count as used from here on.
+    private func claim(_ list: [MusicTrack], _ max: Int) -> [MusicTrack] {
+        let taste = MusicTaste.shared.data
+        var out: [MusicTrack] = []
+        for t in list {
+            if out.count >= max { break }
+            let k = Station.keys(t)
+            if t.title.isEmpty || taste.isHidden(t) || k.contains(where: { used.contains($0) }) { continue }
+            used.formUnion(k)
+            out.append(t)
+        }
+        return out
+    }
+
+    private func findArtist() async {
+        if artistId == nil { artistId = await MB.artistId(like: artistName) }
+    }
+
+    /// Finds out who and what the line starts from, once.
+    private func prepare() async {
+        if ready { return }
+        if let song = song {
+            let known = await LBData.lookup(song.artist, song.title)
+            if artistId == nil { artistId = known?.artistMbid }
+            if let m = song.mbid { songs = await LBData.similarSongs(m) }
+            if songs.isEmpty, let m = known?.mbid, m != song.mbid { songs = await LBData.similarSongs(m) }
+        }
+        await findArtist()
+        if let id = artistId {
+            visited.insert(id)
+            artists = await LBData.similarArtists(id)
+        }
+        // Nothing found (no connection?): look again next time.
+        ready = !songs.isEmpty || !artists.isEmpty
+    }
+
+    private func fresh(_ list: [MusicArtist]) -> [MusicArtist] {
+        let taste = MusicTaste.shared.data
+        return list.filter { !visited.contains($0.id) && !taste.isHidden(artist: $0.id) }
+    }
+
+    /// Artists like the ones already played, once the closest ones have all had their turn.
+    private func widen() async {
+        for id in Array(visited).shuffled().prefix(3) where artists.isEmpty {
+            artists = fresh(await LBData.similarArtists(id))
+        }
+    }
+
+    /// The next songs of the line; empty when nothing (more) could be found. queue = what is in the queue already.
+    func next(_ queue: [MusicTrack]) async -> [MusicTrack] {
+        for t in queue { used.formUnion(Station.keys(t)) }
+        if let top = own {
+            await findArtist()
+            var all = top
+            if let id = artistId { all += await LBData.topTracks(id, name: artistName, max: Station.artistSongs * 3) }
+            let mine = claim(all, max(1, Station.artistSongs - queue.count))
+            own = nil
+            if !mine.isEmpty { return mixed ? mine.shuffled() : mine }
+        }
+        await prepare()
+        artists = fresh(artists)
+        if artists.isEmpty { await widen() }
+        let turn = Station.draw(&artists, 6)
+        for a in turn { visited.insert(a.id) }
+        let lists = await withTaskGroup(of: (Int, [MusicTrack]).self, returning: [[MusicTrack]].self) { group in
+            for (i, a) in turn.enumerated() {
+                let id = a.id, name = a.name
+                group.addTask { (i, await LBData.topTracks(id, name: name, max: 15)) }
+            }
+            var out = Array(repeating: [MusicTrack](), count: turn.count)
+            for await (i, l) in group { out[i] = l }
+            return out
+        }
+        var mine: [MusicTrack] = []
+        if song != nil, let id = artistId { mine = await LBData.topTracks(id, name: artistName, max: 30) }
+        var similar = claim(Station.draw(&songs, 8), 8)
+        let byArtist = lists.map { claim($0.shuffled(), 2) }
+        var others = byArtist.compactMap { $0.first } + byArtist.compactMap { $0.count > 1 ? $0[1] : nil }
+        var more = claim(mine.shuffled(), 2)
+        // A similar song, a song by a similar artist, and so on; the same artist again halfway and at the end.
+        var out: [MusicTrack] = []
+        while out.count < Station.batch && !(similar.isEmpty && others.isEmpty) {
+            if !similar.isEmpty { out.append(similar.removeFirst()) }
+            if !others.isEmpty { out.append(others.removeFirst()) }
+            if out.count >= 8 && more.count == 2 { out.append(more.removeFirst()) }
+        }
+        out += more
+        // Spread out the same artist.
+        if out.count > 2 {
+            for i in 1..<out.count where Station.artistKey(out[i]) == Station.artistKey(out[i - 1]) {
+                if let j = ((i + 1)..<out.count).first(where: { Station.artistKey(out[$0]) != Station.artistKey(out[i]) }) { out.swapAt(i, j) }
+            }
+        }
+        return out
+    }
+}

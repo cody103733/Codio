@@ -3,7 +3,7 @@
 //   GET /api/music/mb?p=/ws/2/...[&base=https://mirror]   MusicBrainz (or a mirror), one request a second, cached on disk
 //   GET /api/music/lb?p=/1/{popularity,stats/sitewide,explore/fresh-releases}/...   ListenBrainz (charts, new releases, an artist's top tracks), cached
 //   GET /api/music/lb?p=/1/user/<name>/playlists/createdfor?... and /1/playlist/<mbid>   playlists made for you (Daily Jams), cached
-//   GET /api/music/labs?p=/similar-artists/json?...        ListenBrainz Labs (artists like an artist), cached
+//   GET /api/music/labs?p=/similar-{artists,recordings}/json?...   ListenBrainz Labs (artists like an artist, songs like a song), cached
 //   GET /api/music/lrclib?p=/api/get?... or /api/search?... song lyrics from LRCLIB, cached
 //   GET /api/music/chart?cc=us&country=United%20States     the country's most played songs (Apple Music chart, or Last.fm's
 //                                                           with header X-Lastfm-Key) matched to MusicBrainz ids, plus the
@@ -772,13 +772,14 @@ const handle = (request, response, pathname) => {
         const p = url.searchParams.get('p') || '';
         const madeFor = /^\/1\/user\/[^/?]+\/playlists\/createdfor\?[\w=&-]*$/.test(p);
         const playlist = /^\/1\/playlist\/[0-9a-f-]{36}$/.test(p);
-        if (!madeFor && !playlist && !/^\/1\/(popularity|stats\/sitewide|explore\/fresh-releases)\//.test(p)) {
+        const lookup = p.startsWith('/1/metadata/lookup/?');
+        if (!madeFor && !playlist && !lookup && !/^\/1\/(popularity|stats\/sitewide|explore\/fresh-releases)\//.test(p)) {
             response.writeHead(400).end();
             return true;
         }
         // Charts and new releases change by the day; an artist's top tracks hardly at all. The playlists ListenBrainz
         // makes for you (Daily Jams) are looked for every two hours; one playlist never changes once made.
-        metadata(response, LB, p, madeFor ? 2 * 3600 * 1000 : playlist ? 7 * DAY : p.startsWith('/1/popularity/') ? DAY : 6 * 3600 * 1000);
+        metadata(response, LB, p, madeFor ? 2 * 3600 * 1000 : lookup ? 30 * DAY : playlist ? 7 * DAY : p.startsWith('/1/popularity/') ? DAY : 6 * 3600 * 1000);
         return true;
     }
     if (pathname === '/api/music/lrclib') {
@@ -793,7 +794,7 @@ const handle = (request, response, pathname) => {
     }
     if (pathname === '/api/music/labs') {
         const p = url.searchParams.get('p') || '';
-        if (!p.startsWith('/similar-artists/')) {
+        if (!/^\/similar-(artists|recordings)\//.test(p)) {
             response.writeHead(400).end();
             return true;
         }

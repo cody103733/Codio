@@ -201,6 +201,7 @@ public final class MusicPlayer {
     }
 
     private static void countListening(double pos) {
+        if (pos > 1) unheard = 0;
         Track cur = current();
         if (Podcasts.is(cur)) {
             // a podcast keeps its place instead
@@ -357,11 +358,77 @@ public final class MusicPlayer {
         }
     }
 
+    // A song or an artist you picked goes on with music like it (Station): the queue is filled up before it runs out.
+    private static Station station, filling;
+    /** The queue ran out while more songs were still being looked for: the first one plays as soon as it's there. */
+    private static boolean waiting;
+    /** The songs the station added (by identity), so a song you add yourself goes before them. */
+    private static final java.util.Set<Track> ADDED = Collections.newSetFromMap(new java.util.IdentityHashMap<Track, Boolean>());
+    /** Songs started since one was really heard. When nothing plays (addon down), the station stops adding more. */
+    private static int unheard;
+    private static final int GIVE_UP = 8;
+
+    private static void setStation(Station next) {
+        station = next;
+        waiting = false;
+        unheard = 0;
+        ADDED.clear();
+    }
+
+    private static void fill() {
+        final Station s = station;
+        if (s == null || filling == s) return;
+        filling = s;
+        final List<Track> have = new ArrayList<>(queue);
+        final DailyMix.Hidden hidden = DailyMix.Hidden.now();
+        MusicNet.async(new MusicNet.Job<List<Track>>() {
+            @Override
+            public List<Track> run() {
+                return s.next(have, hidden);
+            }
+        }, new MusicNet.Done<List<Track>>() {
+            @Override
+            public void done(List<Track> found, Exception error) {
+                if (filling == s) filling = null;
+                if (station != s) return;
+                List<Track> q = new ArrayList<>(queue);
+                for (Track t : found != null && !found.isEmpty() ? found : s.rest) {
+                    // a copy, so it is told apart from the same song added by hand
+                    Track copy = Track.fromJson(t.toJson());
+                    if (copy == null) continue;
+                    ADDED.add(copy);
+                    q.add(copy);
+                }
+                s.rest = new ArrayList<>();
+                queue = q;
+                if (waiting) {
+                    waiting = false;
+                    if (index < queue.size() - 1) {
+                        load(index + 1);
+                        return;
+                    }
+                    loading = false;
+                    preparing = null;
+                    stopAtEnd();
+                    return;
+                }
+                changed();
+            }
+        });
+    }
+
+    /** Songs left after this one: with only a few, the station finds more. */
+    private static void keepFilled() {
+        if (station != null && repeat != REPEAT_ALL && unheard < GIVE_UP && queue.size() - index <= 5) fill();
+    }
+
     /** Loads and starts the track at i in the queue. */
     private static void load(final int i) {
         final Track t = i >= 0 && i < queue.size() ? queue.get(i) : null;
         if (t == null) return;
         final int mine = ++token;
+        waiting = false;
+        unheard++;
         release();
         index = i;
         loading = true;
@@ -372,6 +439,7 @@ public final class MusicPlayer {
         preparing = null;
         wantPlay = true;
         changed();
+        keepFilled();
         // A downloaded song plays from the phone, no addon or network needed.
         String local = MusicDownloads.fileFor(t);
         if (local != null) {
@@ -436,7 +504,7 @@ public final class MusicPlayer {
                     preparing = null;
                     say("No source available for \u201c" + t.title + "\u201d");
                     // Move on so a queue doesn't stall on one missing song.
-                    if (index < queue.size() - 1) {
+                    if (index < queue.size() - 1 || station != null) {
                         H.postDelayed(new Runnable() {
                             @Override
                             public void run() {
@@ -662,6 +730,17 @@ public final class MusicPlayer {
         boolean last = index >= queue.size() - 1;
         if (last) {
             if (repeat == REPEAT_ALL) load(0);
+            else if (station != null && (!auto || unheard < GIVE_UP)) {
+                if (playing) pause();
+                // skipped while its source was still being looked for: that search is off
+                if (loading && !waiting) token++;
+                wantPlay = true;
+                waiting = true;
+                loading = true;
+                preparing = "Finding similar songs…";
+                changed();
+                fill();
+            }
             else stopAtEnd();
             return;
         }
@@ -695,8 +774,35 @@ public final class MusicPlayer {
 
     // ---- what the screens call
 
+    /** Plays these songs and stops at the end of them: albums, charts, mixes, downloads, podcasts. */
     public static void playQueue(List<Track> tracks, int start, boolean shuffleOn) {
+        begin(tracks, start, shuffleOn, null);
+    }
+
+    /** Plays one song you picked from a list (search results, a chart, Recently played), then songs like it. */
+    public static void playSong(List<Track> list, int i) {
+        if (i < 0 || i >= list.size()) return;
+        Track t = list.get(i);
+        if (Podcasts.is(t) || Addons.load().isEmpty()) playQueue(list, i, false);
+        else begin(Collections.singletonList(t), 0, shuffle, Station.ofSong(t, list.subList(i + 1, list.size())));
+    }
+
+    public static final int ARTIST_PLAY = -1, ARTIST_SHUFFLE = -2;
+
+    /**
+     * Plays an artist: from = ARTIST_PLAY (their top songs in order), ARTIST_SHUFFLE (any of them first) or the place of
+     * the song you picked, which plays first. More of their songs follow (not just the ones shown), then music like
+     * theirs. id = their MusicBrainz id, or null when only the name is known.
+     */
+    public static void playArtist(String id, String name, List<Track> top, int from) {
+        if (top == null || top.isEmpty() || from >= top.size()) return;
+        int at = from == ARTIST_SHUFFLE ? (int) (Math.random() * top.size()) : from;
+        begin(from == ARTIST_PLAY ? top : Collections.singletonList(top.get(at)), 0, from == ARTIST_SHUFFLE, Station.ofArtist(id, name, top, from != ARTIST_PLAY));
+    }
+
+    private static void begin(List<Track> tracks, int start, boolean shuffleOn, Station from) {
         if (tracks == null || tracks.isEmpty()) return;
+        setStation(from);
         List<Track> q = new ArrayList<>(tracks);
         int i = Math.max(0, Math.min(start, q.size() - 1));
         if (shuffleOn) {
@@ -709,6 +815,7 @@ public final class MusicPlayer {
         index = -1;
         shuffle = shuffleOn;
         load(i);
+        if (from != null) fill();
     }
 
     public static void playQueue(List<Track> tracks, int start) {
@@ -730,8 +837,11 @@ public final class MusicPlayer {
             playQueue(Collections.singletonList(t), 0, false);
             return;
         }
+        // Before the songs the station added, after the ones you added earlier.
+        int at = index + 1;
+        while (at < queue.size() && !ADDED.contains(queue.get(at))) at++;
         queue = new ArrayList<>(queue);
-        queue.add(t);
+        queue.add(at, t);
         changed();
     }
 
@@ -835,6 +945,7 @@ public final class MusicPlayer {
 
     public static void stop() {
         token++;
+        setStation(null);
         release();
         giveFocus();
         queue = new ArrayList<>();

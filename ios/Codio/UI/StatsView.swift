@@ -44,7 +44,7 @@ struct StatsView: View {
                     empty("Nothing played yet")
                 } else {
                     ForEach(Array(songs.enumerated()), id: \.offset) { _, s in
-                        Button { player.play([s.track]) } label: {
+                        Button { player.playSong([s.track]) } label: {
                             HStack(spacing: 12) {
                                 MusicCover(url: s.track.artworkURL, size: 46)
                                 VStack(alignment: .leading, spacing: 2) {

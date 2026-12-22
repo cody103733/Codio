@@ -93,8 +93,9 @@ final class MusicPlayer: ObservableObject {
     }
 
     private func tick(_ seconds: Double) {
-        guard seconds.isFinite, current != nil else { return }
+        guard seconds.isFinite, current != nil, !waiting else { return }
         position = seconds
+        if seconds > 1 { unheard = 0 }
         if let t = current, t.isPodcast {
             // a podcast keeps its place instead (and is never sent to ListenBrainz)
             if !loading { PodcastStore.shared.heard(t, position: seconds, duration: duration) }
@@ -148,12 +149,60 @@ final class MusicPlayer: ObservableObject {
         try? s.setActive(true)
     }
 
+    // A song or an artist you picked goes on with music like it (Station): the queue is filled up before it runs out.
+    private var station: Station?
+    private var filling: Station?
+    /// The queue ran out while more songs were still being looked for: the first one plays as soon as it's there.
+    private var waiting = false
+    /// The songs the station added that are still to come, so a song you add yourself goes before them.
+    private var added = Set<String>()
+    /// Songs started since one was really heard. When nothing plays (addon down), the station stops adding more.
+    private var unheard = 0
+    private let giveUp = 8
+
+    private func setStation(_ next: Station?) {
+        station = next
+        waiting = false
+        unheard = 0
+        added.removeAll()
+    }
+
+    private func fill() {
+        guard let s = station, filling !== s else { return }
+        filling = s
+        let have = queue
+        Task { [weak self] in
+            let found = await s.next(have)
+            guard let self = self else { return }
+            if self.filling === s { self.filling = nil }
+            guard self.station === s else { return }
+            let more = found.isEmpty ? s.rest : found
+            s.rest = []
+            self.added.formUnion(more.map { $0.key })
+            self.queue += more
+            guard self.waiting else { return }
+            self.waiting = false
+            if self.index < self.queue.count - 1 { self.load(self.index + 1) } else {
+                self.loading = false
+                self.preparing = nil
+                self.position = 0
+            }
+        }
+    }
+
+    /// Songs left after this one: with only a few, the station finds more.
+    private func keepFilled() {
+        if station != nil, repeatMode != .all, unheard < giveUp, queue.count - index <= 5 { fill() }
+    }
+
     /// Loads and starts the track at `i` in the queue.
     private func load(_ i: Int) {
         guard queue.indices.contains(i) else { return }
         let t = queue[i]
         token += 1
         let mine = token
+        waiting = false
+        unheard += 1
         loadTask?.cancel()
         player.pause()
         player.replaceCurrentItem(with: nil)
@@ -167,6 +216,7 @@ final class MusicPlayer: ObservableObject {
         quality = nil
         source = nil
         publishNowPlaying()
+        keepFilled()
         // A downloaded song plays from the iPhone, no addon or network needed.
         if let file = MusicDownloads.shared.fileURL(t) {
             playURL(file, t, mine, quality: "Downloaded", source: nil)
@@ -206,7 +256,7 @@ final class MusicPlayer: ObservableObject {
             loading = false
             say("No source available for \u{201C}\(t.title)\u{201D}")
             // Move on so a queue doesn't stall on one missing song.
-            if index < queue.count - 1 {
+            if index < queue.count - 1 || station != nil {
                 Task { [weak self] in
                     try? await Task.sleep(nanoseconds: 1_500_000_000)
                     if let self = self, mine == self.token { self.advance(auto: true) }
@@ -336,7 +386,18 @@ final class MusicPlayer: ObservableObject {
             return
         }
         if index >= queue.count - 1 {
-            if repeatMode == .all { load(0) } else {
+            if repeatMode == .all { load(0) } else if station != nil && (!auto || unheard < giveUp) {
+                pause()
+                if loading && !waiting {
+                    // skipped while its source was still being looked for: that search is off
+                    token += 1
+                    loadTask?.cancel()
+                }
+                waiting = true
+                loading = true
+                preparing = "Finding similar songs…"
+                fill()
+            } else {
                 pause()
                 if !usingVLC { player.seek(to: .zero) }
                 position = 0
@@ -346,8 +407,37 @@ final class MusicPlayer: ObservableObject {
         load(index + 1)
     }
 
+    /// Plays these songs and stops at the end of them: albums, charts, mixes, downloads, podcasts.
     func play(_ tracks: [MusicTrack], at start: Int = 0, shuffled shuffleOn: Bool? = nil) {
+        begin(tracks, at: start, shuffled: shuffleOn, from: nil)
+    }
+
+    /// Plays one song you picked from a list (search results, a chart, Recently played), then songs like it.
+    func playSong(_ list: [MusicTrack], at i: Int = 0) {
+        guard list.indices.contains(i) else { return }
+        let t = list[i]
+        if t.isPodcast || MusicAddons.shared.list.isEmpty { play(list, at: i); return }
+        begin([t], from: Station(song: t, rest: Array(list[(i + 1)...])))
+    }
+
+    enum ArtistStart { case top, pick(Int), shuffle }
+
+    /// Plays an artist: their top songs in order, the song you picked first, or any of them first. More of their songs
+    /// follow (not just the ones shown), then music like theirs. id = their MusicBrainz id, when known.
+    func playArtist(_ id: String?, name: String, top: [MusicTrack], from start: ArtistStart) {
+        guard !top.isEmpty else { return }
+        switch start {
+        case .top: begin(top, shuffled: false, from: Station(artistId: id, name: name, top: top, mixed: false))
+        case .pick(let i):
+            guard top.indices.contains(i) else { return }
+            begin([top[i]], shuffled: false, from: Station(artistId: id, name: name, top: top, mixed: true))
+        case .shuffle: begin([top[Int.random(in: 0..<top.count)]], shuffled: true, from: Station(artistId: id, name: name, top: top, mixed: true))
+        }
+    }
+
+    private func begin(_ tracks: [MusicTrack], at start: Int = 0, shuffled shuffleOn: Bool? = nil, from: Station?) {
         guard !tracks.isEmpty else { return }
+        setStation(from)
         let on = shuffleOn ?? shuffle
         var list = tracks
         var i = max(0, min(start, list.count - 1))
@@ -361,6 +451,7 @@ final class MusicPlayer: ObservableObject {
         shuffle = on
         index = -1
         load(i)
+        if from != nil { fill() }
     }
 
     func playNext(_ t: MusicTrack) {
@@ -371,7 +462,10 @@ final class MusicPlayer: ObservableObject {
 
     func addToQueue(_ t: MusicTrack) {
         if queue.isEmpty { play([t]); return }
-        queue.append(t)
+        // Before the songs the station added, after the ones you added earlier.
+        added.remove(t.key)
+        let at = queue.indices.first { $0 > index && added.contains(queue[$0].key) } ?? queue.count
+        queue.insert(t, at: at)
         say("Added \u{201C}\(t.title)\u{201D} to the queue")
     }
 
@@ -431,6 +525,7 @@ final class MusicPlayer: ObservableObject {
 
     func stop() {
         token += 1
+        setStation(nil)
         loadTask?.cancel()
         player.pause()
         player.replaceCurrentItem(with: nil)

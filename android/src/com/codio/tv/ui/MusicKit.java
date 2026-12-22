@@ -153,7 +153,7 @@ final class MusicKit {
         hs.setHorizontalScrollBarEnabled(false);
         LinearLayout in = new LinearLayout(c);
         in.setPadding(PhoneKit.dp(c, 14), 0, PhoneKit.dp(c, 2), 0);
-        for (int i = 0; i < list.size(); i++) in.addView(trackTile(ui, list, i, true));
+        for (int i = 0; i < list.size(); i++) in.addView(trackTile(ui, list, i, true, false));
         hs.addView(in);
         box.addView(hs, new LinearLayout.LayoutParams(-1, -2));
         return box;
@@ -210,7 +210,7 @@ final class MusicKit {
             hs.setHorizontalScrollBarEnabled(false);
             LinearLayout in = new LinearLayout(c);
             in.setPadding(PhoneKit.dp(c, 14), 0, PhoneKit.dp(c, 2), 0);
-            for (View v : trackTiles(ui, done)) in.addView(v);
+            for (View v : trackTiles(ui, done, true)) in.addView(v);
             hs.addView(in);
             box.addView(hs, new LinearLayout.LayoutParams(-1, -2));
         }
@@ -270,13 +270,11 @@ final class MusicKit {
         return t;
     }
 
-    /** A song as a tile (rows like Daily mix): tap plays the list from here. */
-    static View trackTile(final PhoneUi ui, final List<Track> list, final int index) {
-        return trackTile(ui, list, index, false);
-    }
-
-    /** numbered: chart rows show the place before the name ("1. Song"). */
-    static View trackTile(final PhoneUi ui, final List<Track> list, final int index, boolean numbered) {
+    /**
+     * A song as a tile. Tap plays it and then songs like it, or with whole (your own lists, like Daily mix) the list
+     * from here. numbered: chart rows show the place before the name ("1. Song").
+     */
+    static View trackTile(final PhoneUi ui, final List<Track> list, final int index, boolean numbered, final boolean whole) {
         Context c = ui.getContext();
         final Track t = list.get(index);
         Cover cv = new Cover(c, 128, false, t.title);
@@ -284,7 +282,8 @@ final class MusicKit {
         return tile(c, cv, numbered ? (index + 1) + ". " + t.title : t.title, t.artist, 128, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                MusicPlayer.playQueue(list, index, false);
+                if (whole) MusicPlayer.playQueue(list, index, false);
+                else MusicPlayer.playSong(list, index);
             }
         }, new View.OnLongClickListener() {
             @Override
@@ -307,9 +306,9 @@ final class MusicKit {
         return out;
     }
 
-    static List<View> trackTiles(PhoneUi ui, List<Track> list) {
+    static List<View> trackTiles(PhoneUi ui, List<Track> list, boolean whole) {
         List<View> out = new ArrayList<>();
-        for (int i = 0; i < list.size(); i++) out.add(trackTile(ui, list, i));
+        for (int i = 0; i < list.size(); i++) out.add(trackTile(ui, list, i, false, whole));
         return out;
     }
 
@@ -521,14 +520,39 @@ final class MusicKit {
         }
     }
 
-    /** Adds the songs as rows (numbered when numbered); tap plays the list from there. */
-    static void trackList(final PhoneUi ui, LinearLayout into, final List<Track> list, boolean numbered) {
+    /** What a tap on a song of a list does: play is told its place. */
+    interface Tap {
+        void play(int index);
+    }
+
+    /** Tap plays the list from there (albums, downloads). */
+    static Tap wholeList(final List<Track> list) {
+        return new Tap() {
+            @Override
+            public void play(int index) {
+                MusicPlayer.playQueue(list, index, false);
+            }
+        };
+    }
+
+    /** Tap plays that song, then songs like it (search results, charts). */
+    static Tap oneSong(final List<Track> list) {
+        return new Tap() {
+            @Override
+            public void play(int index) {
+                MusicPlayer.playSong(list, index);
+            }
+        };
+    }
+
+    /** Adds the songs as rows (numbered when numbered). */
+    static void trackList(final PhoneUi ui, LinearLayout into, final List<Track> list, boolean numbered, final Tap tap) {
         for (int i = 0; i < list.size(); i++) {
             final int at = i;
             into.addView(new TrackRow(ui, list.get(i), numbered ? i + 1 : 0, new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    MusicPlayer.playQueue(list, at, false);
+                    tap.play(at);
                 }
             }));
         }

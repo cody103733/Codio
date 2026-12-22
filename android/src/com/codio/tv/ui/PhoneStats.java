@@ -222,7 +222,7 @@ final class PhoneStats extends PhoneUi.Page {
         row.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                MusicPlayer.playQueue(Collections.singletonList(s.track), 0, false);
+                MusicPlayer.playSong(Collections.singletonList(s.track), 0);
             }
         });
         return row;

@@ -124,6 +124,6 @@ final class PhoneChart extends PhoneUi.Page {
         sl.leftMargin = dp(8);
         actions.addView(shuffle, sl);
         body.addView(actions);
-        MusicKit.trackList(ui, body, tracks, true);
+        MusicKit.trackList(ui, body, tracks, true, MusicKit.oneSong(tracks));
     }
 }

@@ -230,15 +230,40 @@ export const getRecordingIsrc = async (mbid: string): Promise<string | null> => 
     return Array.isArray(recording.isrcs) && recording.isrcs.length > 0 ? String(recording.isrcs[0]) : null;
 };
 
+// The recording and artist a song by name stands for (ListenBrainz's name lookup), or null.
+export const lookupSong = async (artist: string, title: string): Promise<{ mbid: string, artistMbid: string | null } | null> => {
+    const response = await fetch(`/api/music/lb?p=${enc(`/1/metadata/lookup/?artist_name=${enc(artist)}&recording_name=${enc(title)}`)}`, { headers: { 'X-Codio': '1' } });
+    if (!response.ok || response.status === 204) return null;
+    const j = await response.json();
+    return j?.recording_mbid ? { mbid: String(j.recording_mbid), artistMbid: first0(j.artist_mbids) } : null;
+};
+
+// "Artist A & Artist B", "A feat. B": the first name is who the song is by.
+const LEAD = /\s+(?:&|feat\.?|ft\.?|featuring|with|x)\s+|,\s+(?!the\s)/i;
+
+// An artist's id by name: the best match with exactly that name, or null.
+export const artistIdByName = async (name: string): Promise<string | null> => {
+    const tryName = async (n: string): Promise<string | null> => {
+        const wanted = n.trim().toLowerCase();
+        if (!wanted) return null;
+        const j = await mb(`/ws/2/artist?query=${enc(`artist:"${n.replace(/["\\]/g, '')}"`)}&limit=5`);
+        const hit = (Array.isArray(j.artists) ? j.artists : []).find((a: any) => MBID.test(String(a.id)) &&
+            [a.name].concat((Array.isArray(a.aliases) ? a.aliases : []).map((x: any) => x?.name)).some((x) => String(x ?? '').toLowerCase() === wanted));
+        return hit ? String(hit.id) : null;
+    };
+    const lead = name.split(LEAD)[0];
+    return await tryName(name) ?? (lead !== name ? tryName(lead) : null);
+};
+
 const first0 = (x: unknown): string | null => Array.isArray(x) && typeof x[0] === 'string' ? x[0] : null;
 
-// The artist's most listened-to tracks (ListenBrainz; MusicBrainz itself has no popularity). Empty if unavailable.
-export const getTopTracks = async (artistId: string, artistName: string): Promise<MusicTrack[]> => {
+// The artist's most listened-to tracks (ListenBrainz; MusicBrainz itself has no popularity), up to max. Empty if unavailable.
+export const getTopTracks = async (artistId: string, artistName: string, max = 10): Promise<MusicTrack[]> => {
     try {
         const response = await fetch(`/api/music/lb?p=${enc(`/1/popularity/top-recordings-for-artist/${artistId}`)}`, { headers: { 'X-Codio': '1' } });
         if (!response.ok) return [];
         const list = await response.json();
-        return (Array.isArray(list) ? list : []).slice(0, 10).map((r: any): MusicTrack | null => r?.recording_mbid ? {
+        return (Array.isArray(list) ? list : []).slice(0, max).map((r: any): MusicTrack | null => r?.recording_mbid ? {
             id: `mbid:${r.recording_mbid}`,
             mbid: String(r.recording_mbid),
             title: String(r.recording_name ?? ''),

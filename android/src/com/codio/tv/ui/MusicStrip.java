@@ -12,7 +12,15 @@ final class MusicStrip {
     final String title;
     /** A chart row: its songs are numbered. */
     boolean numbered;
-    final List<Object> items = new ArrayList<Object>();
+    final Items items = new Items();
+
+    /** The things in a row, and what OK on one of its songs plays after it (songs like it, unless said otherwise). */
+    static final class Items extends ArrayList<Object> {
+        /** Your own lists (Daily mix, Liked songs): the rest of the row. */
+        boolean whole;
+        /** An artist's top songs: more by this artist, then music like theirs. */
+        String artistId, artistName;
+    }
     int focus, prevFocus = -1;
     final Smooth scroll = new Smooth(0.085f, 0.4f);
     final Smooth grow = new Smooth(0.07f, 0.01f);

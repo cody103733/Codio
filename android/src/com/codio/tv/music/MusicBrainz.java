@@ -428,12 +428,27 @@ public final class MusicBrainz {
         return isrcs != null && isrcs.length() > 0 ? isrcs.optString(0) : null;
     }
 
-    /** The artist's most listened-to tracks (ListenBrainz; MusicBrainz itself has no popularity). Empty if unavailable. */
+    /** An artist's id by name (or by the first name of "A & B", "A feat. B"), or null. */
+    static String artistIdByName(String name) {
+        if (name == null || name.trim().isEmpty()) return null;
+        String lead = LEAD.split(name)[0].trim();
+        List<String> names = new ArrayList<>();
+        names.add(name);
+        if (!lead.isEmpty() && !lead.equals(name)) names.add(lead);
+        for (String id : artistIdsByNames(names)) if (id != null) return id;
+        return null;
+    }
+
     public static List<Track> getTopTracks(String artistId, String artistName) {
+        return getTopTracks(artistId, artistName, 10);
+    }
+
+    /** The artist's most listened-to tracks (ListenBrainz; MusicBrainz itself has no popularity), up to max. Empty if unavailable. */
+    public static List<Track> getTopTracks(String artistId, String artistName, int max) {
         List<Track> out = new ArrayList<>();
         try {
             JSONArray list = MusicNet.arr(MusicNet.metadata(Discovery.LB, "/1/popularity/top-recordings-for-artist/" + artistId, MusicNet.DAY));
-            for (int i = 0; i < Math.min(10, list.length()); i++) {
+            for (int i = 0; i < Math.min(max, list.length()); i++) {
                 JSONObject r = list.optJSONObject(i);
                 if (r == null || Model.str(r, "recording_mbid") == null) continue;
                 Track t = new Track();

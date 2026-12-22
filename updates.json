@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.21.0",
-    "versionCode": 97,
+    "version": "1.22.0",
+    "versionCode": 98,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Music is now in four parts: For you, Browse, Your music and Podcasts, each a button at the top."
+    "notes": "Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music."
   },
   "phone": {
-    "version": "1.15.0",
-    "versionCode": 55,
+    "version": "1.16.0",
+    "versionCode": 56,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Music is now in four parts: For you, Browse, Your music and Podcasts. Liked albums and artists are kept in Your music, and the search field finds podcasts too."
+    "notes": "Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music."
   },
   "windows": {
     "version": "1.24.0",

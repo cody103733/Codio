@@ -228,7 +228,7 @@ final class StatsScreen extends Screen {
                 } else {
                     List<Model.Track> one = new ArrayList<>();
                     one.add(listen.songs.get(at[SONGS]).track);
-                    TvMusicKit.play(tv, one, 0, false);
+                    TvMusicKit.open(tv, one.get(0), one);
                 }
                 return true;
             default:

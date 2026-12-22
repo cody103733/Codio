@@ -180,6 +180,20 @@ export const similarArtists = async (artistMbid: string): Promise<MusicArtist[]>
     }));
 };
 
+// Songs played in the same sittings as this one (ListenBrainz Labs), closest first. Empty if the service doesn't answer.
+export const similarSongs = async (mbid: string): Promise<MusicTrack[]> => {
+    const j = await lb(`/similar-recordings/json?recording_mbids=${mbid}&algorithm=${SIMILAR}`, 'labs');
+    return list(j).filter((r) => r?.recording_mbid && r.recording_name && r.recording_mbid !== mbid)
+        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
+        .map((r): MusicTrack => {
+            const release = r.caa_release_mbid ?? r.release_mbid;
+            return {
+                id: `mbid:${r.recording_mbid}`, mbid: String(r.recording_mbid), title: String(r.recording_name), artist: String(r.artist_credit_name ?? ''), album: r.release_name ?? null,
+                artworkURL: release ? releaseCoverUrl(String(release)) : null, artistMbid: first(r.artist_credit_mbids ?? r['[artist_credit_mbids]']), isrc: null,
+            };
+        });
+};
+
 // More albums by an artist, most played first.
 export const moreFrom = async (artistMbid: string): Promise<MusicAlbum[]> => {
     const j = await lb(`/1/popularity/top-release-groups-for-artist/${artistMbid}`);

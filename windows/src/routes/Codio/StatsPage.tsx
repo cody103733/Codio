@@ -8,7 +8,7 @@ import { useProfile } from 'stremio/common';
 import { NavBar, Chip, Poster, styles } from './components';
 import { libraryMeta, type Meta } from './api';
 import { useOpen } from './useCodio';
-import { playQueue } from './music/player';
+import { playSong } from './music/player';
 import { count, hours, libraryEntries, listenStats, profileId, sinceLine, syncStats, thisYear, watchStats, type Title } from './stats';
 
 const Tile = ({ value, label, detail }: { value: string, label: string, detail?: string }) => (
@@ -84,7 +84,7 @@ const StatsPage = () => {
                                 listen.songs.length === 0 ? empty('Nothing played yet') :
                                     <div className={styles['stats-list']}>
                                         {listen.songs.slice(0, 5).map((s, i) => (
-                                            <button key={i} className={styles['stats-song']} onClick={() => playQueue([s.track], 0, false)}>
+                                            <button key={i} className={styles['stats-song']} onClick={() => playSong([s.track], 0)}>
                                                 {s.track.artworkURL ? <img src={s.track.artworkURL} alt={''} /> : <span className={styles['stats-cover']}>♪</span>}
                                                 <span className={styles['stats-song-text']}>
                                                     <span className={styles['stats-song-title']}>{s.track.title}</span>

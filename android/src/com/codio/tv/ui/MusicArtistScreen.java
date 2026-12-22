@@ -144,11 +144,15 @@ final class MusicArtistScreen extends MusicPage {
     @Override
     void button(int index) {
         String label = buttons().get(index);
-        if ("Play".equals(label)) TvMusicKit.play(tv, top, 0, false);
-        else if ("Shuffle".equals(label)) TvMusicKit.play(tv, top, (int) (Math.random() * top.size()), true);
+        if ("Play".equals(label)) playArtist(MusicPlayer.ARTIST_PLAY);
+        else if ("Shuffle".equals(label)) playArtist(MusicPlayer.ARTIST_SHUFFLE);
         else if ("Show again".equals(label)) Taste.unhide("artist", id);
         else if ("Not interested".equals(label)) Taste.hideArtist(id, name);
         else Taste.toggleLikeArtist(self());
+    }
+
+    private void playArtist(int from) {
+        if (!TvMusicKit.noAddon(tv)) MusicPlayer.playArtist(addonUrl == null ? id : null, name, top, from);
     }
 
     @Override
@@ -159,7 +163,12 @@ final class MusicArtistScreen extends MusicPage {
     @Override
     void rebuild() {
         List<MusicStrip> out = new ArrayList<MusicStrip>();
-        if (!top.isEmpty()) out.add(new MusicStrip("Top songs", top));
+        if (!top.isEmpty()) {
+            MusicStrip songs = new MusicStrip("Top songs", top);
+            songs.items.artistId = addonUrl == null ? id : null;
+            songs.items.artistName = name;
+            out.add(songs);
+        }
         for (int i = 0; i < groups.size(); i++) out.add(new MusicStrip(groupTitles.get(i), groups.get(i)));
         setStrips(out);
     }

@@ -8,7 +8,7 @@ import { NavBar, CodioButton, Spinner, Strip, styles } from '../components';
 import { musicStyles as m, Cover, Tile, TrackRow } from './parts';
 import { artistDetail, loadAddons } from './addons';
 import { artistPhotoUrl, getArtist, getTopTracks } from './musicbrainz';
-import { playQueue, useCurrentTrackId } from './player';
+import { playArtist, useCurrentTrackId } from './player';
 import { hideArtist, isHiddenArtist, isLikedArtist, toggleLikeArtist, unhide, useTaste } from './taste';
 import { openAlbum } from './Music';
 import type { MusicAlbum, MusicTrack } from './types';
@@ -76,8 +76,8 @@ const Artist = () => {
                                     <div className={m['hero-title']}>{page.name}</div>
                                     {page.detail ? <div className={m['hero-sub']}>{page.detail}</div> : null}
                                     <div className={m['hero-actions']}>
-                                        {page.top.length > 0 ? <CodioButton label={'Play'} play primary onClick={() => playQueue(page.top, 0, false)} /> : null}
-                                        {page.top.length > 0 ? <CodioButton label={'Shuffle'} onClick={() => playQueue(page.top, 0, true)} /> : null}
+                                        {page.top.length > 0 ? <CodioButton label={'Play'} play primary onClick={() => playArtist(page.addon ? null : id, page.name, page.top, 'play')} /> : null}
+                                        {page.top.length > 0 ? <CodioButton label={'Shuffle'} onClick={() => playArtist(page.addon ? null : id, page.name, page.top, 'shuffle')} /> : null}
                                         <button className={classnames(m['toggle'], { [m['on']]: isLikedArtist(taste, { id }) })} onClick={() => toggleLikeArtist({ id, name: page.name, artworkURL: null, addon: page.addon })}>
                                             {isLikedArtist(taste, { id }) ? '♥ Liked' : '♡ Like'}
                                         </button>
@@ -92,7 +92,7 @@ const Artist = () => {
                                     <>
                                         <div className={m['section-title']}>Popular songs</div>
                                         <div className={m['tracks']}>
-                                            {page.top.map((t, i) => <TrackRow key={`${t.id}/${i}`} track={t} number={i + 1} current={current === t.id} onPlay={() => playQueue(page.top, i, false)} />)}
+                                            {page.top.map((t, i) => <TrackRow key={`${t.id}/${i}`} track={t} number={i + 1} current={current === t.id} onPlay={() => playArtist(page.addon ? null : id, page.name, page.top, 'pick', i)} />)}
                                         </div>
                                     </>
                                     : null
