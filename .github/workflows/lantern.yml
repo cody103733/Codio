@@ -45,5 +45,6 @@ jobs:
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures"
           git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" lantern-shots
       - name: Put the app and its SideStore list on the lantern-app branch
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish]')
         env: { GH_TOKEN: "${{ github.token }}" }
         run: ios/publish.sh out/Lantern-unsigned.ipa "1.0.$BUILD_NUMBER"
