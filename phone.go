@@ -1,6 +1,11 @@
+//go:build !windows
+
 package main
 
 import (
+	"archive/zip"
+	"bytes"
+	"io"
 	"log"
 	"net"
 	"net/http"
@@ -8,7 +13,46 @@ import (
 	"path/filepath"
 	"sync"
 	"time"
+
+	"github.com/klauspost/compress/zstd"
 )
+
+var smallZips sync.Once
+
+// readSmallZips lets archive/zip read the files that tools/shrink.py makes for the app.
+func readSmallZips(root string) (err error) {
+	smallZips.Do(func() {
+		names, _ := filepath.Glob(filepath.Join(root, "dict", "*.zd"))
+		var dicts [][]byte
+		for _, n := range names {
+			b, e := os.ReadFile(n)
+			if e != nil {
+				err = e
+				return
+			}
+			dicts = append(dicts, b)
+		}
+		var d *zstd.Decoder
+		if d, err = zstd.NewReader(nil, zstd.WithDecoderDicts(dicts...), zstd.WithDecoderConcurrency(2), zstd.WithDecoderLowmem(true)); err != nil {
+			return
+		}
+		zip.RegisterDecompressor(zstd.ZipMethodWinZip, func(r io.Reader) io.ReadCloser {
+			b, err := io.ReadAll(r)
+			if err == nil {
+				b, err = d.DecodeAll(b, nil)
+			}
+			if err != nil {
+				return io.NopCloser(broken{err})
+			}
+			return io.NopCloser(bytes.NewReader(b))
+		})
+	})
+	return err
+}
+
+type broken struct{ err error }
+
+func (b broken) Read([]byte) (int, error) { return 0, b.err }
 
 // phone runs Lantern inside the iPhone and iPad app. The app shows the same
 // window from the same local server. iOS may close the server's socket while the
@@ -25,6 +69,9 @@ func (p *phone) start(root, dir string) (string, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.a == nil {
+		if err := readSmallZips(root); err != nil {
+			return "", err
+		}
 		if err := os.MkdirAll(filepath.Join(dir, "library"), 0o700); err != nil {
 			return "", err
 		}

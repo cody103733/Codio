@@ -10,7 +10,7 @@ on:
   push:
     branches: [lantern]
 permissions:
-  contents: write # for the draft release that holds the finished app
+  contents: write # for the lantern-app branch, which holds the finished app and its SideStore list
 concurrency: { group: lantern-ios, cancel-in-progress: true }
 jobs:
   build:
@@ -37,14 +37,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: shots, path: out/shots, retention-days: 2, if-no-files-found: ignore }
-      - name: Put the app in a draft release, which only the owner can see
+      - name: Put the app and its SideStore list on the lantern-app branch
         env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=30" -q '[.[]|select(.draft and .tag_name=="lantern-ios")][0].id // empty')
-          if [ -n "$id" ]; then
-            for a in $(gh api "repos/$GITHUB_REPOSITORY/releases/$id/assets" -q '.[].id'); do gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$a"; done
-          else
-            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" -f tag_name=lantern-ios -f target_commitish=lantern -f name="Lantern for iPhone" -F draft=true -F prerelease=true -q .id)
-          fi
-          curl -fsS -H "Authorization: Bearer $GH_TOKEN" -H "Content-Type: application/octet-stream" --data-binary @out/Lantern-unsigned.ipa \
-            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=Lantern-unsigned.ipa" | jq -r .browser_download_url
+        run: ios/publish.sh out/Lantern-unsigned.ipa "1.0.$BUILD_NUMBER"

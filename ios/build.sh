@@ -29,12 +29,16 @@ xcrun actool "$work/Assets.xcassets" --compile "$app" --platform $sdk --minimum-
 /usr/libexec/PlistBuddy -c "Merge $work/icon.plist" "$app/Info.plist"
 /usr/libexec/PlistBuddy -c "Add :CFBundleSupportedPlatforms array" -c "Add :CFBundleSupportedPlatforms:0 string $([ "$kind" = device ] && echo iPhoneOS || echo iPhoneSimulator)" \
   -c "Add :DTPlatformName string $sdk" -c "Add :DTSDKName string $sdk$(xcrun --sdk $sdk --show-sdk-version)" -c "Add :DTPlatformVersion string $(xcrun --sdk $sdk --show-sdk-version)" "$app/Info.plist"
-[ -n "${BUILD_NUMBER:-}" ] && /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$app/Info.plist"
+if [ -n "${BUILD_NUMBER:-}" ]; then /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" -c "Set :CFBundleShortVersionString 1.0.$BUILD_NUMBER" "$app/Info.plist"; fi
 plutil -convert binary1 "$app/Info.plist"
 printf 'APPL????' > "$app/PkgInfo"
-cp -R data library-packs "$app/"; mv "$app/library-packs" "$app/library"
+if [ ! -d $out/small ]; then
+  python3 -m venv $out/venv && $out/venv/bin/pip -q install zstandard==0.23.0
+  rm -rf $out/small.tmp && $out/venv/bin/python tools/shrink.py $out/small.tmp data library-packs && mv $out/small.tmp $out/small
+fi
+cp -R $out/small/data $out/small/dict "$app/"; cp -R $out/small/library-packs "$app/library"
 
 if [ "$kind" = device ]; then
-  (cd $out && rm -f Lantern-unsigned.ipa && zip -qry -1 Lantern-unsigned.ipa Payload)
+  (cd $out && rm -f Lantern-unsigned.ipa && zip -qry -9 Lantern-unsigned.ipa Payload)
   ls -l $out/Lantern-unsigned.ipa
 else codesign -s - --force "$app"; fi
