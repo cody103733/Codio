@@ -14,7 +14,7 @@ permissions:
 concurrency: { group: lantern-ios, cancel-in-progress: true }
 jobs:
   build:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 30
     env: { BUILD_NUMBER: "${{ github.run_number }}" }
     steps:
