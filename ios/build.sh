@@ -18,6 +18,8 @@ xcrun --sdk $sdk swiftc -swift-version 5 -O -parse-as-library -target $target -s
   -import-objc-header "$work/liblantern.h" ios/App.swift ios/Reader.swift ${extra[@]+"${extra[@]}"} \
   "$work/liblantern.a" -lresolv -framework CoreFoundation -framework Security -framework WebKit -framework UIKit \
   -o "$app/Lantern"
+# A library that some iOS versions lack would stop the app from opening.
+if xcrun otool -L "$app/Lantern" | tee /dev/stderr | grep -q libswiftWebKit; then echo "links libswiftWebKit"; exit 1; fi
 if [ "$kind" = device ]; then xcrun strip -x "$app/Lantern"; fi
 
 cp ios/Info.plist "$app/Info.plist"

@@ -94,10 +94,17 @@ final class ReaderController: UIViewController {
 
     /// Notes are saved a moment after typing stops. This saves what is still waiting.
     func saveBeforeSleep() {
-        var task = UIBackgroundTaskIdentifier.invalid
-        let end = { if task != .invalid { UIApplication.shared.endBackgroundTask(task); task = .invalid } }
-        task = UIApplication.shared.beginBackgroundTask(expirationHandler: end)
-        web.callAsyncJavaScript("if (window.lanternSave) await window.lanternSave()", arguments: [:], in: nil, in: .page) { _ in end() }
+        endSave()
+        saving = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endSave() }
+        // Not callAsyncJavaScript: its Swift version needs a library that iOS 18 does not have at the linked path.
+        web.evaluateJavaScript("Promise.resolve(window.lanternSave?.()).finally(() => webkit.messageHandlers.lantern.postMessage({ saved: true })); 0") { [weak self] _, e in
+            if e != nil { self?.endSave() }
+        }
+    }
+
+    private var saving = UIBackgroundTaskIdentifier.invalid
+    private func endSave() {
+        if saving != .invalid { UIApplication.shared.endBackgroundTask(saving); saving = .invalid }
     }
 
     // MARK: requests from the page
@@ -107,6 +114,7 @@ final class ReaderController: UIViewController {
             let style: UIUserInterfaceStyle = t == "dark" ? .dark : t == "" ? .unspecified : .light
             if overrideUserInterfaceStyle != style { overrideUserInterfaceStyle = style }
         }
+        if m["saved"] != nil { endSave() }
         if let t = m["copy"] as? String { UIPasteboard.general.string = t }
         if let t = m["print"] as? String { printPage(t) }
     }

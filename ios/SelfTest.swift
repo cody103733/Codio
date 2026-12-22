@@ -16,8 +16,18 @@ final class SelfTest {
     func shot(_ n: String) async { say("SHOT " + n); await wait(4) }
     @discardableResult func js(_ code: String) async -> String {
         let helpers = "const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ms)),press=(t,root='body')=>{const e=$$(root+' button').find(e=>e.textContent.trim()===t||e.title===t);if(!e)throw new Error('no button '+t);e.click()},until=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await wait(60)){try{if(f())return true}catch{}}throw new Error('waited for '+f)};"
-        do { return String(describing: try await web.callAsyncJavaScript(helpers + code, arguments: [:], in: nil, contentWorld: .page) ?? "") }
-        catch { return "error: \((error as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? error)" }
+        turn += 1
+        let start = "window.__\(turn)=null;(async()=>{\(helpers)\(code)\n})().then(r=>{window.__\(turn)=String(r)},e=>{window.__\(turn)='error: '+e.message});0"
+        if let e = await eval(start).1 { return "error: \((e as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? e)" }
+        for _ in 0..<250 {
+            if let r = await eval("window.__\(turn)").0 as? String { return r }
+            await wait(0.1)
+        }
+        return "error: no answer"
+    }
+    private var turn = 0
+    private func eval(_ s: String) async -> (Any?, Error?) {
+        await withCheckedContinuation { k in web.evaluateJavaScript(s) { k.resume(returning: ($0, $1)) } }
     }
     func check(_ n: String, _ code: String) async { let r = await js(code); ok(n, r == "1" || r == "true", r) }
     func dismiss() async { if c.presentedViewController != nil { await withCheckedContinuation { k in c.dismiss(animated: false) { k.resume() } } } }

@@ -13,18 +13,19 @@ DIR=$data node test/mock_esv.mjs 8801 & mock=$!
 trap 'kill $mock; xcrun simctl shutdown "$id"' EXIT
 play() { # mode, seconds
   : > "$shots/log-$1.txt"
-  SIMCTL_CHILD_LANTERN_SELFTEST=$1 SIMCTL_CHILD_LANTERN_ESV_BASE=${3:-} xcrun simctl launch --terminate-running-process --stdout="$PWD/$shots/log-$1.txt" --stderr="$PWD/$shots/err-$1.txt" "$id" study.lantern.reader
+  SIMCTL_CHILD_LANTERN_SELFTEST=$1 SIMCTL_CHILD_LANTERN_ESV_BASE=${3:-} xcrun simctl launch --terminate-running-process --stdout="$PWD/$shots/log-$1.txt" --stderr="$PWD/$shots/err-$1.txt" "$id" study.lantern.reader || { echo "FAIL the app did not open"; tail -5 "$shots/err-$1.txt"; return 1; }
   local seen=0 end=$((SECONDS + $2))
   while [ $SECONDS -lt $end ]; do
     while IFS= read -r line; do
       seen=$((seen + 1)); echo "$line"
       case $line in
-        SHOT*) xcrun simctl io "$id" screenshot "$shots/${line#SHOT }.png" 2>/dev/null ;;
+        SHOT*) xcrun simctl io "$id" screenshot "$shots/${line#SHOT }.png" 2>/dev/null; sips -Z 1300 -s format jpeg "$shots/${line#SHOT }.png" --out "$shots/${line#SHOT }.jpg" >/dev/null ;;
         PDF*) cp "${line#PDF }/print.pdf" "$shots/" ;;
         LEAVE) sleep 0.2; xcrun simctl launch "$id" com.apple.Preferences >/dev/null; sleep 5; xcrun simctl launch "$id" study.lantern.reader >/dev/null ;;
         DONE) return 0 ;;
       esac
     done < <(tail -n +$((seen + 1)) "$shots/log-$1.txt")
+    if grep -q "Library not loaded" "$shots/err-$1.txt" 2>/dev/null; then echo "FAIL the app cannot start"; break; fi
     sleep 0.3
   done
   echo "FAIL $1 did not finish"; tail -20 "$shots/err-$1.txt"; xcrun simctl io "$id" screenshot "$shots/stuck-$1.png"; return 1
