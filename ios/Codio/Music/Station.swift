@@ -29,6 +29,8 @@ final class Station {
     private var songs: [MusicTrack] = []
     private var artists: [MusicArtist] = []
     private var ready = false
+    /// Artists' ids by name: similar songs come with the artist's name only.
+    private var ids: [String: String] = [:]
     private var visited = Set<String>()
     private var used = Set<String>()
 
@@ -74,11 +76,15 @@ final class Station {
     /// The songs that may still play, each once; they count as used from here on.
     private func claim(_ list: [MusicTrack], _ max: Int) -> [MusicTrack] {
         let taste = MusicTaste.shared.data
+        let hidden = Set(taste.hiddenArtists.values.map { DailyMix.norm($0) })
         var out: [MusicTrack] = []
-        for t in list {
+        for x in list {
             if out.count >= max { break }
+            var t = x
+            let name = DailyMix.norm(t.artist)
+            if t.artistMbid == nil { t.artistMbid = ids[name] }
             let k = Station.keys(t)
-            if t.title.isEmpty || taste.isHidden(t) || k.contains(where: { used.contains($0) }) { continue }
+            if t.title.isEmpty || taste.isHidden(t) || hidden.contains(name) || k.contains(where: { used.contains($0) }) { continue }
             used.formUnion(k)
             out.append(t)
         }
@@ -87,6 +93,13 @@ final class Station {
 
     private func findArtist() async {
         if artistId == nil { artistId = await MB.artistId(like: artistName) }
+    }
+
+    /// Artists like this one; their names are remembered.
+    private func like(_ id: String) async -> [MusicArtist] {
+        let list = await LBData.similarArtists(id)
+        for a in list { ids[DailyMix.norm(a.name)] = a.id }
+        return list
     }
 
     /// Finds out who and what the line starts from, once.
@@ -101,7 +114,8 @@ final class Station {
         await findArtist()
         if let id = artistId {
             visited.insert(id)
-            artists = await LBData.similarArtists(id)
+            ids[DailyMix.norm(artistName)] = id
+            artists = await like(id)
         }
         // Nothing found (no connection?): look again next time.
         ready = !songs.isEmpty || !artists.isEmpty
@@ -115,7 +129,7 @@ final class Station {
     /// Artists like the ones already played, once the closest ones have all had their turn.
     private func widen() async {
         for id in Array(visited).shuffled().prefix(3) where artists.isEmpty {
-            artists = fresh(await LBData.similarArtists(id))
+            artists = fresh(await like(id))
         }
     }
 
@@ -124,9 +138,8 @@ final class Station {
         for t in queue { used.formUnion(Station.keys(t)) }
         if let top = own {
             await findArtist()
-            var all = top
-            if let id = artistId { all += await LBData.topTracks(id, name: artistName, max: Station.artistSongs * 3) }
-            let mine = claim(all, max(1, Station.artistSongs - queue.count))
+            let all = await LBData.topTracks(artistId, name: artistName, max: Station.artistSongs * 3)
+            let mine = claim(top + all, max(1, Station.artistSongs - queue.count))
             own = nil
             if !mine.isEmpty { return mixed ? mine.shuffled() : mine }
         }
@@ -145,7 +158,7 @@ final class Station {
             return out
         }
         var mine: [MusicTrack] = []
-        if song != nil, let id = artistId { mine = await LBData.topTracks(id, name: artistName, max: 30) }
+        if song != nil { mine = await LBData.topTracks(artistId, name: artistName, max: 30) }
         var similar = claim(Station.draw(&songs, 8), 8)
         let byArtist = lists.map { claim($0.shuffled(), 2) }
         var others = byArtist.compactMap { $0.first } + byArtist.compactMap { $0.count > 1 ? $0[1] : nil }
@@ -160,8 +173,8 @@ final class Station {
         out += more
         // Spread out the same artist.
         if out.count > 2 {
-            for i in 1..<out.count where Station.artistKey(out[i]) == Station.artistKey(out[i - 1]) {
-                if let j = ((i + 1)..<out.count).first(where: { Station.artistKey(out[$0]) != Station.artistKey(out[i]) }) { out.swapAt(i, j) }
+            for i in 1..<out.count where DailyMix.norm(out[i].artist) == DailyMix.norm(out[i - 1].artist) {
+                if let j = ((i + 1)..<out.count).first(where: { DailyMix.norm(out[$0].artist) != DailyMix.norm(out[i].artist) }) { out.swapAt(i, j) }
             }
         }
         return out

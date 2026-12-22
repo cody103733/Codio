@@ -91,8 +91,10 @@ enum MusicNet {
                 let (data, response) = try await session.data(for: request)
                 let status = (response as? HTTPURLResponse)?.statusCode ?? 0
                 if status == 200 {
-                    writeCache(url, data)
-                    return MusicReply(status: 200, retryAfter: nil, json: parse(data))
+                    let json = parse(data)
+                    // Deezer says "too many requests" with a 200: not kept
+                    if (json as? JSON)?["error"] == nil { writeCache(url, data) }
+                    return MusicReply(status: 200, retryAfter: nil, json: json)
                 }
                 last = MusicReply(status: status, retryAfter: nil, json: nil)
                 if (status == 503 || status == 429) && attempt < 2 {

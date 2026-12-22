@@ -189,7 +189,7 @@ export const similarSongs = async (mbid: string): Promise<MusicTrack[]> => {
             const release = r.caa_release_mbid ?? r.release_mbid;
             return {
                 id: `mbid:${r.recording_mbid}`, mbid: String(r.recording_mbid), title: String(r.recording_name), artist: String(r.artist_credit_name ?? ''), album: r.release_name ?? null,
-                artworkURL: release ? releaseCoverUrl(String(release)) : null, artistMbid: first(r.artist_credit_mbids ?? r['[artist_credit_mbids]']), isrc: null,
+                artworkURL: release ? releaseCoverUrl(String(release)) : null, artistMbid: first(r.artist_credit_mbids), isrc: null,
             };
         });
 };

@@ -564,10 +564,10 @@ public final class Discovery {
         return out;
     }
 
-    /** {recording id, artist id or null} a song by name stands for (ListenBrainz's name lookup), or null. */
+    /** {recording id, artist id or null} a song by name stands for (ListenBrainz Labs' name lookup; the main API's now asks for an account), or null. */
     static String[] lookupSong(String artist, String title) {
         try {
-            JSONObject j = MusicNet.obj(MusicNet.metadata(LB, "/1/metadata/lookup/?artist_name=" + MusicBrainz.enc(artist) + "&recording_name=" + MusicBrainz.enc(title), 30 * MusicNet.DAY));
+            JSONObject j = MusicNet.obj(MusicNet.arr(MusicNet.metadata(LABS, "/acr-lookup/json?artist_credit_name=" + MusicBrainz.enc(artist) + "&recording_name=" + MusicBrainz.enc(title), 30 * MusicNet.DAY)).optJSONObject(0));
             String id = Model.str(j, "recording_mbid");
             return id == null ? null : new String[] {id, first(j.optJSONArray("artist_mbids"))};
         } catch (Exception e) {
@@ -599,8 +599,7 @@ public final class Discovery {
             t.album = Model.str(r, "release_name");
             String release = Model.str(r, "caa_release_mbid") != null ? Model.str(r, "caa_release_mbid") : Model.str(r, "release_mbid");
             t.artworkURL = release != null ? MusicBrainz.releaseCoverUrl(release) : null;
-            JSONArray who = r.optJSONArray("artist_credit_mbids");
-            t.artistMbid = first(who != null ? who : r.optJSONArray("[artist_credit_mbids]"));
+            t.artistMbid = first(r.optJSONArray("artist_credit_mbids"));
             out.add(t);
         }
         return out;

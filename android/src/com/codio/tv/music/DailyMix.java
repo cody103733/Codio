@@ -45,13 +45,14 @@ public final class DailyMix {
 
     /** What is hidden (Not interested), copied on the main thread so the mix can be built on another. */
     public static final class Hidden {
-        final Set<String> tracks = new HashSet<String>(), artists = new HashSet<String>();
+        final Set<String> tracks = new HashSet<String>(), artists = new HashSet<String>(), names = new HashSet<String>();
 
         public static Hidden now() {
             Taste.load();
             Hidden h = new Hidden();
             h.tracks.addAll(Taste.hiddenTracks.keySet());
             h.artists.addAll(Taste.hiddenArtists.keySet());
+            for (String name : Taste.hiddenArtists.values()) h.names.add(norm(name));
             return h;
         }
 

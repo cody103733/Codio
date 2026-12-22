@@ -32,13 +32,15 @@ export type Station = {
     songs: MusicTrack[],
     artists: MusicArtist[],
     ready: boolean,
+    // Artists' ids by name: similar songs come with the artist's name only.
+    ids: Map<string, string>,
     visited: Set<string>,
     used: Set<string>,
 };
 
 const make = (patch: Partial<Station>): Station => ({
     song: null, artistId: null, artistName: '', own: null, mixed: false, rest: [], songs: [], artists: [], ready: false,
-    visited: new Set<string>(), used: new Set<string>(), ...patch,
+    ids: new Map<string, string>(), visited: new Set<string>(), used: new Set<string>(), ...patch,
 });
 
 export const songStation = (song: MusicTrack, rest: MusicTrack[]): Station =>
@@ -74,13 +76,22 @@ const keys = (t: MusicTrack): string[] => {
 // The songs that may still play, each once; they count as used from here on.
 const claim = (s: Station, list: MusicTrack[], max: number): MusicTrack[] => {
     const taste = getTaste();
+    const hidden = Object.keys(taste.hiddenArtists).map((id) => norm(taste.hiddenArtists[id]));
     const out: MusicTrack[] = [];
-    list.forEach((t) => {
-        if (out.length >= max || !t.title || isHiddenTrack(taste, t) || keys(t).some((k) => s.used.has(k))) return;
+    list.forEach((x) => {
+        const t = x.artistMbid ? x : { ...x, artistMbid: s.ids.get(norm(x.artist)) ?? null };
+        if (out.length >= max || !t.title || isHiddenTrack(taste, t) || hidden.indexOf(norm(t.artist)) >= 0 || keys(t).some((k) => s.used.has(k))) return;
         keys(t).forEach((k) => s.used.add(k));
         out.push(t);
     });
     return out;
+};
+
+// Artists like this one; their names are remembered.
+const like = async (s: Station, id: string): Promise<MusicArtist[]> => {
+    const list = await quiet(similarArtists(id));
+    list.forEach((a) => s.ids.set(norm(a.name), a.id));
+    return list;
 };
 
 const quiet = <T,>(job: Promise<T[]>): Promise<T[]> => job.catch(() => []);
@@ -97,7 +108,8 @@ const prepare = async (s: Station) => {
     }
     if (s.artistId) {
         s.visited.add(s.artistId);
-        s.artists = await quiet(similarArtists(s.artistId));
+        s.ids.set(norm(s.artistName), s.artistId);
+        s.artists = await like(s, s.artistId);
     }
     // Nothing found (no connection?): look again next time.
     s.ready = s.songs.length > 0 || s.artists.length > 0;
@@ -107,7 +119,7 @@ const prepare = async (s: Station) => {
 const widen = async (s: Station) => {
     const from = shuffled(Array.from(s.visited));
     for (let i = 0; i < Math.min(3, from.length) && s.artists.length === 0; i++) {
-        s.artists = (await quiet(similarArtists(from[i]))).filter((a) => !s.visited.has(a.id));
+        s.artists = (await like(s, from[i])).filter((a) => !s.visited.has(a.id));
     }
 };
 
@@ -116,7 +128,7 @@ export const nextSongs = async (s: Station, queue: MusicTrack[]): Promise<MusicT
     queue.forEach((t) => keys(t).forEach((k) => s.used.add(k)));
     if (s.own) {
         if (!s.artistId) s.artistId = await artistIdByName(s.artistName).catch(() => null);
-        const all = s.artistId ? await quiet(getTopTracks(s.artistId, s.artistName, ARTIST_SONGS * 3)) : [];
+        const all = await quiet(getTopTracks(s.artistId, s.artistName, ARTIST_SONGS * 3));
         const mine = claim(s, s.own.concat(all), Math.max(1, ARTIST_SONGS - queue.length));
         s.own = null;
         if (mine.length > 0) return s.mixed ? shuffled(mine) : mine;
@@ -128,7 +140,7 @@ export const nextSongs = async (s: Station, queue: MusicTrack[]): Promise<MusicT
     const artists = draw(s.artists, 6);
     artists.forEach((a) => s.visited.add(a.id));
     const [own, ...lists] = await Promise.all(
-        [s.song && s.artistId ? quiet(getTopTracks(s.artistId, s.artistName, 30)) : Promise.resolve([] as MusicTrack[])]
+        [s.song ? quiet(getTopTracks(s.artistId, s.artistName, 30)) : Promise.resolve([] as MusicTrack[])]
             .concat(artists.map((a) => quiet(getTopTracks(a.id, a.name, 15)))));
     const songs = claim(s, draw(s.songs, 8), 8);
     const byArtist = lists.map((l) => claim(s, shuffled(l), 2));
@@ -144,8 +156,8 @@ export const nextSongs = async (s: Station, queue: MusicTrack[]): Promise<MusicT
     out.push(...more);
     // Spread out the same artist.
     for (let i = 1; i < out.length; i++) {
-        if (artistKey(out[i]) !== artistKey(out[i - 1])) continue;
-        const j = out.findIndex((t, k) => k > i && artistKey(t) !== artistKey(out[i]));
+        if (norm(out[i].artist) !== norm(out[i - 1].artist)) continue;
+        const j = out.findIndex((t, k) => k > i && norm(t.artist) !== norm(out[i].artist));
         if (j > i) [out[i], out[j]] = [out[j], out[i]];
     }
     return out;

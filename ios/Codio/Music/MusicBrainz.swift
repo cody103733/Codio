@@ -279,8 +279,40 @@ enum LBData {
         return reply.status == 200 ? reply.json : nil
     }
 
-    /// The artist's most listened-to tracks, up to `max`. Empty if unavailable.
-    static func topTracks(_ artistId: String, name: String, max: Int = 10) async -> [MusicTrack] {
+    /// The artist's most listened-to tracks, up to `max`: from ListenBrainz, or from Deezer when ListenBrainz has none or
+    /// asks for an account, which it does for many artists. Empty if unavailable.
+    static func topTracks(_ artistId: String?, name: String, max: Int = 10) async -> [MusicTrack] {
+        if let id = artistId {
+            let found = await listenBrainzTopTracks(id, name: name, max: max)
+            if !found.isEmpty { return found }
+        }
+        return await deezerTopTracks(artistId, name: name, max: max)
+    }
+
+    private static func deezer(_ path: String, ttl: TimeInterval) async -> [JSON] {
+        let host = "https://api.deezer.com"
+        let reply = await MusicNet.metadata(host + path, ttl: ttl, server: host, gap: 0.12)
+        return reply.status == 200 ? marr((reply.json as? JSON)?["data"]) : []
+    }
+
+    /// By the artist's exact name. No MusicBrainz ids: the addons find these songs by title and artist.
+    private static func deezerTopTracks(_ artistId: String?, name: String, max: Int) async -> [MusicTrack] {
+        let wanted = Chart.plainName(name)
+        if wanted.isEmpty { return [] }
+        let artist = await deezer("/search/artist?q=\(menc(name))&limit=10", ttl: 30 * MusicNet.day)
+            .filter { Chart.plainName(mstr($0["name"]) ?? "") == wanted }
+            .max { (mint($0["nb_fan"]) ?? 0) < (mint($1["nb_fan"]) ?? 0) }
+        guard let id = mint(artist?["id"]) else { return [] }
+        return await deezer("/artist/\(id)/top?limit=100", ttl: 7 * MusicNet.day).prefix(max).compactMap { r in
+            guard let song = mint(r["id"]), let title = mstr(r["title"]) else { return nil }
+            let album = r["album"] as? JSON
+            return MusicTrack(id: "deezer:\(song)", title: title, artist: name, album: mstr(album?["title"]),
+                              durationMs: mint(r["duration"]).map { $0 * 1000 }, artworkURL: mstr(album?["cover_big"]), isrc: nil, mbid: nil,
+                              artistMbid: artistId, addon: nil, streamURL: nil)
+        }
+    }
+
+    private static func listenBrainzTopTracks(_ artistId: String, name: String, max: Int) async -> [MusicTrack] {
         guard let list = await get("/1/popularity/top-recordings-for-artist/\(artistId)", ttl: MusicNet.day) as? [Any] else { return [] }
         return list.prefix(max).compactMap { $0 as? JSON }.compactMap { r in
             guard let mbid = mstr(r["recording_mbid"]) else { return nil }
@@ -367,10 +399,11 @@ enum LBData {
         }
     }
 
-    /// The recording and artist a song by name stands for (ListenBrainz's name lookup), or nil.
+    /// The recording and artist a song by name stands for (ListenBrainz Labs' name lookup; the main API's now
+    /// asks for an account), or nil.
     static func lookup(_ artist: String, _ title: String) async -> (mbid: String, artistMbid: String?)? {
-        let path = "/1/metadata/lookup/?artist_name=\(menc(artist))&recording_name=\(menc(title))"
-        guard let j = await get(path, ttl: 30 * MusicNet.day) as? JSON, let id = mstr(j["recording_mbid"]) else { return nil }
+        let path = "/acr-lookup/json?artist_credit_name=\(menc(artist))&recording_name=\(menc(title))"
+        guard let j = marr(await get(path, ttl: 30 * MusicNet.day, host: labs)).first, let id = mstr(j["recording_mbid"]) else { return nil }
         return (id, mfirst(j["artist_mbids"]))
     }
 
@@ -383,7 +416,7 @@ enum LBData {
             let release = mstr(r["caa_release_mbid"]) ?? mstr(r["release_mbid"])
             return MusicTrack(id: "mbid:" + id, title: title, artist: mstr(r["artist_credit_name"]) ?? "", album: mstr(r["release_name"]),
                               durationMs: nil, artworkURL: release.map { MB.releaseCoverURL($0) }, isrc: nil, mbid: id,
-                              artistMbid: mfirst(r["artist_credit_mbids"]) ?? mfirst(r["[artist_credit_mbids]"]), addon: nil, streamURL: nil)
+                              artistMbid: mfirst(r["artist_credit_mbids"]), addon: nil, streamURL: nil)
         }
     }
 
@@ -568,7 +601,7 @@ actor Chart {
         return nil
     }
 
-    private static func plainName(_ s: String) -> String {
+    static func plainName(_ s: String) -> String {
         s.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "en_US"))
             .replacingOccurrences(of: "&", with: "and").filter { $0.isLetter || $0.isNumber }.lowercased()
     }

@@ -230,11 +230,13 @@ export const getRecordingIsrc = async (mbid: string): Promise<string | null> => 
     return Array.isArray(recording.isrcs) && recording.isrcs.length > 0 ? String(recording.isrcs[0]) : null;
 };
 
-// The recording and artist a song by name stands for (ListenBrainz's name lookup), or null.
+// The recording and artist a song by name stands for (ListenBrainz Labs' name lookup; the main API's now
+// asks for an account), or null.
 export const lookupSong = async (artist: string, title: string): Promise<{ mbid: string, artistMbid: string | null } | null> => {
-    const response = await fetch(`/api/music/lb?p=${enc(`/1/metadata/lookup/?artist_name=${enc(artist)}&recording_name=${enc(title)}`)}`, { headers: { 'X-Codio': '1' } });
+    const response = await fetch(`/api/music/labs?p=${enc(`/acr-lookup/json?artist_credit_name=${enc(artist)}&recording_name=${enc(title)}`)}`, { headers: { 'X-Codio': '1' } });
     if (!response.ok || response.status === 204) return null;
-    const j = await response.json();
+    const list = await response.json();
+    const j = Array.isArray(list) ? list[0] : null;
     return j?.recording_mbid ? { mbid: String(j.recording_mbid), artistMbid: first0(j.artist_mbids) } : null;
 };
 
@@ -257,8 +259,28 @@ export const artistIdByName = async (name: string): Promise<string | null> => {
 
 const first0 = (x: unknown): string | null => Array.isArray(x) && typeof x[0] === 'string' ? x[0] : null;
 
-// The artist's most listened-to tracks (ListenBrainz; MusicBrainz itself has no popularity), up to max. Empty if unavailable.
-export const getTopTracks = async (artistId: string, artistName: string, max = 10): Promise<MusicTrack[]> => {
+// The same from Deezer, by the artist's name. No MusicBrainz ids: the addons find these songs by title and artist.
+const deezerTopTracks = async (artistId: string | null, artistName: string, max: number): Promise<MusicTrack[]> => {
+    try {
+        const response = await fetch(`/api/music/artist-top?name=${enc(artistName)}`, { headers: { 'X-Codio': '1' } });
+        const list = response.ok ? await response.json() : [];
+        return (Array.isArray(list) ? list : []).slice(0, max).map((r: any): MusicTrack => ({
+            id: `deezer:${r.id}`, mbid: null, title: String(r.title), artist: artistName, album: r.album ?? null,
+            artworkURL: typeof r.art === 'string' ? artUrl(r.art) : null, artistMbid: artistId, durationMs: r.seconds ? r.seconds * 1000 : null, isrc: null,
+        }));
+    } catch (_e) {
+        return [];
+    }
+};
+
+// The artist's most listened-to tracks, up to max: from ListenBrainz (MusicBrainz itself has no popularity), or from
+// Deezer when ListenBrainz has none or asks for an account, which it does for many artists. Empty if unavailable.
+export const getTopTracks = async (artistId: string | null, artistName: string, max = 10): Promise<MusicTrack[]> => {
+    const found = artistId ? await listenBrainzTopTracks(artistId, artistName, max) : [];
+    return found.length > 0 ? found : deezerTopTracks(artistId, artistName, max);
+};
+
+const listenBrainzTopTracks = async (artistId: string, artistName: string, max: number): Promise<MusicTrack[]> => {
     try {
         const response = await fetch(`/api/music/lb?p=${enc(`/1/popularity/top-recordings-for-artist/${artistId}`)}`, { headers: { 'X-Codio': '1' } });
         if (!response.ok) return [];

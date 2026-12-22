@@ -6,9 +6,11 @@ import com.codio.tv.music.Model.Track;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Future;
@@ -43,6 +45,8 @@ final class Station {
     private List<Track> songs = new ArrayList<Track>();
     private List<Artist> artists = new ArrayList<Artist>();
     private boolean ready;
+    /** Artists' ids by name: similar songs come with the artist's name only. */
+    private final Map<String, String> ids = new HashMap<String, String>();
     private final Set<String> visited = new HashSet<String>(), used = new HashSet<String>();
 
     private Station(Track song, String artistId, String artistName, List<Track> own, boolean mixed) {
@@ -76,6 +80,10 @@ final class Station {
         return t.artistMbid != null && t.artistMbid.length() > 0 ? t.artistMbid : DailyMix.norm(t.artist);
     }
 
+    private static boolean sameArtist(Track a, Track b) {
+        return DailyMix.norm(a.artist).equals(DailyMix.norm(b.artist));
+    }
+
     /** The same song can come with another id, or with a guest in the artist's name. */
     private static List<String> keys(Track t) {
         String title = DailyMix.norm(t.title);
@@ -90,13 +98,22 @@ final class Station {
         List<Track> out = new ArrayList<Track>();
         for (Track t : list) {
             if (out.size() >= max) break;
-            if (t.title == null || t.title.length() == 0 || hidden.hides(t)) continue;
+            String name = DailyMix.norm(t.artist);
+            if (t.artistMbid == null) t.artistMbid = ids.get(name);
+            if (t.title == null || t.title.length() == 0 || hidden.hides(t) || hidden.names.contains(name)) continue;
             List<String> k = keys(t);
             if (!Collections.disjoint(used, k)) continue;
             used.addAll(k);
             out.add(t);
         }
         return out;
+    }
+
+    /** Artists like this one; their names are remembered. */
+    private List<Artist> like(String id) {
+        List<Artist> list = Discovery.similarArtists(id);
+        for (Artist a : list) ids.put(DailyMix.norm(a.name), a.id);
+        return list;
     }
 
     /** Finds out who and what the line starts from, once. */
@@ -117,7 +134,8 @@ final class Station {
         }
         if (artistId != null) {
             visited.add(artistId);
-            artists = Discovery.similarArtists(artistId);
+            ids.put(DailyMix.norm(artistName), artistId);
+            artists = like(artistId);
         }
         // Nothing found (no connection?): look again next time.
         ready = !songs.isEmpty() || !artists.isEmpty();
@@ -127,7 +145,7 @@ final class Station {
     private void widen(DailyMix.Hidden hidden) {
         List<String> from = new ArrayList<String>(visited);
         Collections.shuffle(from);
-        for (int i = 0; i < Math.min(3, from.size()) && artists.isEmpty(); i++) artists = fresh(Discovery.similarArtists(from.get(i)), hidden);
+        for (int i = 0; i < Math.min(3, from.size()) && artists.isEmpty(); i++) artists = fresh(like(from.get(i)), hidden);
     }
 
     private List<Artist> fresh(List<Artist> list, DailyMix.Hidden hidden) {
@@ -149,7 +167,7 @@ final class Station {
         if (own != null) {
             if (artistId == null) artistId = MusicBrainz.artistIdByName(artistName);
             List<Track> all = new ArrayList<Track>(own);
-            if (artistId != null) all.addAll(top(artistId, artistName, ARTIST_SONGS * 3));
+            all.addAll(top(artistId, artistName, ARTIST_SONGS * 3));
             List<Track> mine = claim(all, Math.max(1, ARTIST_SONGS - queue.size()), hidden);
             own = null;
             if (mixed) Collections.shuffle(mine);
@@ -172,7 +190,7 @@ final class Station {
             new Thread(job, "codio-station").start();
             lists.add(job);
         }
-        List<Track> mine = song != null && artistId != null ? top(artistId, artistName, 30) : new ArrayList<Track>();
+        List<Track> mine = song != null ? top(artistId, artistName, 30) : new ArrayList<Track>();
         List<Track> similar = claim(draw(songs, 8), 8, hidden);
         List<Track> firsts = new ArrayList<Track>(), seconds = new ArrayList<Track>();
         for (Future<List<Track>> f : lists) {
@@ -201,9 +219,9 @@ final class Station {
         out.addAll(more);
         // Spread out the same artist.
         for (int i = 1; i < out.size(); i++) {
-            if (!artistKey(out.get(i)).equals(artistKey(out.get(i - 1)))) continue;
+            if (!sameArtist(out.get(i), out.get(i - 1))) continue;
             for (int j = i + 1; j < out.size(); j++) {
-                if (!artistKey(out.get(j)).equals(artistKey(out.get(i)))) {
+                if (!sameArtist(out.get(j), out.get(i))) {
                     Collections.swap(out, i, j);
                     break;
                 }
