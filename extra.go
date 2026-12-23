@@ -27,14 +27,14 @@ type extra struct {
 const extraURL = "https://raw.githubusercontent.com/cody103733/Codio/%s/%s/%s.zip"
 
 var extras = []extra{
-	{"fathers", "c439b776426caaf497d163f7af4175f0a733e80f", "6fd95957ba8b57b6edbac465e678934632bb0b3e85fe67dd88c264543755d617", 14648634, false}, // tools/fathers.py
-	{"ancient", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "fce807f78dbbacc8f9525ddf49b30702a5e938917f6d08db1bf449c216d97900", 10962786, false}, // tools/ancient.py
-	{"grammar", "64a26a0b1b13ba59a92a1f8bb55dd4f3daf5ef2e", "87e5ece45bc1db3e3096de7720bf4d64bb900a1aa6382bb2af31e5a5725c0430", 6868424, false},  // tools/syntax.py
-	{"spurgeon", "3b8e9031b5fd396786a30576f0ad490e808ecbd3", "3c2680f89e7eb1f265b698934a7047584c042b538a5951220c3766c2489de6ff", 50529817, false},                                  // tools/spurgeon.py
-	{"openstudy", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "da03b7f0988511ed2592c60402b7ffffc2a8cbb0cdb67c2cb731ec84be2e58a7", 3180061, true}, // tools/scholars.py
-	{"opendict", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "109019f176e66e92b8cc4061eefe547750f94013d94aa27dffb52435f78ebfcf", 4229668, true},  // tools/scholars.py
-	{"silnotes", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "1e2ec4765a4602392ab02102c9520cb13494c17b8181f4b14db7f7e7ae0da41b", 8944253, true},  // tools/scholars.py
-	{"biblica", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "8bbb3c838fa06c67f72b81a08d2c01888bb597db1930b99b59ed8a5f5dd508a6", 955659, true},    // tools/scholars.py
+	{"fathers", "c439b776426caaf497d163f7af4175f0a733e80f", "6fd95957ba8b57b6edbac465e678934632bb0b3e85fe67dd88c264543755d617", 14648634, false},  // tools/fathers.py
+	{"ancient", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "fce807f78dbbacc8f9525ddf49b30702a5e938917f6d08db1bf449c216d97900", 10962786, false},  // tools/ancient.py
+	{"grammar", "64a26a0b1b13ba59a92a1f8bb55dd4f3daf5ef2e", "87e5ece45bc1db3e3096de7720bf4d64bb900a1aa6382bb2af31e5a5725c0430", 6868424, false},   // tools/syntax.py
+	{"spurgeon", "3b8e9031b5fd396786a30576f0ad490e808ecbd3", "3c2680f89e7eb1f265b698934a7047584c042b538a5951220c3766c2489de6ff", 50529817, false}, // tools/spurgeon.py
+	{"openstudy", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "da03b7f0988511ed2592c60402b7ffffc2a8cbb0cdb67c2cb731ec84be2e58a7", 3180061, true},  // tools/scholars.py
+	{"opendict", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "109019f176e66e92b8cc4061eefe547750f94013d94aa27dffb52435f78ebfcf", 4229668, true},   // tools/scholars.py
+	{"silnotes", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "1e2ec4765a4602392ab02102c9520cb13494c17b8181f4b14db7f7e7ae0da41b", 8944253, true},   // tools/scholars.py
+	{"biblica", "a700fbb1e3c8f83c4dc7956f2a2afdaa76817f14", "8bbb3c838fa06c67f72b81a08d2c01888bb597db1930b99b59ed8a5f5dd508a6", 955659, true},     // tools/scholars.py
 }
 
 func (x extra) url() string {
