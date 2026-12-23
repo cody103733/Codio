@@ -4,13 +4,15 @@
 #   ios/build.sh simulator  makes out/sim/Lantern.app, with the self-test in it
 set -euo pipefail
 cd "$(dirname "$0")/.."
-kind=${1:-device} min=17.4 out=out
+kind=${1:-device} min=17.4 out=out cpu=arm64 goarch=arm64
+# On an Intel Mac the simulator needs an Intel build. The build for a real iPhone is the same on any Mac.
+if [ "$kind" != device ] && [ "$(uname -m)" = x86_64 ]; then cpu=x86_64 goarch=amd64; fi
 if [ "$kind" = device ]; then sdk=iphoneos target=arm64-apple-ios$min; app=$out/Payload/Lantern.app; extra=()
-else sdk=iphonesimulator target=arm64-apple-ios$min-simulator; app=$out/sim/Lantern.app; extra=(ios/SelfTest.swift -D SELFTEST); fi
+else sdk=iphonesimulator target=$cpu-apple-ios$min-simulator; app=$out/sim/Lantern.app; extra=(ios/SelfTest.swift -D SELFTEST); fi
 sys=$(xcrun --sdk $sdk --show-sdk-path)
 work=$out/work-$kind; rm -rf "$app" "$work"; mkdir -p "$app" "$work"
 
-CGO_ENABLED=1 GOOS=ios GOARCH=arm64 CC="$(xcrun --sdk $sdk -f clang)" \
+CGO_ENABLED=1 GOOS=ios GOARCH=$goarch CC="$(xcrun --sdk $sdk -f clang)" \
   CGO_CFLAGS="-target $target -isysroot $sys" CGO_LDFLAGS="-target $target -isysroot $sys" \
   go build -trimpath -ldflags "-s -w" -buildmode=c-archive -o "$work/liblantern.a" .
 

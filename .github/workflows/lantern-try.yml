@@ -1,0 +1,26 @@
+name: Lantern try
+# Temporary: builds and tests the app on an Intel Mac. Publishes nothing.
+on: { push: { branches: [lantern-intel-mac] } }
+permissions: { contents: read }
+concurrency: { group: lantern-try, cancel-in-progress: true }
+jobs:
+  try:
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "BUILD_NUMBER=1" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - run: ios/build.sh device
+      - run: |
+          ios/build.sh simulator
+          phone=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')
+          pad=$(xcrun simctl list devices available | grep -E "^ +iPad Air 11" | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/')
+          bad=0
+          ios/test.sh "$phone" out/shots/phone || bad=1
+          ios/test.sh "$pad" out/shots/pad || bad=1
+          exit $bad
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: shots, path: out/shots, retention-days: 2 }
