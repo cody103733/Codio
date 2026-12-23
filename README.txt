@@ -14,6 +14,8 @@ Turn on the ESV
 
 Study
   Click a word         original word, what it meant at the time, and why it is put that way in English
+  Word tab > Lexicon   every word of a verse or chapter with its translation, the original word,
+                       its definition and where it comes from
   Click a verse number highlight, note, copy (Shift-click a later verse for a range)
   Ctrl+K               go to a passage ("rom 8:28"), search a word, or a Strong's number ("G26")
   Library              choose commentaries or add your own

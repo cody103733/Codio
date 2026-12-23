@@ -21,6 +21,8 @@ export function stem(word) {
 }
 
 const SMALL = new Set('a an the and or of to in on at by for with from his her their its my your our he she it they we you i him them us me that this these those who which whom be is are was were been am will shall would should may might can could has have had do did does not o then so but as into unto upon out up also even let one\'s himself themselves someone something etc'.split(' '));
+/** Greek in English letters, with the h in front: the source writes “ohutos” for “houtos”. */
+export const roman = (s, strong) => strong[0] === 'G' ? s.replace(/(^|[ ,])([aeou])h([iu])/g, '$1h$2$3') : s;
 export const isSmall = w => SMALL.has(w.toLowerCase());
 
 /** Stems of the words that carry meaning; all words when there are none. */

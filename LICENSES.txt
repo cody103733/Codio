@@ -10,6 +10,9 @@ Speakers in the text: MACULA Quotation and Speaker Data, Clear Bible (CC BY 4.0)
 Word meanings and their groups: UBS Dictionary of the Greek New Testament and UBS Dictionary of
   Biblical Hebrew, copyright United Bible Societies (CC BY-SA 4.0), github.com/ubsicap/ubs-open-license.
   Shortened and joined to the verses for Lantern; data/more.zip, folder senses, is shared under CC BY-SA 4.0.
+Word origins: Strong's Greek and Hebrew dictionaries, 1890 (public domain), from the files of Open
+  Scriptures (CC BY-SA), github.com/openscriptures/strongs. Reworded in plainer English for Lantern, with
+  notes on about 400 words by Claude, an AI; data/more.zip, folder origins, is shared under CC BY-SA 4.0.
 Search by meaning: numbers made with all-MiniLM-L6-v2, sentence-transformers (Apache 2.0),
   from the Berean Standard Bible and texts written for Lantern
 Greek Old Testament: Brenton, 1851 (public domain), with his English as updated by Adam Boyd (CC0)

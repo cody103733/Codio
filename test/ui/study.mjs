@@ -7,7 +7,7 @@ try{
  ok('marks',(await p.$$eval('#panel-a .hit mark',e=>e.map(x=>x.textContent))).some(x=>/love/i.test(x)));
  await press('Clear');await wait(400);await press('Every command in Romans');await wait(900);await k.shot('s2');console.log((await txt('#panel-a')).match(/[\d,]+ verses?, [\d,]+ uses?/)?.[0]);
  await press('Clear');await wait(400);await p.type('.term input','grace');await wait(600);console.log(await p.$$eval('.term .found-row',e=>e.slice(0,5).map(x=>x.textContent)));await click('.term .found-row');await wait(400);await p.select('.term select','dative');await wait(400);await p.click('#panel-a .btn');await wait(800);ok('english to greek + case',/verses?,/.test(await txt('#panel-a')));
- await k.omni('shepherd');ok('omnibox goes to english',(await txt('#panel-a')).includes('Original words behind'));
+ await k.omni('shepherd');await wait(1500);ok('omnibox goes to english',(await txt('#panel-a')).includes('Original words behind'));
  await k.omni('Ephesians 2');await click('.vn','8');await wait(300);await k.shot('s3');await press('Topic');await wait(300);await press('+ Grace');await wait(300);await k.shot('s4');await p.keyboard.press('Escape');
  await click('#versebar .sw');await press('Notes');await wait(500);await k.shot('s5');ok('topic chip',(await txt('#panel-a')).includes('Grace'));await press('Topics');await wait(400);await click('.found-row','Grace');await wait(600);await k.shot('s6');ok('topic lists verse',(await txt('#panel-a')).includes('Ephesians 2:8'));
  await press('Highlights');await wait(500);ok('highlights',(await txt('#panel-a')).includes('Gold (1)'));

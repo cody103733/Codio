@@ -338,3 +338,9 @@ audio{height:36px;width:270px}
 #preach h1{font:700 1.35em/1.2 var(--read);margin:0 0 .6em}#preach h2{font:700 1.12em/1.25 var(--ui);margin:0 0 .6em;color:var(--teal)}#preach h3{font:700 1em/1.3 var(--ui);margin:1em 0 .3em}
 #preach p{margin:0 0 .7em}#preach .dot{padding-left:1em;text-indent:-1em}#preach .dot::before{content:'•';display:inline-block;width:1em;text-indent:0}
 #preach blockquote{margin:0 0 .9em;padding-left:.7em;border-left:4px solid var(--lamp)}#preach cite{display:block;font:500 .6em/1.5 var(--ui);color:var(--soft)}#preach sup{font:600 .5em var(--ui);color:var(--soft);margin-right:.2em}
+
+/* The lexicon */
+.lexlist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.lex{grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:10px;background:var(--page);padding:12px 14px;display:grid;gap:12px;content-visibility:auto;contain-intrinsic-size:auto 340px}.lex.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.lex dl{margin:0;display:grid;gap:10px}.lex dt{font-size:12.5px;font-weight:700;color:var(--soft);margin-bottom:-8px}.lex dd{margin:0}.lex dd p{margin:0 0 6px}.lex dd p:last-child{margin:0}.lex .en{font:500 18px/1.4 var(--read)}.lex .en .quiet{font-family:Figtree,system-ui,sans-serif;font-size:13px}
+.lex .lemma .big{font-size:28px}.lex .lemma .he.big{font-size:31px}.link.root{font-size:inherit}.kids{gap:6px}.origin p{margin:0 0 8px}
+.lex .sounds .link{display:none}.lex dl{grid-template-columns:minmax(0,1fr)}.kids .chip{text-align:left;max-width:100%}
