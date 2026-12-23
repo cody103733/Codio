@@ -47,6 +47,7 @@ type app struct {
 	kjv         [][]int
 	st          *store
 	esv         *esv
+	listen      *listen
 	mu          sync.RWMutex
 	packs       map[string]*pack
 	windows     atomic.Int32
@@ -229,6 +230,7 @@ func newApp(root, dir string) (*app, error) {
 		return nil, err
 	}
 	a.esv = newESV(dir, a.books)
+	a.listen = newListen(dir)
 	a.dailyCopy()
 	return a, nil
 }
@@ -290,7 +292,8 @@ func (a *app) handler() http.Handler {
 	m.HandleFunc("PUT /api/state/{key}", a.putState)
 	m.HandleFunc("POST /api/key", a.putKey)
 	m.HandleFunc("GET /api/esv/{b}/{c}", a.esvChapter)
-	m.HandleFunc("GET /api/audio/{b}/{c}", a.esvAudio)
+	m.HandleFunc("GET /api/listen/{v}/{b}/{c}/sound.mp3", a.serveReading)
+	m.HandleFunc("GET /api/listen/{v}/{b}/{c}/pauses", a.readingPauses)
 	m.HandleFunc("GET /api/esvsearch", a.esvSearch)
 	m.HandleFunc("GET /api/search", a.textSearch)
 	m.HandleFunc("GET /api/verses", a.verses)
@@ -321,7 +324,7 @@ func (a *app) guard(next http.Handler) http.Handler {
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("Referrer-Policy", "no-referrer")
 		h.Set("Cache-Control", "no-store")
-		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src https:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+		h.Set("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 		if r.Host != a.host {
 			http.Error(w, "forbidden", 403)
 			return
@@ -465,20 +468,6 @@ func (a *app) esvChapter(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	send(w, map[string]string{"html": h})
-}
-
-func (a *app) esvAudio(w http.ResponseWriter, r *http.Request) {
-	b, c, ok := a.place(r)
-	if !ok {
-		fail(w, 404, errors.New("no such chapter"))
-		return
-	}
-	u, err := a.esv.audio(r.Context(), b, c)
-	if err != nil {
-		fail(w, 502, err)
-		return
-	}
-	send(w, map[string]string{"url": u})
 }
 
 func (a *app) esvSearch(w http.ResponseWriter, r *http.Request) {

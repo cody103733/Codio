@@ -6,7 +6,7 @@ http.createServer((q, r) => {
   const u = new URL(q.url, 'http://x'), s = u.searchParams.get('q') || '', send = (c, b) => { r.writeHead(c, { 'content-type': 'application/json' }); r.end(JSON.stringify(b)); };
   if (q.headers.authorization !== 'Token good') return send(401, { detail: 'Invalid token.' });
   if (u.pathname.includes('/search/')) return send(200, { page: 1, total_results: 1, total_pages: 1, results: [{ reference: 'John 3:16', content: 'MOCK result for ' + s }] });
-  if (u.pathname.includes('/audio/')) { r.writeHead(302, { location: 'http://127.0.0.1:1/none.mp3' }); return r.end(); }
+  if (u.pathname.includes('/audio/')) { r.writeHead(302, { location: process.env.AUDIO || 'http://127.0.0.1:1/none.mp3' }); return r.end(); }
   const m = s.match(/^(.*?)(?: (\d+))?$/), bk = books.find(b => b.name === (m[1] === 'Psalm' ? 'Psalms' : m[1])), c = +(m[2] || 1), id = v => String(bk.n).padStart(2, '0') + String(c).padStart(3, '0') + String(v).padStart(3, '0');
   const ch = j(`bsb/${bk.n}/${c}.json`), txt = v => ch[v].map(k => k[0] + k[1]).join(' ').replace(/ ([,.;:!?])/g, '$1').replace(/LORD/g, '<span class="divine-name">Lord</span>');
   let h = '<h3 id="p1">A Section Heading</h3>', fn = 0, notes = '';

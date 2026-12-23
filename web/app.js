@@ -23,6 +23,7 @@ import courses from './courses.js';
 import say from './say.js';
 import meaning from './meaning.js';
 import home from './home.js';
+import listen from './listen.js';
 import phone, { HERE, TAP, native, narrow, two } from './phone.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -148,8 +149,8 @@ async function load() {
   } catch (e) { if (t === turn) $('#text').replaceChildren(h('p.bad', e.message)); }
   finally { if (t === turn) $('#text').removeAttribute('aria-busy'); }
 }
-const prevOf = () => S.c > 1 ? [S.b, S.c - 1] : S.b > 1 ? [S.b - 1, S.books[S.b - 2].ch] : null;
-const nextOf = () => S.c < S.books[S.b - 1].ch ? [S.b, S.c + 1] : S.b < 66 ? [S.b + 1, 1] : null;
+const prevOf = (b = S.b, c = S.c) => c > 1 ? [b, c - 1] : b > 1 ? [b - 1, S.books[b - 2].ch] : null;
+const nextOf = (b = S.b, c = S.c) => c < S.books[b - 1].ch ? [b, c + 1] : b < 66 ? [b + 1, 1] : null;
 const chapterName = ([b, c]) => S.books[b - 1].ch > 1 ? T.refName({ b, c, v: 0 }) : S.books[b - 1].name;
 function step(d) { const p = d < 0 ? prevOf() : nextOf(); if (p) go(p[0], p[1]); }
 
@@ -293,7 +294,6 @@ function bar() {
   const cur = S.shown || S.set.version, opt = m => h('option', { value: m.id, selected: m.id === cur }, `${m.abbr} · ${m.name}`), own = added();
   $('#version span').textContent = label(cur);
   $('#version select').replaceChildren(h('optgroup', { label: 'Included' }, BUILT_IN.map(opt)), own.length ? h('optgroup', { label: 'Added by you' }, own.map(opt)) : '', h('option', { value: '+' }, 'Add a Bible…'));
-  $('#listen').hidden = !S.hasKey || S.set.version !== 'ESV';
 }
 async function setVersion(v) {
   if (v === '+') { bar(); return libraryDialog(); }
@@ -349,6 +349,7 @@ function verseBar() {
     h('button.t', { onclick: () => { show('notes'); $('.panel textarea')?.focus(); } }, 'Note'),
     h('button.t', { title: 'Put these verses in a topic', onclick: () => app.topicDialog() }, 'Topic'),
     h('button.t', { title: 'Add these verses to your study', onclick: () => app.addBlock(app.verseBlock()) }, 'Study'),
+    h('button.t', { title: 'Read aloud from here', onclick: () => app.listen(S.v) }, 'Listen'),
     h('button.t', { title: 'Learn these verses by heart', onclick: () => app.learn() }, 'Learn'),
     h('button.t', { onclick: copyVerses }, 'Copy'),
     h('button.t', { onclick: () => show('verse') }, 'Interlinear'),
@@ -777,8 +778,8 @@ document.addEventListener('pointerover', e => {
 });
 
 // ---------- the other tools, each in its own file
-const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, followVerse, commentaries, workName, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, versions: () => [...BUILT_IN, ...added()], toolNames: () => ({ ...TABS, ...TOOLS }) };
-for (const part of [phone, backup, lexicon, study, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, home]) part(app);
+const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, prevOf, followVerse, commentaries, workName, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, versions: () => [...BUILT_IN, ...added()], toolNames: () => ({ ...TABS, ...TOOLS }) };
+for (const part of [phone, backup, lexicon, study, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, home]) part(app);
 
 // ---------- wiring
 $('#text').addEventListener('click', e => {
@@ -793,10 +794,6 @@ $('#prev').onclick = () => step(-1); $('#next').onclick = () => step(1);
 $('#back').onclick = () => travel(S.past, S.future); $('#forward').onclick = () => travel(S.future, S.past);
 $('#place').onclick = placeDialog; $('#library').onclick = libraryDialog; $('#settings').onclick = settingsDialog;
 $('#version select').onchange = e => setVersion(e.target.value);
-$('#listen').onclick = async () => {
-  try { const { url } = await api(`/api/audio/${S.b}/${S.c}`); const a = h('audio', { src: url, controls: true, autoplay: true }); $('#notice').replaceChildren(h('p', `${chapterName([S.b, S.c])}, read aloud`), a, iconBtn('close', 'Stop', () => $('#notice').replaceChildren())); a.onerror = () => toast('The recording could not be played.'); }
-  catch (e) { toast(e.message); }
-};
 $('#omni').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value, r = T.parseRef(q); if (!q.trim()) return; $('#q').blur(); if (r) { go(r.b, r.c, r.v, r.end); $('#q').value = ''; } else app.search(q); });
 document.addEventListener('keydown', e => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#q').focus(); $('#q').select(); }

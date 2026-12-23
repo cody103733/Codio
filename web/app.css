@@ -263,7 +263,6 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .work .abbr{color:var(--teal)}.work-edit{flex-wrap:nowrap;padding:9px 0;border-top:1px solid var(--line)}
 .drop{border:2px dashed var(--line);border-radius:12px;padding:20px;text-align:center}.drop.over{border-color:var(--teal);background:var(--teal-soft)}
 .bad{color:var(--warn);font-weight:600}
-audio{height:36px;width:270px}
 ::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background-color:var(--soft)}
 @media(max-width:1180px){#omni kbd,.text span{display:none}#bar{gap:8px}}
 /* one column: the study panel is a sheet under the text (phone.js). Keep the condition the same as there. */
@@ -298,7 +297,6 @@ audio{height:36px;width:270px}
   .grip{touch-action:none}.icon,.tabs .icon{min-width:36px;min-height:36px}.grab{padding:4px 9px;font-size:21px}.vol>header .icon,.block header .icon,.withbtn .icon{width:36px;height:36px}
   .vn{padding:.5em .45em;margin:-.25em .2em -.25em -.15em}.chip{padding:6px 11px}.link{padding:3px 0}.sw{width:30px;height:30px}
   .w:hover:not(.on,.same){background:none}
-  audio{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* pronunciation */
@@ -366,3 +364,17 @@ audio{height:36px;width:270px}
 .hometools h2{margin-bottom:14px}.toolgroups{columns:3 270px;column-gap:26px}.toolgroups section{break-inside:avoid;margin-bottom:22px}
 .toollist{display:grid;margin:0 -10px}.toollist button{display:block;text-align:left;padding:7px 10px;border-radius:8px}.toollist button:hover{background:var(--page)}.toollist b{display:block;font-weight:600}.toollist span{color:var(--soft);font-size:13.5px;line-height:1.4;display:block}
 @container(max-width:640px){.homein{padding:20px 16px calc(40px + var(--safe-b))}.homecards{grid-template-columns:minmax(0,1fr);margin:24px 0 30px}.homecard{padding:15px 16px 17px}}
+
+/* Reading aloud */
+#player{flex:none;display:flex;align-items:center;gap:6px;margin:0 14px 12px;padding:7px 12px;background:var(--page);border-radius:12px;min-width:0}
+.playing #desk{padding-bottom:10px}
+#player .play{width:42px;height:42px;border-radius:50%;background:var(--teal);color:var(--on-teal);display:grid;place-items:center;flex:none}#player .play:hover{filter:brightness(1.12)}#player .play:disabled{opacity:.5}
+#player .what{text-align:left;min-width:0;padding:2px 10px;border-radius:8px;flex:0 1 260px}#player .what:hover{background:var(--fill)}#player .what b,#player .what span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#player .what span{font-size:13px;color:var(--soft)}
+#player input{flex:1;min-width:60px;accent-color:var(--teal)}
+#player select{border:1px solid var(--line);border-radius:7px;background:var(--panel);padding:4px 5px;font-weight:600;font-size:14px}
+.w.heard:not(.on,.hearing){transition:none;background:var(--teal-soft);box-shadow:.15em 0 var(--teal-soft),-.15em 0 var(--teal-soft);border-radius:0}.w.hearing:not(.on){transition:none;background:var(--teal);color:var(--on-teal);box-shadow:none;border-radius:3px}
+.playing #versebar{bottom:96px}.playing #toast{bottom:120px}
+@media (max-width:640px), (max-width:860px) and (orientation:portrait){
+  .playing #desk{--safe-b:0px;padding-bottom:0}#player{margin:0;border-radius:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));gap:2px;z-index:4}#player input{display:none}#player .what{flex:1;padding:2px 6px}
+  .playing #versebar{bottom:calc(var(--under,60px) + 10px)}.playing #toast{bottom:calc(var(--under,60px) + 20px)}
+}
