@@ -112,6 +112,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         }
         if (nativeUi) {
             store = new com.codio.tv.ui.Store(getFilesDir());
+            if (com.codio.tv.ui.Engine.ON) startEngine();
             tvUi = BuildConfig.PHONE ? new com.codio.tv.ui.PhoneUi(this, store, new NativeHost())
                     : new com.codio.tv.ui.TvView(this, store, new NativeHost());
             tvUi.showHome();
@@ -1235,6 +1236,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
         @Override
         public void saveAutoPlay(String json) {
+            if (com.codio.tv.ui.Engine.ON) {
+                try {
+                    com.codio.tv.ui.Engine.get(MainActivity.this).setAutoPlay(new JSONObject(json));
+                } catch (Exception e) {
+                    Log.w(TAG, "auto-play settings not saved", e);
+                }
+            }
             if (web != null) web.evaluateJavascript("window.__codioNativeSetAutoPlay && window.__codioNativeSetAutoPlay(" + JSONObject.quote(json) + ")", null);
         }
 
@@ -1376,6 +1384,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
         @Override
         public void dispatch(JSONObject action) {
+            if (com.codio.tv.ui.Engine.ON) {
+                com.codio.tv.ui.Engine.get(MainActivity.this).dispatch(action);
+                return;
+            }
             if (web == null) return;
             // The hidden page runs the core: wake it for the action and keep it up until it has saved.
             main.removeCallbacks(pauseWebIfHidden);
@@ -1900,7 +1912,21 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     };
 
     private void readWebStorage() {
-        if (web == null || store == null) return;
+        if (store == null || tvUi == null) return;
+        if (com.codio.tv.ui.Engine.ON) {
+            final com.codio.tv.ui.Engine engine = com.codio.tv.ui.Engine.get(this);
+            if (engine.adopted() || web == null) {
+                com.codio.tv.ui.Net.IO.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        JSONObject ap = engine.autoPlay();
+                        applyStorage(engine.profileText(), null, engine.libraryText(), ap != null ? ap.toString() : null);
+                    }
+                });
+                return;
+            }
+        }
+        if (web == null) return;
         web.evaluateJavascript("window.__codioNativeStorage ? window.__codioNativeStorage() : null", new android.webkit.ValueCallback<String>() {
             @Override
             public void onReceiveValue(final String value) {
@@ -1911,31 +1937,15 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                         try {
                             // The result is a JSON string holding our JSON object (parsed here, off the UI thread).
                             JSONObject o = new JSONObject(new JSONArray("[" + value + "]").getString(0));
-                            String ap = opt(o, "autoplay");
-                            final JSONObject autoPlay = ap != null ? new JSONObject(ap) : null;
-                            store.updateFromWeb(opt(o, "profile"), opt(o, "recent"), opt(o, "library"), new com.codio.tv.ui.Store.Callback<Boolean>() {
-                                @Override
-                                public void done(Boolean changed, Exception error) {
-                                    if (tvUi == null) return;
-                                    if (autoPlay != null) store.autoPlay = autoPlay;
-                                    // TMDB key: shared through the Stremio account (ui/KeySync).
-                                    com.codio.tv.ui.KeySync.sync(getSharedPreferences("codio", MODE_PRIVATE),
-                                            com.codio.tv.ui.KeySync.authKey(store.profileJson), null);
-                                    // Private settings locked with the sync passcode (ui/Vault).
-                                    com.codio.tv.ui.Vault.account(store.profileJson);
-                                    store.ensureDefaults(new Runnable() {
-                                        @Override
-                                        public void run() {
-                                            if (tvUi != null) tvUi.dataChanged(true);
-                                        }
-                                    });
-                                    tvUi.dataChanged(Boolean.TRUE.equals(changed));
-                                    syncNewEpisodes();
-                                    if (!store.continueWatching().isEmpty()) askForNotifications(false);
-                                    openPendingShow();
-                                    if (!BuildConfig.PHONE) main.post(checkAccountSend);
-                                }
-                            });
+                            if (com.codio.tv.ui.Engine.ON) {
+                                // The first start on Codio's own engine: it takes over what the web page saved.
+                                com.codio.tv.ui.Engine engine = com.codio.tv.ui.Engine.get(MainActivity.this);
+                                engine.adoptWeb(opt(o, "profile"), opt(o, "recent"), opt(o, "library"), opt(o, "autoplay"));
+                                engine.sync();
+                                main.post(readStorage);
+                                return;
+                            }
+                            applyStorage(opt(o, "profile"), opt(o, "recent"), opt(o, "library"), opt(o, "autoplay"));
                         } catch (Exception e) {
                             Log.w(TAG, "web storage unreadable", e);
                         }
@@ -1943,6 +1953,64 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 });
             }
         });
+    }
+
+    /** Codio's own engine (ui/Engine): changes reach the screens, its events show as toasts, and it syncs with the account. */
+    private void startEngine() {
+        final com.codio.tv.ui.Engine engine = com.codio.tv.ui.Engine.get(this);
+        engine.listen(new com.codio.tv.ui.Engine.Listener() {
+            @Override
+            public void changed() {
+                main.removeCallbacks(readStorage);
+                main.postDelayed(readStorage, 150);
+            }
+
+            @Override
+            public void event(String name, String message) {
+                if (tvUi != null) tvUi.coreEvent(name, message);
+            }
+        });
+        if (!engine.adopted()) return; // the web page's data is taken over first (readWebStorage)
+        main.post(readStorage);
+        com.codio.tv.ui.Net.IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                engine.sync();
+            }
+        });
+    }
+
+    /** The saved profile, library and auto-play settings (from the web page, or from Codio's own engine) to the screens. Off the UI thread. */
+    private void applyStorage(String profile, String recent, String library, String ap) {
+        if (store == null) return;
+        try {
+            final JSONObject autoPlay = ap != null ? new JSONObject(ap) : null;
+            store.updateFromWeb(profile, recent, library, new com.codio.tv.ui.Store.Callback<Boolean>() {
+                @Override
+                public void done(Boolean changed, Exception error) {
+                    if (tvUi == null) return;
+                    if (autoPlay != null) store.autoPlay = autoPlay;
+                    // TMDB key: shared through the Stremio account (ui/KeySync).
+                    com.codio.tv.ui.KeySync.sync(getSharedPreferences("codio", MODE_PRIVATE),
+                            com.codio.tv.ui.KeySync.authKey(store.profileJson), null);
+                    // Private settings locked with the sync passcode (ui/Vault).
+                    com.codio.tv.ui.Vault.account(store.profileJson);
+                    store.ensureDefaults(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (tvUi != null) tvUi.dataChanged(true);
+                        }
+                    });
+                    tvUi.dataChanged(Boolean.TRUE.equals(changed));
+                    syncNewEpisodes();
+                    if (!store.continueWatching().isEmpty()) askForNotifications(false);
+                    openPendingShow();
+                    if (!BuildConfig.PHONE) main.post(checkAccountSend);
+                }
+            });
+        } catch (Exception e) {
+            Log.w(TAG, "saved data unreadable", e);
+        }
     }
 
     private static String opt(JSONObject o, String k) {
