@@ -1,0 +1,14 @@
+//! Codio's shared core: logic written once and used by all four apps (Windows, Android TV, Android phone, iPhone).
+//!
+//! Today every app loads it as WebAssembly (see `ffi` and `js/codio-core.js`). The functions take and return JSON so
+//! that a native binding (JNI on Android, a static library on iPhone) can be added later without changing them.
+
+pub mod download;
+pub mod episode;
+pub mod ffi;
+pub mod language;
+pub mod quality;
+pub mod rank;
+mod util;
+
+pub const VERSION: &str = env!("CARGO_PKG_VERSION");

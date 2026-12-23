@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useCore } from 'stremio/core';
 import { clearQueue } from 'stremio/common/AutoPlay';
-import { parseQuality, parseSizeGB, streamText } from 'stremio/common/AutoPlay/quality';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 import { CINEMETA, qualityLabel, type Addon } from './api';
 import { useAddons } from './useCodio';
 
@@ -119,44 +119,37 @@ export const deleteDownload = async (key: string) => {
     refresh();
 };
 
-// ---- Picking what to download from a list of streams
-const isHttp = (s: any) => typeof s?.url === 'string' && /^https?:\/\//i.test(s.url) && !s.infoHash;
-const CACHED = /\[(RD|AD|PM|DL|TB|OC|ED|EN|PKP|DLS|ST|TRB)\+\]|⚡|(^|[^a-z])(instant|cached)([^a-z]|$)/i;
+// ---- Picking what to download from a list of streams: done by Codio's shared core (core/src/download.rs), the same
+// rules on every app.
+type CoreOption = { quality: string | null, url: string, bytes: number, cached: boolean, description: string, index: number };
 
-// Best source per quality (instant ones first, then the addon's own order), best quality first.
-export const optionsFrom = (streams: any[]): DlOption[] => {
-    const byQuality = new Map<string, DlOption>();
-    streams.filter(isHttp).forEach((s) => {
-        const text = streamText(s);
-        const quality = parseQuality(text);
-        const gb = parseSizeGB(text);
-        const option: DlOption = {
-            quality,
-            url: s.url,
-            bytes: gb ? Math.round(gb * 1e9) : 0,
-            cached: CACHED.test(text),
-            description: String(s.description ?? s.title ?? s.name ?? '').split('\n')[0],
-            streamBase: typeof s.addonUrl === 'string' ? s.addonUrl : null,
-        };
-        const k = quality ?? 'other';
-        const old = byQuality.get(k);
-        if (!old || (option.cached && !old.cached)) byQuality.set(k, option);
-    });
-    return Array.from(byQuality.values()).sort((a, b) => {
-        const ia = a.quality ? QUALITIES.indexOf(a.quality) : 99;
-        const ib = b.quality ? QUALITIES.indexOf(b.quality) : 99;
-        return ia - ib;
-    });
+const coreOptions = (streams: any[], want: string | null | undefined): { options: DlOption[], pick: number | null } => {
+    const core = codioCore();
+    if (!core) return { options: [], pick: null };
+    try {
+        const reply = core.downloadOptions(streams, want ?? null) as { options: CoreOption[], pick: number | null };
+        const options = reply.options.map((o) => ({
+            quality: o.quality,
+            url: o.url,
+            bytes: o.bytes,
+            cached: o.cached,
+            description: o.description,
+            streamBase: typeof streams[o.index]?.addonUrl === 'string' ? streams[o.index].addonUrl : null,
+        }));
+        return { options, pick: reply.pick };
+    } catch (e) {
+        console.error(e);
+        return { options: [], pick: null };
+    }
 };
 
+// Best source per quality (instant ones first, then the addon's own order), best quality first.
+export const optionsFrom = (streams: any[]): DlOption[] => coreOptions(streams, null).options;
+
 // For a season: the wanted quality, else the closest lower one, else the closest higher one.
-export const pickFor = (options: DlOption[], want: string | null | undefined): DlOption | null => {
-    if (options.length === 0) return null;
-    const w = want ? QUALITIES.indexOf(want) : -1;
-    if (w < 0) return options[0];
-    for (let i = w; i < QUALITIES.length; i++) { const o = options.find((x) => x.quality === QUALITIES[i]); if (o) return o; }
-    for (let i = w - 1; i >= 0; i--) { const o = options.find((x) => x.quality === QUALITIES[i]); if (o) return o; }
-    return options[0];
+export const pickFor = (streams: any[], want: string | null | undefined): DlOption | null => {
+    const { options, pick } = coreOptions(streams, want);
+    return pick === null ? null : options[pick] ?? null;
 };
 
 // ---- Season downloads: waiting episodes get their source found here, one at a time.
@@ -197,7 +190,7 @@ export const useDownloadWorker = (addons: Addon[]) => {
         working = true;
         (async () => {
             const streams = await findStreams(addons, waiting.type, waiting.videoId);
-            const option = pickFor(optionsFrom(streams), waiting.wantQuality);
+            const option = pickFor(streams, waiting.wantQuality);
             if (option) {
                 await startDownload({ ...waiting, url: option.url, quality: option.quality, bytes: option.bytes, streamBase: option.streamBase ?? waiting.streamBase ?? null });
             } else {

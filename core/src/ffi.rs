@@ -1,0 +1,212 @@
+//! One JSON-in, JSON-out entry point, so every app (WebAssembly today, native later) calls the core the same way.
+//!
+//! Request:  {"fn": "rank", "args": {...}}       Reply: {"ok": <result>}  or  {"error": "<what went wrong>"}
+
+use crate::download::{download_options, pick_download};
+use crate::episode::{source_fit, want_from_video_id, Want};
+use crate::language::language_rank;
+use crate::rank::{rank_streams, Options, Settings, Stream};
+use serde::Deserialize;
+use serde_json::{json, Value};
+
+#[derive(Deserialize)]
+struct Request {
+    #[serde(rename = "fn")]
+    name: String,
+    #[serde(default)]
+    args: Value,
+}
+
+#[derive(Deserialize)]
+struct RankArgs {
+    streams: Vec<Value>,
+    #[serde(default)]
+    settings: Value,
+    #[serde(default)]
+    options: Option<Options>,
+}
+
+#[derive(Deserialize)]
+struct DownloadArgs {
+    streams: Vec<Value>,
+    #[serde(default)]
+    want: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct TextArgs {
+    text: String,
+    #[serde(default)]
+    want: Option<Want>,
+    #[serde(default)]
+    language: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct VideoIdArgs {
+    #[serde(rename = "videoId")]
+    video_id: String,
+    #[serde(default)]
+    name: Option<String>,
+}
+
+fn settings_from(v: Value) -> Settings {
+    // Settings come straight from the apps' storage: a value of the wrong type falls back to its default, field by
+    // field, instead of failing the whole ranking.
+    let mut s = Settings::default();
+    let Value::Object(map) = v else { return s };
+    let get = |k: &str| map.get(k);
+    if let Some(Value::String(q)) = get("preferredQuality") {
+        s.preferred_quality = q.clone();
+    }
+    if let Some(m) = get("fallbackMode").and_then(|m| serde_json::from_value(m.clone()).ok()) {
+        s.fallback_mode = m;
+    }
+    if let Some(Value::Bool(b)) = get("preferCached") {
+        s.prefer_cached = *b;
+    }
+    if let Some(Value::String(k)) = get("excludeKeywords") {
+        s.exclude_keywords = k.clone();
+    }
+    if let Some(n) = get("maxAttempts").and_then(Value::as_f64) {
+        s.max_attempts = n;
+    }
+    if let Some(n) = get("maxBitrateMbps").and_then(Value::as_f64) {
+        s.max_bitrate_mbps = n;
+    }
+    s
+}
+
+fn dispatch(req: Request) -> Result<Value, String> {
+    let err = |e: serde_json::Error| e.to_string();
+    match req.name.as_str() {
+        "version" => Ok(json!(crate::VERSION)),
+        "rank" => {
+            let a: RankArgs = serde_json::from_value(req.args).map_err(err)?;
+            // A source the core can't read is skipped, not fatal.
+            let streams: Vec<Stream> = a.streams.into_iter().filter_map(|s| serde_json::from_value(s).ok()).collect();
+            let ranked = rank_streams(&streams, &settings_from(a.settings), &a.options.unwrap_or_default());
+            serde_json::to_value(ranked).map_err(err)
+        }
+        "describe" => {
+            // What a source's text says: quality, size, debrid cache state.
+            let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!({
+                "quality": crate::quality::parse_quality(&a.text),
+                "sizeGB": crate::quality::parse_size_gb(&a.text),
+                "cached": crate::quality::is_cached(&a.text),
+                "uncached": crate::quality::is_uncached(&a.text),
+            }))
+        }
+        "downloadOptions" => {
+            let a: DownloadArgs = serde_json::from_value(req.args).map_err(err)?;
+            let streams: Vec<Stream> = a.streams.into_iter().map(|s| serde_json::from_value(s).unwrap_or_default()).collect();
+            let options = download_options(&streams);
+            let pick = pick_download(&options, a.want.as_deref());
+            Ok(json!({ "options": options, "pick": pick }))
+        }
+        "sourceFit" => {
+            let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(source_fit(&a.text, a.want.as_ref())))
+        }
+        "languageRank" => {
+            let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(language_rank(&a.text, a.language.as_deref())))
+        }
+        "wantFromVideoId" => {
+            let a: VideoIdArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(match want_from_video_id(&a.video_id, a.name.as_deref()) {
+                Some(w) => json!({ "name": w.name, "season": w.season, "episode": w.episode }),
+                None => Value::Null,
+            })
+        }
+        other => Err(format!("unknown function {other}")),
+    }
+}
+
+/// Handles one JSON request and returns the JSON reply.
+pub fn call(request: &str) -> String {
+    let reply = match serde_json::from_str::<Request>(request) {
+        Ok(req) => match dispatch(req) {
+            Ok(v) => json!({ "ok": v }),
+            Err(e) => json!({ "error": e }),
+        },
+        Err(e) => json!({ "error": format!("bad request: {e}") }),
+    };
+    reply.to_string()
+}
+
+// ---- WebAssembly exports: the page writes the request into memory it got from codio_alloc, calls codio_call, reads
+// the reply (codio_call's pointer, codio_reply_len bytes) and hands both buffers back with codio_free. Plain 32-bit
+// numbers only, so it runs on every WebView Codio meets.
+
+#[cfg(target_arch = "wasm32")]
+mod wasm {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    static REPLY_LEN: AtomicUsize = AtomicUsize::new(0);
+
+    #[no_mangle]
+    pub extern "C" fn codio_alloc(len: usize) -> *mut u8 {
+        let mut buf = Vec::<u8>::with_capacity(len.max(1));
+        let ptr = buf.as_mut_ptr();
+        std::mem::forget(buf);
+        ptr
+    }
+
+    /// # Safety
+    /// `ptr` and `len` must come from `codio_alloc` (or `codio_call` / `codio_reply_len`) and be freed once.
+    #[no_mangle]
+    pub unsafe extern "C" fn codio_free(ptr: *mut u8, len: usize) {
+        drop(Vec::from_raw_parts(ptr, 0, len.max(1)));
+    }
+
+    /// # Safety
+    /// `ptr..ptr+len` must be a request written into memory from `codio_alloc(len)`.
+    #[no_mangle]
+    pub unsafe extern "C" fn codio_call(ptr: *const u8, len: usize) -> *mut u8 {
+        let request = std::str::from_utf8(std::slice::from_raw_parts(ptr, len)).unwrap_or("");
+        let mut reply = super::call(request).into_bytes();
+        reply.shrink_to_fit();
+        let mut reply = std::mem::ManuallyDrop::new(reply);
+        REPLY_LEN.store(reply.len(), Ordering::Relaxed);
+        if reply.capacity() == 0 {
+            return codio_alloc(1);
+        }
+        reply.as_mut_ptr()
+    }
+
+    /// The length of the last reply from `codio_call`.
+    #[no_mangle]
+    pub extern "C" fn codio_reply_len() -> usize {
+        REPLY_LEN.load(Ordering::Relaxed)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::call;
+
+    #[test]
+    fn json_round_trip() {
+        let reply = call(r##"{"fn":"rank","args":{"streams":[
+            {"name":"1080p","url":"https://x/1","deepLinks":{"player":"#/player/1"},"addonName":"A"},
+            {"name":"720p","url":"https://x/2","deepLinks":{"player":"#/player/2"}},
+            {"name":42}
+        ],"settings":{"preferredQuality":"720p","maxAttempts":"oops"},"options":{"httpOnly":true}}}"##);
+        let v: serde_json::Value = serde_json::from_str(&reply).unwrap();
+        let ok = v["ok"].as_array().unwrap();
+        assert_eq!(ok.len(), 2);
+        assert_eq!(ok[0]["link"], "#/player/2");
+        assert_eq!(ok[0]["quality"], "720p");
+        assert_eq!(ok[1]["label"], "A · 1080p");
+        assert!(ok[1]["mbps"].is_null());
+    }
+
+    #[test]
+    fn errors_are_replies() {
+        assert!(call("nope").contains("error"));
+        assert!(call(r#"{"fn":"what"}"#).contains("unknown function"));
+        assert_eq!(call(r#"{"fn":"sourceFit","args":{"text":"S01E02","want":{"season":1,"episode":3}}}"#), r#"{"ok":2}"#);
+    }
+}

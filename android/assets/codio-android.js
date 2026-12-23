@@ -43,160 +43,55 @@
             }
         }, 1000);
     }
-    // Auto-play ranking (patched into the web build): Dolby Vision sources this TV shows in real Dolby Vision go
-    // first. Big Blu-ray remuxes (Profile 7, TrueHD) only play as HDR10 here, so they don't count.
+    // Auto-play ranking is done by Codio's shared core (core/ in the repository, Rust compiled to WebAssembly, loaded
+    // just before this file as window.CodioCore): the same code ranks sources on Windows, Android and iPhone.
+    // patch-bundle.py makes the engine's rankStreams ask __codioRank first; it only falls back to the engine's own
+    // older ranking if the core could not load.
+    var core = function () { return window.CodioCore && window.CodioCore.ready ? window.CodioCore : null; };
+    // Dolby Vision sources this TV shows in real Dolby Vision go first inside a quality (asked of the app, 3 s cache).
     var dvOn = null, dvAt = 0;
-    window.__codioDvRank = function (text) {
+    function dvPreferred() {
         var now = Date.now();
         if (dvOn === null || now - dvAt > 3000) {
             try { dvOn = !!(native.dvPreferred && native.dvPreferred()); } catch (e) { dvOn = false; }
             dvAt = now;
         }
-        if (!dvOn) return 0;
-        var t = String(text || '').replace(/_/g, ' ');
-        var dv = /(\bdv\b|\bdovi\b|dolby[ ._-]?vision)/i.test(t);
-        var remux = /remux|\bbdmv\b|\biso\b|\bcomplete[ ._-]?(uhd[ ._-]?)?blu-?ray\b/i.test(t);
-        return dv && !remux ? 0 : 1;
-    };
-    // Auto-play ranking (patched into the web build): sources whose audio is only in another language go last, so a
-    // Korean-only release isn't picked when an English (or dubbed / dual-audio) one exists. Same rules as Windows'
-    // AutoPlay/language.ts. Releases that don't say are assumed to be fine.
-    var LANGS = {
-        eng: ['english', 'eng', '🇬🇧', '🇺🇸'],
-        spa: ['spanish', 'spa', 'esp', 'español', 'espanol', 'castellano', 'latino', '🇪🇸', '🇲🇽'],
-        fre: ['french', 'fre', 'fra', 'français', 'francais', 'truefrench', 'vff', 'vfq', 'vf2', '🇫🇷'],
-        ger: ['german', 'ger', 'deu', 'deutsch', '🇩🇪'],
-        ita: ['italian', 'ita', 'italiano', '🇮🇹'],
-        por: ['portuguese', 'por', 'português', 'portugues', '🇵🇹', '🇧🇷'],
-        nld: ['dutch', 'nld', 'dut', 'nederlands', 'flemish', '🇳🇱'],
-        pol: ['polish', 'pol', 'polski', '🇵🇱'],
-        rus: ['russian', 'rus', 'русский', '🇷🇺'],
-        tur: ['turkish', 'tur', 'türkçe', 'turkce', '🇹🇷'],
-        ara: ['arabic', 'ara', '🇸🇦', '🇦🇪', '🇪🇬'],
-        hin: ['hindi', 'hin', '🇮🇳'],
-        jpn: ['japanese', 'jpn', 'jap', '🇯🇵'],
-        kor: ['korean', 'kor', '🇰🇷'],
-        zho: ['chinese', 'zho', 'chi', 'chs', 'cht', 'mandarin', 'cantonese', '🇨🇳', '🇹🇼', '🇭🇰']
-    };
-    var ALIAS = { en: 'eng', es: 'spa', fr: 'fre', fra: 'fre', de: 'ger', deu: 'ger', it: 'ita', pt: 'por', nl: 'nld', dut: 'nld',
-        pl: 'pol', ru: 'rus', tr: 'tur', ar: 'ara', hi: 'hin', ja: 'jpn', ko: 'kor', zh: 'zho', chi: 'zho' };
-    var langPref = null, langAt = 0;
-    function preferredLang() {
-        var now = Date.now();
-        if (langPref === null || now - langAt > 3000) {
-            var code = null;
-            try { code = JSON.parse(window.localStorage.getItem('profile') || 'null').settings.audioLanguage; } catch (e) { /* not signed in yet */ }
-            code = String(code || 'eng').toLowerCase();
-            langPref = LANGS[code] ? code : (ALIAS[code] || 'eng');
-            langAt = now;
-        }
-        return langPref;
+        return dvOn;
     }
-    function mentions(t, words) {
-        for (var i = 0; i < words.length; i++) {
-            var w = words[i];
-            if (/^[a-z]+$/.test(w)) {
-                if (new RegExp('(^|[^a-z])' + w + '([^a-z]|$)').test(t)) return true;
-            } else if (t.indexOf(w) >= 0) return true;
-        }
-        return false;
+    // The profile's audio language ("eng"): sources only in another language go last.
+    function audioLanguage() {
+        try { return JSON.parse(window.localStorage.getItem('profile') || 'null').settings.audioLanguage || null; } catch (e) { return null; }
     }
-    window.__codioLangRank = function (text) {
-        var pref = preferredLang();
-        // Subtitle languages say nothing about the audio: "ENG subs", "Subs: English", "ESub".
-        var t = String(text || '').toLowerCase().replace(/_/g, ' ')
-            .replace(/[a-z]+[ .\-]*(hard[ .\-]?)?(sub|subs|subbed|subtitles?)(?![a-z])/g, ' ')
-            .replace(/(sub|subs|subtitles?)[ .:\-]*[a-z]+/g, ' ')
-            .replace(/(^|[^a-z])e?subs?([^a-z]|$)/g, ' ');
-        if (mentions(t, LANGS[pref])) return 0;
-        var other = false;
-        for (var k in LANGS) {
-            if (k === pref || !mentions(t, LANGS[k])) continue;
-            other = true;
-            // "Hindi Dubbed", "ITA dub": dubbed into that other language.
-            if (mentions(t.replace(/[ .\-]*dub(bed)?(?![a-z])/g, '\u0001'), LANGS[k].map(function (w) { return w + '\u0001'; }))) return 1;
-        }
-        if (!other) return 0;
-        // Another language named, but a dubbed, dual or multi-audio release usually has the viewer's too.
-        return /(^|[^a-z])(multi(?![ .\-]?subs?)|multi[ .\-]?audio|dual([ .\-]?audio)?|dubbed|dub)([^a-z]|$)/.test(t) ? 0 : 1;
-    };
-    // Auto-play ranking (patched into the web build): does a source really look like the episode it was found for?
-    // 0 = fits or can't tell, 1 = probably another show (tried last), 2 = another episode or season (never auto-played).
-    // Addons that search by name sometimes hand back a different show's file; with sources hidden nobody sees the name,
-    // and binge watching then carried on with that show. Same rules as web/src/common/AutoPlay/episode.ts.
+    // The episode the page is for (from the address) and the show's name (from the app), so files of another episode
+    // are left out and another show's go last.
     var want = { id: null, name: null };
     window.__codioNativeWant = function (id, name) { want = { id: id || null, name: name || null }; };
-    var SMALL = { the: 1, a: 1, an: 1, and: 1, of: 1, 'in': 1, on: 1, to: 1, at: 1, 'for': 1, de: 1, la: 1, le: 1, el: 1, us: 1, uk: 1 };
-    function words(t) {
-        return String(t).toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').split(/[^a-z0-9]+/).filter(function (w) { return w.length > 0; });
-    }
     function wantedEpisode() {
         var m = /^#\/detail\/[^/]+\/([^/?]+)\/([^/?]+)/.exec(window.location.hash);
-        if (!m) return null;
-        var id = decodeURIComponent(m[1]), vid = decodeURIComponent(m[2]), p = vid.split(':');
-        if (!(p.length === 3 && /^tt\d+$/.test(p[0])) && !(p.length === 4 && p[0] === 'tmdb')) return null;
-        var season = parseInt(p[p.length - 2], 10), episode = parseInt(p[p.length - 1], 10);
-        if (!(season > 0) || !(episode >= 0)) return null;
-        return { season: season, episode: episode, name: want.id === id ? want.name : null };
+        if (!m || !core()) return null;
+        var id = decodeURIComponent(m[1]);
+        try { return core().wantFromVideoId(decodeURIComponent(m[2]), want.id === id ? want.name : null); } catch (e) { return null; }
     }
-    window.__codioSourceFit = function (text) {
-        var w = wantedEpisode();
-        if (!w) return 0;
-        var t = String(text || ''), m, found = [];
-        var ep = /(^|[^a-z0-9])s(\d{1,2})[ ._-]?e(\d{1,3})(?:(?:[ ._]?-[ ._]?e?|[ ._]?e)(\d{1,3}))?(?=[^0-9]|$)|(^|[^a-z0-9])(\d{1,2})x(\d{2,3})(?=[^0-9]|$)/gi;
-        while ((m = ep.exec(t)) !== null) {
-            if (m[2] !== undefined) {
-                var from = parseInt(m[3], 10);
-                found.push({ s: parseInt(m[2], 10), from: from, to: m[4] !== undefined ? Math.max(from, parseInt(m[4], 10)) : from, at: m.index + m[1].length });
-            } else {
-                var e = parseInt(m[7], 10);
-                found.push({ s: parseInt(m[6], 10), from: e, to: e, at: m.index + m[5].length });
-            }
+    window.__codioRank = function (streams, settings, options) {
+        var c = core();
+        if (!c) return null;
+        try {
+            return c.rank(streams, settings, {
+                runtime: options && options.runtime || null,
+                audioLanguage: audioLanguage(),
+                want: wantedEpisode(),
+                dolbyVision: dvPreferred(),
+                httpOnly: true
+            });
+        } catch (e) {
+            log('E', 'core', 'ranking failed: ' + e);
+            return null;
         }
-        if (found.length > 0) {
-            var hit = null;
-            for (var i = 0; i < found.length && !hit; i++) {
-                if (found[i].s === w.season && w.episode >= found[i].from && w.episode <= found[i].to) hit = found[i];
-            }
-            if (!hit) return 2;
-            if (!w.name) return 0;
-            var show = words(w.name).filter(function (x) { return !SMALL[x]; });
-            var file = words(t.slice(t.lastIndexOf('\n', hit.at) + 1, hit.at)).filter(function (x) { return !SMALL[x]; });
-            if (show.length === 0 || file.length === 0) return 0;
-            return file.some(function (x) { return show.indexOf(x) >= 0; }) ? 0 : 1;
-        }
-        // No SxxExx tag: still look at the file's name (episode.ts otherShow). "[Group] Psycho-Pass - 05.mkv" for
-        // Psych never plays; a file named after another show goes last.
-        if (w.name) {
-            var showWords = words(w.name).filter(function (x) { return !SMALL[x]; });
-            var shares = function (list) { return list.some(function (x) { return showWords.indexOf(x) >= 0; }); };
-            var lines = t.split('\n');
-            for (var l = 0; showWords.length > 0 && l < lines.length; l++) {
-                var line = lines[l].trim();
-                if (!line) continue;
-                var isFile = /\.(mkv|mp4|avi|m4v|webm|ts)$/i.test(line);
-                var abs = isFile || line.charAt(0) === '[' ? /^\s*(?:\[[^\]]*\]\s*)?(.+?)\s+-\s+\d{1,4}(?:v\d)?(?=[\s.[(]|$)/.exec(line) : null;
-                if (abs) {
-                    var title = words(abs[1]).filter(function (x) { return !SMALL[x] && !/^\d+$/.test(x); });
-                    if (title.length > 0) { if (shares(title)) break; return 2; }
-                }
-                if (isFile) {
-                    if (shares(words(line).filter(function (x) { return !SMALL[x]; }))) break;
-                    return 1;
-                }
-            }
-        }
-        if (/complete|integrale|all[ ._-]seasons/i.test(t)) return 0;
-        var se = /(^|[^a-z0-9])(?:s(\d{1,2})(?:[ ._-]*-[ ._-]*s?(\d{1,2}))?|seasons?[ ._-]*(\d{1,2})(?:[ ._-]*(?:-|to|&)[ ._-]*(\d{1,2}))?)(?=[^a-z0-9]|$)/gi;
-        var packs = 0, fits = false;
-        while ((m = se.exec(t)) !== null) {
-            var a = parseInt(m[2] !== undefined ? m[2] : m[4], 10), bRaw = m[3] !== undefined ? m[3] : m[5];
-            var b = bRaw !== undefined ? Math.max(a, parseInt(bRaw, 10)) : a;
-            packs++;
-            if (w.season >= a && w.season <= b) fits = true;
-        }
-        return packs > 0 && !fits ? 2 : 0;
     };
+    // Used only by the engine's older ranking, if the core could not load: then nothing is ranked down.
+    window.__codioDvRank = function () { return 0; };
+    window.__codioLangRank = function () { return 0; };
+    window.__codioSourceFit = function () { return 0; };
     // Binge watching (patched into the web build): with auto-play on, the next episode starts like a Play press, so
     // its source is ranked and checked (above) instead of being the addon's first source for it, taken unchecked.
     window.__codioNextPath = function (deepLinks) {

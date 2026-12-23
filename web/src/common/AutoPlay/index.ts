@@ -1,6 +1,7 @@
 export { default as useAutoPlaySettings, loadAutoPlaySettings, saveAutoPlaySettings, DEFAULT_SETTINGS, QUALITIES, QUALITY_HEIGHT } from './settings';
 export type { AutoPlaySettings, Quality, FallbackMode } from './settings';
-export { rankStreams, parseQuality, streamText, isExcluded, parseKeywords, qualityOrder } from './quality';
+export { rankStreams } from './quality';
+export { codioCore } from './core';
 export type { Candidate, StreamLike } from './quality';
 export { sourceFit, wantFromVideoId } from './episode';
 export type { Want, Fit } from './episode';

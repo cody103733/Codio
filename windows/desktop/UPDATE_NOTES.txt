@@ -1,1 +1,1 @@
-New: Settings > About > Error log. Codio notes problems (sources that fail, player errors, crashes) with links and keys taken out, so you can share it.
+Auto-play now picks sources with Codio's new shared core, the same code on every device. Sources that are ready to play now come before ones the debrid service still has to download, and "Lower" quality also tries sources that don't name a quality.

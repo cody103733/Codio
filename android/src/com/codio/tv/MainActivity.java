@@ -1143,13 +1143,19 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     }
 
     private String buildShim() {
-        String js;
+        return "<script>window.__codioNativeUi=" + nativeUi + ";window.__codioHasMpv=" + (mpv != null) + ";window.__codioTv4k=" + tvSupports4k() + ";</script>"
+                // Codio's shared core (core/ in the repository, WebAssembly): source ranking and checks, same as Windows and iPhone.
+                + "<script>" + readAssetText("codio-core.js") + "</script>"
+                + "<script>" + readAssetText("codio-android.js") + "</script>";
+    }
+
+    private String readAssetText(String name) {
         try {
-            js = new String(LocalServer.readAll(getAssets().open("codio-android.js")), StandardCharsets.UTF_8);
+            return new String(LocalServer.readAll(getAssets().open(name)), StandardCharsets.UTF_8);
         } catch (IOException e) {
-            js = "";
+            Log.w(TAG, "missing asset " + name, e);
+            return "";
         }
-        return "<script>window.__codioNativeUi=" + nativeUi + ";window.__codioHasMpv=" + (mpv != null) + ";window.__codioTv4k=" + tvSupports4k() + ";</script><script>" + js + "</script>";
     }
 
     // ---------------------------------------------------------------- files for mpv

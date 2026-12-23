@@ -57,8 +57,12 @@ const appInfo = {
     shellVersion: null
 };
 
+// Codio's shared core (core/ in the repository, Rust as WebAssembly; copied here by assemble.js): source ranking and
+// checks, the same code as the Android and iPhone apps. It loads in a few milliseconds; the app starts once it has.
+const CodioCore = require('./common/AutoPlay/codio-core');
+
 const root = ReactDOM.createRoot(document.getElementById('app'));
-root.render(
+CodioCore.loaded.then(() => root.render(
     <React.StrictMode>
         <PlatformProvider>
             <CoreProvider appInfo={appInfo}>
@@ -73,4 +77,4 @@ root.render(
             </CoreProvider>
         </PlatformProvider>
     </React.StrictMode>
-);
+));
