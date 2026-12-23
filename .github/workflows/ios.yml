@@ -9,6 +9,9 @@ on:
       runner:
         description: 'macOS runner (macos-15-intel when GitHub has no Apple-silicon Macs free)'
         default: 'macos-15'
+      publish:
+        description: 'Publish this build as the regular iPhone release even off main (true/false)'
+        default: 'false'
 
 permissions:
   contents: write
@@ -83,18 +86,19 @@ jobs:
           path: ios/Codio-*.ipa
 
       - name: Publish a release (download it on the iPhone from the Releases page)
-        # Only main releases; a run on another branch just checks that the app builds.
-        if: github.ref == 'refs/heads/main'
+        # Only main releases (or a run started with publish=true); otherwise it just checks that the app builds.
+        if: github.ref == 'refs/heads/main' || inputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
+          target_commitish: ${{ github.sha }}
           tag_name: ios-v${{ env.VERSION }}-build${{ github.run_number }}
           name: Codio for iPhone ${{ env.VERSION }} (build ${{ github.run_number }})
           files: ios/Codio-*.ipa
           body: Unofficial personal build, provided as is, not for general use. Unsigned. Source is this repository at this tag (GPL-2.0).
 
       - name: Update the app's update list (apps.json in this repo)
-        # Only main releases; a run on another branch just checks that the app builds.
-        if: github.ref == 'refs/heads/main'
+        # Only main releases (or a run started with publish=true); otherwise it just checks that the app builds.
+        if: github.ref == 'refs/heads/main' || inputs.publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
