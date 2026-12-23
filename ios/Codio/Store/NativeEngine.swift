@@ -187,7 +187,7 @@ final class NativeEngine {
             onChange?()
         case "AddToLibrary":
             guard let meta = args as? JSON, let id = jstr(meta, "id") else { return }
-            await put(Core.call("libraryAdd", ["item": items[id] ?? NSNull(), "meta": meta, "now": now]) as? JSON)
+            await put(Core.call("libraryAdd", ["item": items[id].map { $0 as Any } ?? NSNull(), "meta": meta, "now": now]) as? JSON)
         case "RemoveFromLibrary", "RewindLibraryItem":
             guard let id = args as? String, let it = items[id] else { return }
             await put(Core.call(name == "RemoveFromLibrary" ? "libraryRemove" : "libraryRewind", it) as? JSON)
@@ -214,7 +214,7 @@ final class NativeEngine {
     /// Saves an item (its time moves on only when something changed) and sends it to the account.
     func put(_ item: JSON?) async {
         guard let item = item, let id = jstr(item, "_id"),
-              let r = Core.call("libraryTouch", ["item": item, "before": items[id] ?? NSNull(), "now": Date().timeIntervalSince1970 * 1000]) as? JSON,
+              let r = Core.call("libraryTouch", ["item": item, "before": items[id].map { $0 as Any } ?? NSNull(), "now": Date().timeIntervalSince1970 * 1000]) as? JSON,
               jbool(r, "changed") == true, let saved = r["item"] as? JSON else { return }
         items[id] = saved
         libraryChanged()
@@ -228,7 +228,7 @@ final class NativeEngine {
     /// Progress while a video plays (core/src/library.rs progress), not saved yet.
     func progress(_ meta: JSON, _ videos: [JSON], _ videoId: String, timeMs: Double, durationMs: Double) -> JSON? {
         let id = jstr(meta, "id") ?? ""
-        let r = Core.call("libraryProgress", ["item": items[id] ?? NSNull(), "meta": meta, "videos": videos, "videoId": videoId,
+        let r = Core.call("libraryProgress", ["item": items[id].map { $0 as Any } ?? NSNull(), "meta": meta, "videos": videos, "videoId": videoId,
                                               "time": timeMs, "duration": durationMs, "now": Date().timeIntervalSince1970 * 1000]) as? JSON
         return r?["item"] as? JSON
     }

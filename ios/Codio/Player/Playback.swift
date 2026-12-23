@@ -106,7 +106,7 @@ final class Playback {
     }
 
     func settings() -> JSON {
-        (Core.call("autoplaySettings", ["saved": engine.autoPlay ?? NSNull(), "tv": false, "tv4k": false]) as? JSON) ?? [:]
+        (Core.call("autoplaySettings", ["saved": engine.autoPlay.map { $0 as Any } ?? NSNull(), "tv": false, "tv4k": false]) as? JSON) ?? [:]
     }
 
     private var addons: [Any] { (store.profile["addons"] as? [Any]) ?? [] }
