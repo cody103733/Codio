@@ -1,0 +1,340 @@
+import Foundation
+
+/// Playing without the hidden web page: finds the sources (the viewer's addons), ranks them and tries them in turn
+/// (Smart auto-play), starts VLC, adds the addons' subtitles and keeps the library's progress. The rules are in the
+/// shared core (core/src/autoplay.rs, rank.rs, library.rs). The same as android/src/com/codio/tv/Playback.java.
+@MainActor
+final class Playback {
+    /// The library item is saved (and sent to the account) this often while a video plays.
+    private static let saveEvery: TimeInterval = 30
+
+    /// What Playback needs from Engine.
+    struct Host {
+        var shell: () -> VlcShell?
+        /// The loading screen's line: kind "searching", "starting" or "failed".
+        var status: (String, String) -> Void
+        /// The video is up.
+        var started: () -> Void
+        /// Auto-play is off: the viewer picks from the source list.
+        var showList: (Meta, String) -> Void
+        var toast: (String) -> Void
+    }
+
+    private let store: Store
+    private let engine: NativeEngine
+    private let host: Host
+
+    private var session = 0
+    private var attempt = 0
+    private var meta: Meta?
+    private var videoId = ""
+    private var autoPlay: JSON = [:]
+    private var streams: [JSON] = []
+    private var ranked: [JSON] = []
+    private var pending = 0
+    private var firstAt: Date?
+    private var picking = false
+    private var trying: [JSON]?
+    private var index = -1
+    private var started = false, progressed = false, failed = false
+    private var time = 0.0, duration = 0.0
+    private var savedAt = Date.distantPast
+    private(set) var active = false
+
+    init(store: Store, engine: NativeEngine, host: Host) {
+        self.store = store
+        self.engine = engine
+        self.host = host
+    }
+
+    private var key: String { (meta.map { $0.type + "/" + $0.id } ?? "") + "/" + videoId }
+
+    // MARK: - starting
+
+    /// Play: auto-play picks (chosen == nil), or this source.
+    func play(_ m: Meta, _ vid: String?, chosen: Source? = nil) {
+        stop(save: false)
+        let want = vid ?? m.id
+        // The sources may be loading already (the title's page asked for them early).
+        let same = meta?.id == m.id && want == videoId && (pending > 0 || !streams.isEmpty)
+        if same {
+            trying = nil
+            index = -1
+            started = false; progressed = false; failed = false
+            time = 0; duration = 0
+            autoPlay = settings()
+        } else {
+            begin(m, vid)
+        }
+        active = true
+        if let c = chosen {
+            picking = false
+            trying = [["link": c.url, "quality": c.quality.map { $0 as Any } ?? NSNull()]]
+            start(0)
+            return
+        }
+        picking = jbool(autoPlay, "enabled") ?? false
+        guard picking else {
+            host.showList(m, videoId)
+            return
+        }
+        host.status("searching", "Finding the best source…")
+        if ready() { decide() } else if firstAt != nil { waitTick(session) } else if same, pending == 0, streams.isEmpty { fail("No sources found.") }
+    }
+
+    /// Loads the sources for the list only (the source page, or early while the title's page is open).
+    func sources(_ m: Meta, _ vid: String?) {
+        guard !active else { return }
+        if meta?.id == m.id, (vid ?? m.id) == videoId, pending > 0 || !streams.isEmpty { return }
+        begin(m, vid)
+    }
+
+    private func begin(_ m: Meta, _ vid: String?) {
+        session += 1
+        meta = m
+        videoId = vid ?? m.id
+        autoPlay = settings()
+        streams = []
+        ranked = []
+        trying = nil
+        index = -1
+        firstAt = nil
+        started = false; progressed = false; failed = false
+        time = 0; duration = 0
+        fetch(session)
+        if !m.full { Task { await store.loadMeta(m) } }
+    }
+
+    func settings() -> JSON {
+        (Core.call("autoplaySettings", ["saved": engine.autoPlay ?? NSNull(), "tv": false, "tv4k": false]) as? JSON) ?? [:]
+    }
+
+    private var addons: [Any] { (store.profile["addons"] as? [Any]) ?? [] }
+
+    // MARK: - sources
+
+    private func fetch(_ s: Int) {
+        guard let m = meta else { return }
+        let reqs = (Core.call("addonRequests", ["addons": addons, "resource": "stream", "type": m.type, "id": videoId]) as? [JSON]) ?? []
+        pending = reqs.count
+        publish()
+        if reqs.isEmpty {
+            if active { fail("None of your addons has sources for this.") }
+            return
+        }
+        for r in reqs {
+            Task {
+                var got: [JSON] = []
+                do {
+                    let answer = try await Net.json(jstr(r, "url") ?? "")
+                    got = (Core.call("addonStreams", ["answer": answer, "addon": jstr(r, "addon") ?? "Addon"]) as? [JSON]) ?? []
+                } catch {
+                    clog("\(jstr(r, "addon") ?? "addon"): no sources (\(error.localizedDescription))", "W", area: "play")
+                }
+                guard s == session else { return }
+                pending -= 1
+                streams += got
+                if firstAt == nil, !streams.isEmpty {
+                    firstAt = Date()
+                    waitTick(s)
+                }
+                rank()
+                publish()
+                if active, picking, trying == nil {
+                    if ready() { decide() } else if pending == 0, streams.isEmpty { fail("No sources found.") }
+                }
+            }
+        }
+    }
+
+    /// Slow addons: auto-play doesn't wait for them forever.
+    private func waitTick(_ s: Int) {
+        Task {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            guard s == session, active, picking, trying == nil else { return }
+            if ready() { decide() } else { waitTick(s) }
+        }
+    }
+
+    private func rank() {
+        guard let m = meta else { return }
+        let want = Core.call("wantFromVideoId", ["videoId": videoId, "name": m.name]) ?? NSNull()
+        let options: JSON = ["runtime": m.runtime.map { $0 as Any } ?? NSNull(), "audioLanguage": store.settings["audioLanguage"] ?? NSNull(),
+                             "want": want, "dolbyVision": false, "httpOnly": true]
+        ranked = (Core.call("rank", ["streams": streams, "settings": autoPlay, "options": options]) as? [JSON]) ?? []
+    }
+
+    private func ready() -> Bool {
+        let top = ranked.first
+        let args: JSON = ["loading": pending > 0, "count": ranked.count, "waitedMs": firstAt.map { Date().timeIntervalSince($0) * 1000 } ?? 0,
+                          "topQuality": top?["quality"] ?? NSNull(), "settings": autoPlay]
+        return (Core.call("autoplayReady", args) as? Bool) ?? (pending == 0 && !ranked.isEmpty)
+    }
+
+    /// The list as the source screens read it (Sources).
+    private func publish() {
+        let list: [JSON] = streams.map { x in
+            ["addon": x["addonName"] ?? NSNull(), "name": x["name"] ?? NSNull(), "description": x["description"] ?? x["title"] ?? NSNull(),
+             "href": x["url"] ?? "", "url": x["url"] ?? ""]
+        }
+        store.sources = Sources.parse(["key": key, "loading": pending > 0, "streams": list, "ranked": ranked])
+    }
+
+    private func decide() {
+        guard !ranked.isEmpty else {
+            fail("No source matches your auto-play settings.")
+            return
+        }
+        trying = ranked
+        start(0)
+    }
+
+    // MARK: - the player
+
+    private func start(_ i: Int) {
+        guard let shell = host.shell(), let list = trying, i < list.count else {
+            fail("No more sources to try.")
+            return
+        }
+        index = i
+        attempt += 1
+        started = false
+        let c = list[i]
+        let url = jstr(c, "link") ?? ""
+        let q = jstr(c, "quality")
+        host.status("starting", "Starting" + (q.map { " in " + ($0 == "2160p" ? "4K" : $0) } ?? "") + "…")
+        let from = resumeAt()
+        clog("starting source \(i + 1)/\(list.count)\(q.map { " " + $0 } ?? "")\(from > 0 ? " from \(Int(from))s" : "")", area: "play")
+        for p in ["time-pos", "duration", "pause", "paused-for-cache", "aid", "sid", "track-list", "video-params"] {
+            shell.handle(method: "mpv-observe-prop", params: p)
+        }
+        var cmd: [Any] = ["loadfile", url, "replace"]
+        if from > 1 { cmd.append("start=\(from)") }
+        shell.handle(method: "mpv-command", params: cmd)
+        let at = attempt
+        let timeout = jint(autoPlay, "startupTimeoutSeconds") ?? 30
+        if picking, timeout > 0 {
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(timeout) * 1_000_000_000)
+                if attempt == at, !started, active { skip("This source did not start within \(timeout)s.") }
+            }
+        }
+        subtitles(session)
+    }
+
+    /// Where to start: the library's spot for this episode, unless it was nearly over.
+    private func resumeAt() -> Double {
+        guard let m = meta, let st = engine.item(m.id)?["state"] as? JSON, jstr(st, "video_id") == videoId else { return 0 }
+        let off = jdouble(st, "timeOffset") ?? 0, dur = jdouble(st, "duration") ?? 0
+        if off <= 0 || (dur > 0 && off > dur * 0.9) { return 0 }
+        return off / 1000
+    }
+
+    private func skip(_ reason: String) {
+        guard let list = trying else { return }
+        let next = index + 1 < list.count ? list[index + 1] : nil
+        guard let r = Core.call("autoplayNext", ["reason": reason, "index": index, "total": list.count, "quality": next?["quality"] ?? NSNull()]) as? JSON else {
+            fail(reason)
+            return
+        }
+        let message = jstr(r, "message") ?? reason
+        clog(message, "W", area: "play")
+        guard picking, let n = jint(r, "next") else {
+            fail(message)
+            return
+        }
+        host.toast(message)
+        start(n)
+    }
+
+    private func fail(_ message: String) {
+        failed = true
+        clog("play failed: \(message)", "W", area: "play")
+        host.status("failed", message)
+    }
+
+    /// The addons' subtitles for this video, added to the player's list.
+    private func subtitles(_ s: Int) {
+        guard let m = meta else { return }
+        let reqs = (Core.call("addonRequests", ["addons": addons, "resource": "subtitles", "type": m.type, "id": videoId]) as? [JSON]) ?? []
+        for r in reqs {
+            Task {
+                guard let answer = try? await Net.json(jstr(r, "url") ?? "") as? JSON, let subs = answer["subtitles"] as? [JSON],
+                      s == session, let shell = host.shell() else { return }
+                for sub in subs.prefix(40) {
+                    guard let url = jstr(sub, "url"), url.hasPrefix("http") else { continue }
+                    shell.handle(method: "mpv-command", params: ["sub-add", url, "auto", jstr(r, "addon") ?? "", jstr(sub, "lang") ?? ""])
+                }
+            }
+        }
+    }
+
+    /// What VLC reports (mpv-prop-change {name, data}, mpv-event-ended {reason, error}).
+    func signal(_ name: String, _ arg: Any) {
+        guard active, let a = arg as? JSON else { return }
+        if name == "mpv-prop-change" {
+            let prop = jstr(a, "name")
+            if prop == "time-pos", let t = (a["data"] as? NSNumber)?.doubleValue {
+                if !started, t > 0 {
+                    started = true
+                    host.started()
+                }
+                time = t
+                if started, duration > 0 {
+                    progressed = true
+                    if Date().timeIntervalSince(savedAt) >= Playback.saveEvery { save(stopping: false) }
+                }
+            } else if prop == "duration", let d = (a["data"] as? NSNumber)?.doubleValue {
+                duration = d
+            } else if prop == "video-params", let v = a["data"] as? JSON, picking, let list = trying, index >= 0, index < list.count {
+                let why = Core.call("autoplayTooSmall", ["quality": list[index]["quality"] ?? NSNull(), "width": jdouble(v, "dw") ?? jdouble(v, "w") ?? 0,
+                                                         "height": jdouble(v, "dh") ?? jdouble(v, "h") ?? 0, "settings": autoPlay])
+                if let w = why as? String { skip(w) }
+            }
+        } else if name == "mpv-event-ended" {
+            let err = a["error"] as? JSON
+            if let e = err, jbool(e, "critical") == true, !started, jbool(autoPlay, "skipOnError") ?? true {
+                skip(jstr(e, "message") ?? "This source failed to play.")
+            } else if jstr(a, "reason") == "eof" {
+                save(stopping: true)
+            } else if err != nil {
+                failed = !started
+                save(stopping: true)
+            }
+        }
+    }
+
+    private func save(stopping: Bool) {
+        savedAt = Date()
+        guard let m = meta else { return }
+        let videos: [JSON] = m.videos.map { v in ["id": v.id, "season": v.season, "episode": v.episode, "released": v.released.map { $0 as Any } ?? NSNull()] }
+        guard var item = engine.progress(Store.preview(m), videos, videoId, timeMs: time * 1000, durationMs: duration * 1000) else { return }
+        if stopping {
+            let next = nextVideoId()
+            item = (Core.call("libraryStopped", ["item": item, "nextVideoId": next.map { $0 as Any } ?? NSNull(), "progressed": progressed, "failed": failed]) as? JSON) ?? item
+        }
+        Task { await engine.put(item) }
+    }
+
+    private func nextVideoId() -> String? {
+        guard let m = meta, let i = m.videos.firstIndex(where: { $0.id == videoId }), i + 1 < m.videos.count else { return nil }
+        return m.videos[i + 1].id
+    }
+
+    /// The viewer moved the spot (Codio's own controls).
+    func seeked(_ seconds: Double) {
+        guard active, started, let m = meta, let it = engine.item(m.id) else { return }
+        time = seconds
+        let r = Core.call("librarySeek", ["item": it, "time": seconds * 1000, "duration": duration * 1000, "now": Date().timeIntervalSince1970 * 1000]) as? JSON
+        Task { await engine.put(r) }
+    }
+
+    /// Leaving the player or the loading screen: the spot is saved and the player stops.
+    func stop(save keep: Bool) {
+        guard active else { return }
+        if keep, started { save(stopping: true) }
+        active = false
+        attempt += 1
+        host.shell()?.handle(method: "mpv-command", params: ["stop"])
+    }
+}

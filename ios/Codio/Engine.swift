@@ -64,6 +64,25 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     private var revealTask: Task<Void, Never>?
     private var toastTask: Task<Void, Never>?
     private var storageTask: Task<Void, Never>?
+    /// Playing without the web page (NativeEngine.on).
+    private lazy var playback = Playback(store: store, engine: NativeEngine.shared, host: Playback.Host(
+        shell: { [weak self] in self?.shell },
+        status: { [weak self] kind, text in
+            guard let self = self, self.playOverlay else { return }
+            if !text.isEmpty { self.loadingText = text }
+        },
+        started: { [weak self] in
+            guard let self = self else { return }
+            self.playOverlay = false
+            self.overlay = .player
+        },
+        showList: { [weak self] m, vid in
+            guard let self = self else { return }
+            self.playOverlay = false
+            self.overlay = .none
+            self.sourcesRequest = SourcesRequest(meta: m, videoId: vid)
+        },
+        toast: { [weak self] text in self?.show(toast: text) }))
 
     static let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "?"
 
@@ -160,6 +179,12 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
 
     func start() {
+        if NativeEngine.on {
+            let engine = NativeEngine.shared
+            engine.onChange = { [weak self] in self?.readStorage(after: 0.15) }
+            engine.onEvent = { [weak self] name, message in self?.coreEvent(name, message) }
+            if engine.adopted { Task { await engine.sync() } }
+        }
         LocalServer.shared.ensureRunning()
         webView.load(URLRequest(url: LocalServer.baseURL))
     }
@@ -175,6 +200,23 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         storageTask = Task { [weak self] in
             if seconds > 0 { try? await Task.sleep(nanoseconds: UInt64(seconds * 1e9)) }
             guard let self = self, !Task.isCancelled else { return }
+            if NativeEngine.on {
+                let engine = NativeEngine.shared
+                if engine.adopted {
+                    self.store.update(storage: engine.storage)
+                    NewEpisodes.shared.sync(self.store)
+                    Profiles.shared.profileChanged()
+                    return
+                }
+                // The first start on Codio's own engine: it takes over what the web page saved.
+                self.js("window.__codioNativeStorage ? window.__codioNativeStorage() : null") { [weak self] value in
+                    guard let s = value as? String, let o = parseJSON(s) as? JSON else { return }
+                    engine.adoptWeb(o)
+                    Task { await engine.sync() }
+                    self?.readStorage()
+                }
+                return
+            }
             self.js("window.__codioNativeStorage ? window.__codioNativeStorage() : null") { [weak self] value in
                 guard let self = self, let s = value as? String, let o = parseJSON(s) as? JSON else { return }
                 self.store.update(storage: o)
@@ -241,7 +283,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
 
     /// VLC -> the web player, and to the native player controls.
     private func playerSignal(_ name: String, _ arg: Any) {
-        sendShell(["id": 1, "object": "transport", "type": 1, "args": [name, arg]])
+        if NativeEngine.on { playback.signal(name, arg) } else { sendShell(["id": 1, "object": "transport", "type": 1, "args": [name, arg]]) }
         guard let o = arg as? JSON else { return }
         switch name {
         case "mpv-prop-change":
@@ -320,6 +362,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         loadingText = "Finding the best source…"
         playOverlay = true
         overlay = .loading
+        if NativeEngine.on {
+            playback.play(m, vid)
+            return
+        }
         // The show's name, so auto-play can tell a file of another show apart (codio-android.js __codioSourceFit).
         js("window.__codioNativeWant && window.__codioNativeWant(\(jsQuote(m.id)), \(jsQuote(m.name)))")
         showWeb(Engine.detailRoute(m, vid) + "?autoplay=1")
@@ -334,6 +380,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         loadingText = "Starting" + (source.qualityLabel.map { " in " + $0 } ?? "") + "…"
         playOverlay = true
         overlay = .loading
+        if NativeEngine.on {
+            playback.play(m, vid, chosen: source)
+            return
+        }
         showWeb(source.href)
     }
 
@@ -378,12 +428,22 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
 
     func cancelPlay() {
+        if NativeEngine.on {
+            playback.stop(save: false)
+            playOverlay = false
+            overlay = .none
+            return
+        }
         playOverlay = false
         showNative()
     }
 
     /// Load this movie/episode's sources in the background (the movie page runs hidden).
     func prefetch(_ m: Meta, _ vid: String?) {
+        if NativeEngine.on {
+            playback.sources(m, vid)
+            return
+        }
         guard !webShown else { return }
         let route = Engine.detailRoute(m, vid)
         guard route != prefetchRoute else { return }
@@ -392,6 +452,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
 
     func prefetchEnd() {
+        if NativeEngine.on { return }
         guard prefetchRoute != nil, !webShown else { return }
         prefetchRoute = nil
         park()
@@ -410,6 +471,15 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             Downloads.shared.pump()
             return
         }
+        if NativeEngine.on {
+            playback.stop(save: true)
+            SleepTimer.shared.videoClosed()
+            maybeAskRating()
+            playOverlay = false
+            overlay = .none
+            Downloads.shared.pump()
+            return
+        }
         // Leave right away: stop VLC, park the hidden page (that unmounts its player, which saves progress)
         // and keep any player page the engine opens in the next few seconds from taking over again.
         exitedAt = Date()
@@ -421,7 +491,9 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     func player(_ method: String, _ params: [Any]) {
         shell.handle(method: method, params: params)
         // A seek in Codio's own controls: the core saves the new spot too (a rewind is then kept for Resume).
-        if method == "mpv-set-prop", params.first as? String == "time-pos", offlinePlaying == nil {
+        if NativeEngine.on, method == "mpv-set-prop", params.first as? String == "time-pos", let t = params.last as? Double {
+            playback.seeked(t)
+        } else if method == "mpv-set-prop", params.first as? String == "time-pos", offlinePlaying == nil {
             js("window.__codioNativeSeek && window.__codioNativeSeek()")
         }
     }
@@ -436,6 +508,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
 
     /// Send an action to Codio's core, e.g. ["action": "Ctx", "args": ["action": "AddToLibrary", "args": ...]].
     func ctx(_ action: String, _ args: Any? = nil) {
+        if NativeEngine.on {
+            NativeEngine.shared.dispatch(action, args)
+            return
+        }
         var inner: JSON = ["action": action]
         if let a = args { inner["args"] = a }
         let json = toJSONString(["action": "Ctx", "args": inner] as JSON)
@@ -446,6 +522,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
 
     func saveAutoPlay() {
+        if NativeEngine.on { NativeEngine.shared.setAutoPlay(store.autoPlay) }
         let json = toJSONString(store.autoPlay)
         js("window.__codioNativeSetAutoPlay && window.__codioNativeSetAutoPlay(\(jsQuote(json)))")
     }
