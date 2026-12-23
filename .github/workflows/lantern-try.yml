@@ -1,35 +1,23 @@
 name: Lantern try
-# Temporary: finds out why the simulated iPhone sometimes stays blank on an Intel Mac. Publishes nothing.
+# Temporary: opens the old and new app many times on a simulated iPhone. Publishes nothing.
 on: { push: { branches: [lantern-intel-mac] } }
 permissions: { contents: read }
 concurrency: { group: lantern-try, cancel-in-progress: true }
 jobs:
   try:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { name: old-app-intel, os: macos-15-intel, app: c611fe9, warm: "" }
-          - { name: new-app-intel-warm, os: macos-15-intel, app: "", warm: "120" }
-          - { name: new-app-arm, os: macos-15, app: "", warm: "" }
-    name: ${{ matrix.name }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { way: [fresh, settled] } }
+    name: ${{ matrix.way }}
+    runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - if: matrix.app != ''
-        run: |
-          cp -R ios /tmp/ios-new
-          git checkout -q ${{ matrix.app }}
-          rm -rf ios && cp -R /tmp/ios-new ios
       - uses: actions/setup-go@v5
         with: { go-version: "1.27", cache: false }
-      - env: { WARM: "${{ matrix.warm }}" }
-        run: |
-          ios/build.sh simulator
-          phone=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')
-          bad=0
-          ios/test.sh "$phone" out/shots/phone || bad=1
-          uptime; ls -l out/shots/phone/*.png; cat out/shots/phone/err-first.txt | grep -v "no such file" || true
-          exit $bad
+      - run: |
+          git worktree add -q /tmp/oldsrc c611fe9 && rm -rf /tmp/oldsrc/ios && cp -R ios /tmp/oldsrc/ios
+          ios/build.sh simulator > /tmp/b1.txt 2>&1 & /tmp/oldsrc/ios/build.sh simulator > /tmp/b2.txt 2>&1 || { tail -20 /tmp/b2.txt; exit 1; }
+          wait %1 || { tail -20 /tmp/b1.txt; exit 1; }
+          mkdir -p /tmp/new /tmp/old; cp -R out/sim/Lantern.app /tmp/new/; cp -R /tmp/oldsrc/out/sim/Lantern.app /tmp/old/
+          cmp /tmp/new/Lantern.app/Lantern /tmp/old/Lantern.app/Lantern && exit 1
+          ios/frames.sh ${{ matrix.way }}

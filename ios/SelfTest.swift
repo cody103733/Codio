@@ -37,6 +37,10 @@ final class SelfTest {
     func run() async {
         for _ in 0..<1200 where web.url == nil || web.isLoading || web.url?.query != nil { await wait(0.1) } // the first address leads to another
         await check("page loads", "return await until(()=>$('.chapter-title'))")
+        if Self.mode == "frames" {
+            say("FRAMES " + (await js("let n=0;const f=()=>{n++;requestAnimationFrame(f)};requestAnimationFrame(f);await wait(4000);return n+' '+document.visibilityState")))
+            await wait(6); return say("DONE")
+        }
         if Self.mode == "again" { // second launch: what was saved, and a real answer over https
             await check("work was kept", "return $('.hl-gold')!==null && $('#version span').textContent==='BSB'")
             await check("https works", "const r=await fetch('/api/key',{method:'POST',body:JSON.stringify({key:'not-a-real-key'})});const b=await r.json();if(!/did not accept/.test(b.error))throw new Error(b.error);return true")
