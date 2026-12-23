@@ -204,9 +204,9 @@ func newApp(root, dir string) (*app, error) {
 	// side by side and the Greek Old Testament. more: the subject pages and search by meaning.
 	// confessions: creeds, confessions and catechisms.
 	// fathers: the early church writers. ancient: the Greek Old Testament and the Vulgate. grammar: the parts
-	// of every sentence. The iPhone app adds these three later (extra.go).
+	// of every sentence. spurgeon: his sermons. The iPhone app adds these four later (extra.go).
 	// Without these files the rest still works.
-	for _, n := range []string{"study", "deeper", "more", "confessions", "fathers", "ancient", "grammar"} {
+	for _, n := range []string{"study", "deeper", "more", "confessions", "fathers", "ancient", "grammar", "spurgeon"} {
 		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
 		if err != nil {
 			log.Print(n+".zip: ", err)

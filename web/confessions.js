@@ -59,7 +59,7 @@ export default function confessions(app) {
   }
   async function shelf() {
     const index = await load(), list = g => index.docs.filter(d => d.group === g).map(d => h('button.found-row.two', { onclick: () => { Object.assign(W, { doc: d.id, at: 0 }); again(); } }, h('b', d.name), h('span.quiet', `${d.year}. ${d.about}`)));
-    return [...order(), ALL].map(g => h('div', h('div.sub', TITLE[g] || g), h('div.found', list(g))));
+    return [...[...order(), ALL].map(g => h('div', h('div.sub', TITLE[g] || g), h('div.found', list(g)))), app.source({ ai: 'Claude, an AI, wrote the lines about each document. The documents themselves are the old printings.' })];
   }
   async function reading() {
     const index = await load(), doc = index.docs.find(d => d.id === W.doc); if (!doc) return shelf();
@@ -67,14 +67,14 @@ export default function confessions(app) {
     const pick = ps.length > 1 ? h('select.field', { 'aria-label': 'Part', onchange: () => turn(+pick.value) }, ps.map((x, i) => h('option', { value: i, selected: i === n }, x[0]))) : null;
     const nav = () => ps.length > 1 ? h('div.row.turn', h('button.btn.plain', { disabled: !n, onclick: () => turn(n - 1) }, 'Previous'), h('button.btn.plain', { disabled: n === ps.length - 1, onclick: () => turn(n + 1) }, 'Next')) : null;
     const l = us.slice(from, to + 1).map((u, i) => unit(doc, u, from + i, from === to)), at = l[W.at - from]; if (W.at > from) { at.classList.add('found'); requestAnimationFrame(() => at.scrollIntoView({ block: 'start' })); }
-    return [h('button.link', { onclick: () => { W.doc = ''; again(); } }, '← All documents'), h('div', h('h3.gloss.big', doc.name), h('p.quiet', doc.year)), h('p', doc.about), pick, ps.length > 1 && from === to ? h('h4', title) : null, h('div.units', l), nav(), app.source({ text: `${doc.cite}${doc.note ? ' ' + doc.note : ''}` })];
+    return [h('button.link', { onclick: () => { W.doc = ''; again(); } }, '← All documents'), h('div', h('h3.gloss.big', doc.name), h('p.quiet', doc.year)), h('p', doc.about), pick, ps.length > 1 && from === to ? h('h4', title) : null, h('div.units', l), nav(), app.source({ ai: 'Claude, an AI, wrote the line about this document.', text: `${doc.cite}${doc.note ? ' ' + doc.note : ''}` })];
   }
 
   VIEWS[KEY] = async () => {
     if (!await load()) return [h('h3.gloss', 'Creeds and confessions'), empty('These texts are missing from this copy of Lantern. Install the latest version to get them.')];
     const tabs = h('div.seg.fill', [['here', 'This verse'], ['read', 'Read']].map(([k, t]) => h('button', { 'aria-pressed': String(W.mode === k), onclick: () => { Object.assign(W, { mode: k, doc: '' }); again(); } }, t)));
     if (W.mode === 'read') return [tabs, ...await reading()].filter(Boolean);
-    return [tabs, ...(await here()).filter(Boolean), app.source({ text: 'The marked words are the ones the document cites this verse for. Old printings in the public domain, with their own proof texts. A proof shows what the writers leaned on, not everything a verse means. The lines about each document in Read were written by Claude.' }),
+    return [tabs, ...(await here()).filter(Boolean), app.source({ text: 'The marked words are the ones the document cites this verse for. Old printings in the public domain, with their own proof texts. A proof shows what the writers leaned on, not everything a verse means.' }),
       h('div.row', S.set.tradition !== undefined ? h('label.quiet.first', 'First: ', tradition()) : null, h('button.link', { onclick: () => app.hide(KEY, true) }, 'Hide this tool'))];
   };
   const tradition = () => { const s = h('select.mini', { 'aria-label': 'Tradition to show first', onchange: () => { S.set.tradition = s.value; app.saveSet(); again(); } }, h('option', { value: '', selected: !S.set.tradition }, 'No preference'), GROUPS.map(g => h('option', { value: g, selected: g === S.set.tradition }, g))); return s; };

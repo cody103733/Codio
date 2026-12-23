@@ -420,3 +420,7 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .set .mini{justify-self:start;padding:5px 8px}
 .unit{padding:14px 0;border-top:1px solid var(--line);scroll-margin-top:8px}.unit:first-child{border-top:0;padding-top:0}.unit h4{margin:0 0 6px;font-size:15.5px}.unit.found h4{background:var(--lamp-soft);border-radius:4px;padding:2px 6px;margin-left:-6px}
 .unit sup{color:var(--teal);font-size:.68em;font-weight:600;margin-left:1px;line-height:0}.proofs{line-height:1.7}.turn{justify-content:space-between}
+
+/* Spurgeon's sermons */
+.oldwords{align-items:center;gap:8px;cursor:pointer}.badge.plain{border-color:var(--line);cursor:default;background:var(--fill);color:var(--soft)}.wording{margin:6px 0 0}
+.prose.read p{margin:0 0 .85em}.prose.read h4{margin:1.3em 0 .5em}.prose.read blockquote,blockquote.preachedon{margin:0 0 1em;padding:2px 0 2px 14px;border-left:3px solid var(--line)}blockquote.preachedon{border-color:var(--lamp);font-family:var(--read);font-size:calc(var(--csize) + 1px);line-height:1.55}blockquote.preachedon .link{font-family:var(--ui);font-size:14px}

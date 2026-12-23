@@ -23,6 +23,18 @@ Early church writers: English translations printed from 1838 to 1921 (public dom
   Nicene and Post-Nicene Fathers, Library of the Fathers, Newman's Catena Aurea and others, as sorted by verse
   by the Historical Christian Faith project (public domain), github.com/HistoricalChristianFaith.
   Shortened for Lantern. The lines about the writers were written by Claude, an AI.
+Creeds, confessions and catechisms (data/confessions.zip): old printings in the public domain, named with each document.
+  Texts of the creeds, the Westminster Standards, the 1689 Confession, the Three Forms of Unity and the Augsburg Confession from
+  github.com/iandbuchanan/confessions-corpus; the New Hampshire Confession from Schaff's Creeds of Christendom, by way of
+  github.com/eve-coda/open-christian-data; Luther's catechisms, the Smalcald Articles and the Apology from Project Gutenberg's texts
+  (the Small Catechism as translated by Robert E. Smith, who placed it in the public domain); the Baptist catechisms and the Abstract
+  of Principles from github.com/NonlinearFruit/Creeds.json (public domain). Where the proofs stand: Creeds.json,
+  github.com/reformed-standards/compendium (Apache License 2.0) and github.com/BaptistSymbolics/1689Confession (CC0).
+  The lines about the documents were written by Claude, an AI.
+Spurgeon's sermons (data/spurgeon.zip): gathered by lyteword, github.com/lyteword/chspurgeon-sermons (CC0), with dates and places from
+  github.com/elcafe7/spurgeon-json (CC0). Of 3,534 sermons, 603 have the original wording (public domain). The others are the
+  modern-English edition by Emmett O'Donnell for Spurgeon Gems, www.spurgeongems.org, passed on unchanged and free of charge as that
+  site allows. They may not be sold or changed. Each sermon says which wording it has.
 The Berean Bible read aloud: Bob Souer, Barry Hays and Jordan Gilbert (CC0), openbible.com/audio.
   Lantern plays it from there; it is not part of this program.
 Open Study Notes and Open Bible Dictionary (library: openstudy, opendict): adapted in 2026 by Mission Mutual from
