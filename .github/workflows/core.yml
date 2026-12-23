@@ -31,15 +31,19 @@ jobs:
           rustup target add armv7-linux-androideabi aarch64-linux-android x86_64-linux-android
           cargo install cargo-ndk --locked
           cd core
-          cargo ndk --platform 26 -t armeabi-v7a -t arm64-v8a -t x86_64 -o ../android/jniLibs build --release --lib
-          find ../android/jniLibs -name '*.so' -exec ls -l {} \;
+          cargo ndk --platform 26 -t armeabi-v7a -t arm64-v8a -t x86_64 -o "$RUNNER_TEMP/jniLibs" build --release --lib
+          find "$RUNNER_TEMP/jniLibs" -name '*.so' -exec ls -l {} \;
 
       - name: Commit it when it changed
+        # Onto the branch's newest commit (another run may have committed meanwhile; runs go one at a time).
         run: |
-          git add android/jniLibs
+          git fetch -q origin "${GITHUB_REF_NAME}"
+          git checkout -q FETCH_HEAD
+          rm -rf android/jniLibs
+          cp -r "$RUNNER_TEMP/jniLibs" android/jniLibs
+          git add -A android/jniLibs
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Shared core library for Android (from ${GITHUB_SHA::7}) [skip ci]"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git commit -q -m "Shared core library for Android (from ${GITHUB_SHA::7}) [skip ci]"
           git push origin "HEAD:${GITHUB_REF_NAME}"

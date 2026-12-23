@@ -105,6 +105,41 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let pick = pick_download(&options, a.want.as_deref());
             Ok(json!({ "options": options, "pick": pick }))
         }
+        "forYouSeeds" => {
+            #[derive(Deserialize)]
+            struct A {
+                items: Vec<Value>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::foryou::seeds(&a.items, a.now)).map_err(err)
+        }
+        "forYouPlan" => {
+            #[derive(Deserialize)]
+            struct A {
+                seeds: Vec<crate::foryou::SeedFound>,
+                #[serde(default)]
+                trending: Vec<Value>,
+                day: String,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::foryou::plan(&a.seeds, &a.trending, &a.day)).map_err(err)
+        }
+        "forYouRows" => {
+            #[derive(Deserialize)]
+            struct A {
+                seeds: Vec<crate::foryou::SeedFound>,
+                #[serde(default)]
+                trending: Vec<Value>,
+                day: String,
+                #[serde(default)]
+                seen: Vec<String>,
+                #[serde(default)]
+                details: Vec<Value>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::foryou::rows(&a.seeds, &a.trending, &a.day, &a.seen, &a.details)).map_err(err)
+        }
         "sourceFit" => {
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(source_fit(&a.text, a.want.as_ref())))
