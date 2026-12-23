@@ -62,7 +62,7 @@ final class SelfTest {
         for (t, has) in [("subjects", "Heart and mind"), ("senses", "Greek groups"), ("sermons", "Plan a series"), ("courses", "The life of Jesus"), ("books", "Your own documents")] {
             await check("tool: \(t)", "const s=$('.tools select');s.value='\(t)';s.dispatchEvent(new Event('change',{bubbles:true}));return await until(()=>$('.body').textContent.includes('\(has)'))&&document.documentElement.scrollWidth<=innerWidth")
         }
-        await check("search by meaning", "const r=await fetch('/api/meaning?q='+encodeURIComponent('Jesus calms a storm'));const b=await r.json();return JSON.stringify(b).length>200")
+        await check("search by meaning", "const r=await fetch('/api/meaning?v=BSB&q='+encodeURIComponent('Jesus calms a storm'));const b=await r.json();return JSON.stringify(b).length>200")
         await shot("4-tools")
 
         // files that leave the app
