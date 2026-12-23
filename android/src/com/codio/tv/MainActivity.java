@@ -106,6 +106,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         // Native browse screens on top (Home, Discover, Search, movie pages); the web UI keeps the player and settings.
         android.content.SharedPreferences uiPrefs = getSharedPreferences("codio", MODE_PRIVATE);
         applyTestSwitches(uiPrefs);
+        com.codio.tv.ui.Engine.ON = "native".equals(uiPrefs.getString("engine", "web"));
+        if (com.codio.tv.ui.Engine.ON) Log.i(TAG, "running on Codio's own engine (test switch)");
         nativeUi = !"web".equals(uiPrefs.getString("ui", "native"));
         try {
             android.net.http.HttpResponseCache.install(new File(getCacheDir(), "http"), 150L * 1024 * 1024);
@@ -276,7 +278,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         Intent in = getIntent();
         if (in == null) return;
         android.content.SharedPreferences.Editor e = prefs.edit();
-        String[] keys = {"vlc_opts", "vlc_media_opts", "vlc_direct", "vlc_audio", "match_rate", "layout", "ui"};
+        String[] keys = {"vlc_opts", "vlc_media_opts", "vlc_direct", "vlc_audio", "match_rate", "layout", "ui", "engine"};
         if (in.getBooleanExtra("reset_tests", false)) for (String k : keys) e.remove(k);
         for (String k : keys) {
             String v = in.getStringExtra(k);

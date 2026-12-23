@@ -27,8 +27,12 @@ import java.util.Map;
 public final class Engine {
     private static final String TAG = "CodioEngine";
 
-    /** Does the app run on this engine (true) or on the hidden web page (false)? Turned on with native playback. */
-    public static final boolean ON = false;
+    /**
+     * Does the app run on this engine (true) or on the hidden web page (false)? Off until it has been tried on a TV;
+     * a test switch turns it on: adb shell am start -n com.codio.tv/.MainActivity --es engine native
+     * (--es engine web goes back). Set once at start, before anything reads it.
+     */
+    public static boolean ON = false;
 
     /** Told about changes and events ("AddonInstalled", "Error:<event>"), on the main thread. */
     public interface Listener {
