@@ -28,10 +28,13 @@ export function merge(mine, theirs) {
   if (mine.plans || theirs.plans) out.plans = union(mine.plans, theirs.plans, p => p.id, (a, b) => ({ ...a, done: { ...b.done, ...a.done } }));
   if (mine.memory || theirs.memory) out.memory = union(mine.memory, theirs.memory, m => `${m.a}-${m.z}`, (a, b) => (b.last || 0) > (a.last || 0) ? b : a);
   if (mine.diagrams || theirs.diagrams) out.diagrams = union(mine.diagrams, theirs.diagrams, d => d.id, newer);
+  for (const k of ['shelf', 'sermons', 'stories']) if (mine[k] || theirs[k]) out[k] = union(mine[k], theirs[k], x => x.id, newer);
+  if (mine.shelf && theirs.shelf) for (const b of out.shelf) { const other = [...mine.shelf, ...theirs.shelf].filter(x => x.id === b.id && x !== b); if (other.length) b.notes = union(b.notes, other[0].notes, n => n.id, x => x); }
+  if (mine.courses || theirs.courses) out.courses = Object.fromEntries([...new Set([...Object.keys(mine.courses || {}), ...Object.keys(theirs.courses || {})])].map(k => [k, { ...theirs.courses?.[k], ...mine.courses?.[k] }]));
   return out;
 }
 
-const LABELS = { notes: ['note', 'notes'], marks: ['highlighted verse', 'highlighted verses'], topics: ['topic', 'topics'], studies: ['study', 'studies'], plans: ['reading plan', 'reading plans'], memory: ['memory verse', 'memory verses'], diagrams: ['diagram', 'diagrams'] };
+const LABELS = { notes: ['note', 'notes'], marks: ['highlighted verse', 'highlighted verses'], topics: ['topic', 'topics'], studies: ['study', 'studies'], plans: ['reading plan', 'reading plans'], memory: ['memory verse', 'memory verses'], diagrams: ['diagram', 'diagrams'], shelf: ['printed book', 'printed books'], sermons: ['planned sermon', 'planned sermons'], stories: ['illustration', 'illustrations'] };
 export function summary(state) {
   const parts = Object.entries(LABELS).map(([k, [one, many]]) => { const v = state[k], n = !v ? 0 : Array.isArray(v) ? v.length : Object.keys(v).length; return n && `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`; }).filter(Boolean);
   return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : parts[0] || 'settings only';

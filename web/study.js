@@ -19,6 +19,8 @@ export default function study(app) {
   /** Adds parts after the chosen block, or at the end, and moves on to the last one added. */
   const insert = (s, ...blocks) => { const i = s.blocks.indexOf(after); s.blocks.splice(i < 0 ? s.blocks.length : i + 1, 0, ...blocks); if (i >= 0) after = blocks.at(-1); touch(s); return s.blocks.indexOf(blocks[0]); };
   const create = (title, kind = 'blank') => { const s = { id: uid(), title, kind, updated: Date.now(), blocks: START[kind][1].flatMap(text => [{ t: 'heading', text }, { t: 'text', text: '' }]) }; S.studies.unshift(s); after = s.blocks[0] || null; S.set.study = s.id; app.saveSet(); app.save('studies'); return s; };
+  /** Makes a study for a sermon, with its passage under the first heading. */
+  app.newStudy = (title, kind, first) => { const s = create(title, kind); if (first) { s.blocks.splice(1, 0, first); after = first; touch(s); } return s; };
   /** Puts a block in the open study, and makes a study first when there is none. */
   app.addBlock = block => { const s = current() || create('My first study'); insert(s, block); toast(`Added to “${s.title}”`); app.refresh('study'); };
   app.addButton = (make, title = 'Add this to the study you have open') => h('button.chip', { title, onmousedown: e => e.preventDefault(), onclick: () => app.addBlock(make()) }, 'Add to study');
@@ -66,7 +68,7 @@ export default function study(app) {
     draw(); const put = b => draw(insert(s, b));
     const ref = h('input.field', { placeholder: 'John 3:16-18', 'aria-label': 'Passage to add' });
     const addVerse = e => { e.preventDefault(); const r = T.parseRef(ref.value); if (!r) return toast('Type a passage such as John 3:16-18.'); const n = S.books[r.b - 1].v[r.c - 1]; put({ t: 'verse', a: T.vid(r.b, r.c, r.v || 1), z: T.vid(r.b, r.c, r.v ? r.end || r.v : n), ver: S.shown }); ref.value = ''; };
-    return [h('div.row', { style: 'flex-wrap:nowrap' }, which, h('button.btn', { onclick: () => output(s, 'print') }, 'Print'), h('button.btn', { onclick: () => output(s, 'word') }, 'Word')), title, list,
+    return [h('div.row', { style: 'flex-wrap:nowrap' }, which, h('button.btn', { onclick: () => output(s, 'print') }, 'Print'), h('button.btn', { onclick: () => output(s, 'word') }, 'Word'), h('button.btn', { onclick: () => app.preach(s) }, 'Preach')), title, list,
       h('div', h('div.sub', 'Add a part'), h('p.quiet', { style: 'margin-bottom:8px' }, 'New parts go after the one you chose last, which has a gold edge.'), h('div.row', h('button.chip', { onclick: () => put({ t: 'heading', text: '' }) }, 'Heading'), h('button.chip', { onclick: () => put({ t: 'text', text: '' }) }, 'Text'), S.v ? h('button.chip', { onclick: () => put(app.verseBlock()) }, T.refName({ b: S.b, c: S.c, v: S.v, end: S.end })) : null, h('button.chip', { onclick: () => noteDialog(put) }, 'One of my notes')), h('form.row', { style: 'flex-wrap:nowrap;margin-top:10px', onsubmit: addVerse }, ref, h('button.btn.plain', 'Add passage'))),
       h('div.row', empty(`Saved on ${HERE()} as you type.`), h('button.link', { onclick: () => { const c = { ...structuredClone(s), id: uid(), title: s.title + ' (copy)', updated: Date.now() }; S.studies.unshift(c); app.save('studies'); app.openStudy(c.id); } }, 'Make a copy'), h('button.link', { onclick: () => { const i = S.studies.indexOf(s); S.studies.splice(i, 1); app.save('studies'); app.refresh('study'); undo(`Deleted “${s.title}”`, () => { S.studies.splice(i, 0, s); app.save('studies'); app.openStudy(s.id); }); } }, 'Delete this study'))];
   };
@@ -111,7 +113,7 @@ export default function study(app) {
         else if (b.t === 'word') { add('Heading2', { t: b.lemma, lang: lang(b.lemma) }, { t: ` ${b.tr}, “${b.gloss}”` }); if (b.ref) add('Small', { t: `As used in ${T.refName(b.ref)}` }); lines('', b.text); ai ||= !!b.ai; }
         else if (b.t === 'note') { add('Heading2', { t: `Note on ${T.refName(b.ref)}` }); lines('', b.text); }
         else if (b.t === 'quote') { lines('Quote', b.text); add('Small', { t: b.source }); }
-        else if (b.t === 'guide') { add('Heading2', { t: b.title }); lines('', b.text); for (const x of b.list || []) add('Bullet', { t: x }); ai = true; }
+        else if (b.t === 'guide') { add('Heading2', { t: b.title }); lines('', b.text); for (const x of b.list || []) add('Bullet', { t: x }); ai ||= !b.own; }
         else { add('Heading2', { t: b.name || '' }); lines('', b.text); }
       }
     } catch (e) { return toast(e.message); }

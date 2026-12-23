@@ -301,3 +301,40 @@ audio{height:36px;width:270px}
   audio{max-width:100%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* pronunciation */
+.sounds{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.sounds .quiet{flex-basis:100%}
+.chip svg{width:16px;height:16px;vertical-align:-3px}.chip:not(.say) svg{margin-right:6px}
+/* ---- charts: one bar for each book */
+.chart{display:grid;gap:14px;margin:10px 0}.chart .said{min-height:1.5em;margin:0 0 4px}
+.plot{display:flex;gap:7px;height:118px;touch-action:pan-y}.part{display:flex;flex-direction:column;min-width:0}
+.cols{flex:1;display:flex;gap:2px;border-bottom:1px solid var(--line)}.cols i{flex:1;display:flex;align-items:flex-end;min-width:0;cursor:pointer}.cols u{width:100%;background:var(--teal);border-radius:2px 2px 0 0}
+.cols i:hover{background:var(--fill)}.cols i.on u,.cols i:hover u{background:var(--ink)}
+.part span{font-size:11px;color:var(--soft);padding-top:4px;line-height:1.25;white-space:nowrap}.part:last-child span{text-align:right}
+.senses.best li.likely>div{font-weight:400}
+.chart table{border-collapse:collapse;font-size:14px;margin-top:6px}.chart th{text-align:left;color:var(--soft);font-weight:600}.chart th,.chart td{padding:3px 16px 3px 0}.chart td+td,.chart th+th{text-align:right;font-variant-numeric:tabular-nums}
+/* sermons, courses, books */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.stack label:not(.check){display:grid;gap:3px;font-size:14px}.stack label:not(.check)>span{color:var(--soft)}
+.slots{display:grid;gap:4px}
+.slot{display:grid;grid-template-columns:7.2em 1fr;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--page);align-items:baseline}
+.slot:hover{background:var(--fill)}.slot>span{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}.slot small{display:block;color:var(--teal);font-weight:600}
+.slot.free{border-style:dashed;background:none}.slot.next{border-color:var(--teal)}
+.found.short{max-height:300px;overflow:auto}
+.questions{margin:0;padding-left:1.5em;display:grid;gap:10px;font:var(--csize,16px)/1.5 var(--read)}
+.doneline{height:7px;border-radius:4px;background:var(--fill);overflow:hidden;margin:6px 0}.doneline i{display:block;height:100%;background:var(--teal)}
+.lessons button{grid-template-columns:1.8em 1fr}
+.answers{display:grid;gap:6px;margin:8px 0}.answers button{border:1px solid var(--line);background:var(--page);border-radius:8px;padding:9px 12px;text-align:left}.answers button:hover{background:var(--fill)}
+.answers .right{border-color:var(--teal);background:var(--teal-soft)}.answers .right::before{content:'✓ '}.answers .wrong{border-color:var(--warn)}.answers .wrong::before{content:'✗ '}
+.prose.longread ul{display:grid;gap:4px}
+.scan video{width:100%;max-height:45vh;border-radius:8px;background:#000;object-fit:cover}
+#preach{position:fixed;inset:0;z-index:90;background:var(--page);color:var(--ink);display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#preach header,#preach footer{display:flex;gap:6px;align-items:center;padding:8px 14px;color:var(--soft)}
+#preach button{min-width:44px;min-height:44px;border-radius:8px;display:grid;place-items:center;font-weight:600}#preach button:hover{background:var(--fill)}
+#preach select{font:inherit;font-size:16px;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:8px}
+#preach .clock{font-size:22px;padding:0 10px;font-variant-numeric:tabular-nums;opacity:.6}#preach .clock.on{color:var(--ink);opacity:1}
+#preach .clock[data-state=soon]{background:var(--lamp-soft);color:var(--ink)}#preach .clock[data-state=over]{background:var(--warn);color:var(--page);opacity:1}
+#preach .where{flex:1;text-align:center;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#preach main{overflow:auto;outline:none;padding:1vh max(5vw,calc(50vw - 17em)) 20vh;font:var(--big,32px)/1.5 var(--read);overflow-wrap:break-word}
+#preach h1{font:700 1.35em/1.2 var(--read);margin:0 0 .6em}#preach h2{font:700 1.12em/1.25 var(--ui);margin:0 0 .6em;color:var(--teal)}#preach h3{font:700 1em/1.3 var(--ui);margin:1em 0 .3em}
+#preach p{margin:0 0 .7em}#preach .dot{padding-left:1em;text-indent:-1em}#preach .dot::before{content:'•';display:inline-block;width:1em;text-indent:0}
+#preach blockquote{margin:0 0 .9em;padding-left:.7em;border-left:4px solid var(--lamp)}#preach cite{display:block;font:500 .6em/1.5 var(--ui);color:var(--soft)}#preach sup{font:600 .5em var(--ui);color:var(--soft);margin-right:.2em}

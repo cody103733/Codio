@@ -38,21 +38,23 @@ import (
 var webFS embed.FS
 
 type app struct {
-	token   string
-	host    string
-	root    string // the program's folder
-	dir     string // the reader's own files
-	files   map[string]*zip.File
-	books   []bookInfo
-	kjv     [][]int
-	st      *store
-	esv     *esv
-	mu      sync.RWMutex
-	packs   map[string]*pack
-	windows atomic.Int32
-	seen    atomic.Bool
-	search  sync.Map // version to *verseText
-	words   wordIndex
+	token       string
+	host        string
+	root        string // the program's folder
+	dir         string // the reader's own files
+	files       map[string]*zip.File
+	books       []bookInfo
+	kjv         [][]int
+	st          *store
+	esv         *esv
+	mu          sync.RWMutex
+	packs       map[string]*pack
+	windows     atomic.Int32
+	seen        atomic.Bool
+	search      sync.Map // version to *verseText
+	meaning     meaningIndex
+	openLibrary string // where printed books are looked up
+	words       wordIndex
 }
 
 type pack struct {
@@ -61,6 +63,8 @@ type pack struct {
 	z     *zip.ReadCloser
 	files map[string]*zip.File
 	terms []string
+	once  sync.Once // for parts
+	parts []bookPart
 }
 
 func init() {
@@ -183,7 +187,7 @@ func (a *app) quitWhenClosed(srv *http.Server) {
 func newApp(root, dir string) (*app, error) {
 	t := make([]byte, 24)
 	rand.Read(t)
-	a := &app{token: hex.EncodeToString(t), root: root, dir: dir, files: map[string]*zip.File{}, packs: map[string]*pack{}}
+	a := &app{token: hex.EncodeToString(t), root: root, dir: dir, openLibrary: "https://openlibrary.org", files: map[string]*zip.File{}, packs: map[string]*pack{}}
 	for _, n := range []string{"bibles", "original", "reference"} {
 		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
 		if err != nil {
@@ -194,8 +198,9 @@ func newApp(root, dir string) (*app, error) {
 		}
 	}
 	// study: the guide, the atlas and the word index. deeper: speakers, quotations, manuscripts, the Gospels
-	// side by side and the Greek Old Testament. Without these files the rest still works.
-	for _, n := range []string{"study", "deeper"} {
+	// side by side and the Greek Old Testament. more: the subject pages and search by meaning.
+	// Without these files the rest still works.
+	for _, n := range []string{"study", "deeper", "more"} {
 		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
 		if err != nil {
 			log.Print(n+".zip: ", err)
@@ -252,7 +257,7 @@ func (a *app) addPack(path string, user bool) error {
 		p.files[f.Name] = f
 	}
 	err = unzip(p.files["meta.json"], &p.Meta)
-	if err == nil && p.Kind == "dictionary" {
+	if err == nil && (p.Kind == "dictionary" || p.Kind == "book") {
 		err = unzip(p.files["index.json"], &p.terms)
 	}
 	if err != nil {
@@ -289,10 +294,14 @@ func (a *app) handler() http.Handler {
 	m.HandleFunc("GET /api/esvsearch", a.esvSearch)
 	m.HandleFunc("GET /api/search", a.textSearch)
 	m.HandleFunc("GET /api/verses", a.verses)
+	m.HandleFunc("GET /api/meaning", a.meaningSearch)
 	m.HandleFunc("GET /api/bible/{id}/{b}/{c}", a.bibleChapter)
 	m.HandleFunc("GET /api/commentary/{id}/{b}/{c}", a.commentary)
 	m.HandleFunc("GET /api/dict", a.dict)
 	m.HandleFunc("GET /api/dict/{id}/{n}", a.dictEntry)
+	m.HandleFunc("GET /api/book/{id}", a.bookContents)
+	m.HandleFunc("GET /api/books", a.bookSearch)
+	m.HandleFunc("GET /api/isbn/{n}", a.isbn)
 	m.HandleFunc("POST /api/find", a.findWords)
 	m.HandleFunc("POST /api/docx", a.docx)
 	m.HandleFunc("GET /api/backup", a.getBackup)
@@ -530,6 +539,9 @@ func (a *app) dict(w http.ResponseWriter, r *http.Request) {
 	if q != "" {
 		a.mu.RLock()
 		for _, p := range a.packs {
+			if p.Kind == "book" {
+				continue
+			}
 			for i, t := range p.terms {
 				k := strings.ToLower(t)
 				rank := -1
@@ -653,7 +665,13 @@ func (a *app) importPack(w http.ResponseWriter, r *http.Request) {
 			bible = false
 		}
 	}
-	if bible {
+	if ext := strings.ToLower(filepath.Ext(name)); r.URL.Query().Get("kind") == "book" || ext == ".docx" || ext == ".doc" {
+		var p *library.Pack
+		if p, err = library.ReadBook(title, ext, b); err == nil {
+			p.ID = "doc" + slug(title)
+			packs = append(packs, p)
+		}
+	} else if bible {
 		var p *library.Pack
 		if p, skipped, err = library.ReadBible(title, b, a.kjv, a.lookup); err == nil {
 			packs = append(packs, p)

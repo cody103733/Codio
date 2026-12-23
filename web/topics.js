@@ -12,6 +12,7 @@ export default function topics(app) {
   const saved = () => { app.save('topics'); app.refresh('notes'); };
   const toggle = (t, i) => { const k = has(t, i); if (k >= 0) t.items.splice(k, 1); else t.items.push(i); saved(); };
   /** Puts the chosen verses in one or more topics. */
+  app.openTopic = id => { tab = 'topics'; open = id; app.show('notes'); app.refresh('notes'); };
   app.topicDialog = () => {
     const i = here(), name = T.refName({ b: S.b, c: S.c, v: S.v, end: S.end }), list = h('div.row', { style: 'margin:14px 0' }), field = h('input.field', { placeholder: 'New topic', 'aria-label': 'New topic' });
     const add = n => { n = n.trim(); if (!n) return; let t = S.topics.find(t => t.name.toLowerCase() === n.toLowerCase()); if (!t) S.topics.push(t = { id: uid(), name: n, about: '', items: [] }); if (has(t, i) < 0) toggle(t, i); field.value = ''; draw(); };

@@ -1,0 +1,223 @@
+# Short courses for Lantern, written by Claude (an AI). Format:
+# = id | title | about
+# == lesson title | passages to read | tool to try (view: what to do)
+# text, one paragraph on each line; "- " starts a list line
+# ? question | right answer | wrong | wrong | why
+
+= study | How to study the Bible | Eight short lessons on reading a passage well, with the tools in Lantern.
+== Read it before you study it | Ruth 1 ; Ruth 2 | guide: Open the Guide on Ruth 1 after you have read the chapter.
+Most of the Bible was written to be heard, a good stretch at a time. A letter such as Philippians takes about fifteen minutes to read aloud. The book of Ruth takes about the same. Before you look anything up, read the whole section, or the whole book when it is short.
+On the first reading, do not stop at what puzzles you. Mark it and go on. Ask only what happens, who is there, and how it ends.
+On the second reading, write down three things you see and three things you wonder about. Those questions will guide you better than a commentary can, because they are yours.
+? What is the best first step with a short book? | Read all of it through | Look up the hard words | Read a commentary on it | You need the whole picture before the details make sense.
+== Ask what kind of writing it is | Judges 4 ; Judges 5 | subjects: Look up Deborah and compare the places where the Bible mentions her.
+Judges 4 tells of a battle in prose. Judges 5 tells of the same battle in a song. The song says that the stars fought from heaven. The story says that the enemy panicked. Neither is wrong. They are different kinds of writing, and a poem is allowed to sing.
+The Bible has stories, laws, songs, proverbs, prophecy, letters and visions. Each has its own habits.
+- A story shows more than it explains. It often reports what people did without saying that they were right.
+- A proverb says what is generally true. It is not a guarantee for each case.
+- A letter answers a situation. Ask what the situation was.
+- A vision speaks in pictures. Ask what the picture meant to the first readers.
+? "Train up a child in the way he should go" is a proverb. How should it be read? | As wisdom about how life usually goes | As a promise with no exceptions | As a law with a penalty | Proverbs teach patterns. Other wisdom books, such as Job, deal with the exceptions.
+== Watch the context | Jeremiah 29 ; Philippians 4 | guide: Open the Guide on Philippians 4 and read how the chapter is divided.
+"I can do all things" is printed on many coffee mugs. In Philippians 4 it comes at the end of a sentence about being hungry and being full. Paul is in custody and says that he has learned to be content in either state. The verse is about endurance more than achievement.
+Context comes in circles. There is the sentence, then the paragraph, then the book, then the whole Bible. Start from the inside and work out.
+A simple habit helps. Whenever you want to use one verse, read the ten before it and the ten after.
+? To whom was "plans to prosper you" in Jeremiah 29 first written? | Exiles in Babylon who would wait seventy years | Soldiers about to win a battle | Solomon at his crowning | The letter tells them to build houses and settle down, because the return was a lifetime away. It still shows what God is like, but it is not a promise of quick success.
+== Look for how the parts connect | Romans 5 ; Romans 8 | diagram: Open Passage diagram on Romans 5:1-5 and move each line under the one it depends on.
+In the letters, small words carry the argument. "For" gives a reason. "Therefore" gives a result. "But" marks a turn. "So that" gives a purpose.
+Romans 5 begins with "therefore". Ask what it points back to, and you will find yourself in chapters 3 and 4. Then follow the chain: suffering, endurance, character, hope. Each link leans on the one before.
+In stories, look for repeats, contrasts, and things that are said at the start and again at the end.
+? A paragraph starts with "therefore". What should you do first? | Read what comes just before it | Look up "therefore" in Greek | Skip to the commands | The word tells you that a reason has just been given.
+== Look up a word without being fooled by it | John 21 ; 1 John 4 | word: Click the word "love" in John 21:15 and in 21:17, and compare the two.
+A word study is useful for finding what a word could mean. The sentence then decides which meaning it does have. In English, "run" can be done by a nose, a candidate, a river or a tear in a stocking. Nobody means all of them at once.
+Three mistakes are common.
+- Adding up every meaning a word has and pouring them all into one verse.
+- Taking the history of a word for its meaning. A "butterfly" has nothing to do with butter.
+- Building a lesson on a difference between two words that the writer may be using for variety.
+In John 21, Jesus and Peter use two Greek words for love. Some teachers see a deep difference there. Many others point out that John swaps them elsewhere without any change of meaning. Lantern shows you both words, so that you can look at the evidence.
+? What decides which meaning a word has in a verse? | The sentence it is in | The oldest known meaning | The longest entry in the dictionary | Words take their meaning from use, and context picks one of the possible senses.
+== Compare Scripture with Scripture | Isaiah 53 ; Acts 8 | quotes: Open Old Testament in the New and see how Acts 8 uses Isaiah 53.
+The writers of the New Testament had the Old Testament in their bones. When one of them quotes a line, go back and read the chapter it came from. Often the whole chapter is in view and not only the line.
+Cross references help in the same way. Use them to answer three questions. Does this writer say the same thing elsewhere? Does another writer describe the same event? Does something later pick this up?
+Clear passages should help with the hard ones. Be slow to build a teaching on a verse that stands alone.
+? What is a good first thing to do with an Old Testament quotation? | Read the chapter it was taken from | Check that the wording is identical | Assume that only the quoted line matters | The writers often have the larger passage in mind.
+== Use commentaries at the right time | James 2 ; Romans 4 | subjects: Look up faith and see how many different books speak about it.
+Read a commentary after you have worked on the passage and not before. If you read it first, you will only see what its writer saw. If you read it later, you will have questions for it, and you may even disagree with it.
+Take two that differ. James 2 says that a person is not justified by faith alone. Romans 4 says that Abraham was justified by believing. A good commentator will show you that the two men are facing different problems. James is answering people whose faith does nothing. Paul is answering people who think that they have earned something.
+Older commentaries are strong on devotion and weaker on history and language, since much has been discovered since they were written.
+? When is the best time to open a commentary? | After your own work on the passage | Before you read the passage | Only when you already agree with it | Your own questions make the commentary far more useful.
+== From then to now | Micah 6 ; Luke 10 | study: Start a study on Micah 6:6-8 and write one sentence on what it meant and one on what it asks of you.
+Before you ask what a passage means for you, ask what it meant for them. The bridge between the two is what the passage shows about God and about people, since those have not changed.
+Try these questions.
+- What does this passage show about God?
+- What does it show about people?
+- Is there something here to believe, to stop, to start, or to be thankful for?
+- What will I do about it, and by when?
+The last question matters most. James compares the person who hears and does nothing to someone who looks in a mirror and walks off without washing their face.
+? What comes before "What does it mean for me?" | What did it mean to the first readers? | What do my friends think? | How can I use it in an argument? | The meaning for today should grow out of the meaning then.
+
+= story | The story of the Bible | Eight lessons that follow one story through sixty-six books.
+== A good world | Genesis 1 ; Genesis 2 | subjects: Look up creation.
+The Bible opens with God speaking and a world answering. Six times he sees that it is good, and at last that it is very good. People are made in his image, both male and female, and are given work to do, a garden to live in and each other.
+Christians read the days of Genesis 1 in different ways. Some take them as ordinary days, some as long ages, and some as a literary frame. All of them hear the main claims: there is one God, he made everything, and he made it on purpose.
+Notice what is missing. There is no fear, no shame and no death. Everything that follows is the story of how those came in, and how God is getting them out.
+? What does Genesis say people are made in? | The image of God | The image of the angels | The likeness of the earth | Genesis 1:27 says it of both male and female.
+== What went wrong | Genesis 3 ; Genesis 4 ; Romans 5 | subjects: Look up sin.
+The first temptation is a question about whether God can be trusted. The man and the woman take what they were told to leave alone, and at once they hide from each other and from God. By the next chapter there has been a murder.
+But the first question God asks is "Where are you?" He makes clothes for them. And he says that one of the woman's descendants will crush the serpent's head and be wounded in doing it. Christians have long read that line as the first glimpse of the gospel.
+The chapters that follow, with the flood and the tower of Babel, show that the trouble is not in a few bad people. It is in us.
+? What do Adam and Eve do first after eating the fruit? | They cover themselves and hide | They leave the garden | They ask for forgiveness | Shame and hiding come first, before any punishment.
+== A promise to one family | Genesis 12 ; Genesis 15 ; Genesis 22 | atlas: Open the map and follow Abraham's journey.
+God answers the trouble of the whole world by calling one man. Abraham is promised a land, a family and a blessing, and through him all the families of the earth will be blessed. That last line drives the rest of the Bible.
+Abraham is old and his wife Sarah has no children. The promise looks impossible, and that is the point. Genesis 15:6 says that Abraham believed the Lord, and it was counted to him as righteousness.
+The family that follows is a mess: brothers cheat, lie and sell each other. The promise survives them all.
+? Who is to be blessed through Abraham? | All the families of the earth | Only his own children | Only the kings of Canaan | The promise was wide from the beginning.
+== Rescue and law | Exodus 12 ; Exodus 14 ; Exodus 20 | subjects: Look up the Passover.
+Abraham's family becomes a people, and then a nation of slaves in Egypt. God hears them, sends Moses, and brings them out on the night of the Passover, when the blood of a lamb marked the doors of those who were spared.
+The order of what comes next matters. First God rescues them, and then he gives the law. The Ten Commandments begin with "I am the Lord your God, who brought you out of the land of Egypt." The law does not earn the rescue. It shows free people how to live.
+The tent in the middle of the camp says what the rescue was for: God means to live among his people.
+? Which came first, the rescue from Egypt or the Ten Commandments? | The rescue | The commandments | They came on the same day | Grace comes first in the Old Testament too.
+== A king, and kings | 1 Samuel 8 ; 2 Samuel 7 ; 1 Kings 12 | timeline: Open the timeline and find David, and then the split of the kingdom.
+Israel asks for a king in order to be like other nations. Saul starts well and ends badly. David, a shepherd from Bethlehem, is called a man after God's own heart, and he also takes another man's wife and has the man killed. The Bible hides nothing about its heroes.
+In 2 Samuel 7 God makes David a promise: one of his line will have a throne forever. From then on, Israel's hope has a family name.
+After Solomon the kingdom splits in two. Israel in the north has no good king in Scripture's judgment. Judah in the south has a few.
+? What does God promise David in 2 Samuel 7? | A throne that will last forever | A long life | Victory in every battle | This is the root of the hope for the Messiah, the anointed king.
+== Exile and hope | 2 Kings 25 ; Jeremiah 31 ; Isaiah 53 | timeline: Find the fall of Samaria and the fall of Jerusalem.
+The prophets warned both kingdoms for generations. Assyria destroyed the north in about 722 BC. Babylon burned Jerusalem and its temple in 586 BC and took many of its people away.
+In the darkest hour the prophets see furthest. Jeremiah writes of a new covenant, with the law written on hearts and sins remembered no more. Ezekiel sees dry bones stand up. Isaiah sings of a servant who is wounded for the wrongs of others.
+Some of the people come home, and the temple is rebuilt, but it is smaller, and foreign empires still rule. The Old Testament ends with the story unfinished.
+? What is new in the covenant of Jeremiah 31? | The law is written on people's hearts | It has more commandments | It is for priests only | It also promises that God will forgive and will no longer remember their sins.
+== The King comes | Mark 1 ; Mark 8 ; Mark 15 ; 1 Corinthians 15 | gospels: Open Gospels side by side and compare the accounts of the resurrection.
+Matthew opens his Gospel with a family tree that runs through Abraham and David. He is telling you that both promises are about to be kept.
+Jesus announces that the kingdom of God is near. He heals, forgives and eats with people whom others avoid. Halfway through Mark, Peter says who he is, and at once Jesus begins to speak of a cross.
+He dies at Passover. On the third day the tomb is empty and he is seen alive, by Peter, by the twelve and by more than five hundred people at once. Paul says that if this did not happen, the faith is worth nothing.
+? At which feast did Jesus die? | Passover | Pentecost | The Feast of Booths | The Gospels connect his death with the lamb of the exodus.
+== To the ends of the earth, and home | Acts 2 ; Ephesians 2 ; Revelation 21 | atlas: Follow one of Paul's journeys on the map.
+At Pentecost the Spirit comes, and people from many nations hear the news in their own languages. It is Babel turned around. The blessing promised to Abraham begins to reach all the families of the earth, and Jew and Gentile sit at one table.
+The letters of the New Testament were written to people living where we live: after the resurrection and before the end, with real power, real trouble and a real hope.
+The last pages of the Bible show a garden again, now inside a city. There is a tree of life, and no curse. God himself wipes away the tears. The hiding that began in Genesis 3 is over: they will see his face.
+? What from Genesis appears again at the end of Revelation? | The tree of life | The tower of Babel | The ark | The story ends with more than it began with.
+
+= languages | Greek and Hebrew for the rest of us | Seven lessons on using the original languages with care, without learning to read them.
+== What the languages can do for you | Psalm 23 ; John 3 | word: Click any word in Psalm 23 and look at the Word tab.
+The Old Testament was written in Hebrew, with some chapters in Aramaic. The New Testament was written in the everyday Greek of the first century. You do not need either to understand the message of the Bible. Good translations are made by teams who have given their lives to it.
+What the languages can do is let you see choices. Each translation had to pick one English word where another was possible. Lantern shows you what was picked, what else was possible, and why.
+Go in with modest aims. A week of tools does not make anyone a better translator than the committee. It can make you a better reader of what they did.
+? What is the best use of the original languages for most readers? | To see what choices the translators had | To prove the translators wrong | To find secret meanings | There are no hidden messages. There are choices, and seeing them helps.
+== Letters and sounds | Psalm 119 | say: In the Word tab, press the button that shows how a word is pronounced.
+Hebrew is written from right to left. Its alphabet has twenty-two letters, all of them consonants. The dots and dashes around the letters are vowels, and Jewish scholars called Masoretes added them more than a thousand years after most of the text was written.
+Psalm 119 uses the alphabet as its frame. It has twenty-two sections of eight verses, and each verse in a section starts with the same letter.
+Greek is written from left to right and has twenty-four letters. You know several already, such as alpha, beta, delta and pi. "I am the Alpha and the Omega" uses the first and the last.
+? How many sections does Psalm 119 have, and why? | Twenty-two, one for each Hebrew letter | Twelve, one for each tribe | Ten, one for each commandment | Each section uses the next letter of the alphabet.
+== Roots and families of words | Exodus 34 ; Ruth 3 | word: Click "steadfast love" or "kindness" in Ruth 3:10.
+Most Hebrew words grow from a root of three consonants. M-L-K gives melek, a king, and malkah, a queen, and mamlakah, a kingdom. Seeing the family can help you notice links that English hides.
+Be careful, though. Words from one root can drift far apart. In English "awful" and "awesome" are cousins.
+One Hebrew word deserves special attention: hesed. It is love that keeps its promises, and no single English word is big enough. Translations use "steadfast love", "mercy", "kindness" and "loyalty".
+? What does hesed mean? | Loyal love that keeps its promises | A feeling of romance | Obedience out of fear | It is used of God's love for Israel and of Ruth's for Naomi.
+== What verbs tell you | Ephesians 2 ; John 19 | find: Search for a Greek word and then narrow it by grammar.
+Greek verbs say who acts, when, and how the action is seen. The "how" is where English readers gain most.
+- The aorist looks at an action as a whole, like a photograph.
+- The present and imperfect look at it from inside, like a film.
+- The perfect looks at a past action whose result still stands.
+On the cross Jesus says "It is finished" with one word in the perfect, tetelestai. It has been completed, and it stays completed. In Ephesians 2:8, "you have been saved" uses the perfect too.
+A warning: the aorist does not mean "once for all". It only declines to say more. Many sermons have gone wrong there.
+? What does the Greek perfect usually express? | A past action whose result still stands | An action that will never be repeated | Something without any mistakes | "Perfect" is the name of the tense and has nothing to do with being flawless.
+== One word, many meanings | John 3 ; Genesis 1 ; Ezekiel 37 | senses: Open Words by meaning and look at the meanings of pneuma or ruach.
+The Hebrew word ruach can mean wind, breath or spirit. So can the Greek pneuma. In John 3:8 Jesus uses pneuma twice in one verse, first for the wind and then for the Spirit, and enjoys the double sense. English has to choose.
+Ezekiel 37 does the same with ruach, as breath, winds and Spirit bring dry bones to life.
+This kind of play is real, but it is rare. In most verses a word has one meaning, and the job is to find which.
+? Which two meanings does Jesus play on in John 3:8? | Wind and Spirit | Water and fire | Birth and death | Both are the Greek word pneuma.
+== Why Bibles differ | 1 John 5 ; Mark 16 ; John 8 | manuscripts: Open Manuscript differences and read about the end of Mark.
+We do not have the first copies that the writers made. We have thousands of later ones, and they differ in small ways, as hand copies do. Most differences are spelling, word order or a slip of the eye.
+A few are larger. The ending of Mark after 16:8 and the story of the woman in John 7:53 to 8:11 are missing from the oldest copies, and modern Bibles say so in a note. No central Christian teaching depends on a disputed verse.
+Bibles also differ because they aim at different things. Some follow the wording closely, and others put the sense into natural English. Reading one of each is a good habit.
+? What are most differences between manuscripts about? | Spelling, word order and small slips | Whether Jesus rose from the dead | Which books belong in the Bible | The large ones are few, and good Bibles mark them.
+== A word study from start to finish | 1 Corinthians 13 ; 1 Peter 2 ; Hebrews 12 | study: Start a study and add the words that you looked up.
+Take "endure" in Hebrews 12 as your example, and go one step at a time.
+- Read the passage and say in your own words what you think it means.
+- Click the word and read its definition. Notice the range.
+- Look at where the same writer uses it, and then at the rest of the New Testament.
+- Look at the words next to it in meaning, and ask why this one was chosen.
+- Come back to the verse. Which meaning fits this sentence?
+- Write one sentence that anyone could understand, without any Greek in it.
+The last step is the test. If the study cannot be put into plain English, it is not finished.
+? What is a good sign that a word study is finished? | You can say it in plain English | You have five Greek words to quote | You have found a meaning nobody has seen | If nobody has ever seen it, it is probably not there.
+
+= message | Preparing a message | Seven lessons that take you from a passage to a talk.
+== Choose a passage, not a topic | Nehemiah 8 ; 2 Timothy 4 | sermons: Open Sermons and teaching and plan a series through a short book.
+In Nehemiah 8 the leaders read from the book, made it clear and gave the sense, so that people understood the reading. That is still a good description of the job.
+You can start from a topic, but if you do so every week, people will hear mostly about what interests you. Going through a book makes you deal with what you would have skipped.
+Choose a passage with one main thought. In a letter that is often a paragraph. In a story it is the whole scene. If you need to say "and another thing", the passage may be too long.
+? What did the leaders in Nehemiah 8 do with the reading? | Made it clear and gave the sense | Read it quickly in secret | Set it to music | The people understood, and they both wept and celebrated.
+== Live in the passage first | Psalm 1 ; Ezra 7 | guide: Read the Guide for your passage only after you have made your own notes.
+Ezra 7:10 gives an order: Ezra set his heart to study the law, to do it, and to teach it. Teaching comes third.
+Read your passage every day of the week, aloud at least once. Pray it. Ask what it says to you before you ask what it says to them.
+Write down every question that you can think of, including the ones that you are afraid somebody will ask. Those often lead to the best part of the message.
+? In Ezra 7:10, what comes between studying and teaching? | Doing it | Writing it down | Finding a story | People can tell when a teacher has skipped that step.
+== Find the one big thing | Luke 15 ; Philippians 2 | study: Write the main thought as one sentence at the top of your study.
+Before you write anything else, finish this sentence: "This passage says that ___." Then finish a second: "Therefore ___."
+For Luke 15 you might write: "God is glad when the lost are found, therefore come home, and be glad when others do." Everything in the message should serve that sentence. What does not serve it can be kept for another day.
+If you can't say it in one sentence, your listeners won't be able to either. Work on it until a twelve-year-old could repeat it over lunch.
+? What should you be able to do before you write the message? | Say its main thought in one sentence | Name three commentaries | Choose the closing song | One clear thought is remembered. Five are not.
+== Give it a shape | Acts 17 ; Acts 2 | outline: In the Guide, look at the outline of Acts 17.
+Let the passage give the message its shape. A story can be told as a story, with its tension and its turn. An argument can be followed step by step. A psalm can move from trouble to trust.
+In Athens Paul starts with something that his listeners know, an altar to an unknown god. Then he goes where they have not been. In Jerusalem, Peter starts with Scripture, because his listeners know it. Know who is in front of you.
+A simple frame that always works is: What does it say? What does it mean? What does it ask of us?
+? Why does Paul start with an altar in Athens? | It is something his listeners know | He worshipped there | The law told him to | He builds a bridge from their world to his message.
+== Help people see it | Matthew 13 ; 2 Samuel 12 | sermons: Open Illustrations and search for a theme from your passage.
+Jesus speaks of seeds, yeast, nets and lost coins. Nathan tells David about one little lamb, and the king condemns himself before he sees what is coming.
+A good illustration opens a window on the passage. It fails when people remember the window and forget the view. Ask of each one what it helps them see, and drop it if the answer is only that it is a good story.
+Tell the truth. Do not tell a story as if it happened to you if it did not. Ask before you talk about your family. And one good picture is better than three.
+? What is the test of a good illustration? | It helps people see the passage | It makes everyone laugh | It is about the speaker | If they remember only the story, it has got in the way.
+== Say it plainly | 1 Corinthians 2 ; Colossians 4 | preach: Open a study and press Preach. Read the first page aloud.
+In Colossians 4 Paul asks for prayer that he may make the message clear. If Paul needed it, so do we.
+Write for the ear. Use short sentences and common words. Say "God forgives you" before you say "justification", and explain the long word if you use it. Read the draft aloud, and wherever you stumble, change it.
+Time yourself. A page of ordinary text takes about two minutes to say well. Most messages improve when a fifth of them is taken out, and the introduction is a good place to begin.
+? What does Paul ask for in Colossians 4? | Prayer that he will make the message clear | A better building | More listeners | Clear speech is worth praying for.
+== End well, and help them do it | James 1 ; Matthew 7 | sermons: Open Questions for your chapter and add three to your study.
+Decide on your last sentence before you begin. Many good messages circle the airport because the speaker did not plan where to land.
+Ask for something that a person can do by Tuesday. "Love your neighbor more" is true and slides off. "Write to the person you have been avoiding" does not. Be as clear about what God has done as about what we should do, or people will go home with nothing but a longer list.
+Afterward, talk about it. Questions in a small group often do more than the talk did. Jesus ended his greatest sermon with two houses, and the difference between them was whether anyone did what he said.
+? What is the difference between the two builders in Matthew 7? | One did what he heard, and the other did not | One was rich and the other poor | One heard and the other did not | Both of them heard the words.
+
+= jesus | The life of Jesus | Eight lessons that follow him from Bethlehem to the Mount of Olives.
+== Four witnesses | Luke 1:1-4 ; John 20:30-31 ; Mark 1 | gospels: Open Gospels side by side and choose one event.
+We have four accounts of one life. Mark is the shortest and moves fastest. Matthew writes with the Old Testament open beside him. Luke has asked eyewitnesses and set things in order. John chooses fewer events and stays with them longer, so that his readers may believe.
+They do not always agree on order or detail, just as honest witnesses do not. Ancient writers were free to group events by theme.
+Read them side by side to learn what they share. Read them one at a time to hear what each is saying.
+? Why does John say that he wrote? | So that his readers may believe | To correct the other three | To give a full record of each day | He says that Jesus did many other things that are not in the book.
+== Birth and childhood | Matthew 1 ; Matthew 2 ; Luke 2 | atlas: Find Nazareth and Bethlehem on the map.
+Matthew tells the story from Joseph's side, and Luke tells it from Mary's. Matthew has the wise men and King Herod. Luke has the shepherds and the manger.
+Herod the Great died in about 4 BC, so Jesus was probably born between 6 and 4 BC. The monk who later worked out our calendar was a few years off.
+He grew up in Nazareth, a village so small that no Old Testament writer mentions it. Luke gives us one scene from those years: a boy of twelve in the temple, listening and asking questions.
+? Why do most scholars date the birth of Jesus before 4 BC? | Herod the Great died in about 4 BC | A calendar was found in Bethlehem | Luke gives the year | Matthew says that Jesus was born while Herod was king.
+== Baptism and testing | Matthew 3 ; Matthew 4 ; Deuteronomy 8 | quotes: See which verses from Deuteronomy Jesus quotes in Matthew 4.
+John the Baptist calls Israel back to the Jordan, the river that they had crossed to enter the land. Jesus steps into the water with everyone else, and a voice from heaven calls him the beloved Son.
+Then he goes into the wilderness for forty days. Israel had been tested there for forty years, and had failed over bread, over trust and over worship. Jesus faces the same three tests and answers each from Deuteronomy.
+He does it hungry and alone. The Son does what the nation could not.
+? Which book does Jesus quote three times in the wilderness? | Deuteronomy | Psalms | Isaiah | It is the book about Israel's own forty years of testing.
+== The kingdom is near | Mark 1 ; Mark 2 ; Luke 4 | subjects: Look up the kingdom of God.
+Jesus' message is short: the time has come, the kingdom of God is near, repent and believe the good news. The kingdom is not a place. It is God ruling as king, and wherever Jesus goes you can see what that looks like.
+Fevers leave. Lepers are touched. A paralyzed man is forgiven first and healed second, and the scribes see the point at once: who can forgive sins but God?
+In Nazareth he reads from Isaiah about good news for the poor and says that it has come true today. By the end of the visit his neighbors are trying to throw him off a cliff.
+? What does Jesus say first to the paralyzed man in Mark 2? | Your sins are forgiven | Get up and walk | Who are your parents? | He heals the man to show that he has authority to forgive.
+== How he taught | Matthew 5 ; Matthew 13 ; Luke 15 | subjects: Look up parables.
+Crowds said that he taught with authority, and not like the scribes. The scribes quoted other teachers. Jesus said, "But I say to you."
+In the Sermon on the Mount he goes behind the act to the heart: from murder to anger, from adultery to the look. He does not lower the bar, and he blesses the people who know that they can't reach it.
+His parables take ordinary things such as seeds, sheep and an unpaid debt, and turn them until the hearer is inside the story. Many end with a question. The father in Luke 15 is still standing in the yard with the older brother, and we are not told whether he went in.
+? How does the parable of the lost son end? | We never learn if the older brother goes in | Both sons leave home | The younger son is sent away | The Pharisees, who had been grumbling, had to finish the story themselves.
+== The road to Jerusalem | Mark 8 ; Mark 9 ; Mark 10 | atlas: Find Caesarea Philippi and Jerusalem.
+At Caesarea Philippi, Jesus asks his friends who they say he is. Peter answers, "You are the Christ." From that day he begins to tell them that he must suffer, be killed and rise.
+He tells them three times in Mark, and each time they get it wrong. Peter argues. The others debate who is greatest. James and John ask for the best seats. Each time he explains that in his kingdom greatness means serving.
+Mark frames this section with two healings of blind men. The first sees in two stages, first dimly and then clearly. The disciples are still at the first stage.
+? What do the disciples argue about after Jesus speaks of his death? | Which of them is the greatest | Where to buy bread | Which road is shorter | He answers by placing a child in the middle of them.
+== The last week | Mark 11 ; Mark 14 ; Mark 15 | gospels: Compare the last supper in the four Gospels.
+He rides into Jerusalem on a donkey, as Zechariah had pictured the king. He clears the temple courts. He spends the days teaching and the nights out at Bethany.
+On Thursday he eats the Passover meal with his friends and gives it a new meaning: this is my body, this is my blood of the covenant. In the garden he asks for another way, and accepts that there is none. He is arrested, tried by the council, and handed to Pilate, the only one who could order a crucifixion.
+He is crucified under a sign that calls him king of the Jews. It is meant as a joke, and all four Gospels report it as the truth. When he dies, a Roman officer standing by calls him the Son of God.
+? What was written above Jesus on the cross? | The King of the Jews | The Prophet of Nazareth | An enemy of Caesar | Pilate would not change the wording when he was asked to.
+== Risen | John 20 ; Luke 24 ; 1 Corinthians 15 ; Acts 1 | manuscripts: Read about the different endings of Mark.
+The first witnesses are women who came to finish a burial. In that world a woman's word counted for little in court, so nobody who was making up a story would have begun with them.
+He is no ghost. He eats fish and shows his hands. He is also not simply back as before: locked doors do not stop him, and friends know him only when he says a name or breaks the bread.
+Paul gives a list of witnesses, most of whom were still alive when he wrote. After forty days Jesus is taken up from the Mount of Olives, and the last thing the disciples are told is that he will come back. Then they go down the hill into the city to wait, and the next part of the story begins.
+? Who were the first witnesses of the empty tomb? | Women who had followed Jesus | Roman officials | The eleven disciples | All four Gospels say so.

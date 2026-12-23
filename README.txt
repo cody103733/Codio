@@ -29,6 +29,23 @@ Look deeper (Tools tab)
   Manuscripts           where ancient copies differ, in plain words
   Gospels side by side  the same event in each Gospel, with the differences marked
 
+Subjects, meanings and charts (Tools tab)
+  Subjects from A to Z  one page for each subject, person or place, with key passages
+  Words by meaning      groups of Greek and Hebrew words that share a meaning
+  Search > Meaning      ask in your own words, such as "What if I am afraid of dying?"
+  Chart by book         on a word search, shows where a word is used most
+  Word tab              the speaker button says a Greek or Hebrew word
+
+Preach and teach (Tools tab)
+  Sermons and teaching  a planner for the year, illustrations, and questions on every chapter
+  Preach                in the study builder: your study in large type with a clock.
+                        Arrow keys or a clicker turn the page; Esc closes it.
+  Courses               five short courses, 38 lessons, with your progress
+
+Your own books (Tools > My books)
+  Add Word documents to read, search and see beside the verses they mention.
+  List printed books by barcode and note which page speaks about which verse.
+
 Search by grammar
   Tools > Search > Original and grammar finds Hebrew and Greek words by form,
   or near each other, such as every command in Romans.

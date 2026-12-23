@@ -26,8 +26,8 @@ export default function atlas(app) {
   app.openPerson = id => open({ mode: 'people', person: id });
   /** Chips that lead from a clicked name to its map or family page. */
   app.nameLinks = async code => {
-    const { by } = await load(), x = by.get(code); if (!x) return null;
-    return h('div.row', x.place ? h('button.chip', { onclick: () => app.openPlace(x.place) }, 'Show on the map') : null, x.person ? h('button.chip', { onclick: () => app.openPerson(x.person) }, 'Family and dates') : null);
+    const { by, people } = await load(), x = by.get(code); if (!x) return null;
+    return h('div.row', x.place ? h('button.chip', { onclick: () => app.openPlace(x.place) }, 'Show on the map') : null, x.person || x.place ? h('button.chip', { onclick: () => x.person ? app.openSubject(people[x.person].n, 'person', x.person) : app.openSubject(x.place.name, 'place', x.place.id) }, 'Subject page') : null, x.person ? h('button.chip', { onclick: () => app.openPerson(x.person) }, 'Family and dates') : null);
   };
   /** The people and places of a chapter, most often named first. */
   app.namesIn = async (b, c) => {
@@ -89,7 +89,7 @@ export default function atlas(app) {
     const code = p.strong[0]?.replace(/^([HG])0*(\d+).*/, '$1$2');
     return h('div.card', h('div.row', h('h3.gloss', { style: 'flex:1' }, p.name), iconBtn('close', 'Close', () => { A.place = null; again(); })), h('p.quiet', `${(KIND[p.kind] || p.kind).replace(/^./, c => c.toUpperCase())}. ${sure}`), p.text ? h('p', { style: 'margin-top:8px' }, app.linkify(document.createTextNode(p.text))) : null,
       others.length ? h('p.quiet', { style: 'margin-top:8px' }, `Other suggestions: ${others.map(s => s[3]).join('; ')}.`) : null,
-      h('div.row', { style: 'margin:12px 0' }, code && S.gloss?.[code] ? h('button.chip', { onclick: () => leave(() => app.studyStrong(code)) }, 'Study the name') : null, h('button.chip', { onclick: () => leave(() => app.search(p.name)) }, 'Dictionary articles'), app.addButton?.(() => ({ t: 'place', name: p.name, text: [sure, p.text].filter(Boolean).join(' ') }))), verses(p.v));
+      h('div.row', { style: 'margin:12px 0' }, code && S.gloss?.[code] ? h('button.chip', { onclick: () => leave(() => app.studyStrong(code)) }, 'Study the name') : null, h('button.chip', { onclick: () => leave(() => app.openSubject(p.name, 'place', p.id)) }, 'Everything on this place'), app.addButton?.(() => ({ t: 'place', name: p.name, text: [sure, p.text].filter(Boolean).join(' ') }))), verses(p.v));
   }
   const leave = f => { if ($('#dialog').open) $('#dialog').close(); f(); };
 
@@ -111,7 +111,7 @@ export default function atlas(app) {
     return h('div.person', h('div.row', h('h3.gloss', { style: 'flex:1' }, p.n), iconBtn('close', 'Back to the list', () => { A.person = ''; again(); })),
       p.a?.length ? h('p.quiet', `Also called ${p.a.join(', ')}`) : null, p.d || p.b ? h('p', app.linkify(document.createTextNode(p.d || p.b))) : null,
       h('p', { style: 'margin:8px 0' }, when ? [`${when.lane === 'judah' || when.lane === 'israel' ? 'Reigned' : when.lane === 'prophet' ? 'Active' : 'Lived'} about ${span(when)}. `, when.note, ' '] : p.e && TIMES[p.e] ? `${group ? 'Known' : 'Lived'} ${TIMES[p.e]}. ` : 'The Bible does not say when. ', p.t ? `${p.t}.` : ''),
-      h('div.row', { style: 'margin-bottom:14px' }, when ? h('button.chip', { onclick: () => { A.mode = 'time'; A.when = when; again(); } }, 'See on the timeline') : null, h('button.chip', { onclick: () => leave(() => app.search(p.n)) }, 'Dictionary articles'), app.addButton?.(() => ({ t: 'person', name: p.n, text: [p.d || p.b, when ? `About ${span(when)}.` : ''].filter(Boolean).join(' ') }))),
+      h('div.row', { style: 'margin-bottom:14px' }, when ? h('button.chip', { onclick: () => { A.mode = 'time'; A.when = when; again(); } }, 'See on the timeline') : null, h('button.chip', { onclick: () => leave(() => app.openSubject(p.n, 'person', id)) }, `Everything on ${p.n}`), app.addButton?.(() => ({ t: 'person', name: p.n, text: [p.d || p.b, when ? `About ${span(when)}.` : ''].filter(Boolean).join(' ') }))),
       parents.length || kids.length || p.i?.length || p.m?.length ? h('div.tree', row(parents.length > 1 ? 'Parents' : 'Parent', parents), row('Brothers and sisters', p.i), h('div.kinrow.self', h('span.quiet', ''), h('div', box([id, p.n]), p.m?.length ? [h('span.quiet', she ? 'married to' : 'married to'), p.m.map(box)] : null)), row(kids.length === 1 ? 'Child' : 'Children', kids)) : empty('No relatives are named.'),
       line.length > 2 ? h('details', h('summary', `Family line, ${line.length + 1} generations`), h('p.line', [...line, [id, p.n]].map((x, i) => [i ? ', ' : '', x[0] === id ? h('b', x[1]) : h('button.link', { onclick: () => pick(x[0]) }, x[1])]), h('span.quiet', ' From the earliest known ancestor down. The Bible’s lists sometimes skip generations.'))) : null,
       p.v?.length ? verses(p.v) : null);

@@ -23,9 +23,10 @@ export default function find(app) {
   let mode = 'words', Q = blank(), run = false, book = 0;
   const word = VIEWS.search, again = () => app.refresh('search');
   VIEWS.search = async p => {
-    const seg = h('div.seg.fill', [['words', 'English'], ['orig', 'Original and grammar']].map(([k, n]) => h('button', { 'aria-pressed': String(mode === k), onclick: () => { mode = k; again(); } }, n)));
-    return [seg, ...[mode === 'words' ? await word(p) : await original()].flat()];
+    const seg = h('div.seg.fill', [['words', 'English'], ['meaning', 'Meaning'], ['orig', 'Original and grammar']].map(([k, n]) => h('button', { 'aria-pressed': String(mode === k), onclick: () => { mode = k; again(); } }, n)));
+    return [seg, ...[mode === 'words' ? await word(p) : mode === 'meaning' ? await VIEWS.meaning() : await original()].flat()];
   };
+  app.searchMode = m => { mode = m; };
   const inner = app.search; app.search = q => { mode = 'words'; inner(q); };
   /** Opens the original-word search with one word already chosen. */
   app.findWord = s => { mode = 'orig'; Q = blank(); Q.terms[0].words = [s]; Q.scope = s[0] === 'H' ? '1-39' : '40-66'; run = true; book = 0; app.show('search'); again(); };
@@ -73,7 +74,7 @@ export default function find(app) {
       list.append(...rows);
     };
     more.onclick = next; await next();
-    return [h('div', h('div.sub', `${many(r.verses, 'verse')}, ${many(r.uses, 'use')}`), books.length > 1 ? h('details', h('summary', 'By book'), bars(books, Math.max(...books.map(x => x[1])), k => { book = book === +k ? 0 : +k; again(); }, book)) : null, ws.length > 1 ? h('details', { style: 'margin-top:8px' }, h('summary', 'By original word'), bars(ws.slice(0, 40), ws[0][1], k => app.studyStrong(k))) : null, book ? h('p', { style: 'margin-top:8px' }, h('button.chip', { onclick: () => { book = 0; again(); } }, `${S.books[book - 1].name} only ×`)) : null),
+    return [h('div', h('div.sub', `${many(r.verses, 'verse')}, ${many(r.uses, 'use')}`), books.length > 1 ? h('details', { open: !!book }, h('summary', 'Chart by book'), app.bookChart([['Verses', r.books]], k => { book = book === +k ? 0 : +k; again(); }, book)) : null, ws.length > 1 ? h('details', { style: 'margin-top:8px' }, h('summary', 'By original word'), bars(ws.slice(0, 40), ws[0][1], k => app.studyStrong(k))) : null, book ? h('p', { style: 'margin-top:8px' }, h('button.chip', { onclick: () => { book = 0; again(); } }, `${S.books[book - 1].name} only ×`)) : null),
       h('div', list, h('p', { style: 'margin-top:12px' }, more), h('p.quiet', { style: 'margin-top:10px' }, `Verses are shown from the Berean Standard Bible, which has word tags for this.${r.verses > r.results.length ? ` The first ${r.results.length.toLocaleString('en-US')} verses are listed.` : ''}`))];
   }
 }

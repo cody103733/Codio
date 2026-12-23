@@ -16,7 +16,7 @@ try{
  ok('word opens sheet',await sheet()==='open'&&(await txt('#panel-a')).includes('ἀγαπάω'));await fits('word');
  ok('word still in view',await p.evaluate(()=>{const r=document.querySelector('.w.on').getBoundingClientRect(),b=document.querySelector('#reader').getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}));
  for(const t of ['Verse','Commentary','Guide','Notes']){await tapText(t,'.tabs');await wait(500);await shot('3-'+t);await fits(t);ok(t+' has content',(await txt('.body')).length>40)}
- for(const t of ['xref','search','atlas','study','plans','speakers','quotes','manuscripts','gospels','diagram']){await p.select('.tools select',t);await wait(900);await shot('4-'+t);await fits(t)}
+ for(const t of ['xref','search','atlas','study','subjects','senses','sermons','books','courses','plans','speakers','quotes','manuscripts','gospels','diagram']){await p.select('.tools select',t);await wait(900);await shot('4-'+t);await fits(t)}
  await tapText('Word','.tabs');await wait(300);await tapText('Word','.tabs');await wait(300);ok('same tab shuts it',await sheet()==='shut');
  await p.evaluate(()=>document.querySelector('.vn[data-v="16"]').scrollIntoView({block:'center'}));await (await p.$('.vn[data-v="16"]')).tap();await wait(300);await p.$eval('.vn[data-v="18"]',e=>e.scrollIntoView({block:'start'}));await (await p.$('.vn[data-v="18"]')).tap();await wait(300);await shot('5-range');await fits('verse bar');
  ok('range by tapping',(await txt('#place'))==='John 3:16–18',await txt('#place'));await p.$eval('.vn[data-v="16"]',e=>e.scrollIntoView({block:'start'}));await (await p.$('.vn[data-v="16"]')).tap();await wait(200);ok('range closes',await p.$eval('#versebar',e=>e.hidden));

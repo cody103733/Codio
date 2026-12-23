@@ -1,0 +1,543 @@
+# Themes of the Bible for the subject pages. Written by Claude for Lantern; not checked by a scholar.
+# @Name | other names, separated by ; | group | related themes, separated by ;
+# text, then key passages separated by ;, then Hebrew and Greek words by Strong's number
+@Adoption | adopted; sons of God; children of God | Salvation | Salvation; Father; Inheritance
+God not only pardons people but takes them into his family. Paul uses a word from Roman law, where an adopted son gained a new father, name and inheritance. The Spirit is the pledge, and the full gift comes at the resurrection.
+Rom 8:14-17; Gal 4:4-7; Eph 1:4-5; Jhn 1:12-13; 1Jn 3:1-2; Rom 8:23
+G5206 G5043
+@Angels | angel; archangel; cherubim; seraphim | God and heaven | Demons; Heaven; Worship
+Angels are servants of God who carry messages, protect and worship. The Hebrew and Greek words both simply mean "messenger", and are used of human messengers too. The Bible names only Gabriel and Michael, and forbids worshiping angels.
+Psa 103:20-21; Heb 1:14; Luk 1:26-33; Isa 6:1-3; Psa 91:11-12; Rev 22:8-9
+H4397 G0032 H3742 H8314
+@Anger | wrath of man; temper; rage | Heart and mind | Forgiveness; Patience; Speech
+Human anger is treated as dangerous more than as always wrong. It is to be slow, short and never a cover for revenge. Proverbs links a quick temper with foolishness, and Jesus traces murder back to it.
+Eph 4:26-27; Jas 1:19-20; Pro 15:1; Mat 5:21-24; Pro 14:29; Col 3:8
+H0639 G3709 G2372
+@Anxiety | worry; stress; care | Heart and mind | Fear; Peace; Prayer; Trust
+The Bible speaks to worry by pointing to God's care instead of blaming the worrier. Jesus argues from birds and flowers: the one who feeds them knows what you need. Paul and Peter both turn worry into prayer.
+Mat 6:25-34; Php 4:6-7; 1Pe 5:6-7; Psa 55:22; Psa 94:19; Luk 10:41-42
+G3309 G3308
+@Assurance | security of the believer; certainty of salvation | Salvation | Faith; Perseverance; Salvation
+Confidence before God rests on what Christ has done and on God's promise, and shows itself in a changed life. The letters give both comfort and warning, and Christians differ on whether a true believer can finally fall away.
+1Jn 5:11-13; Rom 8:38-39; Jhn 10:27-29; Heb 10:22-23; 2Pe 1:10; Php 1:6
+G4136 G4102
+@Atonement | reconciliation by sacrifice; propitiation | Salvation | Sacrifice; Blood; Forgiveness; Cross
+Atonement is the way a broken relationship with God is put right. The Hebrew word is used for cleansing or covering what sin has stained. In the New Testament the Day of Atonement points to the death of Jesus.
+Lev 16:29-34; Lev 17:11; Isa 53:4-6; Rom 3:23-26; Heb 9:11-14; 1Jn 2:1-2
+H3722 H3725 G2434 G2435
+@Baptism | baptize; baptised | Church | Repentance; Holy Spirit; Church
+Baptism is a washing with water that marks turning to God and joining the people of Christ. John baptized for repentance. Paul explains it as sharing in the death and rising of Jesus. Churches differ on who should be baptized and how.
+Mat 28:18-20; Act 2:38-41; Rom 6:3-4; Mrk 1:4-11; Col 2:11-12; 1Pe 3:21
+G0907 G0908
+@Blessing | bless; blessed; happiness | Life with God | Promises; Joy; Prayer
+To bless is to give life, fruitfulness and favor, or to ask God to give them. When people bless God, it means to praise him. God's promise that all families of the earth would be blessed through Abraham runs through the whole Bible.
+Gen 12:1-3; Num 6:22-27; Psa 1:1-3; Mat 5:3-12; Eph 1:3; Gal 3:8-9
+H1288 H1293 H0835 G2127 G3107
+@Blood | blood of Christ | Salvation | Atonement; Covenant; Sacrifice
+Blood stands for life, and so for life given up. It protected Israel at Passover, sealed the covenant at Sinai and cleansed the altar. The New Testament speaks of the blood of Christ to mean his death and all it achieved.
+Lev 17:11; Exo 12:12-13; Exo 24:7-8; Mat 26:27-28; Heb 9:22; 1Pe 1:18-19
+H1818 G0129
+@Body of Christ | members of the body | Church | Church; Spiritual gifts; Unity
+Paul compares the church to a body with many parts. Each part is needed, none can boast over another, and Christ is the head who gives it life and direction.
+1Co 12:12-27; Rom 12:4-5; Eph 4:11-16; Col 1:18; Eph 5:29-30
+G4983 G3196
+@Children | parenting; raising children; kids; parents | Home and work | Family; Discipline; Wisdom
+Children are called a gift from the Lord. Parents are to teach them God's ways in daily life and to correct them without crushing them. Jesus welcomed children and made them a picture of how to receive the kingdom.
+Deu 6:4-9; Psa 127:3-5; Pro 22:6; Eph 6:1-4; Mrk 10:13-16; Col 3:20-21
+H1121 G5043 G3813
+@Church | congregation; assembly | Church | Body of Christ; Fellowship; Worship; Unity
+The church is a people, not a building. The Greek word means an assembly, and the Greek Old Testament uses it for Israel gathered before God. It can mean one local group or all who belong to Christ.
+Mat 16:18; Act 2:42-47; Eph 2:19-22; Heb 10:24-25; 1Pe 2:9-10; 1Ti 3:15
+G1577 H6951
+@Comfort | encouragement; consolation; sorrow | Heart and mind | Grief; Hope; Suffering
+God comforts his people and teaches them to comfort others. The Greek word means coming alongside to help and encourage, and the same root gives the name "Helper" for the Holy Spirit.
+2Co 1:3-5; Isa 40:1-2; Psa 23:4; Mat 5:4; Jhn 14:16-18; Psa 34:18
+H5162 G3874 G3870
+@Confession | confess sins; admitting sin | Salvation | Forgiveness; Repentance; Sin
+To confess is to say openly what is true: about our sin, and about who Jesus is. The Bible joins honest confession with God's readiness to forgive.
+1Jn 1:8-9; Psa 32:3-5; Pro 28:13; Jas 5:16; Rom 10:9-10; Neh 9:2-3
+H3034 G3670 G1843
+@Conscience | guilt | Heart and mind | Sin; Obedience; Freedom
+Conscience is the inner sense that approves or accuses. It can be clear, weak, damaged or cleansed, so it needs teaching. Paul asks the strong not to push others to act against theirs.
+Rom 2:14-15; 1Ti 1:5; 1Co 8:7-12; Heb 9:14; Act 24:16; 1Pe 3:16
+G4893
+@Contentment | content; satisfied; envy | Heart and mind | Money; Thankfulness; Coveting
+Contentment is being at rest with what God has given. Paul says he had to learn it, in plenty and in hunger, through the strength Christ gave him.
+Php 4:11-13; 1Ti 6:6-8; Heb 13:5; Pro 30:8-9; Psa 131:1-2; Ecc 4:6
+G0842 G0841
+@Courage | brave; boldness; strength | Heart and mind | Fear; Trust; Perseverance
+Courage in the Bible comes less from self-confidence than from God's presence. "Be strong and courageous" is nearly always followed by the reason: the Lord is with you.
+Jos 1:6-9; Deu 31:6; Psa 27:1; Act 4:29-31; 1Co 16:13; 2Ti 1:7
+H2388 H0553 G3954
+@Covenant | covenants; testament; agreement with God | The big story | Promises; Law; Blood; Kingdom of God
+A covenant is a solemn bond with promises and duties. God binds himself to Noah, Abraham, Israel and David. Jeremiah promises a new covenant written on the heart, and Jesus names it at the Last Supper.
+Gen 9:8-17; Gen 15:7-21; Exo 19:3-6; 2Sa 7:12-16; Jer 31:31-34; Luk 22:19-20; Heb 8:6-13
+H1285 G1242
+@Coveting | covet; greed; jealousy | Heart and mind | Contentment; Money; Idolatry
+To covet is to set your heart on what belongs to someone else. It is the one commandment that speaks only of the inner life. Paul calls greed a form of idolatry.
+Exo 20:17; Luk 12:15; Col 3:5; Jas 4:1-3; Rom 7:7-8; Mic 2:1-2
+H2530 G1937 G4124
+@Creation | creator; world; nature | The big story | Image of God; New creation; Sabbath
+The Bible opens with God making the world by his word and calling it good. Creation shows his glory, belongs to him and depends on him. It is now damaged by sin and waits to be made new.
+Gen 1:1-5; Psa 19:1-4; Psa 104:24-30; Jhn 1:1-3; Col 1:15-17; Rom 8:19-22
+H1254 G2936 G2937
+@Cross | crucifixion; death of Jesus; calvary | Jesus | Atonement; Resurrection; Blood
+Crucifixion was Rome's most shameful execution. The New Testament says it was there that Jesus dealt with sin, defeated evil and showed God's love. He also tells his followers to take up their own cross.
+Mrk 15:22-39; 1Co 1:18-25; Gal 2:20; Php 2:5-8; Col 2:13-15; Luk 9:23
+G4716 G4717
+@Death | dying; grave; afterlife | Last things | Resurrection; Eternal life; Grief; Hell
+Death entered the human story with sin, and is called the last enemy. The Old Testament often speaks of Sheol, the place of the dead. In the New Testament the rising of Jesus breaks its hold.
+Gen 3:19; Psa 23:4; Ecc 12:7; Rom 6:23; 1Co 15:54-57; Php 1:21-23; Rev 21:4
+H4194 H7585 G2288 G0086
+@Deliverance | rescue; refuge; protection; safety | God and heaven | Salvation; Trust; Exodus
+Again and again God rescues people who cannot save themselves: from Egypt, from enemies, from illness and from fear. The psalms thank him for it and ask him to do it again.
+Exo 14:13-14; Psa 34:4-7; Psa 91:1-4; Psa 46:1-3; Dan 3:16-18; 2Ti 4:18
+H5337 H3467 G4506
+@Demons | demon; evil spirits; unclean spirits | God and heaven | Satan; Angels; Healing
+The Gospels show Jesus freeing people from evil spirits with a word, as a sign that God's kingdom has come. The letters say little about how they work and much about standing firm in Christ.
+Mrk 1:23-27; Mrk 5:1-20; Luk 11:20; Eph 6:10-13; Jas 2:19; 1Jn 4:1-4
+G1140 G1139
+@Discipleship | disciple; following Jesus; follower | Life with God | Obedience; Cross; Love
+A disciple is a learner who follows a teacher's way of life. Jesus calls for a loyalty above family, comfort and safety, and sends his disciples to make others.
+Mat 4:18-22; Luk 9:23-25; Luk 14:26-33; Jhn 8:31-32; Jhn 13:34-35; Mat 28:18-20
+G3101 G0190
+@Discipline | correction; training; self-control | Life with God | Children; Suffering; Holiness
+God trains the people he loves, as a good father does. Discipline is painful for a time, but its goal is growth and not harm. Self-control is listed among the fruit of the Spirit.
+Heb 12:5-11; Pro 3:11-12; Pro 12:1; 1Co 9:24-27; Gal 5:22-23; Tit 2:11-12
+H4148 G3809 G1466
+@Divorce | separation; ending a marriage | Home and work | Marriage; Adultery; Forgiveness
+The law of Moses put limits on divorce. Jesus says it was allowed because hearts were hard, and points back to creation. He names sexual unfaithfulness, and Paul adds being abandoned. Christians differ on how these apply.
+Mat 19:3-9; Deu 24:1-4; Mal 2:13-16; Mrk 10:2-12; 1Co 7:10-16
+H3748 G0630 G0647
+@Adultery | unfaithfulness; affair | Home and work | Marriage; Sexual purity; Forgiveness
+Adultery breaks the covenant of marriage and is forbidden in the Ten Commandments. The prophets use it as a picture of Israel leaving God. Jesus looks past the act to the heart.
+Exo 20:14; Pro 6:27-32; Mat 5:27-30; Jhn 8:3-11; Hos 3:1; Heb 13:4
+H5003 G3431
+@Doubt | unbelief; questions | Heart and mind | Faith; Trust; Lament
+Many faithful people in the Bible doubt, and say so to God. Jesus meets Thomas with evidence and the troubled father with help. James warns against a divided loyalty, which is not the same as an honest question.
+Mrk 9:20-24; Jhn 20:24-29; Mat 14:28-31; Jas 1:5-8; Jud 1:22; Psa 73:13-17
+G1252 G1365 G0570
+@Election | chosen; predestination; predestined | Salvation | Grace; Israel; Calling
+God chooses Abraham, Israel and, in Christ, a people for himself. The choice rests on his love and not on merit, and it is meant to serve others. How it fits with human freedom has been debated for centuries.
+Deu 7:6-8; Isa 42:1; Jhn 15:16; Rom 9:10-16; Eph 1:3-6; 1Pe 2:9
+H0977 G1586 G1588 G4309
+@Calling | vocation; called by God; purpose | Life with God | Election; Work; Discipleship
+God calls people to himself, and some to a particular task. In the letters the calling is first of all to belong to Christ and to live in a way that fits it.
+Exo 3:4-12; 1Sa 3:8-10; Isa 6:8; Jer 1:4-8; Rom 8:28-30; Eph 4:1-3
+H7121 G2564 G2821
+@Enemies | loving enemies; revenge; hatred | Life with God | Love; Forgiveness; Peace
+The psalms cry out honestly against enemies and leave justice to God. Jesus goes further and tells his followers to love, bless and pray for them, as God does good to all.
+Mat 5:43-48; Luk 6:27-36; Rom 12:17-21; Pro 25:21-22; Psa 35:1-3; Luk 23:34
+H0341 G2190
+@Eternal life | everlasting life; life after death; immortality | Last things | Resurrection; Salvation; Heaven
+In John, eternal life is knowing God, and it begins now for those who trust in Jesus. It also looks ahead to the resurrection and the life of the age to come.
+Jhn 3:14-16; Jhn 17:3; Jhn 5:24; Rom 6:22-23; 1Jn 5:11-12; Dan 12:2
+G2222 G0166
+@Evangelism | witness; gospel sharing; mission; missions | Church | Gospel; Discipleship; Nations
+The first Christians told what they had seen and heard. Jesus sends his followers to all nations, and Peter asks them to be ready to explain their hope with gentleness.
+Mat 28:18-20; Act 1:8; Rom 10:13-15; 1Pe 3:15-16; 2Co 5:18-20; Act 8:30-35
+G2097 G3144
+@Exile | captivity; babylonian exile | The big story | Judgment; Hope; Remnant; Land
+In 586 BC Babylon destroyed Jerusalem and took many of its people away. The prophets explain it as the result of broken covenant, and promise a return. Exile became a picture for life away from home with God.
+2Ki 25:8-12; Jer 29:4-14; Psa 137:1-6; Lam 1:1-3; Ezr 1:1-4; 1Pe 2:11
+H1540 H1473
+@Exodus | leaving egypt; passover deliverance | The big story | Deliverance; Passover; Law; Covenant
+God hears the cry of slaves, defeats Pharaoh and leads Israel through the sea. The event becomes the model for later rescue, and the New Testament describes the work of Jesus in its light.
+Exo 3:7-10; Exo 12:29-42; Exo 14:21-31; Deu 26:5-9; Hos 11:1; 1Co 10:1-4
+H3318 G1841
+@Faith | belief; believe; believing | Salvation | Trust; Grace; Justification; Doubt
+Faith is trusting God and relying on what he has said and done. It is more than agreeing to facts. Paul says it is the way people are put right with God, and James says real faith acts.
+Heb 11:1-6; Gen 15:6; Hab 2:4; Rom 3:21-28; Eph 2:8-10; Jas 2:14-26
+H0539 H0530 G4102 G4100
+@Family | household; relatives; honoring parents | Home and work | Children; Marriage; Father
+The family is where faith is passed on, and the Bible is frank about how badly families can go wrong. Jesus widens it: whoever does the will of God is his brother, sister and mother.
+Exo 20:12; Jos 24:15; Psa 133:1; Mrk 3:31-35; 1Ti 5:3-8; Eph 6:1-4
+H4940 H1004 G3624
+@Fasting | fast; going without food | Life with God | Prayer; Repentance; Sacrifice
+People fast in grief, in repentance and when seeking God. Isaiah says a fast means nothing without justice. Jesus expects his followers to fast, but not for show.
+Mat 6:16-18; Isa 58:3-9; Jol 2:12-13; Act 13:2-3; Mat 9:14-15; Est 4:16
+H6684 H6685 G3522
+@Father | god the father; abba; fatherhood of god | God and heaven | Adoption; Love; Trinity
+The Old Testament at times calls God the father of Israel. Jesus calls him Father constantly, teaches his disciples to do the same, and shows what he is like in the story of the lost son.
+Mat 6:9-13; Luk 15:11-24; Psa 103:13-14; Jhn 14:8-11; Rom 8:15-16; Mat 7:9-11
+H0001 G3962 G0005
+@Fear | afraid; panic; terror | Heart and mind | Anxiety; Courage; Fear of the Lord
+"Do not be afraid" is one of the most repeated commands in the Bible. It usually comes with a reason: God is present, God has spoken, or God will act.
+Isa 41:10; Psa 56:3-4; Psa 23:4; Mrk 4:37-41; 2Ti 1:7; 1Jn 4:18
+H3372 G5399 G5401
+@Fear of the Lord | fearing god; reverence; awe | Life with God | Wisdom; Worship; Holiness
+To fear the Lord is to take him seriously, with awe, trust and obedience. Proverbs calls it the beginning of wisdom. It is meant to draw people away from evil, not to drive them from God.
+Pro 1:7; Pro 9:10; Psa 34:8-14; Deu 10:12-13; Ecc 12:13; Act 9:31
+H3374 H3373 G5401
+@Fellowship | community; communion; friendship | Church | Church; Lord's Supper; Unity; Friendship
+The Greek word means sharing in something together. It is used for sharing in Christ, in the Spirit, in suffering, in meals and in money.
+Act 2:42-47; 1Jn 1:3-7; Php 1:3-5; 1Co 10:16-17; Heb 10:24-25; 2Co 13:14
+G2842 G2844
+@Friendship | friends; loyalty | Home and work | Fellowship; Love; Speech
+Proverbs prizes friends who are honest and stay in hard times. David and Jonathan show a loyalty deeper than rivalry. Jesus calls his disciples friends and lays down his life for them.
+Pro 17:17; Pro 27:5-6; 1Sa 18:1-4; Ecc 4:9-12; Jhn 15:12-15; Pro 13:20
+H7453 H0157 G5384
+@Forgiveness | forgive; pardon; mercy on sinners | Salvation | Atonement; Grace; Repentance; Reconciliation
+To forgive is to release a debt. God forgives freely and at his own cost, and those who are forgiven are told to do the same. It does not mean calling evil good or that trust returns at once.
+Psa 103:8-12; Mat 6:12-15; Mat 18:21-35; Eph 4:31-32; Col 3:13; 1Jn 1:9; Isa 1:18
+H5545 H5375 G0863 G0859 G5483
+@Freedom | liberty; free; slavery | Salvation | Law; Grace; Redemption
+Freedom begins with Israel leaving slavery. Paul says Christ frees people from sin and from trying to earn God's favor, and that freedom is for serving one another in love.
+Jhn 8:31-36; Gal 5:1; Gal 5:13-14; Rom 6:16-23; Lev 25:10; 2Co 3:17
+G1657 G1658 H1865
+@Fruit of the Spirit | fruit; character | Life with God | Holy Spirit; Holiness; Love
+Paul lists nine qualities that the Spirit grows in a person. He calls them "fruit", in the singular: one harvest with many sides. Jesus says fruit comes from staying joined to him.
+Gal 5:16-25; Jhn 15:1-8; Mat 7:16-20; Col 1:9-10; Eph 5:8-10
+G2590 H6529
+@Generosity | giving; tithe; tithing; charity; offering | Home and work | Money; Poor; Thankfulness
+Israel gave tenths to support worship and the poor. The New Testament stresses willing, cheerful and thoughtful giving, with the self-giving of Christ as the pattern.
+2Co 9:6-8; 2Co 8:1-9; Mrk 12:41-44; Mal 3:8-10; Pro 19:17; Act 20:35; Deu 14:28-29
+H4643 G1654 G0572
+@Glory | glory of god; majesty; honor | God and heaven | Worship; Temple; Holiness
+The Hebrew word has the idea of weight. God's glory is his greatness made visible, in cloud and fire, in creation and above all, says John, in Jesus. To glorify him is to show how great he is.
+Exo 33:18-23; Psa 19:1; Isa 6:3; Jhn 1:14; 2Co 3:18; 1Co 10:31
+H3519 G1391 G1392
+@Gospel | good news | Salvation | Salvation; Kingdom of God; Cross; Resurrection
+The word means good news, such as news of a victory. Isaiah uses it for God coming to reign. In the New Testament it is the news that Jesus the Messiah died for sins, rose, and is Lord.
+Mrk 1:14-15; 1Co 15:1-8; Rom 1:16-17; Isa 52:7; Isa 61:1-2; Act 13:32-33
+G2098 G2097 H1319
+@Government | authorities; rulers; politics; kings | Home and work | Justice; Obedience; Kingdom of God
+The Bible tells people to respect rulers and pay taxes, and also shows prophets confronting kings. When a command goes against God, the apostles choose to obey God.
+Rom 13:1-7; 1Pe 2:13-17; Mrk 12:13-17; Act 5:27-29; 1Ti 2:1-2; Dan 6:10; 1Sa 8:10-18
+H4428 G1849 G0758
+@Grace | favor; unmerited favor; kindness of god | Salvation | Faith; Forgiveness; Mercy; Justification
+Grace is favor that is given and not earned. In Greek the word also covers a gift and the thanks for it. Paul uses it for what God gives in Christ: pardon, a new standing, and strength to live by.
+Eph 2:4-10; Rom 5:15-21; Tit 2:11-14; 2Co 12:9; Jhn 1:14-17; Exo 34:6-7
+H2580 H2603 G5485
+@Grief | mourning; loss; sadness; bereavement | Heart and mind | Comfort; Death; Hope; Lament
+The Bible makes room for grief. Jesus wept at a friend's tomb, though he was about to raise him. Paul does not tell Christians not to grieve, but to grieve with hope.
+Jhn 11:32-36; Psa 34:18; 1Th 4:13-14; Mat 5:4; Rev 21:3-4; Rom 12:15
+H0056 G3076 G3997
+@Healing | sickness; illness; health; cure | Life with God | Miracles; Prayer; Suffering
+Jesus healed many people as a sign of the kingdom, and the apostles healed in his name. Not everyone in the New Testament is healed. Paul's thorn stayed, and a companion was left ill. Prayer for the sick is encouraged.
+Mrk 2:1-12; Isa 53:4-5; Jas 5:13-16; Psa 103:1-5; 2Co 12:7-10; Act 3:1-10
+H7495 G2323 G2390
+@Heart | inner person; mind; soul | Heart and mind | Conscience; Wisdom; Repentance
+In the Bible the heart is where people think, choose and feel. It is closer to our "mind" and "will" than to emotion alone. It can be hard or divided, and God promises a new one.
+Pro 4:23; Jer 17:9-10; Ezk 36:25-27; Deu 6:5; Mrk 7:20-23; Psa 51:10
+H3820 H3824 G2588
+@Heaven | paradise; heavenly home | Last things | Eternal life; New creation; Kingdom of God
+The same word means the sky and the place of God's throne. Jesus teaches people to pray that God's will be done on earth as in heaven. The last pages of the Bible show the two joined, with God living among people.
+Mat 6:9-10; Jhn 14:1-3; Php 3:20-21; 2Co 5:1-8; Rev 21:1-5; Isa 66:1
+H8064 G3772 G3857
+@Hell | gehenna; hades; eternal punishment; lake of fire | Last things | Judgment; Death; Satan
+Several words stand behind "hell". Hades is the place of the dead. Gehenna, a valley outside Jerusalem, is the word Jesus uses for final judgment. Christians have understood that judgment in more than one way.
+Mat 10:28; Mrk 9:43-48; Mat 25:41-46; Luk 16:19-31; 2Th 1:8-9; Rev 20:11-15
+G1067 G0086 H7585
+@Holiness | holy; sanctification; sanctified; purity | Life with God | Obedience; Fruit of the Spirit; Worship
+Holy means set apart. God is holy in himself, and people and things become holy by belonging to him. The letters call believers holy already, and then urge them to become in life what they are.
+Isa 6:1-7; Lev 19:1-2; 1Pe 1:14-16; 1Th 4:3-7; Heb 12:14; 2Co 7:1
+H6944 H6918 G0040 G0038
+@Holy Spirit | spirit of god; helper; comforter; holy ghost | God and heaven | Trinity; Fruit of the Spirit; Spiritual gifts; Baptism
+The Hebrew and Greek words for spirit also mean wind and breath. The Spirit gives life at creation, equips leaders and speaks by prophets. Jesus promises the Spirit to all who believe, to teach, help and change them.
+Gen 1:2; Jol 2:28-29; Jhn 14:16-17; Jhn 14:26; Act 2:1-4; Rom 8:9-16; 1Co 6:19
+H7307 G4151 G3875
+@Hope | waiting on god; future hope | Heart and mind | Faith; Resurrection; Promises; Perseverance
+Biblical hope is confident waiting for what God has promised, not wishing. It rests on his record and, in the New Testament, on the rising of Jesus.
+Rom 5:1-5; Lam 3:21-26; Rom 15:13; 1Pe 1:3-5; Isa 40:31; Heb 6:18-19
+H8615 H3176 H6960 G1680
+@Hospitality | welcoming strangers; hosting | Home and work | Generosity; Strangers; Love
+Welcoming a traveler was a duty in the ancient world, and could save a life. Abraham's welcome is the classic example. Christians are told to do it without grumbling.
+Gen 18:1-8; Rom 12:13; Heb 13:1-2; 1Pe 4:9; Luk 14:12-14; Mat 25:35
+G5381 G5382
+@Humility | humble; meekness; pride | Heart and mind | Service; Pride; Wisdom
+Humility is seeing yourself truly before God and putting others first. The pattern is Christ, who took the place of a servant. God opposes the proud and gives grace to the humble.
+Php 2:3-11; Mic 6:8; 1Pe 5:5-6; Luk 18:9-14; Num 12:3; Mat 11:29
+H6035 H6031 G5012 G5011 G4240
+@Pride | arrogance; boasting; haughty | Heart and mind | Humility; Sin; Idolatry
+Pride forgets that everything is a gift. The prophets see it in kings and nations that put themselves in God's place. Paul keeps only one boast, in the Lord.
+Pro 16:18; Isa 2:11-17; Dan 4:28-37; Jer 9:23-24; Jas 4:6; 1Co 4:7
+H1347 H1361 G5244 G2744
+@Idolatry | idols; false gods; other gods | Life with God | Worship; Coveting; Baal
+Idolatry gives to something made the trust that belongs to its maker. The prophets mock gods that must be carried. The New Testament applies the idea to greed and warns believers to keep away.
+Exo 20:3-6; Isa 44:9-20; Psa 115:3-8; 1Jn 5:21; Col 3:5; 1Co 10:14; 1Ki 18:21
+H6459 H0457 G1497 G1495
+@Baal | asherah; canaanite gods | Life with God | Idolatry; Prophets; Exile
+Baal, "lord", was the storm god whom the people of Canaan trusted for rain and crops. Israel was drawn to him again and again. Elijah's contest on Mount Carmel asks who really sends fire and rain.
+Jdg 2:11-13; 1Ki 18:20-39; Hos 2:8-17; Jer 19:5; 2Ki 10:18-28; Num 25:1-3
+H1168 H0842
+@Image of God | human dignity; likeness of god | The big story | Creation; Sin; New creation
+Every person, male and female, is made in the image of God. In the ancient world only kings were called the image of a god. The Bible bases the worth of human life on it, and calls Christ the perfect image.
+Gen 1:26-28; Gen 9:6; Psa 8:3-8; Col 1:15; Col 3:9-10; Jas 3:9; 2Co 3:18
+H6754 H1823 G1504
+@Inheritance | heir; heirs | Salvation | Adoption; Land; Promises
+In Israel an inheritance was first of all a family's share of the land. The New Testament speaks of an inheritance that cannot spoil, kept for God's children, with the Spirit as its down payment.
+Num 26:52-56; Psa 16:5-6; Eph 1:11-14; 1Pe 1:3-5; Gal 3:29; Rom 8:17
+H5159 G2817 G2818
+@Israel | people of god; jewish people; twelve tribes | The big story | Covenant; Land; Election; Nations
+Israel is the name God gave Jacob, then the name of the nation that came from him, and later of the northern kingdom. It is chosen to bring blessing to all nations. Paul insists God has not rejected his people.
+Gen 32:27-28; Exo 19:3-6; Deu 7:6-8; Isa 49:3-6; Rom 9:1-5; Rom 11:1-2; Rom 11:25-29
+H3478 G2474
+@Joy | rejoice; gladness | Heart and mind | Thankfulness; Hope; Worship
+Joy in the Bible is a settled gladness in God that can live beside sorrow. Paul writes most about it from prison. It is also loud, with singing, feasting and dancing.
+Psa 16:11; Neh 8:10; Php 4:4; Jhn 15:9-11; Hab 3:17-18; Jas 1:2-4; Luk 15:7
+H8057 H1523 G5479 G5463
+@Judgment | day of the lord; judge; last judgment | Last things | Justice; Hell; Second coming
+The Bible treats judgment as good news for the wronged as well as a warning. The prophets speak of the Day of the Lord, when God will act. The New Testament says the judge will be Jesus.
+Psa 96:11-13; Amo 5:18-24; Jol 2:30-32; Mat 25:31-46; Rom 2:5-11; 2Co 5:10; Rev 20:11-15
+H4941 H8199 G2920 G2917
+@Justice | fairness; oppression; social justice | Home and work | Righteousness; Poor; Judgment
+Justice means putting things right, above all for those with no one to defend them. God loves it, the law requires it, and the prophets say that worship without it is noise.
+Mic 6:8; Isa 1:17; Amo 5:21-24; Deu 16:18-20; Pro 31:8-9; Luk 18:1-8
+H4941 H6664 G2920 G1557
+@Justification | justified; put right with god; righteousness by faith | Salvation | Faith; Grace; Righteousness; Law
+To justify is a word from the law court: to declare someone in the right. Paul says God does this for sinners as a gift, through faith in Christ, and not because they kept the law. James uses the word for faith proved by what it does.
+Rom 3:21-26; Rom 4:1-8; Rom 5:1; Gal 2:15-16; Luk 18:13-14; Jas 2:21-24
+H6663 G1344 G1343
+@Kingdom of God | kingdom of heaven; reign of god | The big story | Gospel; Messiah; Parables; Second coming
+This is the center of what Jesus preached. It means God's active rule more than a place. It arrived with him, grows quietly like seed, and will come in full when he returns.
+Mrk 1:14-15; Mat 6:33; Mat 13:31-33; Luk 17:20-21; Dan 2:44; Rom 14:17; Rev 11:15
+H4438 G0932
+@Lament | crying to god; complaint; depression; despair | Heart and mind | Grief; Suffering; Prayer; Hope
+About a third of the psalms are laments. They bring pain, anger and questions straight to God, and most turn to trust before the end. Psalm 88 does not, and it is in the Bible too.
+Psa 13:1-6; Psa 22:1-5; Psa 42:5-11; Psa 88:1-18; Lam 3:1-24; Mrk 15:34; 1Ki 19:4-8
+H7015 H5594 G2354
+@Land | promised land; canaan | The big story | Covenant; Inheritance; Exile; Israel
+God promises Abraham's family a land, and the story turns on receiving, losing and returning to it. The land belongs to the Lord, so it must rest, and the poor must be able to live from it.
+Gen 12:7; Gen 15:18-21; Deu 8:7-18; Jos 21:43-45; Lev 25:23; Heb 11:8-16
+H0776 H0127 G1093
+@Law | torah; ten commandments; law of moses; commandments | The big story | Covenant; Obedience; Grace; Sabbath
+The Hebrew word Torah means teaching as well as law. It was given to a people already rescued, to show them how to live. Jesus sums it up in love for God and neighbor. Paul says it is good, but cannot make anyone righteous.
+Exo 20:1-17; Deu 6:4-9; Psa 119:97-105; Mat 5:17-20; Mat 22:35-40; Rom 7:7-12; Gal 3:19-26
+H8451 H4687 G3551 G1785
+@Leadership | elders; pastors; shepherds; overseers | Church | Service; Humility; Church
+Leaders in the Bible are pictured as shepherds, and judged by how they treat the flock. Jesus turns the usual idea around: the greatest must be the servant of all.
+Mrk 10:42-45; Exo 18:17-23; Ezk 34:1-10; 1Ti 3:1-7; Tit 1:5-9; 1Pe 5:1-4; Heb 13:17
+G1985 G4245 G4166 H7462
+@Lord's Supper | communion; eucharist; last supper; breaking of bread | Church | Passover; Covenant; Cross; Fellowship
+On the night before he died, Jesus gave new meaning to the bread and cup of the Passover. Christians have repeated the meal ever since, to remember, to share and to look ahead. They differ on how Christ is present in it.
+Mat 26:26-29; Luk 22:14-20; 1Co 11:23-29; 1Co 10:16-17; Act 2:42; Jhn 6:53-58
+G1173 G0740 G4221
+@Love | loving god; love of god; loving others; agape | Life with God | Mercy; Grace; Enemies; Marriage
+The Bible says that God is love, and that love for him and for our neighbor sums up his will. It is known by what it does. John points to the cross as its measure.
+1Co 13:1-13; Jhn 3:16; 1Jn 4:7-12; Mrk 12:28-31; Rom 5:6-8; Jhn 13:34-35; Deu 6:5
+H0157 H2617 G0025 G0026 G5368
+@Lying | honesty; truthfulness; deceit; false witness | Heart and mind | Truth; Speech
+God does not lie, and he hates a false witness, because lies break the trust that people live by. Believers are told to put off falsehood and speak truth, and to do it in love.
+Exo 20:16; Pro 12:19-22; Eph 4:25; Col 3:9-10; Jhn 8:44; Act 5:1-11
+H8267 H3576 G5574 G5579
+@Marriage | husband; wife; weddings; spouse | Home and work | Family; Divorce; Sexual purity; Love
+Genesis describes marriage as two becoming one flesh. Proverbs and the Song of Songs celebrate it. Paul sees in it a picture of Christ and the church, with self-giving at its heart. He also honors those who stay single.
+Gen 2:18-24; Pro 5:18-19; Sng 8:6-7; Mrk 10:6-9; Eph 5:21-33; 1Co 7:1-9; Heb 13:4
+H0802 H0376 G1062 G1060
+@Singleness | unmarried; single; celibacy | Home and work | Marriage; Calling; Fellowship
+Jesus and Paul were unmarried. Paul calls both marriage and singleness gifts, and says a single person can give undivided attention to the Lord. Jesus promises such followers a wide family.
+1Co 7:7-9; 1Co 7:32-35; Mat 19:10-12; Isa 56:3-5; Mrk 10:29-30
+G0022
+@Mercy | compassion; steadfast love; lovingkindness; hesed | God and heaven | Grace; Forgiveness; Love
+Mercy is kindness to someone in need or in the wrong. The Hebrew word hesed, often "steadfast love", adds loyalty: love that keeps its promise. God describes himself with it, and asks for it.
+Exo 34:6-7; Psa 136:1-9; Hos 6:6; Mic 7:18-20; Luk 10:30-37; Tit 3:4-5; Lam 3:22-23
+H2617 H7355 H7356 G1656 G3628
+@Messiah | christ; anointed one; son of david; son of man | Jesus | Kingdom of God; Prophets; Son of God
+Messiah in Hebrew and Christ in Greek both mean "anointed one", as kings and priests were anointed. Israel came to hope for a king from David's line. The New Testament says he is Jesus, a king who suffers before he reigns.
+2Sa 7:12-16; Psa 2:1-9; Isa 9:6-7; Isa 11:1-10; Mrk 8:27-31; Jhn 4:25-26; Act 2:36; Dan 7:13-14
+H4899 G5547 G3323
+@Miracles | signs; wonders | Jesus | Healing; Faith; Kingdom of God
+The Bible calls them signs, wonders and acts of power. They cluster around Moses, Elijah and Elisha, and Jesus and the apostles. John says he records them so that readers will believe.
+Exo 7:3-5; 1Ki 17:17-24; Jhn 2:11; Jhn 20:30-31; Mat 11:2-6; Act 2:22; Mrk 6:35-44
+H0226 H4159 G4592 G1411 G5059
+@Money | wealth; riches; possessions; debt | Home and work | Generosity; Contentment; Poor; Work
+Wealth can be a blessing, and it is also a rival god. Jesus speaks about it more than about most subjects. Proverbs commends work and saving, and warns against debt and dishonest gain.
+Mat 6:19-24; 1Ti 6:6-10; 1Ti 6:17-19; Pro 11:28; Pro 22:7; Luk 12:15-21; Ecc 5:10; Deu 8:17-18
+H3701 H6239 G3126 G4149 G5365
+@Nations | gentiles; peoples; ethnic groups | The big story | Evangelism; Israel; Unity
+From Abraham on, God's plan reaches for all nations. The prophets see them coming to learn his ways. In Acts the door opens wide to Gentiles, and Revelation shows every people and language before the throne.
+Gen 12:3; Isa 2:2-4; Isa 49:6; Psa 67:1-7; Act 10:34-35; Eph 2:11-18; Rev 7:9-10
+H1471 G1484
+@New creation | new heaven and new earth; renewal; born again; new birth; regeneration | Last things | Creation; Resurrection; Holy Spirit
+God promises to make all things new. It has begun in people joined to Christ, whom Jesus describes as born from above, and ends with a renewed heaven and earth.
+2Co 5:17; Jhn 3:3-8; Isa 65:17-25; Rev 21:1-5; Tit 3:5; Ezk 36:26-27; 2Pe 3:13
+G2537 G2937 G3824 H2319
+@Obedience | obey; keeping god's commands | Life with God | Law; Faith; Love; Discipleship
+In Hebrew the word for obey is also the word for listen. Obedience is the response of people who have been loved and rescued. Jesus ties it to love, and builds it into the picture of a house on rock.
+1Sa 15:22; Deu 30:11-16; Jhn 14:15; Mat 7:24-27; Jas 1:22-25; Rom 1:5; Php 2:8
+H8085 H8104 G5218 G5219
+@Parables | stories of jesus | Jesus | Kingdom of God; Wisdom
+A parable sets a story from daily life beside a truth about God. It invites some to look further and leaves others puzzled. Most of the parables of Jesus are about the kingdom.
+Mat 13:1-23; Mrk 4:10-12; Luk 15:1-32; Luk 10:25-37; Mat 20:1-16; 2Sa 12:1-7
+G3850 H4912
+@Passover | feast of unleavened bread; passover lamb | The big story | Exodus; Blood; Lord's Supper; Sacrifice
+Each spring Israel remembers the night when death passed over the houses marked with lamb's blood. Jesus died at Passover, and Paul calls him our Passover lamb.
+Exo 12:1-14; Exo 12:21-28; Deu 16:1-8; Luk 22:7-16; Jhn 1:29; 1Co 5:7-8
+H6453 G3957
+@Patience | endurance; waiting | Heart and mind | Perseverance; Hope; Anger
+God is slow to anger, and asks the same of his people. James points to the farmer who waits for rain, and to Job. Patience with others is listed in the fruit of the Spirit.
+Jas 5:7-11; Psa 27:14; Psa 37:7; Gal 5:22; Eph 4:2; 2Pe 3:9; Ecc 7:8
+G3115 G5281 H0750
+@Peace | shalom; harmony | Heart and mind | Anxiety; Reconciliation; Unity
+Shalom is more than quiet. It is wholeness, with things as they should be. Christ makes peace between people and God and between enemies, and gives a peace that does not depend on circumstances.
+Jhn 14:27; Isa 26:3-4; Php 4:6-7; Rom 5:1; Eph 2:13-18; Rom 12:18; Num 6:26
+H7965 G1515
+@Perseverance | endurance; steadfastness; not giving up | Life with God | Hope; Suffering; Assurance; Patience
+Following Jesus is compared to a long race. The New Testament urges believers to keep going, and promises that God will finish what he has begun.
+Heb 12:1-3; Jas 1:2-4; Rom 5:3-5; Gal 6:9; 2Ti 4:7-8; Mat 24:13; Php 3:12-14
+G5281 G5278
+@Persecution | suffering for faith; martyrdom | Life with God | Suffering; Courage; Perseverance
+Jesus warned his followers to expect opposition, and called those who suffer for him blessed. Acts shows the message spreading because of it. The response he asks for is prayer and love.
+Mat 5:10-12; Jhn 15:18-21; Act 7:54-60; Act 8:1-4; 2Ti 3:12; 1Pe 4:12-16; Rom 12:14
+G1377 G1375 H7291
+@Poor | poverty; needy; widows; orphans; the hungry | Home and work | Justice; Generosity; Money
+The law leaves the edges of the field for the poor, cancels debts and protects widows and orphans. To be kind to the poor is to lend to the Lord. Jesus counts what is done for the least as done for him.
+Deu 15:7-11; Lev 19:9-10; Pro 14:31; Isa 58:6-10; Mat 25:35-40; Jas 1:27; Jas 2:1-7; Gal 2:10
+H0034 H1800 H6041 G4434
+@Strangers | foreigners; immigrants; refugees; aliens | Home and work | Hospitality; Justice; Nations
+Israel is told to love the foreigner, because Israel was foreign in Egypt. The command comes again and again in the law. Jesus names welcoming the stranger among the things he will ask about.
+Lev 19:33-34; Deu 10:17-19; Exo 23:9; Rut 2:8-13; Mat 25:35; Eph 2:19; Heb 11:13
+H1616 H5237 G3581 G3941
+@Prayer | praying; how to pray; intercession | Life with God | Worship; Lament; Fasting; Faith
+Prayer is speaking with God: praise, thanks, confession, questions and requests. Jesus often went away alone to pray, and gave his disciples a short pattern. The Spirit helps when words fail.
+Mat 6:5-13; Luk 11:1-13; Php 4:6-7; 1Th 5:16-18; Rom 8:26-27; Jas 5:16-18; Psa 145:18; Dan 9:3-19
+H8605 H6419 G4335 G4336
+@Priesthood | priests; high priest; levites | The big story | Sacrifice; Temple; Atonement
+Priests stood between God and the people. They offered sacrifices, taught the law and gave blessing. Hebrews presents Jesus as the final high priest, and Peter calls the whole church a priesthood.
+Exo 28:1; Lev 9:7; Mal 2:4-7; Heb 4:14-16; Heb 7:23-28; 1Pe 2:5-9; Psa 110:4
+H3548 G2409 G0749
+@Promises | promises of god; faithfulness of god | God and heaven | Covenant; Hope; Trust; Blessing
+The Bible's story is carried by promises, and by a God who keeps them, often more slowly and more fully than people expected. Paul says they all find their "yes" in Christ.
+Gen 12:1-3; Jos 21:45; 2Co 1:20; 2Pe 1:3-4; Heb 10:23; Rom 4:20-21; Num 23:19
+G1860 H1697
+@Prophets | prophecy; prophet | The big story | Judgment; Messiah; Exile; Justice
+A prophet speaks for God. Much of the message is a call back to the covenant, and some of it looks ahead. The test is whether the word proves true and keeps people loyal to the Lord.
+Deu 18:15-22; Isa 6:8-13; Jer 1:4-10; Amo 3:7-8; 2Pe 1:20-21; Heb 1:1-2; 1Co 14:3
+H5030 H5012 G4396 G4394
+@Reconciliation | restored relationship; making peace | Salvation | Forgiveness; Peace; Atonement
+To reconcile is to turn enemies into friends. Paul says God did this through Christ while we were still against him, and has given us the same message to carry. Jesus puts making peace with a brother before bringing a gift.
+2Co 5:17-21; Rom 5:8-11; Col 1:19-22; Eph 2:14-18; Mat 5:23-24; Gen 45:4-8
+G2643 G2644
+@Redemption | redeem; ransom; redeemer | Salvation | Exodus; Freedom; Atonement; Blood
+To redeem is to buy back or set free by paying a price. In Israel a near relative did this for family in trouble, as Boaz does for Ruth. God redeems Israel from Egypt, and Christ gives his life as a ransom.
+Exo 6:6; Lev 25:47-49; Rut 4:9-10; Job 19:25; Mrk 10:45; Eph 1:7; 1Pe 1:18-19
+H1350 H6299 G0629 G3083
+@Remnant | faithful few; survivors | The big story | Exile; Israel; Hope
+Even in judgment the prophets say a part of the people will be left, from which God will begin again. Paul takes up the idea to show that God has not given up on Israel.
+Isa 10:20-22; 1Ki 19:18; Mic 5:7-8; Zep 3:12-13; Ezr 9:8; Rom 11:1-6
+H7605 H7611 G3005
+@Repentance | repent; turning back; conversion | Salvation | Sin; Forgiveness; Confession; Faith
+The Hebrew word means to turn around, and the Greek word to change your mind. It is more than feeling sorry. The prophets, John, Jesus and the apostles all open with this call, and heaven rejoices when it is answered.
+Mrk 1:15; Act 2:37-39; Psa 51:1-12; Ezk 18:30-32; Luk 15:11-24; 2Co 7:9-10; Jol 2:12-13; Rom 2:4
+H7725 G3340 G3341
+@Resurrection | rising from the dead; raised; easter; empty tomb | Jesus | Eternal life; Death; Hope; Cross
+All four Gospels end with an empty tomb. For Paul everything stands or falls with it, and it is the first part of a harvest: those who belong to Christ will be raised as he was.
+Luk 24:1-12; Mat 28:1-10; Jhn 20:11-18; 1Co 15:3-8; 1Co 15:20-26; Rom 6:4-9; Dan 12:2; Jhn 11:25-26
+G0386 G1453 G0450
+@Rest | tiredness; burnout; weariness | Life with God | Sabbath; Peace; Work
+God rests at creation and gives rest to his people. Jesus offers it to the weary, and Hebrews says that a rest still remains for the people of God.
+Mat 11:28-30; Gen 2:1-3; Exo 33:14; Psa 127:1-2; Mrk 6:31; Heb 4:9-11; Isa 40:28-31
+H5117 H7673 G0372 G2663
+@Righteousness | righteous; right living; justness | Life with God | Justification; Justice; Holiness
+Righteousness is being and doing right, in keeping with a relationship. God's righteousness includes his faithfulness in rescuing his people. In Paul it is also a gift, received by faith.
+Gen 15:6; Psa 89:14; Isa 64:6; Mat 5:6; Rom 1:16-17; 2Co 5:21; Php 3:8-9
+H6664 H6666 H6662 G1343 G1342
+@Sabbath | day of rest; lord's day; sunday | Life with God | Rest; Creation; Law; Worship
+The seventh day is a gift of rest for everyone, slaves and animals included. Exodus grounds it in creation, and Deuteronomy in the rescue from Egypt. Jesus says it was made for people. Christians differ on how it applies today.
+Exo 20:8-11; Deu 5:12-15; Gen 2:2-3; Mrk 2:23-28; Isa 58:13-14; Col 2:16-17; Heb 4:9-10
+H7676 H7673 G4521
+@Sacrifice | offerings; burnt offering; sin offering | The big story | Atonement; Priesthood; Blood; Temple
+Offerings expressed thanks, devotion, fellowship and the need for cleansing. The prophets say they are empty without justice. Hebrews says that Christ offered himself once for all. Paul asks for living sacrifices.
+Lev 1:1-9; Lev 4:27-31; Gen 22:1-14; Psa 51:16-17; Isa 1:11-17; Heb 10:1-14; Rom 12:1
+H2077 H5930 H7133 G2378
+@Salvation | saved; being saved; savior; how to be saved | Salvation | Grace; Faith; Redemption; Gospel
+To save is to rescue, and in the Old Testament it often means rescue from real enemies. The New Testament speaks of being saved from sin and its results. It is described as past, present and still to come.
+Exo 14:13; Psa 27:1; Isa 12:2; Act 4:12; Rom 10:9-13; Eph 2:8-9; Act 16:30-31; Rom 5:9-10
+H3444 H8668 H3467 G4991 G4982 G4990
+@Satan | the devil; tempter; evil one; the accuser | God and heaven | Demons; Temptation; Sin
+Satan means "accuser" or "opponent" in Hebrew. He appears in Job, tempts Jesus in the wilderness, and is called the father of lies. The New Testament says he is already defeated and still dangerous.
+Job 1:6-12; Zec 3:1-2; Mat 4:1-11; Jhn 8:44; 1Pe 5:8-9; Jas 4:7; Rev 12:9-11; Rev 20:10
+H7854 G4567 G1228
+@Scripture | bible; word of god; inspiration | Life with God | Truth; Law; Prophets
+The Bible speaks of itself as God's word given through people. Psalm 119 is a long song of love for it. It is meant to be heard, understood and done.
+2Ti 3:14-17; Psa 119:9-16; Psa 119:105; Psa 19:7-11; Heb 4:12; Isa 55:10-11; 2Pe 1:19-21; Neh 8:8
+H1697 H0565 G1124 G3056 G4487
+@Second coming | return of christ; rapture; end times; last days; parousia | Last things | Judgment; Resurrection; New creation; Kingdom of God
+Jesus says he will come again, openly, and that no one knows when. The letters use this to comfort the grieving and to keep people awake and busy. Christians differ on the order of events around it.
+Act 1:9-11; Mat 24:30-44; 1Th 4:13-18; 2Pe 3:8-13; Rev 1:7; Rev 22:12-20; Tit 2:11-13
+G3952 G2064 G0602
+@Service | serving; servant; helping others | Life with God | Humility; Leadership; Love; Spiritual gifts
+Jesus washes his disciples' feet and says he came to serve. The New Testament word for minister simply means servant. Gifts are given for the good of others.
+Mrk 10:42-45; Jhn 13:3-17; Gal 5:13; 1Pe 4:10-11; Col 3:23-24; Mat 25:40; Jos 24:15
+H5650 G1248 G1247 G1401
+@Sexual purity | sexual immorality; lust; fornication; pornography | Heart and mind | Marriage; Holiness; Temptation; Adultery
+The Bible treats sex as good, and as belonging to the promise of marriage. Paul's reason for purity is not that the body is bad, but that it is precious: a temple of the Spirit.
+1Co 6:12-20; 1Th 4:3-5; Mat 5:27-28; Gen 39:7-12; Job 31:1; Sng 2:7; Eph 5:3
+G4202 G4203 G1939
+@Sin | transgression; iniquity; wrongdoing; evil | Salvation | Forgiveness; Repentance; Fall; Atonement
+Several words are used: missing the mark, crossing a line, twisting what is straight. Sin is both what people do and a power that holds them. The Bible says everyone is caught in it, and that God has acted to free them.
+Gen 3:1-13; Psa 51:1-5; Isa 59:1-2; Rom 3:9-23; Rom 5:12; Rom 6:23; Rom 7:15-25; 1Jn 1:8-10
+H2403 H5771 H6588 G0266 G3900 G0458
+@Fall | adam and eve; original sin; garden of eden | The big story | Sin; Creation; Death; Satan
+Genesis 3 tells how the first man and woman chose to decide good and evil for themselves. Shame, blame, pain and death follow, and yet God looks for them, clothes them and promises that evil will be crushed.
+Gen 2:15-17; Gen 3:1-24; Rom 5:12-19; 1Co 15:21-22; Rom 8:20-21; 2Co 11:3
+H0120 H5731 G0076
+@Son of God | deity of christ; divinity of jesus; incarnation; word became flesh | Jesus | Messiah; Trinity; Father
+In the Old Testament, Israel and its king are called God's son. The New Testament uses the title for Jesus in a deeper way: the eternal Word who shares his Father's nature and became human.
+Jhn 1:1-14; Mrk 1:11; Mat 16:16-17; Heb 1:1-4; Col 2:9; Php 2:5-11; Gal 4:4; Psa 2:7
+G5207 G3439 G3056
+@Speech | tongue; words; gossip; slander; complaining | Heart and mind | Lying; Anger; Wisdom
+Words can heal or kill. Proverbs returns to the subject again and again, and James compares the tongue to a spark and a rudder. Jesus says that words show what is in the heart.
+Jas 3:1-12; Pro 18:21; Pro 15:1-4; Pro 12:18; Eph 4:29; Mat 12:34-37; Psa 141:3; Pro 16:28
+H3956 H8193 G1100 G2636
+@Spiritual gifts | gifts of the spirit; tongues; speaking in tongues | Church | Holy Spirit; Body of Christ; Service
+The Spirit gives different gifts to different people for the good of all. The lists differ, so none may be complete. Paul puts love above all of them. Christians disagree about whether every gift continues today.
+1Co 12:4-11; Rom 12:6-8; Eph 4:11-13; 1Pe 4:10-11; 1Co 13:1-3; 1Co 14:1-5; Act 2:4-11
+G5486 G4152 G1100
+@Spiritual warfare | armor of god; spiritual battle | Life with God | Satan; Demons; Prayer; Temptation
+Paul says the real struggle is not against people. The armor he describes is mostly truth, faith, right living and readiness, and Isaiah had pictured God himself wearing it. The battle is fought with prayer.
+Eph 6:10-18; 2Co 10:3-5; Jas 4:7; 1Pe 5:8-9; Isa 59:15-17; Rom 13:12; Col 2:15
+G3833 G3823 G4752
+@Suffering | pain; trials; hardship; why does god allow suffering; affliction | Life with God | Lament; Comfort; Perseverance; Persecution
+The Bible does not give one simple answer. Some suffering follows from sin, and Job shows that much does not. God is close to those who suffer, entered it himself in Christ, can use it, and promises to end it.
+Job 1:20-22; Job 42:1-6; Rom 8:18-28; 2Co 4:16-18; Jas 1:2-4; 1Pe 1:6-7; Isa 53:3-5; Jhn 9:1-3; Gen 50:20
+H6040 G3804 G2347 G3986
+@Temple | tabernacle; house of god; ark of the covenant; sanctuary | The big story | Glory; Priesthood; Sacrifice; Worship
+The tent in the wilderness, and later the temple in Jerusalem, was the place where God lived among his people. Solomon knew it could not contain him. The New Testament uses the word for Jesus, for the church and for each believer.
+Exo 25:8-9; Exo 40:34-38; 1Ki 8:10-13; 1Ki 8:27-30; Jhn 2:18-22; 1Co 3:16-17; 1Co 6:19; Rev 21:22
+H1964 H4908 H0168 G3485 G2411
+@Temptation | tempted; testing | Heart and mind | Sin; Satan; Holiness
+The same Greek word means both testing and tempting. God tests to strengthen, and never tempts to evil. Jesus was tempted in every way and helps those who are, and a way out is promised.
+1Co 10:12-13; Jas 1:12-15; Mat 4:1-11; Heb 2:18; Heb 4:15-16; Mat 26:41; Gen 39:7-12
+H5254 G3985 G3986
+@Thankfulness | gratitude; thanksgiving; giving thanks | Heart and mind | Joy; Contentment; Worship
+Thanks runs through the psalms, often with a story of what God has done. Paul asks for it in every situation, and names a lack of thanks among the roots of what went wrong with the world.
+1Th 5:16-18; Psa 100:1-5; Psa 107:1-3; Psa 103:1-5; Luk 17:11-19; Col 3:15-17; Rom 1:21
+H3034 H8426 G2168 G2169
+@Trinity | triune god; father son and holy spirit; godhead | God and heaven | Father; Son of God; Holy Spirit
+The word is not in the Bible. It sums up what the New Testament says side by side: there is one God, and Father, Son and Spirit are each spoken of as God, and as distinct from one another.
+Deu 6:4; Mat 28:19; Mat 3:16-17; 2Co 13:14; Jhn 14:16-17; 1Pe 1:2; Eph 4:4-6
+G2316 H0430
+@Trust | trusting god; relying on god; guidance; decisions | Life with God | Faith; Anxiety; Wisdom; Promises
+To trust is to lean your weight on someone. The psalms show how it is learned: by remembering what God has done. Proverbs links it with letting him direct the path.
+Pro 3:5-6; Psa 37:3-6; Psa 56:3-4; Isa 26:3-4; Jer 17:7-8; Psa 32:8; Psa 20:7
+H0982 H2620 G4100 G3982
+@Truth | true; reality | God and heaven | Lying; Scripture; Freedom
+The Hebrew word has the sense of being firm and reliable. God is true, and his word can be leaned on. In John, Jesus says that he is the truth and that knowing it sets people free.
+Jhn 14:6; Jhn 8:31-32; Jhn 17:17; Psa 25:5; Eph 4:15; Psa 119:160; 1Jn 1:6
+H0571 G0225 G0227
+@Unity | one another; divisions; oneness | Church | Body of Christ; Peace; Fellowship; Love
+Jesus prays that his followers will be one, so that the world will believe. Paul grounds unity in one Lord, one faith and one baptism, and says it takes humility and patience to keep.
+Jhn 17:20-23; Eph 4:1-6; Php 2:1-4; Psa 133:1-3; 1Co 1:10-13; Gal 3:26-28; Rom 15:5-7
+G1775 G1520 G3675
+@War | battle; violence; holy war | Home and work | Peace; Justice; Government
+The Bible records many wars, and some that God commands, which readers have long found hard. It also dreams of swords beaten into plows. Jesus blesses peacemakers. Christians differ on whether they may ever fight.
+Deu 20:1-4; Jos 6:15-21; Isa 2:4; Psa 46:8-10; Mat 5:9; Mat 26:52; Rom 12:18-21; Ecc 3:8
+H4421 H6635 G4171
+@Wisdom | wise; understanding; discernment | Life with God | Fear of the Lord; Speech; Trust; Work
+Wisdom is skill in living, and it begins with taking God seriously. Proverbs shows how life usually works, and Job and Ecclesiastes ask what to do when it does not. Paul calls Christ the wisdom of God.
+Pro 1:1-7; Pro 2:1-6; Pro 9:10; Job 28:20-28; Jas 1:5; Jas 3:13-17; 1Co 1:20-25; 1Ki 3:5-14
+H2451 H2450 G4678 G4680
+@Women in the Bible | role of women; women in ministry | Church | Image of God; Marriage; Leadership
+Women judge, prophesy, lead, pray, give and stand first at the empty tomb. Passages about women teaching or leading in church are read in different ways, and careful Christians disagree about them.
+Gen 1:27; Jdg 4:4-9; Pro 31:10-31; Luk 8:1-3; Jhn 20:16-18; Rom 16:1-7; Gal 3:28; 1Ti 2:11-15; Act 2:17-18
+H0802 G1135
+@Work | job; labor; laziness; vocation | Home and work | Rest; Money; Service; Calling
+Work comes before the fall, as part of caring for the garden, and becomes hard after it. Proverbs praises diligence. Paul worked with his hands, and says to work as if for the Lord.
+Gen 2:15; Gen 3:17-19; Pro 6:6-11; Ecc 2:24-25; Col 3:22-24; 2Th 3:10-12; Eph 4:28; Exo 20:9-10
+H4399 H5998 G2041 G2038
+@Worship | praise; singing; adoration | Life with God | Prayer; Glory; Thankfulness; Temple
+The main words mean to bow down and to serve. Worship includes singing and gathering, and also a whole life given to God. Jesus tells a Samaritan woman that what counts is not the place, but spirit and truth.
+Psa 95:1-7; Jhn 4:21-24; Rom 12:1-2; Exo 20:2-5; Psa 150:1-6; Rev 4:8-11; Col 3:16; Isa 29:13
+H7812 H1984 H8416 G4352 G2999

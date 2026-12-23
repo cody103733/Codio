@@ -28,7 +28,7 @@ type Meta struct {
 	ID      string `json:"id"`
 	Name    string `json:"name"`
 	Abbr    string `json:"abbr,omitempty"`
-	Kind    string `json:"kind"` // commentary, dictionary or bible
+	Kind    string `json:"kind"` // commentary, dictionary, bible or book
 	About   string `json:"about,omitempty"`
 	License string `json:"license,omitempty"`
 	User    bool   `json:"user,omitempty"`
@@ -526,7 +526,7 @@ func (p *Pack) Write(dir string) error {
 	for k, c := range chapters {
 		put(k+".json", c)
 	}
-	if p.Kind == "dictionary" {
+	if p.Kind == "dictionary" || p.Kind == "book" {
 		names := make([]string, len(p.Terms))
 		for i, t := range p.Terms {
 			names[i] = t.Key

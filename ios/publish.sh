@@ -19,7 +19,7 @@ print(json.dumps({
         'subtitle': 'Bible study in Hebrew, Greek and English',
         'localizedDescription': 'A personal, non-commercial Bible study app. Tap a word to see the Hebrew or Greek behind it, what it meant at the time, and why it is translated that way.',
         'iconURL': raw + '/icon.png', 'tintColor': '#0F5C56',
-        'appPermissions': {'entitlements': [], 'privacy': {'NSCameraUsageDescription': 'Used only if you choose Take Photo when adding a file.'}},
+        'appPermissions': {'entitlements': [], 'privacy': {'NSCameraUsageDescription': 'Used only when you take a photo, to add a file or to read the barcode of a book.'}},
         'versions': [{'version': e['VER'], 'buildVersion': e['BUILD'], 'date': datetime.date.today().isoformat(), 'size': int(e['SIZE']),
                       'downloadURL': f"{raw}/{e['NAME']}", 'minOSVersion': '17.4', 'localizedDescription': 'Lantern ' + e['VER']}],
     }], 'news': []}, indent=2))

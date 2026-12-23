@@ -84,5 +84,7 @@ export default function speakers(app) {
   }
   /** Who is speaking in one verse, for the Verse tab. */
   app.speakersAt = async id => { const { names, turns } = await load(); return turns.filter(t => t.a <= id && t.z >= id).map(t => title(t, names)); };
+  /** How many speeches one person makes. */
+  app.speechCount = async name => { const { names, turns } = await load(), i = names.indexOf(name); return i < 0 ? 0 : turns.filter(t => t.who.includes(i)).length; };
   app.findSpeech = o => { Object.assign(W, { who: '', to: '', q: '', scope: '0-66', open: true }, o); app.show('speakers'); again(); };
 }
