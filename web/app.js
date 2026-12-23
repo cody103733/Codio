@@ -5,6 +5,7 @@ import lexicon from './lexicon.js';
 import guide from './guide.js';
 import atlas from './atlas.js';
 import study from './study.js';
+import notebook from './notebook.js';
 import topics from './topics.js';
 import plans from './plans.js';
 import find from './find.js';
@@ -347,8 +348,8 @@ function verseBar() {
   box.replaceChildren(h('span', T.refName({ b: S.b, c: S.c, v: S.v, end: S.end })), h('span', { style: 'width:8px' }),
     ...COLORS.map(c => h('button.sw', { title: `Highlight ${c}`, 'aria-label': `Highlight ${c}`, 'aria-pressed': String(cur === c), style: `background:var(--h-${c})`, onclick: () => { for (const k of range()) if (cur === c) delete S.marks[k]; else S.marks[k] = c; save('marks'); paintMarks(); verseBar(); } })),
     h('span', { style: 'width:4px' }),
-    h('button.t', { onclick: () => { show('notes'); $('.panel textarea')?.focus(); } }, 'Note'),
-    h('button.t', { title: 'Put these verses in a topic', onclick: () => app.topicDialog() }, 'Topic'),
+    h('button.t', { onclick: () => app.openNote('v' + T.vid(S.b, S.c, S.v), true) }, 'Note'),
+    h('button.t', { title: 'Tag these verses in a note or a topic', onclick: () => app.topicDialog() }, 'Tag'),
     h('button.t', { title: 'Add these verses to your study', onclick: () => app.addBlock(app.verseBlock()) }, 'Study'),
     h('button.t', { title: 'Read aloud from here', onclick: () => app.listen(S.v) }, 'Listen'),
     h('button.t', { title: 'Learn these verses by heart', onclick: () => app.learn() }, 'Learn'),
@@ -361,7 +362,7 @@ function verseText(v) { // read from the page so punctuation is kept
   const first = S.words.find(w => w.v === v); if (!first) return '';
   const start = $(`.vn[data-v="${v}"]`), stop = $(`.vn[data-v="${v + 1}"]`) || $('nav.pages');
   const r = document.createRange(); r.setStartAfter(start || first.el); r.setEndBefore(stop);
-  const d = r.cloneContents(); for (const x of d.querySelectorAll('.fn,h3,h4,.vn')) x.remove();
+  const d = r.cloneContents(); for (const x of d.querySelectorAll('.fn,h3,h4,.vn,.vmk')) x.remove();
   for (const x of d.querySelectorAll('p,.line,br')) x.append(' ');
   return d.textContent.replace(/\s+/g, ' ').trim();
 }
@@ -371,9 +372,8 @@ async function copyVerses() {
   try { await (native ? native.postMessage({ copy: text }) : navigator.clipboard.writeText(text)); toast('Copied'); } catch { toast('Copying was blocked by the browser.'); }
 }
 function paintMarks() {
-  const noted = new Set(S.notes.map(n => n.ref));
   for (const w of S.words) { const c = S.marks[T.vid(S.b, S.c, w.v)]; w.el.className = w.el.className.replace(/\bhl-\w+/g, '').trim(); if (c) w.el.classList.add('hl-' + c); }
-  for (const e of $$('.vn')) e.classList.toggle('noted', noted.has(T.vid(S.b, S.c, +e.dataset.v)));
+  app.paintTags();
 }
 
 // ---------- panels
@@ -606,28 +606,6 @@ VIEWS.xref = async () => {
   return [head, h('div.hits', vs.map((x, i) => { const e = hit(x); $('strong', e).textContent = T.refName(x.id, list[i][1] && Math.floor(list[i][1] / 1000) === Math.floor(x.id / 1000) ? list[i][1] : 0); return e; }))];
 };
 
-// ---------- notes
-VIEWS.notes = async () => {
-  const at = T.vid(S.b, S.c, S.v), name = T.refName({ b: S.b, c: S.c, v: S.v }), cur = S.notes.find(n => n.ref === at);
-  const list = h('div.hits'), q = h('input.field', { placeholder: 'Find in my notes', 'aria-label': 'Find in my notes' });
-  const draw = () => {
-    const t = q.value.toLowerCase(), hits = S.notes.filter(n => !t || (n.text + ' ' + T.refName(n.ref)).toLowerCase().includes(t)).sort((a, b) => a.ref - b.ref);
-    list.replaceChildren(...(hits.length ? hits.map(n => h('button.hit', { onclick: () => { const p = T.unvid(n.ref); go(p.b, p.c, p.v); } }, h('strong', T.refName(n.ref)), n.text.length > 220 ? n.text.slice(0, 210) + '…' : n.text)) : [empty(S.notes.length ? 'No notes match.' : 'Your notes will be listed here.')]));
-  };
-  q.oninput = draw; draw();
-  const area = h('textarea.field', { value: cur?.text || '', placeholder: 'What do you see here?', 'aria-label': `Note on ${name}`, rows: 8, oninput: () => {
-    const text = area.value, i = S.notes.findIndex(n => n.ref === at);
-    if (!text.trim()) { if (i >= 0) S.notes.splice(i, 1); } else if (i >= 0) Object.assign(S.notes[i], { text, updated: Date.now() }); else S.notes.push({ ref: at, text, updated: Date.now() });
-    save('notes'); paintMarks(); draw();
-  } });
-  return [h('div', h('h3.gloss', { style: 'margin-bottom:8px' }, `Note on ${name}`), area, empty(`Saved on ${HERE()} as you type.`)),
-    h('div', h('div.row', { style: 'margin-bottom:10px' }, h('div.sub', { style: 'flex:1;margin:0' }, `All notes (${S.notes.length})`), h('button.btn.plain', { disabled: !S.notes.length, onclick: exportNotes }, 'Save as a file')), q), list];
-};
-function exportNotes() {
-  const t = '# My Bible notes\n\n' + [...S.notes].sort((a, b) => a.ref - b.ref).map(n => `## ${T.refName(n.ref)}\n\n${n.text}\n`).join('\n');
-  const a = h('a', { href: URL.createObjectURL(new Blob([t], { type: 'text/markdown' })), download: 'Bible notes.md' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
-
 // ---------- search
 const F = { q: '', scope: '0-66' };
 VIEWS.search = async () => {
@@ -780,7 +758,7 @@ document.addEventListener('pointerover', e => {
 
 // ---------- the other tools, each in its own file
 const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, prevOf, followVerse, commentaries, workName, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, versions: () => [...BUILT_IN, ...added()], toolNames: () => ({ ...TABS, ...TOOLS }) };
-for (const part of [phone, backup, lexicon, study, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, home]) part(app);
+for (const part of [phone, backup, lexicon, study, notebook, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, home]) part(app);
 
 // ---------- wiring
 $('#text').addEventListener('click', e => {
@@ -816,7 +794,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', look);
   try {
     const s = await api('/api/start');
     S.books = s.books; S.lib = s.library; S.hasKey = s.hasKey; S.folder = s.folder; S.ios = s.platform === 'ios'; document.documentElement.classList.toggle('ios', S.ios);
-    S.set = { ...DEFAULTS, ...s.state.settings }; S.marks = s.state.marks || {}; for (const k of ['notes', 'topics', 'studies', 'plans', 'memory', 'diagrams', 'shelf', 'sermons', 'stories']) S[k] = s.state[k] || []; S.courses = s.state.courses || {};
+    S.set = { ...DEFAULTS, ...s.state.settings }; S.marks = s.state.marks || {}; for (const k of ['notes', 'topics', 'studies', 'plans', 'memory', 'diagrams', 'shelf', 'sermons', 'stories']) S[k] = s.state[k] || []; S.courses = s.state.courses || {}; app.fixNotes();
     if (S.set.split === null) S.set.split = innerWidth >= 1340;
     T.setBooks(S.books); look();
     if (!S.ios) new EventSource('/api/alive'); // tells the desktop program that its window is open

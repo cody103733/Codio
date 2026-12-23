@@ -45,8 +45,8 @@ export default function subjects(app) {
   }
   const words = list => h('div.bars', list.filter(s => S.gloss?.[s]).map(s => h('button.bar', { onclick: () => app.studyStrong(s) }, h('span', orig(S.gloss[s][0]), ' ', h('span.quiet', S.gloss[s][2].split(':')[0])), h('b', s[0] === 'H' ? 'Hebrew' : 'Greek'))));
   function mine(names) {
-    const has = t => names.some(n => new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'iu').test(t || '')), notes = S.notes.filter(n => has(n.text)).slice(0, 8), topics = S.topics.filter(t => has(t.name));
-    return [topics.length ? h('div.row', topics.map(t => chip(t.name, () => app.openTopic(t.id)))) : null, notes.map(n => h('button.hit', { onclick: () => { const p = T.unvid(n.ref); app.go(p.b, p.c, p.v || 0); } }, h('strong', T.refName(n.ref)), n.text.slice(0, 160)))];
+    const has = t => names.some(n => new RegExp(`(?<!\\p{L})${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'iu').test(t || '')), notes = S.notes.filter(n => has(`${n.title || ''} ${n.text}`)).slice(0, 8), topics = S.topics.filter(t => has(t.name));
+    return [topics.length ? h('div.row', topics.map(t => chip(t.name, () => app.openTopic(t.id)))) : null, notes.map(n => h('button.hit', { onclick: () => app.openNote(n.id) }, h('strong', app.noteTitle(n)), n.text.slice(0, 160)))];
   }
 
   // ---------- the pages

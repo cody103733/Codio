@@ -14,7 +14,7 @@ const ESV_LONG = 'Scripture quotations marked (ESV) are from the ESV® Bible (Th
 export default function study(app) {
   const { h, $, S, T, api, empty, icon, iconBtn, toast, orig, VIEWS } = app;
   const current = () => S.studies.find(s => s.id === S.set.study) || S.studies[0];
-  const touch = s => { s.updated = Date.now(); app.save('studies'); };
+  const touch = s => { s.updated = Date.now(); app.save('studies'); app.paintTags(); };
   let after = null; // the block that new parts follow
   /** Adds parts after the chosen block, or at the end, and moves on to the last one added. */
   const insert = (s, ...blocks) => { const i = s.blocks.indexOf(after); s.blocks.splice(i < 0 ? s.blocks.length : i + 1, 0, ...blocks); if (i >= 0) after = blocks.at(-1); touch(s); return s.blocks.indexOf(blocks[0]); };
@@ -68,14 +68,14 @@ export default function study(app) {
     draw(); const put = b => draw(insert(s, b));
     const ref = h('input.field', { placeholder: 'John 3:16-18', 'aria-label': 'Passage to add' });
     const addVerse = e => { e.preventDefault(); const r = T.parseRef(ref.value); if (!r) return toast('Type a passage such as John 3:16-18.'); const n = S.books[r.b - 1].v[r.c - 1]; put({ t: 'verse', a: T.vid(r.b, r.c, r.v || 1), z: T.vid(r.b, r.c, r.v ? r.end || r.v : n), ver: S.shown }); ref.value = ''; };
-    return [h('div.row', { style: 'flex-wrap:nowrap' }, which, h('button.btn', { onclick: () => output(s, 'print') }, 'Print'), h('button.btn', { onclick: () => output(s, 'word') }, 'Word'), h('button.btn', { onclick: () => app.preach(s) }, 'Preach')), title, list,
+    return [h('div.row', { style: 'flex-wrap:nowrap' }, which, h('button.btn', { onclick: () => output(s, 'print') }, 'Print'), h('button.btn', { onclick: () => output(s, 'word') }, 'Word'), h('button.btn', { onclick: () => app.preach(s) }, 'Preach')), title, h('div.row', app.tagButton({ k: 'study', id: s.id }, `“${s.title || 'Untitled'}”`)), app.taggedIn({ k: 'study', id: s.id }), list,
       h('div', h('div.sub', 'Add a part'), h('p.quiet', { style: 'margin-bottom:8px' }, 'New parts go after the one you chose last, which has a gold edge.'), h('div.row', h('button.chip', { onclick: () => put({ t: 'heading', text: '' }) }, 'Heading'), h('button.chip', { onclick: () => put({ t: 'text', text: '' }) }, 'Text'), S.v ? h('button.chip', { onclick: () => put(app.verseBlock()) }, T.refName({ b: S.b, c: S.c, v: S.v, end: S.end })) : null, h('button.chip', { onclick: () => noteDialog(put) }, 'One of my notes')), h('form.row', { style: 'flex-wrap:nowrap;margin-top:10px', onsubmit: addVerse }, ref, h('button.btn.plain', 'Add passage'))),
       h('div.row', empty(`Saved on ${HERE()} as you type.`), h('button.link', { onclick: () => { const c = { ...structuredClone(s), id: uid(), title: s.title + ' (copy)', updated: Date.now() }; S.studies.unshift(c); app.save('studies'); app.openStudy(c.id); } }, 'Make a copy'), h('button.link', { onclick: () => { const i = S.studies.indexOf(s); S.studies.splice(i, 1); app.save('studies'); app.refresh('study'); undo(`Deleted “${s.title}”`, () => { S.studies.splice(i, 0, s); app.save('studies'); app.openStudy(s.id); }); } }, 'Delete this study'))];
   };
   const undo = app.undo = (msg, back) => { toast(msg); $('#toast').append(' ', h('button.link', { onclick: () => { back(); toast('Put back'); } }, 'Undo')); };
   const starts = after => h('div.row', Object.entries(START).map(([k, [n]]) => h('button.btn.plain', { onclick: () => { const s = create(k === 'blank' ? 'Untitled study' : `${n} on ${app.chapterName([S.b, S.c])}`, k); after?.(); app.openStudy(s.id); } }, n)));
   const newDialog = () => { app.refresh('study'); app.dialog('New study', h('p', 'A sermon, lesson or word study starts with headings you can change or delete.'), h('div', { style: 'margin-top:14px' }, starts(() => $('#dialog').close()))); };
-  const noteDialog = put => app.dialog('Add one of my notes', S.notes.length ? h('div.hits', [...S.notes].sort((a, b) => a.ref - b.ref).map(n => h('button.hit', { onclick: () => { put({ t: 'note', ref: n.ref, text: n.text }); $('#dialog').close(); } }, h('strong', T.refName(n.ref)), n.text.slice(0, 220)))) : empty('You have no notes yet. Write one in the Notes tab.'));
+  const noteDialog = put => app.dialog('Add one of my notes', S.notes.length ? h('div.hits', [...S.notes].sort((a, b) => (b.updated || 0) - (a.updated || 0)).map(n => h('button.hit', { onclick: () => { put({ t: 'note', ref: n.ref, title: app.noteTitle(n), text: n.text }); $('#dialog').close(); } }, h('strong', app.noteTitle(n)), n.text.slice(0, 220)))) : empty('You have no notes yet. Write one in the Notes tab.'));
 
   const grow = (b, s, key, ph, rows = 2) => { const a = h('textarea.field', { value: b[key] || '', rows, placeholder: ph, 'aria-label': ph, oninput: () => { b[key] = a.value; touch(s); } }); return a; };
   const NAMES = { heading: 'Heading', text: 'Text', verse: 'Passage', word: 'Word', note: 'Note', quote: 'Commentary', guide: 'Guide', place: 'Place', person: 'Person', diagram: 'Diagram' };
@@ -87,7 +87,7 @@ export default function study(app) {
       verse: () => { const p = h('div.vtext', empty('Loading…')); fillVerse(p, b);
         const vs = app.versions().map(v => h('option', { value: v.id, selected: v.id === b.ver }, v.abbr)), sel = h('select.mini', { 'aria-label': 'Version', onchange: () => { b.ver = sel.value; touch(s); fillVerse(p, b); } }, vs); return [h('div.row', h('button.link', { onclick: () => { const r = T.unvid(b.a); app.go(r.b, r.c, r.v, b.z > b.a ? b.z % 1000 : 0); } }, refOf(b)), sel), p]; },
       word: () => [h('p', orig(b.lemma), ` ${b.tr}, “${b.gloss}”${b.ref ? `, in ${T.refName(b.ref)}` : ''}`), grow(b, s, 'text', 'About this word')],
-      note: () => [h('p.quiet', T.refName(b.ref)), grow(b, s, 'text', 'Note')],
+      note: () => [h('p.quiet', b.title || T.refName(b.ref)), grow(b, s, 'text', 'Note')],
       quote: () => [h('p.quiet', b.source), grow(b, s, 'text', 'Quotation')],
       guide: () => [h('b', b.title), grow(b, s, 'text', 'Text'), b.list?.length ? h('ul', b.list.map(x => h('li', x))) : null],
       place: () => [h('b', b.name), grow(b, s, 'text', 'About this place')], person: () => [h('b', b.name), grow(b, s, 'text', 'About this person')],
@@ -111,7 +111,7 @@ export default function study(app) {
         else if (b.t === 'verse') { const vs = await app.passage(b.a, b.z, b.ver); used.add(b.ver); add('Quote', ...(vs.length > 1 ? vs.flatMap(([v, t]) => [{ t: v % 1000 + ' ', soft: true }, { t: t + ' ' }]) : [{ t: (vs[0]?.[1] || '') + ' ' }]), { t: `${refOf(b)} (${app.label(b.ver)})`, b: true }); }
         else if (b.t === 'diagram') { used.add(b.ver); for (const l of await app.diagramLines(b)) { paras.push({ style: '', indent: l.d, runs: [l.k ? { t: l.k + ': ', i: true } : null, { t: l.text, b: !!l.m }, l.n ? { t: `  (${l.n})`, i: true } : null].filter(Boolean) }); } add('Small', { t: `${refOf(b)} (${app.label(b.ver)})` }); }
         else if (b.t === 'word') { add('Heading2', { t: b.lemma, lang: lang(b.lemma) }, { t: ` ${b.tr}, “${b.gloss}”` }); if (b.ref) add('Small', { t: `As used in ${T.refName(b.ref)}` }); lines('', b.text); ai ||= !!b.ai; }
-        else if (b.t === 'note') { add('Heading2', { t: `Note on ${T.refName(b.ref)}` }); lines('', b.text); }
+        else if (b.t === 'note') { add('Heading2', { t: b.title || `Note on ${T.refName(b.ref)}` }); lines('', b.text); }
         else if (b.t === 'quote') { lines('Quote', b.text); add('Small', { t: b.source }); }
         else if (b.t === 'guide') { add('Heading2', { t: b.title }); lines('', b.text); for (const x of b.list || []) add('Bullet', { t: x }); ai ||= !b.own; }
         else { add('Heading2', { t: b.name || '' }); lines('', b.text); }

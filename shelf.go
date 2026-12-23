@@ -108,11 +108,12 @@ func (a *app) bookContents(w http.ResponseWriter, r *http.Request) {
 }
 
 type bookHit struct {
-	ID   string `json:"id"`
-	Book string `json:"book"`
-	N    int    `json:"n"`
-	Key  string `json:"key"`
-	Text string `json:"text"`
+	ID   string   `json:"id"`
+	Book string   `json:"book"`
+	N    int      `json:"n"`
+	Key  string   `json:"key"`
+	Text string   `json:"text"`
+	Refs [][2]int `json:"refs,omitempty"` // the passages of the chapter that it mentions
 }
 
 // around cuts the words near one place out of a text, at spaces.
@@ -149,13 +150,15 @@ func (a *app) bookSearch(w http.ResponseWriter, r *http.Request) {
 	defer a.mu.RUnlock()
 	for _, p := range a.documents() {
 		for i, x := range a.parts(p) {
-			at := -1
+			at, cited := -1, [][2]int(nil)
 			if from > 0 {
 				for _, z := range x.refs {
 					if z[0] <= max(from, to) && z[1] >= from && (z[1]%1000 != 999 || from == to || from%1000 == 0) {
 						name := a.books[z[0]/1000000-1].Name
-						at = max(0, strings.Index(x.text, fmt.Sprintf("%s %d", name, z[0]/1000%1000)))
-						break
+						if at < 0 {
+							at = max(0, strings.Index(x.text, fmt.Sprintf("%s %d", name, z[0]/1000%1000)))
+						}
+						cited = append(cited, [2]int{z[0], z[1]})
 					}
 				}
 			} else if len(want) > 0 {
@@ -175,7 +178,7 @@ func (a *app) bookSearch(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 			if at >= 0 && len(out) < 200 {
-				out = append(out, bookHit{p.ID, p.Name, i, x.key, around(x.text, min(at, len(x.text)), 200)})
+				out = append(out, bookHit{p.ID, p.Name, i, x.key, around(x.text, min(at, len(x.text)), 200), cited})
 			}
 		}
 	}

@@ -8,9 +8,11 @@ export default function books(app) {
   const { h, $, S, T, api, empty, iconBtn, toast, dialog, VIEWS } = app;
   const B = { tab: 'docs', doc: '', part: -1, book: '', q: '' }, again = () => app.refresh('books');
   const docs = () => S.lib.filter(m => m.kind === 'book').sort((a, b) => a.name.localeCompare(b.name));
-  const keep = b => { b.updated = Date.now(); app.save('shelf'); };
+  const keep = b => { b.updated = Date.now(); app.save('shelf'); app.paintTags(); };
   const refOf = n => n.a ? T.refName(n.a, n.z > n.a ? n.z : 0) : '';
   app.openDocument = (id, part = -1) => { Object.assign(B, { tab: 'docs', doc: id, part }); app.show('books'); again(); };
+
+  app.openPrinted = id => { Object.assign(B, { tab: 'shelf', book: id }); app.show('books'); again(); };
 
   // ---------- documents
   const file = h('input', { type: 'file', multiple: true, hidden: true, accept: '.docx,.md,.txt', onchange: () => add([...file.files]) });
@@ -36,11 +38,11 @@ export default function books(app) {
     const meta = S.lib.find(m => m.id === B.doc), { parts } = await api('/api/book/' + encodeURIComponent(B.doc)), to = n => { B.part = n; again(); };
     if (B.part < 0 || !parts[B.part]) {
       const gone = h('button.link', { onclick: async () => { if (!gone.dataset.sure) { gone.dataset.sure = 1; gone.textContent = `Remove “${meta.name}” from Lantern?`; return; } S.lib = await api('/api/library/' + B.doc, { method: 'DELETE' }); B.doc = ''; again(); } }, 'Remove');
-      return [h('button.link', { onclick: () => { B.doc = ''; again(); } }, '← My books'), h('div', h('h3.gloss.big', meta.name), empty(`${parts.reduce((n, p) => n + p.words, 0).toLocaleString('en-US')} words`)), h('div.found', parts.map((p, i) => h('button.found-row', { onclick: () => to(i) }, h('b', p.name), h('span.quiet', p.words ? `${p.words.toLocaleString('en-US')} words` : '')))), h('div.row', gone)];
+      return [h('button.link', { onclick: () => { B.doc = ''; again(); } }, '← My books'), h('div', h('h3.gloss.big', meta.name), empty(`${parts.reduce((n, p) => n + p.words, 0).toLocaleString('en-US')} words`)), h('div.row', app.tagButton({ k: 'doc', id: B.doc }, `“${meta.name}”`)), app.taggedIn({ k: 'doc', id: B.doc }), h('div.found', parts.map((p, i) => h('button.found-row', { onclick: () => to(i) }, h('b', p.name), h('span.quiet', p.words ? `${p.words.toLocaleString('en-US')} words` : '')))), h('div.row', gone)];
     }
     const e = await api(`/api/dict/${B.doc}/${B.part}`), body = h('div.prose.longread', app.safe(e.html));
     const nav = () => h('div.row', h('button.btn.plain', { disabled: !B.part, onclick: () => to(B.part - 1) }, 'Back'), h('button.btn.plain', { disabled: B.part >= parts.length - 1, onclick: () => to(B.part + 1) }, 'Next'));
-    return [h('div.row', h('button.link', { onclick: () => to(-1) }, `← ${meta.name}`)), h('h3.gloss.big', e.key), e.html ? body : empty('This heading has no text of its own.'), h('div.row', nav(), app.addButton(() => { const s = getSelection(), some = !s.isCollapsed && body.contains(s.anchorNode) ? s.toString().trim() : ''; return { t: 'quote', source: `${meta.name}, ${e.key}`, text: some || body.innerText.replace(/\n{3,}/g, '\n\n').trim() }; }, 'Add to study. To add only a part, select it first'))];
+    return [h('div.row', h('button.link', { onclick: () => to(-1) }, `← ${meta.name}`)), h('h3.gloss.big', e.key), e.html ? body : empty('This heading has no text of its own.'), h('div.row', nav(), app.addButton(() => { const s = getSelection(), some = !s.isCollapsed && body.contains(s.anchorNode) ? s.toString().trim() : ''; return { t: 'quote', source: `${meta.name}, ${e.key}`, text: some || body.innerText.replace(/\n{3,}/g, '\n\n').trim() }; }, 'Add to study. To add only a part, select it first'), app.tagButton({ k: 'doc', id: B.doc, part: B.part, name: e.key }, `“${e.key}”`))];
   }
 
   // ---------- printed books
@@ -80,7 +82,7 @@ export default function books(app) {
     const page = h('input.field', { placeholder: 'Page', 'aria-label': 'Page', style: 'width:6em' }), ref = h('input.field', { placeholder: 'John 3:16', 'aria-label': 'Passage', value: S.v ? T.refName({ b: S.b, c: S.c, v: S.v, end: S.end }) : '', style: 'flex:1' }), text = h('textarea.field', { rows: 3, placeholder: 'What the book says there', 'aria-label': 'Note' });
     const put = e => { e.preventDefault(); const r = ref.value.trim() && T.parseRef(ref.value); if (ref.value.trim() && !r) return toast('Type a passage such as John 3:16, or leave it empty.'); if (!text.value.trim() && !page.value.trim()) return toast('Type a page or a note.'); const a = r ? T.vid(r.b, r.c, r.v || 1) : 0; b.notes.push({ id: uid(), page: page.value.trim(), a, z: r ? T.vid(r.b, r.c, r.v ? r.end || r.v : S.books[r.b - 1].v[r.c - 1]) : 0, text: text.value.trim() }); keep(b); again(); };
     const undo = (msg, back) => app.undo(msg, () => { back(); app.save('shelf'); again(); });
-    return [h('button.link', { onclick: () => { B.book = ''; again(); } }, '← Printed books'), h('div', h('h3.gloss.big', b.title), h('p.quiet', [b.author, b.year, b.place, b.isbn && `ISBN ${b.isbn}`].filter(Boolean).join(' · '))),
+    return [h('button.link', { onclick: () => { B.book = ''; again(); } }, '← Printed books'), h('div', h('h3.gloss.big', b.title), h('p.quiet', [b.author, b.year, b.place, b.isbn && `ISBN ${b.isbn}`].filter(Boolean).join(' · '))), h('div.row', app.tagButton({ k: 'shelf', id: b.id }, `“${b.title}”`)), app.taggedIn({ k: 'shelf', id: b.id }),
       b.notes.length ? h('div.stack', b.notes.map(n => h('div.card', h('div.row', h('b', { style: 'flex:1' }, n.page ? `Page ${n.page}` : 'Note'), n.a ? h('button.link', { onclick: () => { const r = T.unvid(n.a); app.go(r.b, r.c, r.v, n.z > n.a ? n.z % 1000 : 0); } }, refOf(n)) : null, iconBtn('trash', 'Delete', () => { const i = b.notes.indexOf(n); b.notes.splice(i, 1); keep(b); again(); undo('Deleted', () => b.notes.splice(i, 0, n)); })), n.text ? h('p', n.text) : null, h('div.row.small', app.addButton(() => ({ t: 'quote', source: [b.author, b.title, n.page && `page ${n.page}`].filter(Boolean).join(', '), text: n.text })))))) : empty('No notes from this book yet.'),
       h('form.stack', { onsubmit: put }, h('div.sub', 'Add a note'), h('div.row', { style: 'flex-wrap:nowrap' }, page, ref), text, h('div.row', h('button.btn', 'Add note'))),
       h('div.row', h('button.link', { onclick: () => edit(b) }, 'Edit'), h('button.link', { onclick: () => { const i = S.shelf.indexOf(b); S.shelf.splice(i, 1); app.save('shelf'); B.book = ''; again(); undo(`Removed “${b.title}”`, () => S.shelf.splice(i, 0, b)); } }, 'Remove from the shelf'))];
@@ -94,7 +96,7 @@ export default function books(app) {
   /** What the reader's own books say about a verse: [name, open] pairs. */
   app.ownBooksAt = async id => {
     const c = Math.floor(id / 1000), out = docs().length ? (await api(`/api/books?from=${id}&to=${id}`)).map(x => [`${x.book}: ${x.key}`, () => app.openDocument(x.id, x.n)]) : [];
-    for (const b of S.shelf) for (const n of b.notes) if (n.a && n.a <= id && n.z >= id) out.push([`${b.title}${n.page ? `, page ${n.page}` : ''}`, () => { Object.assign(B, { tab: 'shelf', book: b.id }); app.show('books'); again(); }]);
+    for (const b of S.shelf) for (const n of b.notes) if (n.a && n.a <= id && n.z >= id) out.push([`${b.title}${n.page ? `, page ${n.page}` : ''}`, () => app.openPrinted(b.id)]);
     return out;
   };
 }
