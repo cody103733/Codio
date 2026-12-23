@@ -10,7 +10,7 @@ import zstandard as z
 
 
 # too large for the app's file; the app gets these when they are asked for (extra.go)
-LATER = {'data/fathers.zip'}
+LATER = {'data/fathers.zip', 'data/ancient.zip', 'data/grammar.zip', 'library-packs/openstudy.zip', 'library-packs/silnotes.zip', 'library-packs/biblica.zip', 'library-packs/opendict.zip'}
 
 
 def pack(job):
