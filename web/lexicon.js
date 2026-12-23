@@ -32,7 +32,7 @@ export function firstPart(t) {
 }
 
 export default function lexicon(app) {
-  const { h, S, T, data, empty, orig, shard, plainStrong } = app;
+  const { h, S, T, data, empty, orig, shard, plainStrong, VIEWS } = app;
   const gloss = s => (S.gloss[s]?.[2] || '').replace(/(?<=\p{L})\/(?=\p{L})/gu, ', ').replace(/^[^:]+: (?=\S)/, '');
   const load = (kind, s) => data(`${kind}/${shard(s)}.json`).then(x => x?.[s], () => null);
 
@@ -46,7 +46,6 @@ export default function lexicon(app) {
 
   /** The origin of one word, for the word study. */
   app.origin = async strong => { const o = await load('origins', strong); return h('div.origin', h('div.sub', 'Where the word comes from'), originBody(o), credit(o) ? h('p.quiet', credit(o)) : null); };
-  app.wordModes = () => h('div.seg.fill', [[false, 'One word'], [true, 'Lexicon']].map(([on, name]) => h('button', { 'aria-pressed': String(!!S.set.lexicon === on), onclick: () => { S.set.lexicon = on; app.saveSet(); app.refresh('word'); } }, name)));
 
   /** The English that stands for each original word in the version on screen, and where it begins: "verse index" to words. */
   function englishWords() {
@@ -63,7 +62,7 @@ export default function lexicon(app) {
   /** The row of one word, and the row under it with everything else, made when it is first opened. */
   function rows(e, def, o, english) {
     const { w, v, oi, strong } = e, real = english.get(`${v} ${oi}`)?.text, shown = real || clean(w.g) || gloss(strong), form = w.t.replace(/[¶\[\]\/.,·;׃]/g, ''), size = form.normalize('NFD').replace(/\p{M}/gu, '').length;
-    const study = ev => { ev.stopPropagation(); S.set.lexicon = false; app.saveSet(); app.pickOriginal(v, oi); };
+    const study = ev => { ev.stopPropagation(); app.pickOriginal(v, oi); };
     const more = h('tr.more', { hidden: true }), name = h('button.en' + (real ? '' : '.quiet'), { title: real ? 'Show more' : 'Word for word. It has no word of its own in this version', 'aria-expanded': 'false' }, shown);
     const row = h('tr.lex', { 'data-strong': strong, onclick: ev => { if (!ev.target.closest('a,button:not(.en)') && getSelection().isCollapsed) row.open(more.hidden); } },
       h('td', name), h('td', { style: size > 9 ? `--long:${Math.max(12, Math.round(165 / size))}px` : '' }, orig(form), h('span.tr', w.x.replace(/\//g, '')), w.e === 1 ? h('span.quiet', 'later copies') : null),
@@ -101,11 +100,11 @@ export default function lexicon(app) {
       wait = setTimeout(() => {
         if (!m.table.isConnected) return;
         const line = panel.body.getBoundingClientRect().top + m.head.offsetHeight + 34, g = m.groups.findLast(g => g.getBoundingClientRect().top <= line);
-        if (g && +g.dataset.v !== S.v) app.followVerse(+g.dataset.v);
+        if (g && +g.dataset.v !== S.v) app.followVerse(+g.dataset.v, 'lexicon');
       }, 160);
     };
   }
-  app.lexicon = async panel => {
+  VIEWS.lexicon = async panel => {
     const m = await build(), next = app.nextOf();
     for (const x of m.at.values()) x.classList.remove('on');
     const tapped = S.word && S.word.oi >= 0 && m.at.get(`${S.word.v} ${S.word.oi}`), group = S.v > 1 && m.groups.find(g => +g.dataset.v >= S.v);
@@ -119,7 +118,7 @@ export default function lexicon(app) {
       else if (group) panel.body.scrollTop += group.getBoundingClientRect().top - top;
     });
     return [h('h3.gloss', `Lexicon for ${app.chapterName([S.b, S.c])}`),
-      h('div.row', h('button.chip', { 'aria-pressed': String(!!S.set.lexbig), title: 'Leave out words such as “the”, “and” and “in”', onclick: () => { S.set.lexbig = !S.set.lexbig; app.saveSet(); app.refresh('word'); } }, 'Hide small words'), h('span.quiet', `${matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Click'} a row for more.`)),
+      h('div.row', h('button.chip', { 'aria-pressed': String(!!S.set.lexbig), title: 'Leave out words such as “the”, “and” and “in”', onclick: () => { S.set.lexbig = !S.set.lexbig; app.saveSet(); app.refresh('lexicon'); } }, 'Hide small words'), h('span.quiet', `${matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Click'} a row for more.`)),
       m.table || empty('No original text is recorded for this chapter.'),
       next ? h('p', h('button.btn', { onclick: () => app.step(1) }, `Go on to ${app.chapterName(next)}`)) : null,
       m.table ? h('p.quiet', 'Definitions were written for Lantern by Claude, an AI, or put together from STEPBible’s records of names. Origins come from Strong’s dictionaries (1890) in plainer words, and for about 400 important words were written by Claude. Some older explanations of origins are doubted today, and a word’s origin does not decide what it means in a verse.') : null];

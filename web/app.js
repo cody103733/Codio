@@ -308,7 +308,7 @@ function pick(i) {
   if (!w.link) { setVerse(w.v); toast('No original word is linked here. The Verse tab shows the whole line.'); return show('verse'); }
   const group = S.words.filter(x => x.link?.group === w.link.group), exact = group.filter(x => x.link.exact);
   S.word = { strong: w.link.list[0][0], oi: w.link.list[0][1], list: w.link.list, v: w.v, clicked: w.w, exact: w.link.exact, guess: w.link.guess, matched: w.link.matched, english: (exact.length ? exact : group).map(x => x.w).join(' ').replace(/['’]$/, ''), group: w.link.group, version: S.shown };
-  setVerse(w.v, true); lightWords(); show('word'); refresh('word');
+  setVerse(w.v, 'word'); lightWords(); show('word'); refresh('word');
 }
 function lightWords() {
   const s = S.word?.strong;
@@ -318,7 +318,7 @@ function lightWords() {
     w.el.classList.toggle('same', !on && !!s && !!w.link?.exact && w.link.list.some(l => l[0] === s) && !(T.isSmall(w.w) && S.words.some(x => x !== w && x.link?.group === w.link.group && !T.isSmall(x.w))));
   }
 }
-function studyStrong(strong, extra = {}) { S.set.lexicon = false; S.word = { strong, list: [[strong, -1]], oi: -1, v: 0, ...extra }; lightWords(); show('word'); refresh('word'); }
+function studyStrong(strong, extra = {}) { S.word = { strong, list: [[strong, -1]], oi: -1, v: 0, ...extra }; lightWords(); show('word'); refresh('word'); }
 /** Opens one original word of the verse, finding the English words that stand for it. */
 function pickOriginal(v, oi) {
   const w = S.orig[v]?.[oi], code = plainStrong(w.s);
@@ -326,9 +326,10 @@ function pickOriginal(v, oi) {
   if (hit >= 0) { pick(hit); const l = S.word.list.find(l => l[1] === oi); S.word.strong = l[0]; S.word.oi = oi; lightWords(); refresh('word'); }
   else { S.word = { strong: code, oi, list: [[code, oi]], v, english: '', version: S.shown }; lightWords(); show('word'); refresh('word'); }
 }
-function setVerse(v, fromWord) { if (v === S.v && !S.end) return; S.v = v; S.end = 0; bar(); markVerse(!fromWord); saveSet(); refresh('verse', fromWord); }
+/** Opens a verse of this chapter. The panel it was chosen in can be left as it is. */
+function setVerse(v, from) { if (v === S.v && !S.end) return; S.v = v; S.end = 0; bar(); markVerse(!from); saveSet(); refresh('verse', from); }
 /** Moves the text to a verse that another panel has scrolled to. */
-function followVerse(v) { setVerse(v, true); $(`.vn[data-v="${v}"]`)?.scrollIntoView({ block: 'center' }); }
+function followVerse(v, from) { setVerse(v, from); $(`.vn[data-v="${v}"]`)?.scrollIntoView({ block: 'center' }); }
 function markVerse(showBar) {
   for (const w of S.words) w.el.classList.toggle('seln', !!showBar && !!S.v && w.v >= S.v && w.v <= (S.end || S.v));
   if (showBar) verseBar(); else $('#versebar').hidden = true;
@@ -374,7 +375,7 @@ function paintMarks() {
 // ---------- panels
 const TABS = { word: 'Word', verse: 'Verse', comment: 'Commentary', guide: 'Guide', notes: 'Notes' };
 const TOOLS = { lexicon: 'Lexicon', xref: 'Linked passages', search: 'Search', subjects: 'Subjects from A to Z', senses: 'Words by meaning', atlas: 'People and places', speakers: 'Who’s speaking', quotes: 'Old Testament in the New', diagram: 'Passage diagram', manuscripts: 'Manuscript differences', gospels: 'Gospels side by side', study: 'Study builder', sermons: 'Sermons and teaching', books: 'My books', courses: 'Courses', plans: 'Reading and memory' };
-const FOLLOWS = { word: ['word', 'verse'], verse: ['verse'], comment: ['verse'], xref: ['verse'], notes: ['verse', 'notes'], search: ['search'], guide: ['verse', 'guide'], atlas: ['atlas', 'chapter'], subjects: ['subjects'], senses: ['senses'], study: ['study'], sermons: ['sermons', 'chapter'], books: ['books'], courses: ['courses'], plans: ['plans'], speakers: ['speakers', 'chapter'], quotes: ['verse', 'quotes'], diagram: ['diagram'], manuscripts: ['verse', 'manuscripts'], gospels: ['gospels', 'verse'] };
+const FOLLOWS = { lexicon: ['verse', 'word', 'lexicon'], word: ['word', 'verse'], verse: ['verse'], comment: ['verse'], xref: ['verse'], notes: ['verse', 'notes'], search: ['search'], guide: ['verse', 'guide'], atlas: ['atlas', 'chapter'], subjects: ['subjects'], senses: ['senses'], study: ['study'], sermons: ['sermons', 'chapter'], books: ['books'], courses: ['courses'], plans: ['plans'], speakers: ['speakers', 'chapter'], quotes: ['verse', 'quotes'], diagram: ['diagram'], manuscripts: ['verse', 'manuscripts'], gospels: ['gospels', 'verse'] };
 const panels = [];
 function drawPanels() {
   const both = two(S);
@@ -393,12 +394,12 @@ function drawPanels() {
 /** The tab that opens the list of tools. It shows the name of the one in use. */
 function toolMenu(i, tab) {
   const s = h('select', { 'aria-label': 'More tools', onchange: () => setTab(i, s.value) }, h('option', { value: '', disabled: true, hidden: true, selected: !TOOLS[tab] }, 'Tools'), Object.entries(TOOLS).filter(([k]) => VIEWS[k]).map(([k, n]) => h('option', { value: k, selected: k === tab }, n)));
-  return h('label.tab.tools', { 'aria-selected': String(!!TOOLS[tab]) }, { xref: 'Links', search: 'Search', atlas: 'Places', subjects: 'Subjects', senses: 'Meanings', study: 'Study', sermons: 'Sermons', books: 'My books', courses: 'Courses', plans: 'Reading', speakers: 'Speakers', quotes: 'OT in NT', diagram: 'Diagram', manuscripts: 'Copies', gospels: 'Gospels' }[tab] || 'Tools', icon('down'), s);
+  return h('label.tab.tools', { 'aria-selected': String(!!TOOLS[tab]) }, { lexicon: 'Lexicon', xref: 'Links', search: 'Search', atlas: 'Places', subjects: 'Subjects', senses: 'Meanings', study: 'Study', sermons: 'Sermons', books: 'My books', courses: 'Courses', plans: 'Reading', speakers: 'Speakers', quotes: 'OT in NT', diagram: 'Diagram', manuscripts: 'Copies', gospels: 'Gospels' }[tab] || 'Tools', icon('down'), s);
 }
-function setTab(i, k) { if (k === 'lexicon') { S.set.lexicon = true; k = 'word'; } if (two(S) && S.set.tabs[1 - i] === k) S.set.tabs[1 - i] = S.set.tabs[i]; S.set.tabs[i] = k; saveSet(); drawPanels(); }
+function setTab(i, k) { if (two(S) && S.set.tabs[1 - i] === k) S.set.tabs[1 - i] = S.set.tabs[i]; S.set.tabs[i] = k; saveSet(); drawPanels(); }
 function show(k) { app.reveal?.(); const open = two(S) ? [0, 1] : [0]; if (!open.some(i => S.set.tabs[i] === k)) setTab(k === 'comment' && two(S) ? 1 : 0, k); }
-function refresh(what, skipWord) {
-  panels.forEach((p, i) => { if ((!i || two(S)) && FOLLOWS[S.set.tabs[i]].includes(what) && !(skipWord && S.set.tabs[i] === 'word')) fill(p, S.set.tabs[i]); });
+function refresh(what, skip) {
+  panels.forEach((p, i) => { if ((!i || two(S)) && FOLLOWS[S.set.tabs[i]].includes(what) && S.set.tabs[i] !== skip) fill(p, S.set.tabs[i]); });
 }
 async function fill(p, tab) {
   const n = ++p.n;
@@ -410,8 +411,7 @@ const empty = t => h('p.quiet', t);
 const VIEWS = {};
 
 // ---------- word study
-VIEWS.word = async p => [app.wordModes(), await (S.set.lexicon ? app.lexicon(p) : S.word ? wordStudy(S.word) : chapterWords())];
-VIEWS.lexicon = VIEWS.word; // in the list of tools, it opens the Word tab in lexicon mode
+VIEWS.word = async () => S.word ? wordStudy(S.word) : chapterWords();
 async function chapterWords() {
   return [h('div', h('h3.gloss', `Key words in ${chapterName([S.b, S.c])}`), empty(`${TAP()} any word in the text to study it. Or start with a word the author repeats here.`)), keyWords(24)];
 }
