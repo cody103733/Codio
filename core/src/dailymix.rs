@@ -202,7 +202,7 @@ pub struct Hidden {
 }
 
 impl Hidden {
-    fn hides(&self, t: &Value) -> bool {
+    pub(crate) fn hides(&self, t: &Value) -> bool {
         let key = format!("{}|{}", s(t, "addon"), s(t, "id"));
         self.tracks.contains(&key) || text(&t["artistMbid"]).map(|a| self.artists.contains(&a)).unwrap_or(false)
     }

@@ -62,36 +62,23 @@ final class Station {
         return picked
     }
 
-    private static func artistKey(_ t: MusicTrack) -> String {
-        if let a = t.artistMbid, !a.isEmpty { return a }
-        return DailyMix.norm(t.artist)
-    }
-
-    /// The same song can come with another id, or with a guest in the artist's name.
-    private static func keys(_ t: MusicTrack) -> [String] {
-        var title = DailyMix.norm(t.title)
-        if title.isEmpty { title = t.title.lowercased() }
-        var k = [DailyMix.norm(t.artist) + "|" + title, artistKey(t) + "|" + title]
-        if let m = t.mbid { k.append(m) }
-        return k
-    }
-
-    /// The songs that may still play, each once; they count as used from here on.
+    /// The songs that may still play, each once; they count as used from here on. The rule is in Codio's shared core
+    /// (core/src/station.rs).
     private func claim(_ list: [MusicTrack], _ max: Int) -> [MusicTrack] {
+        if list.isEmpty { return [] }
         let taste = MusicTaste.shared.data
-        let hidden = Set(taste.hiddenArtists.values.map { DailyMix.norm($0) })
-        var out: [MusicTrack] = []
-        for x in list {
-            if out.count >= max { break }
-            var t = x
-            let name = DailyMix.norm(t.artist)
-            if t.artistMbid == nil { t.artistMbid = ids[name] }
-            let k = Station.keys(t)
-            if t.title.isEmpty || taste.isHidden(t) || hidden.contains(name) || k.contains(where: { used.contains($0) }) { continue }
-            used.formUnion(k)
-            out.append(t)
+        let args: JSON = ["tracks": DailyMix.json(list), "max": max, "used": Array(used), "ids": ids,
+                          "hidden": ["tracks": Array(taste.hiddenTracks.keys), "artists": Array(taste.hiddenArtists.keys)],
+                          "names": Array(taste.hiddenArtists.values)]
+        guard let r = Core.call("stationClaim", args) as? JSON, let picked = r["picked"] as? [Int] else { return [] }
+        let mbids = (r["artistMbids"] as? [Any]) ?? []
+        used.formUnion((r["used"] as? [String]) ?? [])
+        return picked.enumerated().compactMap { n, i in
+            guard i >= 0, i < list.count else { return nil }
+            var t = list[i]
+            if t.artistMbid == nil, n < mbids.count, let m = mbids[n] as? String { t.artistMbid = m }
+            return t
         }
-        return out
     }
 
     private func findArtist() async {
@@ -144,7 +131,7 @@ final class Station {
 
     /// The next songs of the line; empty when nothing (more) could be found. queue = what is in the queue already.
     func next(_ queue: [MusicTrack]) async -> [MusicTrack] {
-        for t in queue { used.formUnion(Station.keys(t)) }
+        if !queue.isEmpty { used.formUnion((Core.call("stationKeys", DailyMix.json(queue)) as? [String]) ?? []) }
         if let top = own {
             await findArtist()
             let all = await LBData.topTracks(artistId, name: artistName, max: Station.artistSongs * 3)
@@ -175,23 +162,17 @@ final class Station {
         }
         var mine: [MusicTrack] = []
         if song != nil { mine = await LBData.topTracks(artistId, name: artistName, max: 30) }
-        var similar = claim(Station.draw(&songs, 8), 8)
+        let similar = claim(Station.draw(&songs, 8), 8)
         let byArtist = lists.map { claim($0.shuffled(), 2) }
-        var others = byArtist.compactMap { $0.first } + byArtist.compactMap { $0.count > 1 ? $0[1] : nil }
-        var more = claim(mine.shuffled(), 2)
-        // A similar song, a song by a similar artist, and so on; the same artist again halfway and at the end.
-        var out: [MusicTrack] = []
-        while out.count < Station.batch && !(similar.isEmpty && others.isEmpty) {
-            if !similar.isEmpty { out.append(similar.removeFirst()) }
-            if !others.isEmpty { out.append(others.removeFirst()) }
-            if out.count >= 8 && more.count == 2 { out.append(more.removeFirst()) }
-        }
-        out += more
-        // Spread out the same artist.
-        if out.count > 2 {
-            for i in 1..<out.count where DailyMix.norm(out[i].artist) == DailyMix.norm(out[i - 1].artist) {
-                if let j = ((i + 1)..<out.count).first(where: { DailyMix.norm(out[$0].artist) != DailyMix.norm(out[i].artist) }) { out.swapAt(i, j) }
-            }
+        let others = byArtist.compactMap { $0.first } + byArtist.compactMap { $0.count > 1 ? $0[1] : nil }
+        let more = claim(mine.shuffled(), 2)
+        // The order of the batch is in the shared core (core/src/station.rs).
+        let lists3 = [similar, others, more]
+        let args: JSON = ["similar": DailyMix.json(similar), "others": DailyMix.json(others), "more": DailyMix.json(more), "batch": Station.batch]
+        let order = (Core.call("stationWeave", args) as? [[Int]]) ?? []
+        let out = order.compactMap { p -> MusicTrack? in
+            guard p.count == 2, p[0] >= 0, p[0] < 3, p[1] >= 0, p[1] < lists3[p[0]].count else { return nil }
+            return lists3[p[0]][p[1]]
         }
         return out
     }

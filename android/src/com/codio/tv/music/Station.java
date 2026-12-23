@@ -1,15 +1,18 @@
 package com.codio.tv.music;
 
+import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 import com.codio.tv.music.Model.Artist;
 import com.codio.tv.music.Model.Track;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -77,35 +80,29 @@ final class Station {
         return picked;
     }
 
-    private static String artistKey(Track t) {
-        return t.artistMbid != null && t.artistMbid.length() > 0 ? t.artistMbid : DailyMix.norm(t.artist);
+    private static JSONArray json(List<Track> list) {
+        JSONArray a = new JSONArray();
+        for (Track t : list) a.put(t.toJson());
+        return a;
     }
 
-    private static boolean sameArtist(Track a, Track b) {
-        return DailyMix.norm(a.artist).equals(DailyMix.norm(b.artist));
-    }
-
-    /** The same song can come with another id, or with a guest in the artist's name. */
-    private static List<String> keys(Track t) {
-        String title = DailyMix.norm(t.title);
-        if (title.length() == 0) title = t.title.toLowerCase(Locale.ROOT);
-        List<String> k = new ArrayList<String>(Arrays.asList(DailyMix.norm(t.artist) + "|" + title, artistKey(t) + "|" + title));
-        if (t.mbid != null) k.add(t.mbid);
-        return k;
-    }
-
-    /** The songs that may still play, each once; they count as used from here on. */
+    /** The songs that may still play, each once; they count as used from here on. The rule is in Codio's shared core (core/src/station.rs). */
     private List<Track> claim(List<Track> list, int max, DailyMix.Hidden hidden) {
         List<Track> out = new ArrayList<Track>();
-        for (Track t : list) {
-            if (out.size() >= max) break;
-            String name = DailyMix.norm(t.artist);
-            if (t.artistMbid == null) t.artistMbid = ids.get(name);
-            if (t.title == null || t.title.length() == 0 || hidden.hides(t) || hidden.names.contains(name)) continue;
-            List<String> k = keys(t);
-            if (!Collections.disjoint(used, k)) continue;
-            used.addAll(k);
-            out.add(t);
+        if (list.isEmpty()) return out;
+        try {
+            JSONObject args = new JSONObject().put("tracks", json(list)).put("max", max).put("used", new JSONArray(used))
+                    .put("ids", new JSONObject(ids)).put("hidden", hidden.toJson()).put("names", new JSONArray(hidden.rawNames));
+            JSONObject r = (JSONObject) SharedCore.call("stationClaim", args);
+            JSONArray picked = r.getJSONArray("picked"), mbids = r.optJSONArray("artistMbids"), added = r.optJSONArray("used");
+            for (int n = 0; n < picked.length(); n++) {
+                Track t = list.get(picked.getInt(n));
+                if (t.artistMbid == null && mbids != null && !mbids.isNull(n)) t.artistMbid = mbids.optString(n);
+                out.add(t);
+            }
+            if (added != null) for (int i = 0; i < added.length(); i++) used.add(added.getString(i));
+        } catch (Exception e) {
+            Log.e("station", "claim", e);
         }
         return out;
     }
@@ -166,7 +163,14 @@ final class Station {
      * queue = what is in the queue already.
      */
     List<Track> next(List<Track> queue, DailyMix.Hidden hidden) {
-        for (Track t : queue) used.addAll(keys(t));
+        if (!queue.isEmpty()) {
+            try {
+                JSONArray k = (JSONArray) SharedCore.call("stationKeys", json(queue));
+                for (int i = 0; i < k.length(); i++) used.add(k.getString(i));
+            } catch (Exception e) {
+                Log.e("station", "keys", e);
+            }
+        }
         if (own != null) {
             if (artistId == null) artistId = MusicBrainz.artistIdByName(artistName);
             List<Track> all = new ArrayList<Track>(own);
@@ -219,23 +223,18 @@ final class Station {
         others.addAll(seconds);
         Collections.shuffle(mine);
         List<Track> more = claim(mine, 2, hidden);
-        // A similar song, a song by a similar artist, and so on; the same artist again halfway and at the end.
+        // A similar song, a song by a similar artist, and so on: the order is in the shared core (core/src/station.rs).
         List<Track> out = new ArrayList<Track>();
-        while (out.size() < BATCH && !(similar.isEmpty() && others.isEmpty())) {
-            if (!similar.isEmpty()) out.add(similar.remove(0));
-            if (!others.isEmpty()) out.add(others.remove(0));
-            if (out.size() >= 8 && more.size() == 2) out.add(more.remove(0));
-        }
-        out.addAll(more);
-        // Spread out the same artist.
-        for (int i = 1; i < out.size(); i++) {
-            if (!sameArtist(out.get(i), out.get(i - 1))) continue;
-            for (int j = i + 1; j < out.size(); j++) {
-                if (!sameArtist(out.get(j), out.get(i))) {
-                    Collections.swap(out, i, j);
-                    break;
-                }
+        try {
+            @SuppressWarnings("unchecked") List<Track>[] three = new List[]{similar, others, more};
+            JSONArray order = (JSONArray) SharedCore.call("stationWeave", new JSONObject().put("similar", json(similar))
+                    .put("others", json(others)).put("more", json(more)).put("batch", BATCH));
+            for (int i = 0; i < order.length(); i++) {
+                JSONArray p = order.getJSONArray(i);
+                out.add(three[p.getInt(0)].get(p.getInt(1)));
             }
+        } catch (Exception e) {
+            Log.e("station", "weave", e);
         }
         return out;
     }

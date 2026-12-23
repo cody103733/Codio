@@ -271,6 +271,18 @@ fn dispatch(req: Request) -> Result<Value, String> {
         }
         "dailyMixMadeForYou" => Ok(crate::dailymix::made_for_you(&req.args)),
         "dailyMixPlaylist" => Ok(json!(crate::dailymix::playlist_tracks(&req.args))),
+        "stationKeys" => {
+            let t: Vec<Value> = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::station::keys_of(&t)))
+        }
+        "stationClaim" => {
+            let a: crate::station::ClaimArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(crate::station::claim(&a))
+        }
+        "stationWeave" => {
+            let a: crate::station::WeaveArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(crate::station::weave(&a))
+        }
         "dailyMix" => {
             let a: crate::dailymix::MixArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(crate::dailymix::mix(&a)))

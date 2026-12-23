@@ -22,7 +22,7 @@ enum DailyMix {
         return reply.status == 200 ? reply.json : nil
     }
 
-    private static func json(_ list: [MusicTrack]) -> [Any] {
+    static func json(_ list: [MusicTrack]) -> [Any] {
         (try? JSONEncoder().encode(list)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [Any] } ?? []
     }
 
