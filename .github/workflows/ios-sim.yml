@@ -1,0 +1,57 @@
+name: Launch Codio for iPhone in a simulator
+
+# Builds the app for the iOS simulator, starts it and reports whether it is still running a little later, with any
+# crash report. Used to find launch crashes without a device.
+on:
+  push:
+    branches: [claude/project-thread-ci45h2]
+    paths: ['.github/workflows/ios-sim.yml']
+  workflow_dispatch:
+    inputs:
+      runner:
+        default: 'macos-15-intel'
+
+jobs:
+  sim:
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shared core for the simulator
+        env: { IPHONEOS_DEPLOYMENT_TARGET: "16.0" }
+        run: |
+          T=$([ "$(uname -m)" = arm64 ] && echo aarch64-apple-ios-sim || echo x86_64-apple-ios)
+          echo "RUST_T=$T" >> "$GITHUB_ENV"
+          rustup target add $T
+          cargo build --release --lib --target $T --manifest-path core/Cargo.toml
+      - run: brew install xcodegen
+      - working-directory: ios
+        run: xcodegen generate && pod install --repo-update
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -workspace Codio.xcworkspace -scheme Codio -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            LIBRARY_SEARCH_PATHS="\$(inherited) $PWD/../core/target/$RUST_T/release" ONLY_ACTIVE_ARCH=YES \
+            CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" build.log | sort -u | head -40
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Launch and watch
+        working-directory: ios
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b
+          xcrun simctl install "$DEV" build/Build/Products/Release-iphonesimulator/Codio.app
+          xcrun simctl launch "$DEV" com.codio.ios || true
+          sleep 45
+          xcrun simctl io "$DEV" screenshot "$RUNNER_TEMP/shot.png" || true
+          echo "--- running? ---"
+          xcrun simctl spawn "$DEV" launchctl list | grep -i codio || echo "NOT RUNNING"
+          echo "--- crash reports ---"
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/Codio* 2>/dev/null | head -2); do echo "== $f"; head -c 60000 "$f"; done
+          echo "--- log ---"
+          xcrun simctl spawn "$DEV" log show --last 3m --style compact --predicate 'process == "Codio"' 2>/dev/null | grep -iE "fault|error|crash|exception|terminat|codio" | tail -80 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: sim-shot, path: "${{ runner.temp }}/shot.png", if-no-files-found: ignore }
