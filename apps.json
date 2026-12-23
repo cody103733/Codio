@@ -18,6 +18,15 @@
       },
       "versions": [
         {
+          "version": "0.24.0",
+          "buildVersion": "83",
+          "date": "2026-12-23",
+          "size": 27456325,
+          "downloadURL": "https://github.com/cody103733/Codio/releases/download/ios-v0.24.0-build83/Codio-0.24.0.ipa",
+          "minOSVersion": "16.0",
+          "localizedDescription": "Codio 0.24.0 (build 83)"
+        },
+        {
           "version": "0.23.0",
           "buildVersion": "77",
           "date": "2026-12-22",
@@ -97,15 +106,6 @@
           "downloadURL": "https://github.com/cody103733/Codio/releases/download/ios-v0.18.0-build68/Codio-0.18.0.ipa",
           "minOSVersion": "16.0",
           "localizedDescription": "Codio 0.18.0 (build 68)"
-        },
-        {
-          "version": "0.17.1",
-          "buildVersion": "67",
-          "date": "2026-11-25",
-          "size": 29304314,
-          "downloadURL": "https://github.com/cody103733/Codio/releases/download/ios-v0.17.1-build67/Codio-0.17.1.ipa",
-          "minOSVersion": "16.0",
-          "localizedDescription": "Codio 0.17.1 (build 67)"
         }
       ]
     }
