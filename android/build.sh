@@ -94,9 +94,6 @@ for abi in $ABIS; do
   mkdir -p "$B/lib/lib/$abi"
   cp "$B/vlcaar/jni/$abi/"*.so "$B/lib/lib/$abi/"
   cp "$B/aar/jni/$abi/"*.so "$B/lib/lib/$abi/"
-  # Codio's shared core (core/, Rust), built by .github/workflows/core.yml.
-  test -f "$HERE/jniLibs/$abi/libcodio_core.so" || { echo "android/jniLibs/$abi/libcodio_core.so is missing (core.yml builds it)"; exit 1; }
-  cp "$HERE/jniLibs/$abi/libcodio_core.so" "$B/lib/lib/$abi/"
 done
 
 # 6. Assemble, align, sign

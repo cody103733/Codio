@@ -7,7 +7,7 @@ description = "Codio's shared logic, written once for all four apps (Windows, An
 publish = false
 
 [lib]
-crate-type = ["cdylib", "staticlib", "rlib"]
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 regex-lite = "0.1"
@@ -20,6 +20,3 @@ lto = true
 codegen-units = 1
 panic = "abort"
 strip = true
-
-[target.'cfg(target_os = "android")'.dependencies]
-jni-sys = "0.3"

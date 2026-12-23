@@ -1,1 +1,1 @@
-For You picks now come from Codio's shared core, the same code on every device, and download quality picking moved there too.
+Auto-play now picks sources with Codio's new shared core, the same code on every device. Sources that are ready to play now come before ones the debrid service still has to download, and "Lower" quality also tries sources that don't name a quality.

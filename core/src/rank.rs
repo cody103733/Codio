@@ -43,11 +43,6 @@ pub struct Stream {
     pub addon_name: Option<String>,
     pub url: Option<String>,
     pub info_hash: Option<String>,
-    /// Native apps pass what the engine already worked out about a source: its quality, whether it is debrid-cached
-    /// and its place in auto-play's ranking (0 = what Play would pick). Addons never send these.
-    pub quality: Option<String>,
-    pub cached: Option<bool>,
-    pub rank: Option<i64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]

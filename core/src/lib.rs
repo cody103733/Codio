@@ -5,7 +5,6 @@
 
 pub mod download;
 pub mod episode;
-pub mod foryou;
 pub mod ffi;
 pub mod language;
 pub mod quality;

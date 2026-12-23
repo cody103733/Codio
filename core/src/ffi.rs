@@ -105,43 +105,6 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let pick = pick_download(&options, a.want.as_deref());
             Ok(json!({ "options": options, "pick": pick }))
         }
-        "forYouSeeds" => {
-            #[derive(Deserialize)]
-            struct A {
-                items: Vec<Value>,
-                #[serde(default)]
-                ratings: Vec<crate::foryou::Rating>,
-                now: f64,
-            }
-            let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::seeds(&a.items, &a.ratings, a.now)).map_err(err)
-        }
-        "forYouPlan" => {
-            #[derive(Deserialize)]
-            struct A {
-                seeds: Vec<crate::foryou::SeedFound>,
-                #[serde(default)]
-                trending: Vec<Value>,
-                day: String,
-            }
-            let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::plan(&a.seeds, &a.trending, &a.day)).map_err(err)
-        }
-        "forYouRows" => {
-            #[derive(Deserialize)]
-            struct A {
-                seeds: Vec<crate::foryou::SeedFound>,
-                #[serde(default)]
-                trending: Vec<Value>,
-                day: String,
-                #[serde(default)]
-                seen: Vec<String>,
-                #[serde(default)]
-                details: Vec<Value>,
-            }
-            let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::rows(&a.seeds, &a.trending, &a.day, &a.seen, &a.details)).map_err(err)
-        }
         "sourceFit" => {
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(source_fit(&a.text, a.want.as_ref())))
@@ -220,54 +183,6 @@ mod wasm {
     }
 }
 
-// ---- Native exports, for apps that link the core as a library (iPhone: static library, Android: JNI library).
-
-/// C entry point: takes a NUL-terminated UTF-8 request, returns a NUL-terminated UTF-8 reply that the caller must
-/// hand back to `codio_core_free`.
-///
-/// # Safety
-/// `request` must be a valid NUL-terminated string.
-#[cfg(not(target_arch = "wasm32"))]
-#[no_mangle]
-pub unsafe extern "C" fn codio_core_call(request: *const std::os::raw::c_char) -> *mut std::os::raw::c_char {
-    let request = if request.is_null() { "" } else { std::ffi::CStr::from_ptr(request).to_str().unwrap_or("") };
-    // A reply never holds a NUL (JSON escapes it), so this can't fail.
-    std::ffi::CString::new(call(request)).unwrap_or_default().into_raw()
-}
-
-/// # Safety
-/// `reply` must come from `codio_core_call` and be freed once.
-#[cfg(not(target_arch = "wasm32"))]
-#[no_mangle]
-pub unsafe extern "C" fn codio_core_free(reply: *mut std::os::raw::c_char) {
-    if !reply.is_null() {
-        drop(std::ffi::CString::from_raw(reply));
-    }
-}
-
-/// Android: `static native String call(String request)` in com.codio.tv.SharedCore. Strings cross as UTF-16, because the
-/// JNI "UTF" calls use Java's modified UTF-8, which mangles emoji (sources are full of 💾 and ⚡).
-#[cfg(target_os = "android")]
-#[no_mangle]
-pub unsafe extern "system" fn Java_com_codio_tv_SharedCore_call(
-    env: *mut jni_sys::JNIEnv,
-    _class: jni_sys::jclass,
-    request: jni_sys::jstring,
-) -> jni_sys::jstring {
-    let f = &**env;
-    let text = if request.is_null() {
-        String::new()
-    } else {
-        let len = (f.GetStringLength.unwrap())(env, request);
-        let chars = (f.GetStringChars.unwrap())(env, request, std::ptr::null_mut());
-        let s = String::from_utf16_lossy(std::slice::from_raw_parts(chars, len as usize));
-        (f.ReleaseStringChars.unwrap())(env, request, chars);
-        s
-    };
-    let reply: Vec<u16> = call(&text).encode_utf16().collect();
-    (f.NewString.unwrap())(env, reply.as_ptr(), reply.len() as jni_sys::jsize)
-}
-
 #[cfg(test)]
 mod tests {
     use super::call;
@@ -286,16 +201,6 @@ mod tests {
         assert_eq!(ok[0]["quality"], "720p");
         assert_eq!(ok[1]["label"], "A · 1080p");
         assert!(ok[1]["mbps"].is_null());
-    }
-
-    #[test]
-    fn c_entry_point() {
-        let req = std::ffi::CString::new(r#"{"fn":"languageRank","args":{"text":"KOREAN 💾"}}"#).unwrap();
-        unsafe {
-            let reply = super::codio_core_call(req.as_ptr());
-            assert_eq!(std::ffi::CStr::from_ptr(reply).to_str().unwrap(), r#"{"ok":1}"#);
-            super::codio_core_free(reply);
-        }
     }
 
     #[test]

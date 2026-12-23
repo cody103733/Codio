@@ -3,7 +3,7 @@ name: Build Codio for iPhone
 on:
   push:
     branches: [main]
-    paths: ['ios/**', 'core/**', 'web/**', 'sync/**', 'lock/**', 'android/assets/codio-android.js', 'android/assets/codio-core.js', '.github/workflows/ios.yml']
+    paths: ['ios/**', 'web/**', 'sync/**', 'lock/**', 'android/assets/codio-android.js', 'android/assets/codio-core.js', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 permissions:
@@ -18,14 +18,6 @@ jobs:
 
       - name: Check the sync passcode crypto (sync/vector.json)
         run: swiftc ios/Codio/Store/VaultCrypto.swift sync/main.swift -o "$RUNNER_TEMP/vault-check" && "$RUNNER_TEMP/vault-check" sync/vector.json
-
-      - name: Codio's shared core (core/, Rust) as a static library
-        env:
-          IPHONEOS_DEPLOYMENT_TARGET: "16.0"
-        run: |
-          rustup target add aarch64-apple-ios
-          cargo build --release --lib --target aarch64-apple-ios --manifest-path core/Cargo.toml
-          ls -l core/target/aarch64-apple-ios/release/libcodio_core.a
 
       - name: Tools
         run: brew install xcodegen
@@ -79,8 +71,6 @@ jobs:
           path: ios/Codio-*.ipa
 
       - name: Publish a release (download it on the iPhone from the Releases page)
-        # Only main releases; a run on another branch just checks that the app builds.
-        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ios-v${{ env.VERSION }}-build${{ github.run_number }}
@@ -89,8 +79,6 @@ jobs:
           body: Unofficial personal build, provided as is, not for general use. Unsigned. Source is this repository at this tag (GPL-2.0).
 
       - name: Update the app's update list (apps.json in this repo)
-        # Only main releases; a run on another branch just checks that the app builds.
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
