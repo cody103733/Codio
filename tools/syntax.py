@@ -3,7 +3,7 @@
 Usage: python3 tools/syntax.py MACULA-GREEK/Nestle1904/lowfat MACULA-HEBREW/WLC/lowfat OUT.zip
 From MACULA Greek and MACULA Hebrew, copyright Biblica, CC BY 4.0. grammar/<book>/<chapter>.json is a list of
 sentences. A sentence is a clause. A clause is {"c": role, "k": [items]}, a part of it {"r": role, "k": [items]},
-and a word [place, text, Strong's number, English, who is meant]. A place is a verse, or "chapter:verse" when the
+and a word [place, text, Strong's number (W for the Hebrew "and"), English, who is meant]. A place is a verse, or "chapter:verse" when the
 sentence runs over from another chapter.
 """
 import collections, glob, json, os, re, sys, zipfile
@@ -40,6 +40,8 @@ class Book:
         n = number(w.get(ID)); m = re.match(r"\d+", w.get("strong") or w.get("strongnumberx") or "")
         small = self.hebrew and w.get("class") in ("prep", "art", "cj", "om", "suffix", "rel") and not w.get("after", "").strip(" ") and not w.get("after")
         code = ("H" if self.hebrew else "G") + str(int(m[0])) if m else ""
+        if self.hebrew and re.search("[a-z]", w.get("strongnumberx") or "") and (w.get("class") in ("cj", "art", "prep", "x", "ptcl", "rel") or w.get("pos") == "suffix"):
+            code = {"cj": "W", "rel": "H834"}.get(w.get("class"), "")  # Strong's has no number for what is written onto a word; W: "and"
         after = w.get("after") or ""; text = (w.text or "").strip()
         verb = w.get("class") == "verb"
         return {"n": n, "ref": w.get("ref"), "t": text + after.strip(), "s": code, "g": self.english(w), "w": self.who(w),

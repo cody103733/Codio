@@ -70,7 +70,7 @@ export default function sermons(app) {
       out.replaceChildren(h('p.quiet', got.length < +weeks.value ? `${name} has ${got.length} sections in Lantern’s outline, so this is the most weeks it can fill.` : `${got.length} ${got.length === 1 ? 'week' : 'weeks'}, ending ${say(rows.at(-1).date, { month: 'long', day: 'numeric', year: 'numeric' })}.`), h('div.found.short', rows.map(r => h('div.kinrow', h('span.quiet', say(r.date)), h('div', h('b', r.title), h('div.quiet', span(r)))))));
     };
     for (const x of [weeks, start, skip]) x.oninput = draw; book.onchange = guess; guess();
-    dialog('Plan a series through a book', h('div.stack', h('div.row', book, 'over', weeks, 'weeks'), h('label', h('span', 'First date'), start), h('label.check', skip, 'Skip weeks that already have a sermon'), out, h('div.row', h('button.btn', { onclick: () => { for (const r of rows) S.sermons.push({ ...r, updated: Date.now() }); app.save('sermons'); P.year = date(rows[0].date).getUTCFullYear(); $('#dialog').close(); again(); toast(`Planned ${rows.length} ${rows.length === 1 ? 'week' : 'weeks'}`); } }, 'Add to the planner')), h('p.quiet', 'The titles come from the passage guide, written by Claude. Change them, and the passages, as you like.')));
+    dialog('Plan a series through a book', h('div.stack', h('div.row', book, 'over', weeks, 'weeks'), h('label', h('span', 'First date'), start), h('label.check', skip, 'Skip weeks that already have a sermon'), out, h('div.row', h('button.btn', { onclick: () => { for (const r of rows) S.sermons.push({ ...r, updated: Date.now() }); app.save('sermons'); P.year = date(rows[0].date).getUTCFullYear(); $('#dialog').close(); again(); toast(`Planned ${rows.length} ${rows.length === 1 ? 'week' : 'weeks'}`); } }, 'Add to the planner')), app.source({ ai: 'The titles come from the passage guide, written by Claude. Change them, and the passages, as you like.' })));
   }
   async function exportPlan(list) {
     const blocks = Object.values(Object.groupBy(list, s => date(s.date).getUTCMonth())).flatMap(l => [{ t: 'heading', text: say(l[0].date, { month: 'long' }) }, { t: 'text', text: l.map(s => `- ${say(s.date)}: ${[s.title, span(s), s.series].filter(Boolean).join(', ')}`).join('\n') }]);
@@ -106,7 +106,7 @@ export default function sermons(app) {
       if (q && !got.length) list.append(empty('Nothing fits yet. Add one of your own, or try a wider theme.'));
     };
     draw();
-    return [h('div.row', { style: 'flex-wrap:nowrap' }, field, h('button.btn', { onclick: () => editStory({ id: uid(), title: '', text: '', tags: [], used: [] }, true) }, 'Add mine')), chips, list, h('p.quiet', 'The illustrations that come with Lantern are everyday pictures written by Claude, an AI. They are comparisons, not true stories. Your own are saved with your notes.')];
+    return [h('div.row', { style: 'flex-wrap:nowrap' }, field, h('button.btn', { onclick: () => editStory({ id: uid(), title: '', text: '', tags: [], used: [] }, true) }, 'Add mine')), chips, list, app.source({ ai: 'The illustrations that come with Lantern are everyday pictures written by Claude. They are comparisons, not true stories. Your own are saved with your notes.' })];
   }
 
   // ---------- questions
@@ -117,7 +117,7 @@ export default function sermons(app) {
     return [h('div', h('p.quiet', name), h('h3.gloss.big', 'Questions to discuss')), h('ol.questions', open.map(q => h('li', q))),
       h('div.row', app.addButton(() => ({ t: 'guide', title: `Questions on ${name}`, text: '', list: open })), h('button.chip', { onclick: () => app.output({ title: `Questions on ${name}`, blocks: [{ t: 'text', text: open.map((q, i) => `${i + 1}. ${q}`).join('\n\n') }] }, 'print') }, 'Print')),
       here.length ? h('div', h('div.sub', 'Take it section by section'), h('ol.outline', here.map(([a, z, t]) => h('li', h('button', { onclick: () => app.go(S.b, S.c, a) }, h('span', a === z ? `${a}` : `${a}–${z}`), t))))) : null,
-      h('p.quiet', 'The questions on each chapter were written for Lantern by Claude, an AI. Open another chapter to see its questions.')];
+      app.source({ ai: 'The questions on each chapter were written for Lantern by Claude. Open another chapter to see its questions.' })];
   }
   VIEWS.sermons = async () => [h('div.seg.fill', [['plan', 'Planner'], ['stories', 'Illustrations'], ['ask', 'Questions']].map(([k, n]) => h('button', { 'aria-pressed': String(P.tab === k), onclick: () => { P.tab = k; again(); } }, n))), ...[P.tab === 'plan' ? planner() : P.tab === 'stories' ? await stories() : await questions()].flat()];
 }

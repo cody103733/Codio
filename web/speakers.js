@@ -65,7 +65,7 @@ export default function speakers(app) {
     const form = h('form.card.term', { onsubmit: e => { e.preventDefault(); for (const f of e.target.querySelectorAll('input')) f.dispatchEvent(new Event('change')); W.open = !!(W.who || W.to || W.q.trim()); again(); } },
       h('b', 'Find what someone said'), who('sp-who', W.who, 'Speaker', sorted, v => { W.who = v; }), who('sp-to', W.to, 'Listener', sorted, v => { W.to = v; }), h('label.pair', h('span', 'Words'), words), h('label.pair', h('span', 'Where'), scope),
       h('div.row', h('button.btn', 'Search'), W.open ? h('button.btn.plain', { type: 'button', onclick: () => { Object.assign(W, { who: '', to: '', q: '', open: false }); again(); } }, 'Clear') : null));
-    const credit = h('p.quiet', 'Speakers come from Clear Bible’s MACULA data (CC BY) and Glyssen by SIL and Faith Comes By Hearing. The listeners were added by Claude, an AI, and have not been checked one by one.');
+    const credit = app.source({ text: 'Speakers come from Clear Bible’s MACULA data (CC BY) and Glyssen by SIL and Faith Comes By Hearing.', ai: 'The listeners were added by Claude and have not been checked one by one.' });
     if (W.open) return [form, ...await results(names, turns), credit];
     const list = turns.filter(t => inChapter(t, here())), book = new Map();
     for (const t of turns) if (Math.floor(t.a / 1e6) === S.b) for (const x of t.who) book.set(x, (book.get(x) || 0) + 1);

@@ -202,9 +202,10 @@ func newApp(root, dir string) (*app, error) {
 	}
 	// study: the guide, the atlas and the word index. deeper: speakers, quotations, manuscripts, the Gospels
 	// side by side and the Greek Old Testament. more: the subject pages and search by meaning.
-	// fathers: the early church writers, which the iPhone app adds later (extra.go).
+	// fathers: the early church writers. ancient: the Greek Old Testament and the Vulgate. grammar: the parts
+	// of every sentence. The iPhone app adds these three later (extra.go).
 	// Without these files the rest still works.
-	for _, n := range []string{"study", "deeper", "more", "fathers"} {
+	for _, n := range []string{"study", "deeper", "more", "fathers", "ancient", "grammar"} {
 		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
 		if err != nil {
 			log.Print(n+".zip: ", err)
@@ -401,7 +402,7 @@ func (a *app) metas() []library.Meta {
 }
 
 func (a *app) start(w http.ResponseWriter, r *http.Request) {
-	send(w, map[string]any{"books": a.books, "library": a.metas(), "hasKey": a.esv.hasKey(), "state": json.RawMessage(a.st.all()), "folder": a.dir, "platform": env("LANTERN_PLATFORM", runtime.GOOS)})
+	send(w, map[string]any{"books": a.books, "library": a.metas(), "extras": a.missing(), "hasKey": a.esv.hasKey(), "state": json.RawMessage(a.st.all()), "folder": a.dir, "platform": env("LANTERN_PLATFORM", runtime.GOOS)})
 }
 
 // alive stays open as long as a window does.

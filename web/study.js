@@ -103,7 +103,7 @@ export default function study(app) {
   app.output = output;
   async function output(s, how) {
     const no = tooMuch(s); if (no) return app.dialog('Too much of the ESV', h('p', no), h('p', { style: 'margin-top:10px' }, 'Change some passages to another version, or ask Crossway for permission, and try again.'));
-    toast('Preparing…'); const paras = [{ style: 'Title', runs: [{ t: s.title || 'Untitled' }] }], add = (style, ...runs) => paras.push({ style, runs: runs.filter(Boolean) }), lines = (style, text) => { for (const l of (text || '').split(/\n+/)) if (l.trim()) add(/^[-*•]\s/.test(l) ? 'Bullet' : style, { t: l.replace(/^[-*•]\s+/, '') }); }, used = new Set(), lang = t => /[\u0590-\u05ff]/.test(t) ? 'he' : 'grc'; let ai = false;
+    toast('Preparing…'); const paras = [{ style: 'Title', runs: [{ t: s.title || 'Untitled' }] }], add = (style, ...runs) => paras.push({ style, runs: runs.filter(Boolean) }), lines = (style, text) => { for (const l of (text || '').split(/\n+/)) if (l.trim()) add(/^[-*•]\s/.test(l) ? 'Bullet' : style, { t: l.replace(/^[-*•]\s+/, '') }); }, used = new Set(), cited = new Set(), lang = t => /[\u0590-\u05ff]/.test(t) ? 'he' : 'grc'; let ai = false;
     try {
       for (const b of s.blocks) {
         if (b.t === 'heading') { if (b.text.trim()) add('Heading1', { t: b.text }); }
@@ -112,11 +112,12 @@ export default function study(app) {
         else if (b.t === 'diagram') { used.add(b.ver); for (const l of await app.diagramLines(b)) { paras.push({ style: '', indent: l.d, runs: [l.k ? { t: l.k + ': ', i: true } : null, { t: l.text, b: !!l.m }, l.n ? { t: `  (${l.n})`, i: true } : null].filter(Boolean) }); } add('Small', { t: `${refOf(b)} (${app.label(b.ver)})` }); }
         else if (b.t === 'word') { add('Heading2', { t: b.lemma, lang: lang(b.lemma) }, { t: ` ${b.tr}, “${b.gloss}”` }); if (b.ref) add('Small', { t: `As used in ${T.refName(b.ref)}` }); lines('', b.text); ai ||= !!b.ai; }
         else if (b.t === 'note') { add('Heading2', { t: b.title || `Note on ${T.refName(b.ref)}` }); lines('', b.text); }
-        else if (b.t === 'quote') { lines('Quote', b.text); add('Small', { t: b.source }); }
+        else if (b.t === 'quote') { lines('Quote', b.text); add('Small', { t: b.source }); if (b.cite) cited.add(b.cite.replace(/, on [^,]*\.$/, '.').replace(/^“[^”]*” in /, '')); }
         else if (b.t === 'guide') { add('Heading2', { t: b.title }); lines('', b.text); for (const x of b.list || []) add('Bullet', { t: x }); ai ||= !b.own; }
         else { add('Heading2', { t: b.name || '' }); lines('', b.text); }
       }
     } catch (e) { return toast(e.message); }
+    if (cited.size) { add('Heading2', { t: 'Works quoted' }); for (const c of [...cited].sort()) add('Small', { t: c }); }
     for (const v of used) { const m = app.versions().find(x => x.id === v); add('Small', { t: v === 'ESV' ? ESV_LONG : v === 'BSB' ? 'Scripture marked (BSB) is from the Berean Standard Bible, which is in the public domain.' : m?.own ? `Scripture marked (${m.abbr}) is from ${m.name}. ${m.license || 'Copyright belongs to its publisher.'}` : `Scripture marked (${m?.abbr || v}) is from the ${m?.name || v}, in the public domain.` }); }
     if (ai) add('Small', { t: 'Some background and word definitions were written by Claude, an AI, for the Lantern app.' });
     if (how === 'word') {

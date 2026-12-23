@@ -395,3 +395,21 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .menuhost{position:relative}.suggest{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--page);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px;max-height:290px;overflow:auto}.suggest .tagrow{padding:6px 8px}.notetext+.suggest{top:auto;bottom:auto;margin-top:4px}
 .tagchip{display:inline-flex;align-items:center;min-height:28px;max-width:100%;background:var(--teal-soft);border-radius:8px;font-size:14px}.tagchip.found{background:none;box-shadow:inset 0 0 0 1px var(--line)}.tagchip>button:first-child{display:flex;gap:6px;align-items:center;padding:4px 10px 4px 8px;min-width:0;text-align:left}.tagchip span{overflow-wrap:anywhere}.tagchip svg{width:15px;height:15px;flex:none}.tagchip .icon{width:26px;height:26px;margin-left:-6px}
 .notetags:empty,.stack>[hidden]{display:none}.versenote{display:grid;gap:12px}.written{cursor:text;min-height:60px}.written h4{font:650 1.05em/1.4 var(--ui);margin:1em 0 .3em}.written ul{padding-left:1.2em;margin:.4em 0}
+
+/* ---- where a text comes from */
+.src{display:grid;gap:5px;font-size:12.5px;line-height:1.45;color:var(--soft);margin-top:8px}.src p{margin:0!important}.src svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}.src .link,.link.cite{font-size:12.5px}
+.why .src{color:inherit}.why .src p{opacity:.85}
+.badge{display:inline-block;font:700 11px/1.5 var(--ui);padding:0 6px;border-radius:5px;border:1px solid var(--note);color:var(--note);white-space:nowrap;cursor:help}
+.work.pack{grid-template-columns:1fr auto}.work.pack>:nth-child(2){grid-column:auto}
+/* ---- sentence grammar */
+.gss{display:grid;gap:12px}.gs{background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px 14px 14px}.gs>.row{align-items:center;margin-bottom:6px}
+.gl{margin-left:calc(var(--in)*18px);padding:5px 0 5px 11px;border-left:2px solid var(--line)}.gl[style*="--in:0"]{border-color:var(--teal)}
+.job{font-size:12.5px;color:var(--soft);line-height:1.4}.gparts{display:flex;flex-wrap:wrap;gap:6px 8px;font:16px/1.55 var(--read)}
+.gp{display:inline-flex;flex-direction:column;max-width:100%}.gws{display:block}.gw{font:inherit;text-align:left;border-radius:4px;padding:0 1px;display:inline-flex;flex-direction:column;vertical-align:top}.gw:hover{background:var(--teal-soft)}.gw.join{color:var(--teal);font-weight:700}.gw.verb .en{font-weight:600}
+.gw .or{font-size:15px;color:var(--soft)}.gparts sup{font:700 11px var(--ui);color:var(--soft);margin-right:3px}.who{margin-left:4px;font:12.5px var(--ui);color:var(--soft)}
+.role{font:600 11.5px/1.4 var(--ui);color:var(--soft);border-top:2px solid var(--line);margin-top:2px;padding-top:1px}.r-s .role{border-color:var(--teal);color:var(--teal)}.r-v .role,.r-vc .role{border-color:var(--lamp);color:var(--note)}
+/* ---- Greek and Latin Bibles */
+.avs{display:grid;gap:2px}.av{display:grid;grid-template-columns:30px 1fr;gap:4px;padding:8px 8px 8px 4px;border-radius:8px}.av.on{background:var(--lamp-soft)}.num{font-size:12.5px;color:var(--teal);padding-top:5px;text-align:right;overflow-wrap:anywhere}
+.agr{font:17.5px/1.7 var(--orig)}.agr[lang=la]{font:16.5px/1.6 var(--read)}.aw{font:inherit;border-radius:4px;padding:0 1px}.aw:hover{background:var(--teal-soft)}.aw.on{background:var(--lamp)}[data-theme=dark] .aw.on{color:#0b1211}.aen{font:15px/1.6 var(--read);color:var(--soft)}.av.on .aen{color:inherit}
+.wordcard{background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:6px 0 8px}.wordcard p{margin:4px 0 8px;font-size:14px}
+@media(max-width:699px){.gl{margin-left:calc(var(--in)*11px)}.agr{font-size:18.5px}}

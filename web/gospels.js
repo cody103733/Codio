@@ -31,7 +31,7 @@ export default function gospels(app) {
       h(`div.gospels${wide ? '.wide' : ''}`, { style: `--n:${on.length}` }, on.map(c => h('section', { 'data-g': c.i }, h('h4', NAMES[c.i], h('button.link', { onclick: () => { const [a, z] = c.r.map(T.unvid); if (wide) $('#dialog').close(); app.go(a.b, a.c, a.v, z.c === a.c && z.v > a.v ? z.v : 0); } }, ref(c.r).replace(/^\S+ /, ''))), h('p' + (G.greek ? '.gr' : ''), { lang: G.greek ? 'grc' : 'en' }, text(c))))),
       h('div.row', app.addButton(() => ({ t: 'guide', title: ev.title, text: ev.note, list: on.map(c => ref(c.r)) }))), foot()];
   }
-  const foot = () => h('p.quiet', 'Words are compared in Greek, by their dictionary form, and shown from the Berean Standard Bible. The table of events and the notes were written by Claude, an AI. The order is one reasonable arrangement among several.');
+  const foot = () => app.source({ text: 'Words are compared in Greek, by their dictionary form, and shown from the Berean Standard Bible.', ai: 'The table of events and the notes were written by Claude. The order is one reasonable arrangement among several.' });
   const here = all => { const c = S.b * 1000 + S.c; return all.filter(e => { const r = e.refs[S.b - 40]; return r && Math.floor(r[0] / 1000) <= c && Math.floor(r[1] / 1000) >= c; }); };
   const chips = e => h('span.quiet', e.refs.map((r, i) => r && ref(r)).filter(Boolean).join(' · '));
   const row = e => h('button.found-row.two', { onclick: () => { G.ev = e; again(); } }, h('b', e.title), chips(e));

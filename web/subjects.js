@@ -37,8 +37,8 @@ export default function subjects(app) {
   /** Articles whose heading is one of these names. Their text loads when opened. */
   async function articles(names) {
     const want = new Set(names.map(flat)), found = (await Promise.all(names.slice(0, 5).map(n => api('/api/dict?q=' + encodeURIComponent(n.replace(/’/g, "'")))))).flat(), seen = new Set();
-    const mine = found.filter(d => headings(d.key).some(x => want.has(x)) && !seen.has(d.id + d.n) && seen.add(d.id + d.n));
-    const box = (d, title) => { const body = h('div.prose'), e = h('details.vol', h('summary', title, h('span.quiet', ` ${d.key.toLowerCase().replace(/(^|[\s(-])\p{L}/gu, c => c.toUpperCase())}`)), body); e.addEventListener('toggle', async () => { try { const a = await api(`/api/dict/${d.id}/${d.n}`); body.replaceChildren(...app.safe(a.html)); } catch (x) { body.replaceChildren(h('p.bad', x.message)); } }, { once: true }); return e; };
+    const mine = found.filter(d => headings(d.key).some(x => want.has(x)) && !seen.has(d.id + d.n) && seen.add(d.id + d.n)).sort((a, b) => (b.id === 'opendict') - (a.id === 'opendict')); // the newest first
+    const box = (d, title) => { const body = h('div.prose'), e = h('details.vol', h('summary', title, h('span.quiet', ` ${d.key.toLowerCase().replace(/(^|[\s(-])\p{L}/gu, c => c.toUpperCase())}`)), body); e.addEventListener('toggle', async () => { try { const a = await api(`/api/dict/${d.id}/${d.n}`); body.replaceChildren(...app.safe(a.html), h('p', app.citeButton(() => app.cite({ id: d.id, name: d.book }, a.key, true)))); } catch (x) { body.replaceChildren(h('p.bad', x.message)); } }, { once: true }); return e; };
     const name = d => app.workName({ id: d.id, name: d.book });
     const means = await Promise.all(mine.filter(d => NAMES.has(d.id)).slice(0, 1).map(d => api(`/api/dict/${d.id}/${d.n}`)));
     return { means: means[0]?.html.replace(/<[^>]*>/g, '').trim(), read: mine.filter(d => !LISTS.has(d.id) && !NAMES.has(d.id)).map(d => box(d, name(d))), lists: mine.filter(d => LISTS.has(d.id)).map(d => box(d, name(d))) };
@@ -76,7 +76,7 @@ export default function subjects(app) {
     out.push(part('In your notes', mine(names)));
     if (!theme && !man && !place && !art.read.length && !art.lists.length) out.push(empty(`Lantern has no page or article on “${p.name}.”`));
     out.push(h('div.row', chip(`Search the Bible for “${p.name.toLowerCase() === flat(p.name) || theme ? p.name.toLowerCase() : p.name}”`, () => app.search(p.name))));
-    out.push(h('p.quiet', theme ? 'The introduction and the choice of passages were written for Lantern by Claude, an AI, and have not been checked by a scholar. The dictionary articles are more than a hundred years old, so some of their history and archaeology is out of date.' : 'Dictionary articles are more than a hundred years old, so some of their history and archaeology is out of date.'));
+    out.push(app.source({ ai: theme ? 'The introduction and the choice of passages were written for Lantern by Claude and have not been checked by a scholar.' : '', text: art.read.length ? 'The Open Bible Dictionary is from 2023. The other dictionaries are more than a hundred years old, so some of their history and archaeology is out of date.' : '' }));
     return out;
   }
   function finder(all) {

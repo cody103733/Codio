@@ -42,10 +42,10 @@ export default function lexicon(app) {
   const plainOrigin = o => originParts(o.t).map(p => typeof p === 'string' ? p : `${S.gloss[p.strong]?.[0] || p.strong}${p.full ? ` (“${gloss(p.strong)}”)` : ''}`).join('');
   const originBody = (o, kids = 12) => o ? [o.t ? h('p', originLine(o)) : h('p.quiet', 'Its origin is not recorded.'), o.e ? h('p', h('span.quiet', 'English words from the same source: '), o.e, '.') : null,
     o.k?.length ? h('div.row.kids', h('span.quiet', 'Built from it:'), o.k.filter(k => S.gloss[k]).slice(0, kids).map(k => h('button.chip', { title: S.gloss[k][1], onclick: () => app.studyStrong(k) }, orig(S.gloss[k][0]), ` ${gloss(k)}`))) : null] : h('p.quiet', 'Its origin is not recorded.');
-  const credit = o => o?.n ? 'Origin written for Lantern by Claude, an AI.' : o?.t ? 'Origin from Strong’s dictionaries (1890), put in plainer words. Some of these older explanations are doubted today.' : '';
+  const credit = o => o?.n ? app.source({ ai: 'The origin was written for Lantern by Claude.' }) : o?.t ? app.source({ text: 'Origin from Strong’s dictionaries (1890), put in plainer words. Some of these older explanations are doubted today.' }) : null;
 
   /** The origin of one word, for the word study. */
-  app.origin = async strong => { const o = await load('origins', strong); return h('div.origin', h('div.sub', 'Where the word comes from'), originBody(o), credit(o) ? h('p.quiet', credit(o)) : null); };
+  app.origin = async strong => { const o = await load('origins', strong); return h('div.origin', h('div.sub', 'Where the word comes from'), originBody(o), credit(o)); };
 
   /** The English that stands for each original word in the version on screen, and where it begins: "verse index" to words. */
   function englishWords() {
@@ -73,7 +73,7 @@ export default function lexicon(app) {
       const others = [...new Set(e.all.map(a => english.get(`${a.v} ${a.oi}`)?.text).filter(x => x && x.toLowerCase() !== shown.toLowerCase()))].slice(0, 8).map(x => `“${x}”`).join(', '), verses = [...new Set(e.all.map(a => a.v))];
       const g = S.gloss[strong], lemma = w.l || g?.[0] || w.t, tr = T.roman(g?.[1] || w.x, strong);
       return h('div.lexmore', h('div.lemma', orig(lemma, true), h('span.tr', tr), h('span.quiet', gloss(strong))), app.sayWord(lemma, tr, strong),
-        def?.d ? h('div', h('div.sub', 'Definition'), h('p', def.d)) : null, h('div', h('div.sub', 'Origin'), originBody(o, 6)),
+        def?.d ? h('div', h('div.sub', 'Definition'), h('p', def.d), def.n ? app.source({ text: 'From STEPBible’s records of names.' }) : app.source({ ai: 'Written for Lantern by Claude. The full word study has the dictionaries to check it against.' })) : null, h('div', h('div.sub', 'Origin'), originBody(o, 6), credit(o)),
         others ? h('div', h('div.sub', 'Also in this chapter'), h('p', others)) : null,
         verses.length > 1 ? h('p.quiet', `In verses ${verses.slice(0, 12).join(', ')}${verses.length > 12 ? ` and ${verses.length - 12} more` : ''}`) : null,
         h('div.row', h('button.chip', { onclick: study }, 'Full word study'), app.addButton(() => ({ t: 'word', strong: strong, lemma, tr, gloss: gloss(strong), ref: T.vid(S.b, S.c, v), text: [def?.d, o?.t ? `Origin: ${plainOrigin(o)}` : ''].filter(Boolean).join('\n'), ai: !!def?.d && !def.n || !!o?.n }))));
@@ -121,6 +121,6 @@ export default function lexicon(app) {
       h('div.row', h('button.chip', { 'aria-pressed': String(!!S.set.lexbig), title: 'Leave out words such as “the”, “and” and “in”', onclick: () => { S.set.lexbig = !S.set.lexbig; app.saveSet(); app.refresh('lexicon'); } }, 'Hide small words'), h('span.quiet', `${matchMedia('(pointer:coarse)').matches ? 'Tap' : 'Click'} a row for more.`)),
       m.table || empty('No original text is recorded for this chapter.'),
       next ? h('p', h('button.btn', { onclick: () => app.step(1) }, `Go on to ${app.chapterName(next)}`)) : null,
-      m.table ? h('p.quiet', 'Definitions were written for Lantern by Claude, an AI, or put together from STEPBible’s records of names. Origins come from Strong’s dictionaries (1890) in plainer words, and for about 400 important words were written by Claude. Some older explanations of origins are doubted today, and a word’s origin does not decide what it means in a verse.') : null];
+      m.table ? app.source({ ai: 'Definitions, and the origins of about 400 important words, were written for Lantern by Claude.', text: 'Names are from STEPBible’s records. Other origins are from Strong’s dictionaries (1890) in plainer words. Some of them are doubted today, and a word’s origin does not decide what it means in a verse.' }) : null];
   };
 }

@@ -1,28 +1,19 @@
 // Early church writers: what Christians of the first eight centuries wrote about a verse, in old English translations.
 
-import { HERE } from './phone.js';
-
 export default function fathers(app) {
-  const { h, S, T, api, empty, VIEWS } = app, W = { mode: 'here', writer: -1, open: -1 }, again = () => app.refresh('fathers'), SIZE = '15 MB';
+  const { h, S, T, api, empty, VIEWS } = app, W = { mode: 'here', writer: -1, open: -1 }, again = () => app.refresh('fathers');
   let index = null, chapters = new Map();
   /** The list of writers, or null when this device does not have the texts yet. */
   const load = async () => index ||= await api('/data/fathers.json');
   const chapter = async (b, c) => { const k = `${b}/${c}`; if (!chapters.has(k)) { if (chapters.size > 30) chapters.clear(); chapters.set(k, await api(`/data/fathers/${k}.json`) || []); } return chapters.get(k); };
   const on = (l, v) => l.filter(x => x[0] <= v && v <= x[1]).sort((a, b) => (b[0] === v) - (a[0] === v)); // those that begin at this verse come first
 
-  app.fathersAt = async id => { if (!await load()) return []; const p = T.unvid(id), l = on(await chapter(p.b, p.c), p.v); return [...new Set(l.map(x => index.writers[x[2]].name))]; };
+  app.fathersAt = async id => { if (app.lacks('fathers') || !await load()) return []; const p = T.unvid(id), l = on(await chapter(p.b, p.c), p.v); return [...new Set(l.map(x => index.writers[x[2]].name))]; };
   app.openFathers = () => { Object.assign(W, { mode: 'here', writer: -1 }); app.show('fathers'); again(); };
 
-  function getThem() {
-    const said = h('p', { role: 'status' }), b = h('button.btn', { onclick: async () => {
-      b.disabled = true; b.textContent = 'Getting the texts…'; said.className = 'quiet'; said.textContent = 'This can take a minute. You can go on reading.';
-      try { await api('/api/extra/fathers', { method: 'POST' }); app.toast('The early church writers are ready'); again(); app.refresh('verse'); } catch (e) { said.className = 'bad'; said.textContent = `${e.message}.`; b.disabled = false; b.textContent = 'Try again'; }
-    } }, `Add the texts (${SIZE})`);
-    return [h('h3.gloss', 'Early church writers'), h('p', 'See what Augustine, Chrysostom and more than forty other early Christians wrote about a verse. The texts are large, so they are not part of the app itself.'), h('div', b), said, empty(`You need the internet once. After that they stay on ${HERE()}.`)];
-  }
   function text(x, v) {
-    const [a, z, w, work, by, t] = x, who = index.writers[w], body = h('div.prose' + (t.length > 900 ? '.clip' : ''), t.split('\n').map(p => h('p', p))), last = z === 999 ? S.books[S.b - 1].v[S.c - 1] : z;
-    const tools = h('div.row.small', t.length > 900 ? h('button.link', { onclick: e => { const c = body.classList.toggle('clip'); e.target.textContent = c ? 'Read all' : 'Show less'; } }, 'Read all') : null, app.addButton ? app.addButton(() => ({ t: 'quote', source: `${who.name}, ${work} (${index.by[by]})`, text: selected(body) || t.replace(/\n/g, '\n\n') }), 'Add to study. To add only a part, select it first') : null);
+    const [a, z, w, work, by, t] = x, who = index.writers[w], cited = `${who.name}, ${work}, ${index.by[by]}.`, body = h('div.prose' + (t.length > 900 ? '.clip' : ''), t.split('\n').map(p => h('p', p))), last = z === 999 ? S.books[S.b - 1].v[S.c - 1] : z;
+    const tools = h('div.row.small', t.length > 900 ? h('button.link', { onclick: e => { const c = body.classList.toggle('clip'); e.target.textContent = c ? 'Read all' : 'Show less'; } }, 'Read all') : null, app.addButton ? app.addButton(() => ({ t: 'quote', source: `${who.name}, ${work} (${index.by[by]})`, cite: cited, text: selected(body) || t.replace(/\n/g, '\n\n') }), 'Add to study. To add only a part, select it first') : null);
     return h('article.vol.father', h('header', h('h3', h('button', { title: `About ${who.name}`, onclick: () => { Object.assign(W, { mode: 'who', open: w }); again(); } }, who.name), ' ', h('small', who.years))), h('div.fbody', body, h('p.quiet', { title: index.by[by] }, `${work}${last > a && v !== null ? `, on verses ${a}–${last}` : ''}`), tools));
   }
   const selected = el => { const s = getSelection(); return s.rangeCount && !s.isCollapsed && el.contains(s.getRangeAt(0).commonAncestorContainer) ? s.toString().trim() : ''; };
@@ -47,8 +38,8 @@ export default function fathers(app) {
     return [h('button.link', { onclick: () => { W.open = -1; again(); } }, '← All writers'), h('div', h('h3.gloss.big', w.name), h('p.quiet', w.years)), h('p', w.who), h('div', h('div.sub', 'Read what is here'), Object.entries(w.at).map(([b, cs]) => cs.length > 12 ? h('details', h('summary', `${S.books[b - 1].name}, ${cs.length} chapters`), h('div.row', cs.map(c => h('button.chip', { onclick: () => read(+b, c) }, c)))) : h('div.fbook', h('b', S.books[b - 1].name), h('div.row', cs.map(c => h('button.chip', { onclick: () => read(+b, c) }, c))))))];
   }
   VIEWS.fathers = async () => {
-    if (!await load()) { index = null; return getThem(); }
+    if (app.lacks('fathers') || !await load()) { index = null; return app.offerPack('fathers', () => { again(); app.refresh('verse'); }); }
     const tabs = h('div.seg.fill', [['here', 'This verse'], ['who', 'The writers']].map(([k, t]) => h('button', { 'aria-pressed': String(W.mode === k), onclick: () => { Object.assign(W, { mode: k, open: -1 }); again(); } }, t)));
-    return [tabs, ...(W.mode === 'here' ? await here() : writers()).filter(Boolean), empty('English translations printed between 1838 and 1921, now free to use, from the collection of the Historical Christian Faith project. The early writers did not always agree with each other, and some words sound old. The lines about each writer were written by Claude, an AI.')];
+    return [tabs, ...(W.mode === 'here' ? await here() : writers()).filter(Boolean), app.source({ text: 'English translations printed between 1838 and 1921, now free to use, from the collection of the Historical Christian Faith project. The early writers did not always agree with each other, and some words sound old.', ai: 'The lines about each writer were written by Claude.' })];
   };
 }

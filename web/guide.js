@@ -24,7 +24,7 @@ export default function guide(app) {
       names.people.length ? h('div', h('div.sub', 'People'), h('div.row', names.people.slice(0, 14).map(([id, p]) => h('button.chip', { title: p.b || '', onclick: () => app.openPerson(id) }, p.n)))) : null,
       names.places.length ? h('div', h('div.sub', 'Places'), h('div.row', names.places.slice(0, 14).map(([p]) => h('button.chip', { onclick: () => app.openPlace(p) }, p.name)), h('button.link', { onclick: () => { Object.assign(app.A, { mode: 'places', place: null, scope: 'chapter', route: -1 }); app.show('atlas'); app.refresh('atlas'); } }, 'See the map'))) : null,
       h('div', h('div.sub', `Commentaries on ${sect ? T.refName({ b: S.b, c: S.c, v: sect[0], end: sect[1] > sect[0] ? sect[1] : 0 }) : name}`), empty(sect ? 'All the commentaries in your library that say something about this section.' : 'Choose a part of the outline to see only that section.'), await comments(sect)),
-      h('p.quiet', 'The introduction, outline and notes were written for Lantern by Claude, an AI, from general knowledge of the books. Where scholars differ, the main views are named. Check anything important in the commentaries.')];
+      app.source({ ai: 'The introduction, outline and notes were written for Lantern by Claude from general knowledge of the books. Where scholars differ, the main views are named. Check anything important in the commentaries.' })];
   };
   async function comments(sect) {
     const works = app.commentaries().filter(m => m.books?.includes(S.b)), order = S.set.shown, rank = m => (order.indexOf(m.id) + 99) % 99;

@@ -29,7 +29,7 @@ export default function courses(app) {
   };
   VIEWS.courses = async () => {
     const all = await data('courses.json'); if (!all) return empty('The courses are missing from Lantern’s data folder.');
-    const c = all.find(x => x.id === C.course), credit = h('p.quiet', 'The courses were written for Lantern by Claude, an AI, and have not been checked by a scholar.');
+    const c = all.find(x => x.id === C.course), credit = app.source({ ai: 'The courses were written for Lantern by Claude and have not been checked by a scholar.' });
     if (c && C.lesson >= 0) return [...lesson(c, C.lesson), credit];
     if (c) return [h('button.link', { onclick: () => open('', -1) }, 'All courses'), h('div', h('h3.gloss.big', c.title), h('p.quiet', c.about)), bar(c), h('ol.outline.lessons', c.lessons.map((l, i) => h('li', h('button', { onclick: () => open(c.id, i) }, h('span', done(c, i) ? '✓' : `${i + 1}`), l.title, done(c, i) ? h('span.sr', ' (finished)') : null)))), credit];
     return [h('p.quiet', 'Each lesson takes about ten minutes with its readings. Your progress is saved with your notes.'), ...all.map(c => { const n = count(c), next = c.lessons.findIndex((_, i) => !done(c, i)); return h('div.card', h('button.link', { onclick: () => open(c.id, -1) }, h('b', c.title)), h('p', { style: 'margin:4px 0' }, c.about), bar(c), h('div.row', h('span.quiet', { style: 'flex:1' }, `${n} of ${c.lessons.length} finished`), next < 0 ? null : h('button.btn' + (n ? '' : '.plain'), { onclick: () => open(c.id, next) }, n ? 'Continue' : 'Start'))); }), credit];
