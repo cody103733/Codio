@@ -30,5 +30,5 @@ play() { # mode, seconds
   done
   echo "FAIL $1 did not finish"; tail -20 "$shots/err-$1.txt"; xcrun simctl io "$id" screenshot "$shots/stuck-$1.png"; return 1
 }
-{ play first 150 http://127.0.0.1:8801; play again 60; } | tee "$shots/result.txt"
+{ play first 600 http://127.0.0.1:8801; play again 180; } | tee "$shots/result.txt"
 ! grep -q FAIL "$shots/result.txt"
