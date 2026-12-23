@@ -6,7 +6,7 @@ import org.json.JSONObject;
  * Codio's shared core (core/ in the repository, Rust), linked in as libcodio_core.so: the same rules the Windows,
  * iPhone and engine code use. One JSON call: {"fn": name, "args": ...} in, {"ok": result} or {"error": text} out.
  */
-public final class Core {
+public final class SharedCore {
     private static final String TAG = "Codio";
     private static final boolean LOADED;
 
@@ -22,7 +22,7 @@ public final class Core {
         LOADED = ok;
     }
 
-    private Core() {}
+    private SharedCore() {}
 
     private static native String call(String request);
 

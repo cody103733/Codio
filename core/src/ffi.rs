@@ -208,11 +208,11 @@ pub unsafe extern "C" fn codio_core_free(reply: *mut std::os::raw::c_char) {
     }
 }
 
-/// Android: `static native String call(String request)` in com.codio.tv.Core. Strings cross as UTF-16, because the
+/// Android: `static native String call(String request)` in com.codio.tv.SharedCore. Strings cross as UTF-16, because the
 /// JNI "UTF" calls use Java's modified UTF-8, which mangles emoji (sources are full of 💾 and ⚡).
 #[cfg(target_os = "android")]
 #[no_mangle]
-pub unsafe extern "system" fn Java_com_codio_tv_Core_call(
+pub unsafe extern "system" fn Java_com_codio_tv_SharedCore_call(
     env: *mut jni_sys::JNIEnv,
     _class: jni_sys::jclass,
     request: jni_sys::jstring,

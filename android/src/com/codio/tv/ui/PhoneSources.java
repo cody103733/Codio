@@ -1,6 +1,6 @@
 package com.codio.tv.ui;
 
-import com.codio.tv.Core;
+import com.codio.tv.SharedCore;
 import com.codio.tv.Log;
 
 import org.json.JSONArray;
@@ -34,7 +34,7 @@ final class PhoneSources {
     static String quality(Store.Source s) {
         if (s.quality != null) return s.quality;
         try {
-            Object q = ((JSONObject) Core.call("describe", new JSONObject().put("text", text(s)))).opt("quality");
+            Object q = ((JSONObject) SharedCore.call("describe", new JSONObject().put("text", text(s)))).opt("quality");
             return q instanceof String ? (String) q : null;
         } catch (Exception e) {
             Log.w(TAG, "core describe failed", e);
@@ -55,7 +55,7 @@ final class PhoneSources {
                 streams.put(new JSONObject().put("name", s.name).put("description", s.description).put("url", s.url)
                         .put("quality", s.quality).put("cached", s.cached).put("rank", s.rank));
             }
-            JSONObject reply = (JSONObject) Core.call("downloadOptions",
+            JSONObject reply = (JSONObject) SharedCore.call("downloadOptions",
                     new JSONObject().put("streams", streams).put("want", wanted == null ? JSONObject.NULL : wanted));
             JSONArray list = reply.getJSONArray("options");
             for (int i = 0; i < list.length(); i++) {
