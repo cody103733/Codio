@@ -340,7 +340,13 @@ audio{height:36px;width:270px}
 #preach blockquote{margin:0 0 .9em;padding-left:.7em;border-left:4px solid var(--lamp)}#preach cite{display:block;font:500 .6em/1.5 var(--ui);color:var(--soft)}#preach sup{font:600 .5em var(--ui);color:var(--soft);margin-right:.2em}
 
 /* The lexicon */
-.lexlist{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.lex{grid-template-columns:minmax(0,1fr);border:1px solid var(--line);border-radius:10px;background:var(--page);padding:12px 14px;display:grid;gap:12px;content-visibility:auto;contain-intrinsic-size:auto 340px}.lex.on{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
-.lex dl{margin:0;display:grid;gap:10px}.lex dt{font-size:12.5px;font-weight:700;color:var(--soft);margin-bottom:-8px}.lex dd{margin:0}.lex dd p{margin:0 0 6px}.lex dd p:last-child{margin:0}.lex .en{font:500 18px/1.4 var(--read)}.lex .en .quiet{font-family:Figtree,system-ui,sans-serif;font-size:13px}
-.lex .lemma .big{font-size:28px}.lex .lemma .he.big{font-size:31px}.link.root{font-size:inherit}.kids{gap:6px}.origin p{margin:0 0 8px}
-.lex .sounds .link{display:none}.lex dl{grid-template-columns:minmax(0,1fr)}.kids .chip{text-align:left;max-width:100%}
+.lexicon{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:14.5px;line-height:1.4;background:var(--page);border:1px solid var(--line);border-radius:10px}
+.lexicon th{text-align:left;font-size:12.5px;font-weight:700;color:var(--soft)}.lexicon thead th{position:sticky;top:-19px;z-index:1;background:var(--fill);padding:8px 7px;border-bottom:1px solid var(--line)}.lexicon thead th:first-child{border-top-left-radius:9px}.lexicon thead th:last-child{border-top-right-radius:9px}
+.lexicon .verse th{position:sticky;top:15px;z-index:1;background:var(--page);padding:7px;color:var(--teal);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.lexicon thead+tbody>.verse>th,.lexicon .verse+tr>td{border-top:0}
+.lexicon td{vertical-align:top;padding:10px 7px;border-top:1px solid var(--line);overflow-wrap:break-word;hyphens:auto}.lexicon td .link{font-size:inherit;padding:0;display:inline;text-align:left;overflow-wrap:anywhere}
+.lex{cursor:pointer}.lex>td+td{border-left:1px solid var(--line)}.lex .en{font:500 16px/1.35 var(--read);text-align:left;padding:0;overflow-wrap:anywhere;max-width:100%}.lex .en.quiet{font-weight:400;font-style:italic}
+.lexicon thead th:nth-child(1){width:21%}.lexicon thead th:nth-child(2){width:28%}.lexicon thead th:nth-child(3){width:26%}
+.lex .gr,.lex .he{display:block;text-align:left;font-size:var(--long,17px);line-height:1.35;overflow-wrap:anywhere}.lex .he{font-size:var(--long,20px)}.lex td>.tr,.lex td>.quiet{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}.lex td>.tr{font-family:var(--read);font-style:italic}
+.lex:hover>td{background:var(--fill)}.lex.on>td,.lex.on+.more>td{background:var(--teal-soft)}.lexicon .more>td{padding:4px 12px 14px;border-top:0}
+.lexmore{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.lexmore p{margin:0 0 6px}.lexmore .sub{margin-bottom:2px}.lexmore .lemma .big{font-size:28px}.lexmore .sounds .link{display:none}
+.link.root{font-size:inherit}.kids{gap:6px}.kids .chip{text-align:left;max-width:100%}.origin p{margin:0 0 8px}

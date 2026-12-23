@@ -59,7 +59,7 @@ final class SelfTest {
         await shot("4-verse")
         await check("add a Bible", "const f=new File(['Genesis 1:1 In the start God made it all.\\nJohn 3:16 For God so loved.\\nJohn 3:17 For God did not send.'],'My Test Bible.txt');const r=await fetch('/api/library?kind=bible&name=My%20Test%20Bible.txt',{method:'POST',body:f});const b=await r.json();if(!r.ok)throw new Error(b.error);await fetch('/api/library/'+b.added[0],{method:'DELETE'});return b.added.length===1")
 
-        for (t, has) in [("lexicon", "Word origin"), ("subjects", "Heart and mind"), ("senses", "Greek groups"), ("sermons", "Plan a series"), ("courses", "The life of Jesus"), ("books", "Your own documents")] {
+        for (t, has) in [("lexicon", "Origin"), ("subjects", "Heart and mind"), ("senses", "Greek groups"), ("sermons", "Plan a series"), ("courses", "The life of Jesus"), ("books", "Your own documents")] {
             await check("tool: \(t)", "const s=$('.tools select');s.value='\(t)';s.dispatchEvent(new Event('change',{bubbles:true}));return await until(()=>$('.body').textContent.includes('\(has)'))&&document.documentElement.scrollWidth<=innerWidth")
         }
         await check("search by meaning", "const r=await fetch('/api/meaning?v=BSB&q='+encodeURIComponent('Jesus calms a storm'));const b=await r.json();return JSON.stringify(b).length>200")

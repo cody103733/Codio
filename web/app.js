@@ -327,6 +327,8 @@ function pickOriginal(v, oi) {
   else { S.word = { strong: code, oi, list: [[code, oi]], v, english: '', version: S.shown }; lightWords(); show('word'); refresh('word'); }
 }
 function setVerse(v, fromWord) { if (v === S.v && !S.end) return; S.v = v; S.end = 0; bar(); markVerse(!fromWord); saveSet(); refresh('verse', fromWord); }
+/** Moves the text to a verse that another panel has scrolled to. */
+function followVerse(v) { setVerse(v, true); $(`.vn[data-v="${v}"]`)?.scrollIntoView({ block: 'center' }); }
 function markVerse(showBar) {
   for (const w of S.words) w.el.classList.toggle('seln', !!showBar && !!S.v && w.v >= S.v && w.v <= (S.end || S.v));
   if (showBar) verseBar(); else $('#versebar').hidden = true;
@@ -768,7 +770,7 @@ document.addEventListener('pointerover', e => {
 });
 
 // ---------- the other tools, each in its own file
-const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, commentaries, workName, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, versions: () => [...BUILT_IN, ...added()] };
+const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, followVerse, commentaries, workName, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, versions: () => [...BUILT_IN, ...added()] };
 for (const part of [phone, backup, lexicon, study, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses]) part(app);
 
 // ---------- wiring

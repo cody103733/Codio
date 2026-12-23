@@ -2,14 +2,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { gather, isContent, originParts } from '../web/lexicon.js';
+import { brief, firstPart, gather, isContent, originParts } from '../web/lexicon.js';
 const DIR = process.env.DIR || 'data', data = f => JSON.parse(fs.readFileSync(`${DIR}/${f}`, 'utf8'));
 
-test('each word once, in reading order', () => {
-  const orig = { 1: [{ s: 'G0025' }, { s: 'G3588' }], 2: [{ s: 'G3588' }, { s: 'G2316' }] };
-  const l = gather([1, 2, 3], orig, s => s.replace(/^G0*/, 'G'));
-  assert.deepEqual(l.map(e => e.strong), ['G25', 'G3588', 'G2316']);
-  assert.deepEqual(l[1].at.map(a => [a.v, a.oi]), [[1, 1], [2, 0]]);
+test('every word by verse, with its other places', () => {
+  const orig = { 2: [{ s: 'G3588' }, { s: 'G2316' }], 1: [{ s: 'G0025' }, { s: 'G3588' }] };
+  const l = gather(orig, s => s.replace(/^G0*/, 'G'));
+  assert.deepEqual(l.map(x => [x.v, x.words.map(e => e.strong)]), [[1, ['G25', 'G3588']], [2, ['G3588', 'G2316']]]);
+  assert.deepEqual(l[1].words[0].all.map(a => [a.v, a.oi]), [[1, 1], [2, 0]]);
 });
 test('small words', () => {
   for (const m of ['N-NSM', 'V-AAI-3S', 'A-NSM', 'ADV', 'N-NSM-P']) assert.ok(isContent(m, false), m);
@@ -29,4 +29,12 @@ test('origins name real words and read as plain text', () => {
   }
   assert.ok(n > 13000 && notes > 390, `${n}, ${notes}`);
   assert.match(data('origins/G0.json').G26.t, /\{G25\}/);
+});
+
+test('a short definition for the table', () => {
+  assert.equal(brief('Didaskō was to teach, a skill as much as a doctrine, and was used of training a chorus.', 'to teach'), 'to teach, a skill as much as a doctrine');
+  assert.equal(brief('Kosmos meant order and adornment. More.', 'world'), 'world; order and adornment');
+  assert.equal(brief('Gar gives the reason.', 'for'), 'for');
+  assert.equal(brief(undefined, 'Zur'), 'Zur');
+  assert.equal(firstPart('From the verb {G25}. The noun is rare.'), 'From the verb {G25}');
 });

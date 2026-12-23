@@ -55,6 +55,13 @@ def plain(raw, aramaic, letter):
     s = s.replace('{not}', 'a- (“not”)')
     if any(m not in gloss for m in re.findall(r'\{([GH]\d+)\*\}', s)):
         return ''
+    s = re.sub(r'\bapparent a\b', 'apparently a', s, flags=re.I).replace('an obsolete (', 'an old word (')
+    if letter == 'G':
+        s = re.sub(r'\b(from|and|of|or|for) \((?!in the|by |probably)(?:the )?["“ ]*([a-z][^(){}]*?)["”]*\)', lambda m: '%s a word meaning “%s”' % (m[1], m[2].replace('"', '')), s)
+    for a, b in (('contr. ', 'contraction '), ('eminine. p', 'eminine p'), ('ransp. for', 'he letters of'), ('edupl. from', 'oubled from')):
+        s = s.replace(a, b)
+    s = re.sub(r'^(?:t|T)he letters of (\{\w+\*\})', r'the same as \1, with its letters in another order', s).replace('Roubled', 'Doubled').replace('roubled from', 'doubled from')
+    s = re.sub(r'^[Ii]\.e\. ', 'built from ', s)
     s = s.replace('the the ', 'the ').replace(' a a ', ' a ').replace('patronymical from', 'a family name, from').replace(' (as patrial)', '').replace('presumed', 'supposed').replace('does not use meaning', 'does not use, meaning').replace('a basic root to ', 'a basic root, to ').replace('from participle', 'from the participle')
     s = re.sub(r'^contraction\b', 'a contraction', re.sub(r'^neuter\b', 'the neuter', re.sub(r'^the same as (\{\w+\*\})(?=[.;]|$)', r'the same word as \1', s)))
     if not s or len(s) > 170 or re.search(r'\(2\)|otherwise unused|\bJah\b|\d(st|nd|rd|th)\b| [,.;]', s):
