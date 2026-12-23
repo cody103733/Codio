@@ -12,10 +12,10 @@
     "notes": "Auto-play now picks sources with Codio's new shared core, the same code on every device. Sources that are ready to play now come before ones the debrid service still has to download, and \"Lower\" quality also tries sources that don't name a quality."
   },
   "windows": {
-    "version": "1.26.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.26.0/CodioSetup-1.26.0.exe",
-    "size": 66679991,
-    "sha256": "903e9351f82c29e6bc94b6fdfa8ec3b9c27fbbbad9f80f543af5f703cdb1c54d",
-    "notes": "New: Settings > About > Error log. Codio notes problems (sources that fail, player errors, crashes) with links and keys taken out, so you can share it."
+    "version": "1.27.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.27.0/CodioSetup-1.27.0.exe",
+    "size": 66836954,
+    "sha256": "f4a4b9c40d3435f6e10ef84309f333373eaa15ee4f4ea13e159c24c5b268c287",
+    "notes": "Auto-play now picks sources with Codio's new shared core, the same code on every device. Sources that are ready to play now come before ones the debrid service still has to download, and \"Lower\" quality also tries sources that don't name a quality."
   }
 }
