@@ -274,24 +274,13 @@ struct PlayerView: View {
         let beforeEnd = (settings["nextVideoNotificationDuration"] as? NSNumber)?.doubleValue ?? 35000
         // The sleep timer waits for the end of this episode: the card shows, but doesn't count down.
         let byItself = ((settings["bingeWatching"] as? Bool) ?? true) && !sleep.waitsForEnd(of: .video)
-        let d = st.duration
-        if beforeEnd <= 0 { return nil }
-        if d > 0, t >= d - 1 { return nil }
-        if Store.skipButtons, let o = skip?.outro {
-            // Credits timed: the card comes up as they start and counts down 10 seconds.
-            if t < o.start { return nil }
-            var end = o.start + 10
-            if d > 0 { end = min(end, d - 1) }
-            let left = end - t
-            let fraction = end > o.start ? min(1, max(0, (t - o.start) / (end - o.start))) : 1
-            return UpNextState(counting: byItself && left > 0, left: left, fraction: fraction, fire: byItself && left <= 0)
-        }
-        // Not timed: the card counts down to the end, where the player moves on by itself.
-        if d <= 0 { return nil }
-        let left = d - t
-        let window = beforeEnd / 1000
-        if left <= 0 || left > window { return nil }
-        return UpNextState(counting: byItself, left: left, fraction: min(1, max(0, 1 - left / window)), fire: false)
+        // The timing is in Codio's shared core (core/src/player.rs).
+        var outro: JSON = [:]
+        if Store.skipButtons, let o = skip?.outro { outro["outro"] = ["start": o.start, "end": o.end] }
+        let args: JSON = ["skip": outro, "t": t, "duration": st.duration, "hasNext": true, "beforeEndMs": beforeEnd, "playsByItself": byItself]
+        guard let m = Core.call("playerMoment", args) as? JSON, let u = m["upNext"] as? JSON else { return nil }
+        return UpNextState(counting: (u["counting"] as? Bool) ?? false, left: jdouble(u, "left") ?? 0,
+                           fraction: jdouble(u, "fraction") ?? 0, fire: (u["fire"] as? Bool) ?? false)
     }
 
     @ViewBuilder private func upNextCard(_ pos: Double) -> some View {
@@ -372,18 +361,15 @@ struct PlayerView: View {
         guard skipStart.settled(st.started, t) else { return }
         guard mode > 0, let s = skip, st.error == nil, !st.paused, !dragging else { return }
         let done = autoSkipped.union(skipStart.inside(s))
-        if let i = s.intro, i.contains(t), t < i.end - 1.5, !done.contains("intro") {
-            autoSkipped.insert("intro")
-            seek(to: i.end)
-            engine.show(toast: "Skipped intro")
-        } else if let r = s.recap, r.contains(t), t < r.end - 1.5, !done.contains("recap") {
-            autoSkipped.insert("recap")
-            seek(to: r.end)
-            engine.show(toast: "Skipped recap")
-        } else if mode >= 2, let o = s.outro, o.contains(t), let n = nextVideo, !done.contains("credits") {
-            autoSkipped.insert("credits")
-            engine.show(toast: "Skipping the credits")
-            playNext(n, byItself: true)
+        // The rule is in Codio's shared core (core/src/player.rs).
+        let args: JSON = ["skip": s.json, "t": t, "hasNext": nextVideo != nil, "autoSkip": mode, "done": Array(done), "startedAt": 0]
+        guard let m = Core.call("playerMoment", args) as? JSON, let what = m["auto"] as? String else { return }
+        autoSkipped.insert(what)
+        if let toast = m["toast"] as? String { engine.show(toast: toast) }
+        if what == "credits" {
+            if let n = nextVideo { playNext(n, byItself: true) }
+        } else if let to = jdouble(m, "autoTo") {
+            seek(to: to)
         }
     }
 

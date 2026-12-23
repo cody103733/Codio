@@ -12,6 +12,7 @@ pub mod ffi;
 pub mod language;
 pub mod music;
 pub mod newep;
+pub mod player;
 pub mod quality;
 pub mod rank;
 pub mod stats;

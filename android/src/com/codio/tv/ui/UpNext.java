@@ -1,5 +1,6 @@
 package com.codio.tv.ui;
 
+import com.codio.tv.SharedCore;
 import org.json.JSONObject;
 
 /**
@@ -11,7 +12,8 @@ import org.json.JSONObject;
  * - "Next episode" set to Off: the card still offers the next episode, but nothing starts by itself.
  * - "Up Next" set to Don't show: no card.
  *
- * The countdown follows the video's position, so it stops while paused and goes away after seeking back.
+ * The countdown follows the video's position, so it stops while paused and goes away after seeking back. The timing
+ * is in Codio's shared core (core/src/player.rs).
  */
 final class UpNext {
     private UpNext() {}
@@ -34,27 +36,22 @@ final class UpNext {
     /** The card for position t (seconds), or null when it isn't time yet (or never is). */
     static Card at(SkipTimes.Times skip, double t, double duration, int beforeEndMs, boolean playsByItself) {
         if (beforeEndMs <= 0) return null;
-        if (duration > 0 && t >= duration - 1) return null;
-        Card c = new Card();
-        if (skip != null && skip.outro != null) {
-            double start = skip.outro.start;
-            if (t < start) return null;
-            double end = start + COUNTDOWN;
-            if (duration > 0) end = Math.min(end, duration - 1);
-            c.left = end - t;
-            c.counting = playsByItself && c.left > 0;
-            c.fraction = end > start ? (float) Math.max(0, Math.min(1, (t - start) / (end - start))) : 1;
-            c.fire = playsByItself && c.left <= 0;
+        try {
+            JSONObject outro = new JSONObject();
+            if (skip != null && skip.outro != null) outro.put("outro", new JSONObject().put("start", skip.outro.start).put("end", skip.outro.end));
+            JSONObject m = (JSONObject) SharedCore.call("playerMoment", new JSONObject().put("skip", outro).put("t", t).put("duration", duration)
+                    .put("hasNext", true).put("beforeEndMs", beforeEndMs).put("playsByItself", playsByItself));
+            JSONObject u = m.optJSONObject("upNext");
+            if (u == null) return null;
+            Card c = new Card();
+            c.counting = u.optBoolean("counting");
+            c.left = u.optDouble("left", 0);
+            c.fraction = (float) u.optDouble("fraction", 0);
+            c.fire = u.optBoolean("fire");
             return c;
+        } catch (Exception e) {
+            return null;
         }
-        if (duration <= 0) return null;
-        double left = duration - t, window = beforeEndMs / 1000.0;
-        if (left <= 0 || left > window) return null;
-        // The end of the video starts the next episode (the player does that itself), so nothing fires here.
-        c.left = left;
-        c.counting = playsByItself;
-        c.fraction = (float) Math.max(0, Math.min(1, 1 - left / window));
-        return c;
     }
 
     /** Settings, Playback, Up Next: how long before the end the card appears when the credits aren't timed (0 = never). */

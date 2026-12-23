@@ -275,6 +275,10 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: crate::dailymix::MixArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(crate::dailymix::mix(&a)))
         }
+        "playerMoment" => {
+            let a: crate::player::Args = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::player::moment(&a)).map_err(err)
+        }
         "statsSlot" => {
             #[derive(Deserialize)]
             struct A {

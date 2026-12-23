@@ -97,6 +97,15 @@ enum SkipTimes {
         var intro: Segment?
         var recap: Segment?
         var outro: Segment?
+
+        /// As the shared core reads them (core/src/player.rs).
+        var json: JSON {
+            var o: JSON = [:]
+            if let i = intro { o["intro"] = ["start": i.start, "end": i.end] }
+            if let r = recap { o["recap"] = ["start": r.start, "end": r.end] }
+            if let x = outro { o["outro"] = ["start": x.start, "end": x.end] }
+            return o
+        }
     }
 
     /// Skip automatically leaves alone the part a play resumed in: pressing Resume on an episode stopped in its credits
