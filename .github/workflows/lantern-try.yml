@@ -8,7 +8,8 @@ permissions:
 concurrency: { group: lantern-try, cancel-in-progress: true }
 jobs:
   try:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-26] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -26,4 +27,4 @@ jobs:
           exit $bad
       - if: always()
         uses: actions/upload-artifact@v4
-        with: { name: shots, path: out/shots, retention-days: 2 }
+        with: { name: "shots-${{ matrix.os }}", path: out/shots, retention-days: 2 }
