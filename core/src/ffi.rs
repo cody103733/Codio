@@ -199,6 +199,41 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: A = serde_json::from_value(req.args).map_err(err)?;
             serde_json::to_value(crate::newep::tell(&a.alerts, &a.told, a.now)).map_err(err)
         }
+        "calendarTitles" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                library: Vec<crate::calendar::Entry>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::calendar::titles(&a.library, a.now)).map_err(err)
+        }
+        "calendarItems" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                meta: Value,
+                title: crate::calendar::Title,
+                now: f64,
+                #[serde(default)]
+                tz: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::calendar::items(&a.meta, &a.title, a.now, a.tz)).map_err(err)
+        }
+        "calendarPage" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                items: Vec<crate::calendar::Item>,
+                now: f64,
+                #[serde(default)]
+                tz: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::calendar::page(a.items, a.now, a.tz)).map_err(err)
+        }
         "statsSlot" => {
             #[derive(Deserialize)]
             struct A {

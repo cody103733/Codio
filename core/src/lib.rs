@@ -3,6 +3,7 @@
 //! Today every app loads it as WebAssembly (see `ffi` and `js/codio-core.js`). The functions take and return JSON so
 //! that a native binding (JNI on Android, a static library on iPhone) can be added later without changing them.
 
+pub mod calendar;
 pub mod download;
 pub mod episode;
 pub mod foryou;

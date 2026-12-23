@@ -2,11 +2,13 @@
 //
 // Follows the movies and shows in the Library plus the shows in Continue Watching (at most 60, the most recent
 // first). Dates come from each title's page at the catalog addon (Cinemeta lists every episode, also the ones still
-// to come). Same rules as android/src/com/codio/tv/ui/ReleaseCalendar.java; see DESIGN.md "Calendar".
+// to come). The dates, days and headings come from Codio's shared core (core/src/calendar.rs), the same on every app;
+// see DESIGN.md "Calendar".
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { type Addon, type Meta } from './api';
 import { Spinner, styles } from './components';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 
 export type CalendarItem = {
     showId: string,
@@ -20,53 +22,22 @@ export type CalendarItem = {
     lastEpisode: number,
     // Episodes of the show out that day (1 for a movie).
     count: number,
-    // The local day it comes out, "yyyy-MM-dd".
+    // The local day it comes out, "yyyy-MM-dd", and "Today", "Friday" or "13 Dec".
     day: string,
+    shortDay?: string,
     released: number,
 };
 
 type Section = { day: string, heading: string, items: CalendarItem[] };
 
-const DAY = 86400000;
-// How far back ("Out this past week") and ahead the page looks.
-const BACK = 7 * DAY, AHEAD = 365 * DAY;
 const MAX_TITLES = 60;
 const REFRESH_EVERY = 6 * 3600000;
 
 const pad = (n: number) => (n < 10 ? `0${n}` : String(n));
 export const dayKey = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-const parseIso = (s: unknown): number => {
-    if (typeof s !== 'string' || s.length < 10) return 0;
-    const time = s.length >= 19 && s.charAt(10) === 'T';
-    const t = Date.parse(time ? `${s.slice(0, 19)}Z` : `${s.slice(0, 10)}T00:00:00Z`);
-    return Number.isFinite(t) ? t : 0;
-};
-
-// A date with a time is moved into this PC's time zone; a bare date stays.
-const localDay = (s: string) => (s.length >= 19 && s.charAt(10) === 'T' ? dayKey(new Date(parseIso(s))) : s.slice(0, 10));
-
-const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-// "Today", "Tomorrow", "Friday" (this week), else "Sat 13 Dec" ("Sat 13 Dec 2027" in another year).
-export const heading = (day: string, today: string) => {
-    const d = Date.parse(`${day}T00:00:00Z`), t = Date.parse(`${today}T00:00:00Z`);
-    if (!Number.isFinite(d) || !Number.isFinite(t)) return day;
-    const days = Math.round((d - t) / DAY);
-    if (days === 0) return 'Today';
-    if (days === 1) return 'Tomorrow';
-    const date = new Date(d);
-    if (days > 1 && days < 7) return DAYS[date.getUTCDay()];
-    const out = `${DAYS[date.getUTCDay()].slice(0, 3)} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
-    return day.slice(0, 4) === today.slice(0, 4) ? out : `${out} ${date.getUTCFullYear()}`;
-};
-
-export const shortDay = (day: string) => {
-    const h = heading(day, dayKey(new Date()));
-    const parts = h.split(' ');
-    return parts.length >= 3 ? `${parts[1]} ${parts[2]}` : h;
-};
+// This PC's offset from UTC now, in minutes (east positive).
+const tz = () => -new Date().getTimezoneOffset();
 
 export const itemLine = (i: CalendarItem) => {
     if (i.type === 'movie') return 'Movie';
@@ -92,39 +63,15 @@ const supportsMeta = (a: Addon, type: string, id: string) => {
 };
 
 const parse = (m: any, t: Meta): CalendarItem[] => {
-    const now = Date.now();
-    const name = typeof m.name === 'string' && m.name ? m.name : t.name;
-    const poster = typeof m.poster === 'string' && m.poster ? m.poster : t.poster;
-    const inWindow = (r: number) => r > 0 && r >= now - BACK && r <= now + AHEAD;
-    if (t.type === 'movie') {
-        const r = parseIso(m.released);
-        if (!inWindow(r)) return [];
-        return [{ showId: t.id, type: 'movie', name, poster, videoId: t.id, title: '', season: 0, episode: 0, lastEpisode: 0, count: 1, day: localDay(m.released), released: r }];
+    const core = codioCore();
+    if (!core) return [];
+    try {
+        return core.call('calendarItems', { meta: m, title: { id: t.id, type: t.type, name: t.name, poster: t.poster }, now: Date.now(), tz: tz() })
+            .map((i: any) => ({ ...i, poster: i.poster ?? null }));
+    } catch (e) {
+        console.error('core calendarItems', e);
+        return [];
     }
-    const byDay = new Map<string, CalendarItem>();
-    (Array.isArray(m.videos) ? m.videos : []).forEach((v: any) => {
-        if (!v || typeof v !== 'object') return;
-        const season = typeof v.season === 'number' ? v.season : 0;
-        const r = parseIso(v.released);
-        if (season <= 0 || !inWindow(r)) return;
-        const ep = typeof v.episode === 'number' ? v.episode : typeof v.number === 'number' ? v.number : 0;
-        const title = String(v.title ?? v.name ?? '');
-        const day = localDay(v.released);
-        const have = byDay.get(day);
-        if (have) {
-            have.count += 1;
-            if (season * 10000 + ep < have.season * 10000 + have.episode) {
-                have.season = season;
-                have.episode = ep;
-                have.videoId = String(v.id ?? have.videoId);
-                have.title = title;
-            }
-            if (season === have.season) have.lastEpisode = Math.max(have.lastEpisode, ep);
-            return;
-        }
-        byDay.set(day, { showId: t.id, type: 'series', name, poster, videoId: String(v.id ?? ''), title, season, episode: ep, lastEpisode: ep, count: 1, day, released: r });
-    });
-    return Array.from(byDay.values());
 };
 
 const itemsFor = async (t: Meta, addons: Addon[]): Promise<CalendarItem[]> => {
@@ -170,31 +117,30 @@ export const useReleaseCalendar = (titles: Meta[], addons: Addon[], ready: boole
             };
             await Promise.all([worker(), worker(), worker(), worker(), worker()]);
             if (cancelled) return;
-            found.sort((a, b) => a.released - b.released || a.name.localeCompare(b.name));
             last = { sig, at: Date.now(), items: found };
             setState({ items: found, loaded: true });
         })();
         return () => { cancelled = true; };
     }, [sig, ready]);
     const today = dayKey(new Date());
-    const sections = useMemo((): Section[] => {
-        const ahead = new Map<string, Section>();
-        const past: CalendarItem[] = [];
-        state.items.forEach((i) => {
-            if (i.day < today) { past.unshift(i); return; }
-            const s = ahead.get(i.day);
-            if (s) s.items.push(i); else ahead.set(i.day, { day: i.day, heading: heading(i.day, today), items: [i] });
-        });
-        const out = Array.from(ahead.values());
-        if (past.length > 0) out.push({ day: 'past', heading: 'Out this past week', items: past });
-        return out;
+    const page = useMemo((): { sections: Section[], next: string | null } => {
+        const core = codioCore();
+        try {
+            if (core) {
+                const p = core.call('calendarPage', { items: state.items, now: Date.now(), tz: tz() });
+                return { sections: p.sections, next: p.next ?? null };
+            }
+        } catch (e) {
+            console.error('core calendarPage', e);
+        }
+        return { sections: [], next: null };
     }, [state.items, today]);
-    const next = state.items.find((i) => i.day >= today) ?? null;
+    const { sections, next } = page;
     return { sections, next, loaded: state.loaded };
 };
 
-export const nextLine = (next: CalendarItem | null, loaded: boolean) => {
-    if (next) return `Next: ${next.name}${next.type === 'movie' ? '' : ` S${next.season} E${next.episode}`} · ${shortDay(next.day)}`;
+export const nextLine = (next: string | null, loaded: boolean) => {
+    if (next) return next;
     return loaded ? 'Upcoming episodes and movies' : 'Looking for release dates…';
 };
 
@@ -227,7 +173,7 @@ const Calendar = ({ sections, loaded, onOpen }: { sections: Section[], loaded: b
                                         <span className={styles['cal-name']}>{i.name}</span>
                                         <span className={styles['cal-line']}>{itemLine(i)}</span>
                                     </span>
-                                    {s.day === 'past' ? <span className={styles['cal-when']}>{shortDay(i.day)}</span> : null}
+                                    {s.day === 'past' ? <span className={styles['cal-when']}>{i.shortDay}</span> : null}
                                 </button>
                             ))
                         }

@@ -108,7 +108,7 @@ final class PhoneCalendar extends PhoneUi.Page {
         line.setPadding(0, PhoneKit.dp(c, 3), 0, 0);
         t.addView(line);
         r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
-        if (showDay) r.addView(PhoneKit.text(c, ReleaseCalendar.shortDay(i.day), 13, Theme.TEXT_FAINT, PhoneKit.REGULAR));
+        if (showDay) r.addView(PhoneKit.text(c, i.shortDay, 13, Theme.TEXT_FAINT, PhoneKit.REGULAR));
         return r;
     }
 

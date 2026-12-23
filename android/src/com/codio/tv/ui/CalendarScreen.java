@@ -149,7 +149,7 @@ final class CalendarScreen extends Screen {
         tv.tLabel.setColor(Color.WHITE);
         tv.tSmall.setColor(focused ? Theme.ON_FOCUS_DIM : Theme.TEXT_DIM);
         c.drawText(tv.fit(i.line(), tv.tSmall, tw), tx, y + h / 2 + 34, tv.tSmall);
-        String right = l.past ? ReleaseCalendar.shortDay(i.day) : "movie".equals(i.type) ? "Movie" : null;
+        String right = l.past ? i.shortDay : "movie".equals(i.type) ? "Movie" : null;
         if (right != null) {
             float rw = tv.tSmall.measureText(right);
             tv.tSmall.setColor(focused ? Theme.ON_FOCUS_DIM : Theme.TEXT_FAINT);
