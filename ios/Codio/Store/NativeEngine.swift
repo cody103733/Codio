@@ -97,6 +97,8 @@ final class NativeEngine {
     /// The web page's saved profile and library, taken over once (the first start on this engine).
     func adoptWeb(_ web: JSON) {
         guard !adopted else { return }
+        // A copy of what the web page had, untouched, in case the first runs on this engine write something wrong.
+        write("web-backup.json", toJSONString(web))
         profile = (parseJSON(web["profile"] as? String) as? JSON) ?? NativeEngine.signedOut(nil)
         items = NativeEngine.readItems(web["library"] as? String)
         merge(Array(NativeEngine.readItems(web["recent"] as? String).values))

@@ -219,6 +219,13 @@ public final class Engine {
     /** The web page's saved profile and library, taken over once (the first start on this engine). */
     public synchronized void adoptWeb(String webProfile, String recent, String all, String autoPlayJson) {
         if (adopted) return;
+        // A copy of what the web page had, untouched, in case the first runs on this engine write something wrong.
+        try {
+            write("web-backup.json", new JSONObject().put("profile", orNull(webProfile)).put("recent", orNull(recent))
+                    .put("library", orNull(all)).put("autoplay", orNull(autoPlayJson)).put("savedAt", now()).toString());
+        } catch (Exception e) {
+            Log.w(TAG, "no backup of the web page's data", e);
+        }
         try {
             profile = webProfile != null ? new JSONObject(webProfile) : signedOut(null);
         } catch (Exception e) {
