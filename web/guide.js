@@ -47,7 +47,7 @@ export default function guide(app) {
       const list = got[i].filter(e => !sect || (e[0] === 0 ? sect[0] === 1 : e[0] <= sect[1] && e[1] >= sect[0]) || (/^(mhc|mhcc)$/.test(m.id) && e === got[i].filter(x => x[0] <= sect[0] && x[0] > 0).pop()));
       if (!list.length) return null;
       const size = list.reduce((n, e) => n + e[2].replace(/<[^>]*>/g, '').split(/\s+/).length, 0), body = h('div.prose');
-      const d = h('details.vol', h('summary', app.workName(m), h('span.quiet', size < 250 ? ' short note' : ` about ${Math.max(1, Math.round(size / 230))} min`)), body);
+      const [stand, standing] = app.stand(m), d = h('details.vol', h('summary', app.workName(m), ' ', stand, h('span.quiet', size < 250 ? ' short note' : ` about ${Math.max(1, Math.round(size / 230))} min`)), standing, body);
       d.addEventListener('toggle', () => body.append(...app.noteParts(list, m)), { once: true });
       return d;
     }).filter(Boolean);

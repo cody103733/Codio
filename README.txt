@@ -45,6 +45,8 @@ Notes and tags
 Sources
   Each definition, explanation and note says where it comes from. The mark "AI-written" means that Claude,
   an AI, wrote it and no scholar has checked it. "Copy citation" copies a source for a footnote.
+  The label beside a commentary's name, such as Methodist or Dispensational, says where its writer stands.
+  Click it for a line about the writer.
 
 Look deeper (Tools tab)
   Sentence grammar      every sentence clause by clause: subject, verb, object, and what joins them

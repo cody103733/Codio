@@ -1,5 +1,6 @@
 // The confessions, Spurgeon's sermons and the two views in the guide, with the real data. DIR is the unpacked data.
 import test from 'node:test'; import assert from 'node:assert/strict'; import fs from 'node:fs';
+import { STANDS } from '../web/sources.js';
 const DIR = process.env.DIR || '/tmp/d', read = p => JSON.parse(fs.readFileSync(`${DIR}/${p}`, 'utf8')), books = read('books.json');
 const real = (b, c, a, z) => { const n = books[b - 1]?.v[c - 1]; return n && a >= 0 && a <= z && z <= n; };
 
@@ -28,4 +29,9 @@ test('the sermons stand by their passages, and say which wording they have', () 
 });
 test('the guide gives the traditional view, the other view and where to check together', () => {
   const g = Object.values(read('guide.json')).filter(b => b.held); assert.ok(g.length >= 30); for (const b of g) assert.ok(b.other && b.see && b.held.length > 80);
+});
+test('every commentary in the library says where its writer stands', () => {
+  const packs = fs.readdirSync(new URL('../library-packs/', import.meta.url)).map(f => f.replace('.zip', '')), dictionaries = ['easton', 'smith', 'isbe', 'nave', 'torrey', 'hitchcock', 'opendict'];
+  for (const id of packs) if (!dictionaries.includes(id)) assert.ok(STANDS[id]?.[0] && STANDS[id][1].length > 40, id);
+  for (const id of Object.keys(STANDS)) assert.ok(packs.includes(id), id);
 });

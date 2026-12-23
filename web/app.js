@@ -610,9 +610,9 @@ VIEWS.comment = async () => {
     list = [...list].sort((p, q) => (p[0] === 0) - (q[0] === 0) || p[1] - p[0] - (q[1] - q[0])); // the note on this very verse first, the ones on long passages after it
     if (!body.length) body = noteParts(list, m);
     const shut = (S.set.shut ||= []).includes(m.id);
-    const art = h('article.vol' + (shut ? '.shut' : ''), h('header', h('h3', { onclick: () => { const c = art.classList.toggle('shut'); S.set.shut = S.set.shut.filter(x => x !== m.id).concat(c ? m.id : []); saveSet(); } }, workName(m)),
+    const [stand, standing] = app.stand(m), art = h('article.vol' + (shut ? '.shut' : ''), h('header', h('h3', { onclick: () => { const c = art.classList.toggle('shut'); S.set.shut = S.set.shut.filter(x => x !== m.id).concat(c ? m.id : []); saveSet(); } }, workName(m)), stand,
       i ? iconBtn('up', 'Move up', () => { const s = shown.map(x => x.id); [s[i - 1], s[i]] = [s[i], s[i - 1]]; S.set.shown = s; saveSet(); refresh('verse'); }) : null,
-      iconBtn('close', `Close ${workName(m)}`, () => { S.set.shown = S.set.shown.filter(x => x !== m.id); saveSet(); refresh('verse'); })), h('div.prose', body));
+      iconBtn('close', `Close ${workName(m)}`, () => { S.set.shown = S.set.shown.filter(x => x !== m.id); saveSet(); refresh('verse'); })), standing, h('div.prose', body));
     return art;
   });
   return [head, h('div', vols)];
@@ -700,7 +700,7 @@ function libraryDialog() {
   const works = h('div');
   const draw = () => {
     const row = m => h('label.work', m.kind === 'commentary' ? h('input', { type: 'checkbox', checked: S.set.shown.includes(m.id), onchange: e => { S.set.shown = e.target.checked ? [...S.set.shown, m.id] : S.set.shown.filter(x => x !== m.id); saveSet(); refresh('verse'); } }) : h('span', { style: 'width:17px' }),
-      h('span', h('b', workName(m)), h('div.quiet', m.user ? `Added by you, ${m.count.toLocaleString('en-US')} ${m.kind === 'commentary' ? 'notes' : 'articles'}` : NICE[m.id]?.[1])),
+      h('span', h('b', workName(m)), ...app.stand(m), h('div.quiet', m.user ? `Added by you, ${m.count.toLocaleString('en-US')} ${m.kind === 'commentary' ? 'notes' : 'articles'}` : NICE[m.id]?.[1])),
       m.user ? h('button.link', { onclick: async e => { e.preventDefault(); if (e.target.dataset.sure) { S.lib = await api('/api/library/' + m.id, { method: 'DELETE' }); S.set.shown = S.set.shown.filter(x => x !== m.id); saveSet(); draw(); refresh('verse'); } else { e.target.dataset.sure = 1; e.target.textContent = `${TAP()} again to remove`; } } }, 'Remove') : null);
     const rename = m => {
       const abbr = h('input.field', { value: m.abbr, maxLength: 10, 'aria-label': 'Short name', style: 'width:7em' }), name = h('input.field', { value: m.name, maxLength: 120, 'aria-label': 'Full name', style: 'flex:1;width:auto' });

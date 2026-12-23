@@ -51,6 +51,7 @@ Greek Old Testament and Vulgate (data/ancient.zip): Brenton's Greek text, 1851 (
   data/ancient.zip is shared under CC BY-SA 4.0.
 Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
 Word definitions, the passage guide, the timeline, the notes on quotations, manuscripts and
-  the Gospels, the subject pages, what connecting words do, illustrations, discussion questions and courses were written by Claude, an AI.
+  the Gospels, the subject pages, what connecting words do, illustrations, discussion questions, courses and
+  the lines on where commentators stand were written by Claude, an AI.
 
 Because of the non-commercial parts, this may not be sold.
