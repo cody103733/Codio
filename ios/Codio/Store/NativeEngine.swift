@@ -7,8 +7,9 @@ import Foundation
 /// The same as android/src/com/codio/tv/ui/Engine.java.
 @MainActor
 final class NativeEngine {
-    /// Does the app run on this engine (true) or on the hidden web page (false)? Turned on with native playback.
-    static let on = false
+    /// Does the app run on this engine (true) or on the hidden web page (false)? Off until it has been tried; five
+    /// taps on the version line in Settings switch it (read once per launch).
+    static let on = UserDefaults.standard.bool(forKey: "native_engine")
 
     static let shared = NativeEngine()
 
