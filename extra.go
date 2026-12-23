@@ -23,7 +23,7 @@ type extra struct {
 
 var extras = map[string]extra{
 	// The address names one commit, so what is there cannot change. tools/fathers.py makes the pack.
-	"fathers": {"https://raw.githubusercontent.com/cody103733/Codio/COMMIT/data/fathers.zip", "6fd95957ba8b57b6edbac465e678934632bb0b3e85fe67dd88c264543755d617", 14648634},
+	"fathers": {"https://raw.githubusercontent.com/cody103733/Codio/c439b776426caaf497d163f7af4175f0a733e80f/data/fathers.zip", "6fd95957ba8b57b6edbac465e678934632bb0b3e85fe67dd88c264543755d617", 14648634},
 }
 
 func (a *app) extraPath(name string) string { return filepath.Join(a.dir, "extra", name+".zip") }
