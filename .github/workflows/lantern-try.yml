@@ -1,25 +1,35 @@
 name: Lantern try
-# Temporary: builds and tests the app on an Intel Mac. Publishes nothing.
+# Temporary: finds out why the simulated iPhone sometimes stays blank on an Intel Mac. Publishes nothing.
 on: { push: { branches: [lantern-intel-mac] } }
 permissions: { contents: read }
 concurrency: { group: lantern-try, cancel-in-progress: true }
 jobs:
   try:
-    runs-on: macos-15-intel
-    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: old-app-intel, os: macos-15-intel, app: c611fe9, warm: "" }
+          - { name: new-app-intel-warm, os: macos-15-intel, app: "", warm: "120" }
+          - { name: new-app-arm, os: macos-15, app: "", warm: "" }
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-      - run: echo "BUILD_NUMBER=1" >> "$GITHUB_ENV"
+        with: { fetch-depth: 0 }
+      - if: matrix.app != ''
+        run: |
+          cp -R ios /tmp/ios-new
+          git checkout -q ${{ matrix.app }}
+          rm -rf ios && cp -R /tmp/ios-new ios
       - uses: actions/setup-go@v5
         with: { go-version: "1.27", cache: false }
-      - run: |
+      - env: { WARM: "${{ matrix.warm }}" }
+        run: |
           ios/build.sh simulator
           phone=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')
-          pad=$(xcrun simctl list devices available | grep -E "^ +iPad Air 11" | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/')
           bad=0
           ios/test.sh "$phone" out/shots/phone || bad=1
-          ios/test.sh "$pad" out/shots/pad || bad=1
+          uptime; ls -l out/shots/phone/*.png; cat out/shots/phone/err-first.txt | grep -v "no such file" || true
           exit $bad
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: shots, path: out/shots, retention-days: 2 }

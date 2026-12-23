@@ -11,6 +11,9 @@ xcrun simctl install "$id" out/sim/Lantern.app
 data=$(mktemp -d); for z in data/*.zip; do unzip -qo "$z" 'books.json' 'bsb/43/3.json' 'bsb/19/117.json' -d "$data" 2>/dev/null; done
 DIR=$data node test/mock_esv.mjs 8801 & mock=$!
 trap 'kill $mock; xcrun simctl shutdown "$id"' EXIT
+if [ -n "${WARM:-}" ]; then # open the app once, so the simulated phone's own first-start work is over before the test
+  xcrun simctl launch "$id" study.lantern.reader; sleep "$WARM"; xcrun simctl io "$id" screenshot "$shots/warm.png" 2>/dev/null; xcrun simctl terminate "$id" study.lantern.reader; xcrun simctl uninstall "$id" study.lantern.reader; xcrun simctl install "$id" out/sim/Lantern.app; uptime
+fi
 play() { # mode, seconds
   : > "$shots/log-$1.txt"
   SIMCTL_CHILD_LANTERN_SELFTEST=$1 SIMCTL_CHILD_LANTERN_ESV_BASE=${3:-} xcrun simctl launch --terminate-running-process --stdout="$PWD/$shots/log-$1.txt" --stderr="$PWD/$shots/err-$1.txt" "$id" study.lantern.reader || { echo "FAIL the app did not open"; tail -5 "$shots/err-$1.txt"; return 1; }
@@ -30,5 +33,5 @@ play() { # mode, seconds
   done
   echo "FAIL $1 did not finish"; tail -20 "$shots/err-$1.txt"; xcrun simctl io "$id" screenshot "$shots/stuck-$1.png"; return 1
 }
-{ play first 420 http://127.0.0.1:8801; play again 120; } | tee "$shots/result.txt"
+{ play first 600 http://127.0.0.1:8801; play again 180; } | tee "$shots/result.txt"
 ! grep -q FAIL "$shots/result.txt"

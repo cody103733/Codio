@@ -35,13 +35,14 @@ final class SelfTest {
     func dismiss() async { if c.presentedViewController != nil { await withCheckedContinuation { k in c.dismiss(animated: false) { k.resume() } } } }
 
     func run() async {
-        for _ in 0..<200 where web.url == nil || web.isLoading || web.url?.query != nil { await wait(0.1) } // the first address leads to another
+        for _ in 0..<1200 where web.url == nil || web.isLoading || web.url?.query != nil { await wait(0.1) } // the first address leads to another
         await check("page loads", "return await until(()=>$('.chapter-title'))")
         if Self.mode == "again" { // second launch: what was saved, and a real answer over https
             await check("work was kept", "return $('.hl-gold')!==null && $('#version span').textContent==='BSB'")
             await check("https works", "const r=await fetch('/api/key',{method:'POST',body:JSON.stringify({key:'not-a-real-key'})});const b=await r.json();if(!/did not accept/.test(b.error))throw new Error(b.error);return true")
             return say("DONE")
         }
+        say("INFO " + (await js("let n=0;const f=()=>{n++;requestAnimationFrame(f)};requestAnimationFrame(f);await wait(3000);return document.visibilityState+' frames in 3s: '+n+' size '+innerWidth+'x'+innerHeight+' state \(UIApplication.shared.applicationState.rawValue)'")))
         await check("runs as the iOS app", "return document.documentElement.classList.contains('ios')")
         await check("nothing wider than the screen", "return document.documentElement.scrollWidth<=innerWidth")
         await check("safe area", "return getComputedStyle(document.body).paddingTop!=='0px'||innerWidth>700")
