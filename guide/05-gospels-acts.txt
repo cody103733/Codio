@@ -64,7 +64,7 @@ outline: 1:1-8:26 Who is this?; 8:27-10:52 On the way to the cross; 11-13 In Jer
 13|"Keep awake"|1-23 The temple will fall; 24-37 The Son of Man|The four watches in verse 35, evening, midnight, cockcrow and dawn, fit the next night's events.
 14|The last night|1-11 A woman's costly gift; 12-31 The Supper; 32-52 Gethsemane; 53-72 Trial and denial|The perfume was worth a year's wages. In Gethsemane Jesus prays "Abba".
 15|The cross|1-20 Pilate and the soldiers; 21-41 Crucified; 42-47 Buried|A Roman officer is the first person in Mark to call Jesus the Son of God.
-16|The empty tomb|1-8 "He is not here"; 9-20 A later ending|The oldest manuscripts stop at verse 8, with the women silent and afraid. Verses 9 to 20 were known early but are probably not from Mark.
+16|The empty tomb|1-8 "He is not here"; 9-20 The risen Jesus appears|Nearly all manuscripts have verses 9 to 20, and they were known in the 100s. The two oldest full copies stop at verse 8, so most scholars, many conservatives among them, think that these verses were added early to finish the book.
 
 # Luke
 writer: Luke, the physician and companion of Paul (Colossians 4:14), by the witness of the early church. The same person wrote Acts. Neither book names its writer.

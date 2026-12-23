@@ -413,3 +413,10 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .agr{font:17.5px/1.7 var(--orig)}.agr[lang=la]{font:16.5px/1.6 var(--read)}.aw{font:inherit;border-radius:4px;padding:0 1px}.aw:hover{background:var(--teal-soft)}.aw.on{background:var(--lamp)}[data-theme=dark] .aw.on{color:#0b1211}.aen{font:15px/1.6 var(--read);color:var(--soft)}.av.on .aen{color:inherit}
 .wordcard{background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:6px 0 8px}.wordcard p{margin:4px 0 8px;font-size:14px}
 @media(max-width:699px){.gl{margin-left:calc(var(--in)*11px)}.agr{font-size:18.5px}}
+/* creeds and confessions */
+.pickfirst{border:1px solid var(--line);border-radius:10px;background:var(--page);padding:10px 14px 12px}.pickfirst p{margin:0 0 8px;font-weight:600}
+.tradition{border-top:1px solid var(--line);padding:4px 0}.tradition:first-child{border-top:0}.tradition>summary{padding:8px 0;cursor:pointer}.tradition>summary .quiet{font-weight:400}.tradition .vol{margin:0 0 12px}
+.ask{font-weight:600}.creed .fbody .prose p{margin:0 0 6px}mark.cited{padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.set .mini{justify-self:start;padding:5px 8px}
+.unit{padding:14px 0;border-top:1px solid var(--line);scroll-margin-top:8px}.unit:first-child{border-top:0;padding-top:0}.unit h4{margin:0 0 6px;font-size:15.5px}.unit.found h4{background:var(--lamp-soft);border-radius:4px;padding:2px 6px;margin-left:-6px}
+.unit sup{color:var(--teal);font-size:.68em;font-weight:600;margin-left:1px;line-height:0}.proofs{line-height:1.7}.turn{justify-content:space-between}

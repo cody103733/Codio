@@ -15,7 +15,7 @@ outline: 1-12 Judah and its king; 13-27 The nations and the world; 28-39 Trust E
 4|A branch and a shelter|1 Seven women, one man; 2-6 Zion made clean|Cloud and fire return, as in the days of the exodus.
 5|The song of the vineyard|1-7 Good care, bad grapes; 8-30 Six woes|In Hebrew the end is a play on words: God looked for justice and found bloodshed. Jesus builds a parable on it in Mark 12.
 6|Isaiah sees the LORD|1-5 Holy, holy, holy; 6-8 "Here am I, send me"; 9-13 A hard task|In the year King Uzziah died, about 740 BC, the prophet sees who is really king.
-7|A sign for Ahaz|1-9 Stand firm in faith; 10-17 Immanuel; 18-25 Assyria will come|Two kings attack Jerusalem in about 734 BC. The sign first spoke to Ahaz. Matthew 1:23 sees it filled full in Jesus.
+7|A sign for Ahaz|1-9 Stand firm in faith; 10-17 Immanuel; 18-25 Assyria will come|Two kings attack Jerusalem in about 734 BC. Matthew 1:23 says that the sign was fulfilled when Jesus was born of the virgin Mary. Some hold that it speaks of him alone, and others that a child born in Ahaz's own days was a first sign of it.
 8|Waters gentle and wild|1-10 Assyria like a flood; 11-22 Fear God, not what others fear|Isaiah gives his son a long name that means "speed, spoil, haste, plunder".
 9|A child is born|1-7 A great light; 8-21 His hand still raised|The light dawns in Galilee, the first area Assyria seized. Matthew 4 quotes it when Jesus begins there.
 10|Assyria, the rod of God|1-4 Unjust laws; 5-19 The axe that boasts; 20-34 A remnant returns|God uses a proud empire and will also judge it.
@@ -53,7 +53,7 @@ outline: 1-12 Judah and its king; 13-27 The nations and the world; 28-39 Trust E
 42|The servant of the LORD|1-9 A bruised reed he will not break; 10-25 A new song, and a blind servant|First of four servant songs. Matthew 12 quotes it about Jesus.
 43|"You are mine"|1-13 Through water and fire; 14-28 A new thing|God calls his blind, deaf people to be his witnesses.
 44|Idols are nothing|1-8 I will pour out my Spirit; 9-20 Half for the fire, half for a god; 21-28 Cyrus named|A man cooks his dinner with one half of a log and prays to the other half.
-45|Cyrus, God's anointed|1-13 I call you by name; 14-25 Every knee will bow|A foreign king is called "anointed", messiah, although he does not know God.
+45|Cyrus, God's anointed|1-13 I call you by name; 14-25 Every knee will bow|A foreign king is called "anointed", messiah, although he does not know God. If Isaiah wrote this, he named Cyrus about 150 years ahead. Those who see a later prophet think that Cyrus was already on his way.
 46|Gods that must be carried|1-13 "I have carried you, and I will carry"|Babylon's gods are loaded on tired animals. Israel's God carries his people, even into old age.
 47|Babylon sits in the dust|1-15 The queen dethroned|She said "I am, and there is no one besides me", words that belong to God.
 48|Refined, but not like silver|1-22 Leave Babylon|"If only you had listened, your peace would have been like a river."
@@ -220,16 +220,16 @@ about: Four young Jews stay faithful in a foreign court, and Daniel sees that em
 themes: faithfulness under pressure; God rules over kings; the son of man; resurrection; hope in hard times
 outline: 1-6 Stories from the court; 7-12 Daniel's visions
 1|Four young men in Babylon|1-7 New names and new food; 8-21 A test of ten days|They accept Babylon's schooling and names but draw a line at the king's table.
-2|The king's dream|1-23 No one can tell it; 24-49 The statue and the stone|The four metals are usually read as four empires, ending with Greece or with Rome. The stone is God's kingdom.
+2|The king's dream|1-23 No one can tell it; 24-49 The statue and the stone|The four metals have long been read as Babylon, Persia, Greece and Rome. Others count four that end with Greece. The stone is God's kingdom.
 3|The blazing furnace|1-18 "But even if he does not"; 19-30 A fourth man in the fire|The list of instruments is repeated to make the ceremony sound silly.
 4|The king who ate grass|1-27 The great tree; 28-37 Humbled and restored|Told by Nebuchadnezzar himself, who ends by praising the God of heaven.
 5|The writing on the wall|1-12 Belshazzar's feast; 13-31 Weighed and found wanting|Babylon fell to Persia in 539 BC. The words are weights of money and also mean counted, weighed, divided.
 6|Daniel in the lions' den|1-15 A trap built from his prayers; 16-28 Kept safe|Daniel is over eighty. He does not begin to pray because of the law; he goes on as before.
 7|Four beasts and a son of man|1-14 The vision; 15-28 The meaning|Jesus' favorite name for himself comes from verse 13, and he quotes it at his trial.
 8|The ram and the goat|1-14 The vision; 15-27 Gabriel explains|Persia and Greece are named. The small horn fits Antiochus IV, who defiled the temple in 167 BC.
-9|Daniel's prayer and seventy weeks|1-19 "We have sinned"; 20-27 Seventy sevens|Daniel reads Jeremiah's seventy years. The seventy "weeks" are among the most debated verses in the Bible.
+9|Daniel's prayer and seventy weeks|1-19 "We have sinned"; 20-27 Seventy sevens|Daniel reads Jeremiah's seventy years. Christians have long read the seventy "weeks" as leading to Christ, the anointed one who is cut off (9:26). Many scholars think of the time of Antiochus IV instead. How to count them is much debated.
 10|A vision by the river|1-21 A man in linen|Behind earthly politics stands a struggle that people cannot see.
-11|Kings of north and south|1-35 War after war; 36-45 The king who exalts himself|It follows the wars of the Greek kings of Syria and Egypt closely. The last part is read of Antiochus or of a final enemy.
+11|Kings of north and south|1-35 War after war; 36-45 The king who exalts himself|It foretells the wars of the Greek kings of Syria and Egypt so closely that many scholars think it was written after them. Those who hold to Daniel see God telling them ahead. The last part is read of a final enemy or of Antiochus.
 12|The end|1-4 Many who sleep will wake; 5-13 "Go your way"|The clearest promise in the Old Testament of resurrection to life and to shame.
 
 # Hosea
