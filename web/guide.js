@@ -3,6 +3,20 @@
 export default function guide(app) {
   const { h, S, T, api, data, empty, VIEWS } = app;
   let part = -1, at = ''; // the section of the outline that is open
+  /** Text of the guide with its references as links. One without a book means this book, or inside brackets the book named before it. */
+  function linked(text) {
+    const out = document.createDocumentFragment(); let at = 0, book = '', deep = false;
+    for (const m of text.matchAll(/[()]|((?:[123] )?[A-Z][a-z]+(?: of [A-Z][a-z]+)?)? ?\b(\d{1,3}:\d{1,3})(?:-(\d{1,3}:)?(\d{1,3}))?/g)) {
+      if (m[0] === '(' || m[0] === ')') { deep = m[0] === '('; book = ''; continue; }
+      const named = m[1] && T.parseRef(`${m[1]} 1:1`) ? m[1] : ''; if (named && deep) book = named;
+      const r = T.parseRef(`${named || book || S.books[S.b - 1].name} ${m[2]}${m[3] || !m[4] ? '' : '-' + m[4]}`); if (!r) continue;
+      const word = m[1] && !named ? m[0].slice(m[1].length).trimStart() : m[0].trimStart(), start = m.index + m[0].length - word.length;
+      out.append(text.slice(at, start), app.refLink(r, word)); at = m.index + m[0].length;
+    }
+    out.append(text.slice(at)); return out;
+  }
+  /** Where Christians differ on a book: the traditional view with its reasons, then the other one with its own. */
+  const views = (book, name) => book.held ? h('div.views', h('div.sub', book.ask || `Who wrote ${name}?`), h('div', h('b', 'The traditional view'), h('p', linked(book.held))), h('div', h('b', 'The other view'), h('p', linked(book.other))), app.source({ text: `Where to check: ${book.see}` })) : null;
   VIEWS.guide = async () => {
     const all = await data('guide.json'), book = all?.[S.b], ch = book?.c[S.c], name = app.chapterName([S.b, S.c]), bk = S.books[S.b - 1];
     if (!ch) return empty('The guide is missing from Lantern’s data folder.');
@@ -15,16 +29,15 @@ export default function guide(app) {
     const names = await app.namesIn(S.b, S.c), words = await app.keyWords(8);
     const sect = part >= 0 ? outline[part] : null;
     return [
-      h('div', h('p.quiet', name), h('h3.gloss.big', title), h('p', { style: 'margin-top:8px' }, note), h('div.row', { style: 'margin-top:10px' }, app.addButton(() => ({ t: 'guide', title: `${name}: ${title}`, text: note, list: outline.map(o => `${T.refName({ b: S.b, c: S.c, v: o[0], end: o[1] > o[0] ? o[1] : 0 })}: ${o[2]}`) })))),
+      h('div', h('p.quiet', name), h('h3.gloss.big', title), app.source({ ai: 'Claude, an AI, wrote the introduction, outline and notes on this page for Lantern from general knowledge. No scholar has checked them. Where Christians differ, both views are given. The commentaries at the end are by people.' }), h('p', { style: 'margin-top:12px' }, note), h('div.row', { style: 'margin-top:10px' }, app.addButton(() => ({ t: 'guide', title: `${name}: ${title}`, text: note, list: outline.map(o => `${T.refName({ b: S.b, c: S.c, v: o[0], end: o[1] > o[0] ? o[1] : 0 })}: ${o[2]}`) })))),
       h('div', h('div.sub', 'Outline'), h('ol.outline', outline.map((o, i) => h('li' + (i === part ? '.on' : ''), h('button', { onclick: () => { part = i; at = `${S.b}.${S.c}.${o[0]}`; app.go(S.b, S.c, o[0]); app.refresh('guide'); } }, h('span', range(o)), o[2]))))),
-      h('details', { open: S.c === 1 }, h('summary', `About ${bk.name}`), h('p', book.about), h('dl.facts.wide', facts.map(([k, v]) => [h('dt', k), h('dd', v)])), h('p.quiet', { style: 'margin:12px 0 4px' }, `Main themes: ${book.themes.join(', ')}`),
+      h('details', { open: S.c === 1 }, h('summary', `About ${bk.name}`), h('p', book.about), h('dl.facts.wide', facts.map(([k, v]) => [h('dt', k), h('dd', linked(v))])), views(book, bk.name), h('p.quiet', { style: 'margin:12px 0 4px' }, `Main themes: ${book.themes.join(', ')}`),
         h('div.sub', { style: 'margin-top:14px' }, `The parts of ${bk.name}`), h('ol.outline', book.outline.map((o, i) => h('li' + (i === spot ? '.on' : ''), h('button', { onclick: () => app.go(S.b, bk.ch === 1 ? 1 : Math.floor(o[0] / 1000), o[0] % 1000 === 1 ? 0 : o[0] % 1000) }, h('span', stretch(o)), o[2])))),
-        h('div', { style: 'margin-top:10px' }, app.addButton(() => ({ t: 'guide', title: `About ${bk.name}`, text: book.about, list: facts.map(([k, v]) => `${k}: ${v}`) })))),
+        h('div', { style: 'margin-top:10px' }, app.addButton(() => ({ t: 'guide', title: `About ${bk.name}`, text: book.about, list: [...facts, ...book.held ? [['The traditional view', book.held], ['The other view', book.other], ['Where to check', book.see]] : []].map(([k, v]) => `${k}: ${v}`) })))),
       words ? h('div', h('div.sub', 'Key words here'), words) : null,
       names.people.length ? h('div', h('div.sub', 'People'), h('div.row', names.people.slice(0, 14).map(([id, p]) => h('button.chip', { title: p.b || '', onclick: () => app.openPerson(id) }, p.n)))) : null,
       names.places.length ? h('div', h('div.sub', 'Places'), h('div.row', names.places.slice(0, 14).map(([p]) => h('button.chip', { onclick: () => app.openPlace(p) }, p.name)), h('button.link', { onclick: () => { Object.assign(app.A, { mode: 'places', place: null, scope: 'chapter', route: -1 }); app.show('atlas'); app.refresh('atlas'); } }, 'See the map'))) : null,
-      h('div', h('div.sub', `Commentaries on ${sect ? T.refName({ b: S.b, c: S.c, v: sect[0], end: sect[1] > sect[0] ? sect[1] : 0 }) : name}`), empty(sect ? 'All the commentaries in your library that say something about this section.' : 'Choose a part of the outline to see only that section.'), await comments(sect)),
-      app.source({ ai: 'The introduction, outline and notes were written for Lantern by Claude from general knowledge of the books. Where scholars differ, the main views are named. Check anything important in the commentaries.' })];
+      h('div', h('div.sub', `Commentaries on ${sect ? T.refName({ b: S.b, c: S.c, v: sect[0], end: sect[1] > sect[0] ? sect[1] : 0 }) : name}`), empty(sect ? 'All the commentaries in your library that say something about this section.' : 'Choose a part of the outline to see only that section.'), await comments(sect))];
   };
   async function comments(sect) {
     const works = app.commentaries().filter(m => m.books?.includes(S.b)), order = S.set.shown, rank = m => (order.indexOf(m.id) + 99) % 99;

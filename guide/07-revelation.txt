@@ -1,5 +1,8 @@
 # Revelation
-writer: John, a Christian prophet who had been sent to the island of Patmos (1:9). Tradition says the apostle John. Some scholars think of another John, because the Greek differs from the Gospel.
+writer: John, who was on the island of Patmos because of his witness to Jesus (1:9). Early tradition says that he is the apostle.
+held: Justin Martyr, about AD 155, says that the revelation was made to "John, one of the apostles of Christ", and Irenaeus says the same. The writer needs to give only his first name to the churches of Asia. Like the Gospel of John, the book calls Jesus the Word (19:13) and the Lamb, though with another Greek word for lamb, and it speaks of the one they pierced (1:7, John 19:37) and of the water of life. The rougher Greek may come from writing down visions, or from writing without a helper.
+other: Some scholars think of another John. Dionysius, bishop of Alexandria in the 200s, already compared the Greek with that of the Gospel, found it much rougher, and thought of a second John at Ephesus. The writer calls himself a servant and a prophet, not an apostle, and speaks of the twelve apostles as a group (21:14).
+see: Open Study Notes on Revelation; Justin Martyr, Dialogue with Trypho 81; Dionysius, in Eusebius, Church History 7.25.
 date: Most say about AD 95, under Domitian. Some say the late 60s, after Nero's persecution.
 to: Seven churches in the Roman province of Asia, now western Turkey.
 setting: Emperor worship was strong in these cities. Those who would not take part could lose trade, standing or life.

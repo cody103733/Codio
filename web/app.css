@@ -174,7 +174,7 @@ details.prose>div{font:14.5px/1.6 var(--read)}
 .outline{list-style:none;margin:0;padding:0;display:grid;gap:1px}
 .outline button{display:grid;grid-template-columns:4.4em 1fr;gap:8px;width:100%;text-align:left;padding:6px 9px;border-radius:7px}.outline button:hover{background:var(--fill)}
 .outline span{color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}.outline .on button{background:var(--lamp-soft)}
-.facts.wide{margin-top:12px;font-size:14.5px}
+.facts.wide{margin-top:12px;font-size:14.5px}.views{display:grid;gap:12px;margin:16px 0 4px}.views>.sub{margin:0}.views>div>b{font-weight:600;font-size:14.5px}.views p{margin-top:2px}
 details.vol{padding:0}details.vol>summary{padding:10px 15px}details.vol .quiet{font-weight:400}
 
 /* ---- people and places */

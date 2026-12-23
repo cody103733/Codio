@@ -1,6 +1,9 @@
 # Isaiah
-writer: Isaiah son of Amoz, a prophet in Jerusalem. Many scholars think chapters 40 to 66 come from later prophets who carried on his work, since they speak to exiles in Babylon and after. Others hold that Isaiah wrote it all, looking ahead.
-date: Isaiah spoke from about 740 to 690 BC. Those who see later writers date 40 to 55 to about 540 BC and 56 to 66 to about 520 to 450 BC.
+writer: Isaiah son of Amoz, a prophet in Jerusalem, by the heading of the book (1:1).
+held: The heading stands over the whole book, and no other prophet is named in it. John 12:38-41 quotes one verse from each half (53:1 and 6:10) and says that Isaiah spoke both. God is called "the Holy One of Israel" 25 times, spread over both halves, and only six times in the rest of the Old Testament. The oldest complete copy, a scroll from about 125 BC, has all 66 chapters as one book. For those who hold this view it is no problem that Isaiah speaks of the exile and names King Cyrus long before his time (44:28), because the book itself says that God announces things before they happen (46:10, 48:3-5).
+other: Many scholars think that chapters 40 to 66 come from later prophets who carried on Isaiah's work: 40 to 55 from the exile in Babylon, about 540 BC, and 56 to 66 from the time after it. They say that these chapters do not foretell the exile, as 39:6-7 does, but speak to people who are already in it (48:20), that Cyrus appears as a king already at work (45:1), that Isaiah is not mentioned after chapter 39, and that the style changes. Many of them also stress how closely the whole book hangs together.
+see: Open Study Notes on Isaiah; John 12:38-41.
+date: Isaiah spoke from about 740 to 690 BC, and those who see one writer date the whole book to his lifetime. Those who see later writers date 40 to 55 to about 540 BC and 56 to 66 to about 520 to 450 BC.
 to: Judah under threat from Assyria, then exiles in Babylon and those who returned.
 setting: Jerusalem in the days of Uzziah, Jotham, Ahaz and Hezekiah, and later the world of Babylon and Persia.
 about: The Holy One of Israel judges his own people and the nations, and then comforts and restores them through a servant who suffers for others.
@@ -206,8 +209,11 @@ outline: 1-3 The call; 4-24 Judgment on Jerusalem; 25-32 The nations; 33-39 Hope
 48|The land and the city|1-29 The tribes' shares; 30-35 Twelve gates|The last words are the city's new name: "The LORD is there."
 
 # Daniel
-writer: The visions are told by Daniel in the first person. Many scholars think the book was completed by an unknown writer during the persecution under Antiochus IV. Others hold that it is Daniel's own from the 500s BC.
-date: The events run from 605 to about 536 BC. The two main views date the book to about 530 BC or about 165 BC.
+writer: Daniel, a Jew taken to Babylon as a young man. From 7:2 on he tells the visions himself, in the first person.
+held: The book says that Daniel wrote down his dream (7:1) and was told to seal the book (12:4), and Jesus speaks of what "the prophet Daniel" said (Matthew 24:15). It knows that Belshazzar ruled in the last days of Babylon. The Greek historians do not name him, but Babylonian tablets have confirmed it. Eight copies were found among the Dead Sea Scrolls, the oldest from the late 100s BC, which some think is too early for a book finished only about 165 BC. And if God reveals what is to come, as 2:28 says, an exact prophecy is no reason for a late date. Many who hold this view take 11:36-45 as speaking of a ruler still to come.
+other: Most scholars think that the book was completed about 165 BC, to give courage to Jews persecuted by the Greek king Antiochus IV, though the stories in chapters 1 to 6 may be older. Chapter 11 follows the wars of the Greek kings closely down to Antiochus, and then, they say, does not match the way he died. They also point to Darius the Mede (5:31), who is not known from other records, to Greek names for musical instruments in chapter 3, to Ben Sira, who praised Israel's great men about 180 BC without naming Daniel, and to the book's place in the Hebrew Bible, among the Writings and not the Prophets.
+see: Open Study Notes on Daniel; Matthew 24:15; Jerome's commentary on Daniel, which answers Porphyry, the first known to argue for the late date.
+date: The events run from 605 to about 536 BC. The two main views date the book to about 530 BC or to about 165 BC.
 to: Jews under foreign rule who were pressed to give up their faith.
 setting: The courts of Babylon and Persia. Chapters 2:4 to 7:28 are in Aramaic, the common language of the empires.
 about: Four young Jews stay faithful in a foreign court, and Daniel sees that empires rise and fall while God's kingdom lasts.
@@ -290,11 +296,15 @@ outline: 1-9 Edom brought down; 10-14 What Edom did; 15-21 The day of the LORD
 1|Edom's pride and fall|1-9 Brought down from the rocks; 10-14 You stood aloof; 15-21 The kingdom will be the LORD's|Edom came from Esau, so the crime is against a brother. Standing by and watching counts as taking part.
 
 # Jonah
-writer: Not named. The book is about Jonah son of Amittai, a prophet mentioned in 2 Kings 14:25.
+writer: Not named. The book is about Jonah son of Amittai, a prophet from Gath-hepher who is mentioned in 2 Kings 14:25.
+ask: Is it history or a parable?
+held: Jews and Christians have long read the book as history. It opens the way other accounts of prophets do, and Jonah was a real prophet. Jesus compares Jonah's three days in the fish with his own time in the grave, and says that the men of Nineveh will stand up at the judgment (Matthew 12:39-41). The storm, the fish and the plant are told as God's doing, and those who believe that God works miracles see no reason to doubt them.
+other: Many scholars read it as a parable or teaching story, told to make its question at the end strike home. They point to its surprising features, such as a whole city, animals included, in sackcloth (3:8), and to the lack of any Assyrian record of such a change. They say that Jesus could refer to Jonah as one refers to any story that everyone knows.
+see: Open Study Notes on Jonah; Matthew 12:39-41.
 date: Jonah lived about 780 BC. The book itself is dated anywhere from the 700s to the 300s BC.
 to: Israelites who found it hard that God should care for their enemies.
 setting: The sea west of Joppa, and Nineveh, a great city of cruel Assyria.
-about: A prophet runs from God because he fears that God will be kind to his enemies. Some read it as history and some as a parable. Its point is the question at the end.
+about: A prophet runs from God because he fears that God will be kind to his enemies. The book ends with a question that every reader has to answer.
 themes: God's mercy for all; running from God; anger; second chances
 outline: 1 Jonah runs; 2 Jonah prays; 3 Nineveh repents; 4 Jonah is angry
 1|Jonah runs away|1-3 The other direction; 4-16 The storm; 17 A great fish|The foreign sailors pray and act better than the prophet.
@@ -366,8 +376,11 @@ outline: 1 Build the house; 2 A greater glory
 2|The glory of this house|1-9 "Be strong, for I am with you"; 10-19 From this day I will bless you; 20-23 Zerubbabel like a signet ring|The new temple looked poor beside Solomon's. Jesus would one day walk in it, as rebuilt by Herod.
 
 # Zechariah
-writer: Zechariah son of Berechiah, a priest as well as a prophet. Many scholars think chapters 9 to 14 come from later hands.
-date: Chapters 1 to 8 are dated 520 to 518 BC. The rest may be from the same prophet later in life, or from the 400s or 300s BC.
+writer: Zechariah son of Berechiah, a priest as well as a prophet (1:1).
+held: Jewish and Christian tradition has always handed down the fourteen chapters as one book. The same hopes run through both parts, such as the call to Zion to rejoice because her king is coming (2:10, 9:9). Chapters 9 to 14 have no dates and may come from later in his life, which would explain their different style.
+other: Many scholars think that chapters 9 to 14 come from one or more later prophets. These chapters do not name Zechariah or date their messages, their style is different, and 9:13 speaks of Greece as an enemy. Some have thought chapters 9 to 11 are older instead, partly because Matthew 27:9 gives words like those of 11:12-13 under the name of Jeremiah.
+see: Open Study Notes on Zechariah.
+date: Chapters 1 to 8 are dated 520 to 518 BC. The rest may be from the same prophet later in life, perhaps 500 to 470 BC, or from the 400s or 300s BC.
 to: The returned exiles in Jerusalem.
 setting: The temple half built, with no king and little to show.
 about: Eight visions in one night show that God is at work behind the scenes. Later chapters look to a humble king, a pierced shepherd and the day when the LORD is king over all.

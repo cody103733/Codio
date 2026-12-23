@@ -1,5 +1,8 @@
 # Joshua
-writer: Not named. Tradition points to Joshua himself, with later additions such as his death. Many scholars see it as part of one long history running from Deuteronomy to Kings.
+writer: Not named. The Talmud says that Joshua wrote it, and the book says that he recorded words in the Book of the Law of God (24:26). His death is told by a later hand.
+held: Some lines sound as if they were written close to the events. Rahab is said to be living in Israel "to this day" (6:25), the Jebusites still live in Jerusalem, which David took later (15:63), and 5:6 speaks of the land God swore "to give us". On this view the book goes back to Joshua or to people who served with him, and was finished not long after.
+other: Many scholars see it as one part of a long history that runs from Deuteronomy to Kings and was finished in the 600s or 500s BC, because its language and themes are so like Deuteronomy's. They read the repeated words "to this day" as the voice of someone looking back over a long time, and note that 10:13 quotes an older work, the Book of Jashar, which also held David's lament for Saul (2 Samuel 1:18).
+see: Open Study Notes on Joshua; Babylonian Talmud, Baba Bathra 14b-15a.
 date: The events fall around 1400 or 1230 BC. Many scholars place the finished book in the 600s or 500s BC.
 to: Israel living in the land, or longing for it in exile.
 setting: Canaan, a land of small walled cities, each with its own king.
