@@ -249,6 +249,32 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let i = a.candidates.iter().position(|c| crate::music::same_recording(&a.wanted, c));
             Ok(json!(i.map(|i| i as i64).unwrap_or(-1)))
         }
+        "musicShuffle" => {
+            #[derive(Deserialize)]
+            struct A {
+                items: Vec<Value>,
+                day: String,
+                #[serde(default)]
+                salt: String,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::dailymix::shuffle(&a.items, &a.day, &a.salt)))
+        }
+        "dailyMixLikeArtists" => {
+            #[derive(Deserialize)]
+            struct A {
+                similar: Vec<Value>,
+                day: String,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::dailymix::like_artists(&a.similar, &a.day)))
+        }
+        "dailyMixMadeForYou" => Ok(crate::dailymix::made_for_you(&req.args)),
+        "dailyMixPlaylist" => Ok(json!(crate::dailymix::playlist_tracks(&req.args))),
+        "dailyMix" => {
+            let a: crate::dailymix::MixArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::dailymix::mix(&a)))
+        }
         "statsSlot" => {
             #[derive(Deserialize)]
             struct A {
