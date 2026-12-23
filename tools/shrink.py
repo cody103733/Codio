@@ -9,6 +9,10 @@ from concurrent.futures import ProcessPoolExecutor
 import zstandard as z
 
 
+# too large for the app's file; the app gets these when they are asked for (extra.go)
+LATER = {'data/fathers.zip'}
+
+
 def pack(job):
     n, src, out, dicts = job
     with zipfile.ZipFile(src) as q:
@@ -47,6 +51,8 @@ if __name__ == '__main__':
     for d in folders:
         os.makedirs(f'{out}/{d}', exist_ok=True)
         for p in sorted(glob.glob(f'{d}/*.zip')):
+            if p.replace(os.sep, '/') in LATER:
+                continue
             jobs.append((len(jobs) + 1, p, f'{out}/{d}/{os.path.basename(p)}', f'{out}/dict'))
     with ProcessPoolExecutor() as e:
         sizes = list(e.map(pack, sorted(jobs, key=lambda j: -os.path.getsize(j[1]))))

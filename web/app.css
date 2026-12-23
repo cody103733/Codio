@@ -378,3 +378,8 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
   .playing #desk{--safe-b:0px;padding-bottom:0}#player{margin:0;border-radius:0;border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--safe-b));gap:2px;z-index:4}#player input{display:none}#player .what{flex:1;padding:2px 6px}
   .playing #versebar{bottom:calc(var(--under,60px) + 10px)}.playing #toast{bottom:calc(var(--under,60px) + 20px)}
 }
+
+/* Early church writers */
+.father>header h3{cursor:auto}.father>header h3 button{font-weight:700;color:var(--teal)}.father>header h3 button:hover{text-decoration:underline}.father small{font-weight:500;color:var(--soft);font-size:13px}
+.fbody{padding:0 16px 8px}.father .fbody .prose{padding:0}.father .fbody>.quiet{margin:6px 0}.fbook{display:grid;gap:5px;padding:7px 0}.fbook b{font-weight:600;font-size:14.5px}
+.father .clip{max-height:15em;overflow:hidden;-webkit-mask:linear-gradient(#000 75%,transparent)}

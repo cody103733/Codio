@@ -12,6 +12,17 @@ Turn on the ESV
   The key is for personal, non-commercial use. Chapters load from the internet
   as you open them. The latest ones, up to 500 verses, also open offline.
 
+Home
+  Lantern opens at a page with a verse for the day, today's reading, verses to review,
+  the work you left off in and every tool. The house at the top left opens and closes it
+  (Alt+Home). To open at the text instead, change it in Settings.
+
+Listen
+  The headphones read the chapter aloud, and the verse being read is marked. The Berean Bible
+  is read by Bob Souer and others (from the internet; the last 40 chapters stay on this
+  computer), the ESV by its publisher, other Bibles by a voice of this computer.
+  Voice, speed and a time to stop are in the bar at the bottom.
+
 Study
   Click a word         original word, what it meant at the time, and why it is put that way in English
   Tools > Lexicon      a table of every word in the chapter: translation, original word, definition
@@ -25,6 +36,7 @@ Study
                        the study builder, reading plans, memory verses, and the tools below
 
 Look deeper (Tools tab)
+  Early church writers  what Augustine, Chrysostom and more than forty others wrote on a verse
   Who's speaking        who says what to whom, and a search of everything one person said
   Old Testament in New  quotations and allusions side by side, with the Greek Old Testament
   Passage diagram       a passage as a main point and supporting points; drag to rearrange

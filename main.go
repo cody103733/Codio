@@ -48,6 +48,8 @@ type app struct {
 	st          *store
 	esv         *esv
 	listen      *listen
+	more        map[string]*zip.File // packs added on this device
+	adding      sync.Mutex
 	mu          sync.RWMutex
 	packs       map[string]*pack
 	windows     atomic.Int32
@@ -200,8 +202,9 @@ func newApp(root, dir string) (*app, error) {
 	}
 	// study: the guide, the atlas and the word index. deeper: speakers, quotations, manuscripts, the Gospels
 	// side by side and the Greek Old Testament. more: the subject pages and search by meaning.
+	// fathers: the early church writers, which the iPhone app adds later (extra.go).
 	// Without these files the rest still works.
-	for _, n := range []string{"study", "deeper", "more"} {
+	for _, n := range []string{"study", "deeper", "more", "fathers"} {
 		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
 		if err != nil {
 			log.Print(n+".zip: ", err)
@@ -231,6 +234,7 @@ func newApp(root, dir string) (*app, error) {
 	}
 	a.esv = newESV(dir, a.books)
 	a.listen = newListen(dir)
+	a.openExtras()
 	a.dailyCopy()
 	return a, nil
 }
@@ -288,6 +292,7 @@ func (a *app) handler() http.Handler {
 	m.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "lantern") })
 	m.HandleFunc("GET /data/{path...}", a.serveData)
 	m.HandleFunc("GET /api/start", a.start)
+	m.HandleFunc("POST /api/extra/{name}", a.getExtra)
 	m.HandleFunc("GET /api/alive", a.alive)
 	m.HandleFunc("PUT /api/state/{key}", a.putState)
 	m.HandleFunc("POST /api/key", a.putKey)
@@ -369,7 +374,7 @@ func fail(w http.ResponseWriter, status int, err error) {
 }
 
 func (a *app) serveData(w http.ResponseWriter, r *http.Request) {
-	f := a.files[r.PathValue("path")]
+	f := a.file(r.PathValue("path"))
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	if f == nil {
 		io.WriteString(w, "null")

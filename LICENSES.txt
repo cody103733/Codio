@@ -19,6 +19,12 @@ Greek Old Testament: Brenton, 1851 (public domain), with his English as updated 
 Map relief: Natural Earth (public domain) and Terrain Tiles (Mapzen and its sources)
 Robertson's Word Pictures: copyrighted, free non-commercial distribution. Other commentaries and
   dictionaries: public domain, from the CrossWire Bible Society's modules
+Early church writers: English translations printed from 1838 to 1921 (public domain): Ante-Nicene Fathers,
+  Nicene and Post-Nicene Fathers, Library of the Fathers, Newman's Catena Aurea and others, as sorted by verse
+  by the Historical Christian Faith project (public domain), github.com/HistoricalChristianFaith.
+  Shortened for Lantern. The lines about the writers were written by Claude, an AI.
+The Berean Bible read aloud: Bob Souer, Barry Hays and Jordan Gilbert (CC0), openbible.com/audio.
+  Lantern plays it from there; it is not part of this program.
 Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
 Word definitions, the passage guide, the timeline, the notes on quotations, manuscripts and
   the Gospels, the subject pages, illustrations, discussion questions and courses were written by Claude, an AI.
