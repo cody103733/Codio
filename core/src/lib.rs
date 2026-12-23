@@ -3,6 +3,7 @@
 //! Today every app loads it as WebAssembly (see `ffi` and `js/codio-core.js`). The functions take and return JSON so
 //! that a native binding (JNI on Android, a static library on iPhone) can be added later without changing them.
 
+pub mod account;
 pub mod calendar;
 pub mod dailymix;
 pub mod download;
@@ -10,6 +11,7 @@ pub mod episode;
 pub mod foryou;
 pub mod ffi;
 pub mod language;
+pub mod library;
 pub mod music;
 pub mod newep;
 pub mod player;
@@ -17,6 +19,7 @@ pub mod quality;
 pub mod rank;
 pub mod station;
 pub mod stats;
+pub mod watched;
 mod util;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

@@ -271,6 +271,45 @@ fn dispatch(req: Request) -> Result<Value, String> {
         }
         "dailyMixMadeForYou" => Ok(crate::dailymix::made_for_you(&req.args)),
         "dailyMixPlaylist" => Ok(json!(crate::dailymix::playlist_tracks(&req.args))),
+        // The library (core/src/library.rs)
+        "libraryFromMeta" => Ok(crate::library::with_meta(req.args.get("item"), &req.args["meta"], req.args["now"].as_f64().unwrap_or(0.0))),
+        "libraryProgress" => Ok(crate::library::progress(&req.args)),
+        "librarySeek" => Ok(crate::library::seek(&req.args)),
+        "libraryStopped" => Ok(crate::library::stopped(&req.args)),
+        "libraryAdd" => Ok(crate::library::add(&req.args)),
+        "libraryRemove" => Ok(crate::library::remove(&req.args)),
+        "libraryRewind" => Ok(crate::library::rewind(&req.args)),
+        "libraryMark" => Ok(crate::library::mark(&req.args)),
+        "libraryMarkVideos" => Ok(crate::library::mark_videos(&req.args)),
+        "libraryWatchedIds" => {
+            let videos = req.args["videos"].as_array().cloned().unwrap_or_default();
+            Ok(json!(crate::library::watched_ids(&req.args["item"], &videos)))
+        }
+        "libraryTouch" => Ok(crate::library::touch(&req.args)),
+        "libraryContinueWatching" => {
+            let items = req.args.as_array().cloned().unwrap_or_default();
+            Ok(json!(crate::library::continue_watching(&items)))
+        }
+        "libraryMerge" => {
+            let mine = req.args["mine"].as_array().cloned().unwrap_or_default();
+            let incoming = req.args["incoming"].as_array().cloned().unwrap_or_default();
+            Ok(json!(crate::library::merge(&mine, &incoming)))
+        }
+        "librarySyncPlan" => {
+            let local = req.args["local"].as_array().cloned().unwrap_or_default();
+            Ok(crate::library::sync_plan(&local, &req.args["remote"], req.args["now"].as_f64().unwrap_or(0.0)))
+        }
+        "isoTime" => Ok(json!(crate::library::iso(req.args.as_f64().unwrap_or(0.0)))),
+        // The Stremio account (core/src/account.rs)
+        "accountRequest" => crate::account::request(&req.args),
+        "accountResult" => crate::account::result(&req.args),
+        "accountSignedOut" => Ok(crate::account::signed_out(&req.args["settings"])),
+        "accountSignedIn" => Ok(crate::account::signed_in(&req.args["profile"], &req.args["auth"])),
+        "accountWithUser" => Ok(crate::account::with_user(&req.args["profile"], req.args["authKey"].as_str().unwrap_or(""), &req.args["user"])),
+        "accountWithAddons" => Ok(crate::account::with_addons(&req.args["profile"], &req.args["answer"])),
+        "accountInstall" => Ok(crate::account::install(&req.args["profile"], &req.args["addon"])),
+        "accountUninstall" => Ok(crate::account::uninstall(&req.args["profile"], &req.args["addon"])),
+        "accountSettings" => Ok(crate::account::settings(&req.args["profile"], &req.args["settings"])),
         "stationKeys" => {
             let t: Vec<Value> = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(crate::station::keys_of(&t)))
