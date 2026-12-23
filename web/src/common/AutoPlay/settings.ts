@@ -6,8 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 export type Quality = '2160p' | '1440p' | '1080p' | '720p' | '480p';
 
 // How to treat sources that are not exactly the preferred quality.
-//  - 'closest': preferred first, then the next lower qualities, then higher ones
-//  - 'lower':   preferred first, then only lower qualities (never bigger files)
+//  - 'closest': preferred first, then the next lower qualities, then higher ones, then sources that don't say
+//  - 'lower':   preferred first, then only lower qualities, then sources that don't say (never a known bigger file)
 //  - 'exact':   only the preferred quality
 export type FallbackMode = 'closest' | 'lower' | 'exact';
 
@@ -27,7 +27,8 @@ export type AutoPlaySettings = {
     startupTimeoutSeconds: number,
     // Skip if the player reports a resolution clearly below what was promised.
     verifyResolution: boolean,
-    // Prefer debrid-cached / instant sources inside the same quality.
+    // Prefer debrid-cached / instant sources inside the same quality, and try sources the debrid service still has
+    // to download only after every source that can start now.
     preferCached: boolean,
     // Comma separated words; sources containing any of them are never auto-picked.
     excludeKeywords: string,

@@ -146,12 +146,17 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             } catch (e) {}
         })();
         """
-        var shim = ""
-        if let url = Bundle.main.url(forResource: "codio-android", withExtension: "js"),
-           let js = try? String(contentsOf: url, encoding: .utf8) {
-            shim = js
+        func resource(_ name: String) -> String {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "js"),
+                  let js = try? String(contentsOf: url, encoding: .utf8) else {
+                clog("missing \(name).js", "E", area: "engine")
+                return ""
+            }
+            return js
         }
-        return prelude + "\n" + shim
+        // Codio's shared core (core/ in the repository, WebAssembly) first: the shim ranks sources with it, the same
+        // code Windows and the Android apps use.
+        return resource("codio-core") + "\n" + prelude + "\n" + resource("codio-android")
     }
 
     func start() {

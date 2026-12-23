@@ -8,7 +8,7 @@ name: Build Codio for Windows
 on:
   push:
     branches: [main]
-    paths: ['windows/**', 'web/**', 'lock/**', '.github/workflows/windows.yml']
+    paths: ['windows/**', 'web/**', 'lock/**', 'core/**', 'android/assets/codio-core.js', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 permissions:
@@ -60,6 +60,11 @@ jobs:
           "CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER=$llvm\bin\x86_64-w64-mingw32-clang.exe" >> $env:GITHUB_ENV
           "WINDRES=$llvm\bin\x86_64-w64-mingw32-windres.exe" >> $env:GITHUB_ENV
           if (-not (Test-Path 'C:\Program Files (x86)\NSIS\makensis.exe')) { choco install nsis -y --no-progress }
+
+      - name: Test the shared core (core/, used by all four apps)
+        run: |
+          cargo test --manifest-path core/Cargo.toml
+          if ($LASTEXITCODE) { throw 'core tests failed' }
 
       - name: Build Codio.exe
         working-directory: windows/desktop/shell

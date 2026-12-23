@@ -21,6 +21,12 @@ COMMON = [
         ('null!==D&&D.key===t||((0,_.wasHandled)(t)||"manual"===I?C({key:t,state:"handled",candidates:u,startedAt:Date.now()}):L&&0!==u.length&&C({key:t,state:"countdown",candidates:u,startedAt:Date.now()}))',
          '(function(){var pp="immediate"===I&&null!==D&&D.key===t&&D.mode!==I&&"handled"===D.state;null!==D&&D.key===t&&!pp||("manual"===I||!pp&&(0,_.wasHandled)(t)?C({key:t,mode:I,state:"handled",candidates:u,startedAt:Date.now()}):L&&0!==u.length&&C({key:t,mode:I,state:"countdown",candidates:u,startedAt:Date.now()}))})()'),
     ]),
+    # Ranking is done by Codio's shared core (core/, Rust as WebAssembly): the shim's __codioRank asks it and returns
+    # the ranked list, or null when the core could not load, and then the engine's own older ranking below runs.
+    ('shared core ranking', [
+        ('t.rankStreams=function(e,E,a){void 0===a&&(a={});',
+         't.rankStreams=function(e,E,a){var __r=window.__codioRank&&window.__codioRank(e,E,a);if(__r)return __r;void 0===a&&(a={});'),
+    ]),
     # Sources whose audio is only in another language (e.g. "KOREAN") go after every other source, whatever their
     # quality; the shim's __codioLangRank says 1 for those. Same as AutoPlay/language.ts on Windows.
     ('audio language ranking', [

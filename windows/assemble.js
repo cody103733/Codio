@@ -31,6 +31,8 @@ for (const name of fs.readdirSync(app)) {
 }
 copy(path.join(here, '..', 'web'), WEB_SKIP);
 copy(here, OWN_SKIP);
+// Codio's shared core (core/, Rust as WebAssembly), the same file the Android and iPhone apps load.
+fs.copyFileSync(path.join(here, '..', 'android', 'assets', 'codio-core.js'), path.join(app, 'src', 'common', 'AutoPlay', 'codio-core.js'));
 // First-launch access password (lock/README.md): the lock file when there is one, otherwise null (no lock).
 const lockFile = path.join(here, '..', 'lock', 'access-lock.json');
 fs.writeFileSync(path.join(app, 'src', 'routes', 'Codio', 'access-lock.json'), fs.existsSync(lockFile) ? fs.readFileSync(lockFile) : 'null\n');
