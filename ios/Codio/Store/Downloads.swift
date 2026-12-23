@@ -1,6 +1,7 @@
 import Foundation
 
-/// Picks what to download from a source list: one source per quality (same rules as the Android phone app).
+/// Picks what to download from a source list: one source per quality. The rules are in Codio's shared core
+/// (core/src/download.rs), the same on every app.
 enum DownloadPick {
     static let qualities = ["2160p", "1440p", "1080p", "720p", "480p"]
 
@@ -16,76 +17,41 @@ enum DownloadPick {
         }
     }
 
-    private static let patterns: [NSRegularExpression] = [
-        "(^|[^a-z0-9])(2160p|4k|uhd)([^a-z0-9]|$)",
-        "(^|[^a-z0-9])(1440p|2k|qhd)([^a-z0-9]|$)",
-        "(^|[^a-z0-9])(1080p|1080i|fhd)([^a-z0-9]|$)",
-        "(^|[^a-z0-9])(720p)([^a-z0-9]|$)",
-        "(^|[^a-z0-9])(576p|480p|360p|240p|sd|dvdrip)([^a-z0-9]|$)",
-    ].map { try! NSRegularExpression(pattern: $0, options: .caseInsensitive) }
-    private static let size = try! NSRegularExpression(pattern: "(\\d+(?:[.,]\\d+)?)\\s*(TB|GB|MB|TiB|GiB|MiB)(?![a-z])", options: .caseInsensitive)
-    private static let cached = try! NSRegularExpression(pattern: "\\[(RD|AD|PM|DL|TB|OC|ED|EN|PKP|DLS|ST|TRB)\\+\\]|⚡|(^|[^a-z])(instant|cached)([^a-z]|$)", options: .caseInsensitive)
-    private static let uncached = try! NSRegularExpression(pattern: "\\[(RD|AD|PM|DL|TB|OC|ED|EN|PKP|DLS|ST|TRB) ?download\\]|⏳|(^|[^a-z])uncached([^a-z]|$)", options: .caseInsensitive)
-
     private static func text(_ s: Source) -> String { (s.name ?? "") + " \n " + (s.description ?? "") }
-    private static func matches(_ r: NSRegularExpression, _ t: String) -> Bool {
-        r.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)) != nil
-    }
 
     static func quality(_ s: Source) -> String? {
         if let q = s.quality { return q }
-        let t = text(s)
-        for (i, p) in patterns.enumerated() where matches(p, t) { return qualities[i] }
-        return nil
+        return (Core.call("describe", ["text": text(s)]) as? [String: Any])?["quality"] as? String
     }
 
-    static func bytes(_ s: Source) -> Int64 {
-        let t = text(s)
-        guard let m = size.firstMatch(in: t, range: NSRange(t.startIndex..., in: t)),
-              let r1 = Range(m.range(at: 1), in: t), let r2 = Range(m.range(at: 2), in: t),
-              let v = Double(t[r1].replacingOccurrences(of: ",", with: ".")) else { return -1 }
-        let u = t[r2].uppercased()
-        let mult = u.hasPrefix("T") ? 1e12 : u.hasPrefix("G") ? 1e9 : 1e6
-        return Int64(v * mult)
-    }
-
-    private static func score(_ s: Source) -> Int {
-        let t = text(s)
-        if matches(uncached, t) { return 2 }
-        if s.cached || matches(cached, t) { return 0 }
-        return 1
-    }
-
-    private static func better(_ a: Source, _ b: Source) -> Bool {
-        let sa = score(a), sb = score(b)
-        if sa != sb { return sa < sb }
-        return a.rank >= 0 && (b.rank < 0 || a.rank < b.rank)
+    private static func core(_ src: Sources, wanted: String?) -> (options: [Option], pick: Int?) {
+        let streams: [[String: Any]] = src.list.map { s in
+            var o: [String: Any] = ["url": s.url, "cached": s.cached, "rank": s.rank]
+            if let n = s.name { o["name"] = n }
+            if let d = s.description { o["description"] = d }
+            if let q = s.quality { o["quality"] = q }
+            return o
+        }
+        var args: [String: Any] = ["streams": streams]
+        if let w = wanted { args["want"] = w }
+        guard let reply = Core.call("downloadOptions", args) as? [String: Any],
+              let list = reply["options"] as? [[String: Any]] else { return ([], nil) }
+        let options: [Option] = list.compactMap { o in
+            guard let i = o["index"] as? Int, i >= 0, i < src.list.count else { return nil }
+            let bytes = (o["bytes"] as? NSNumber)?.int64Value ?? 0
+            return Option(quality: o["quality"] as? String, bytes: bytes > 0 ? bytes : -1, source: src.list[i])
+        }
+        return (options, reply["pick"] as? Int)
     }
 
     /// Best source per quality, best quality first.
-    static func options(_ src: Sources) -> [Option] {
-        var by: [String: Option] = [:]
-        var unknown: Option?
-        for s in src.list where s.url.hasPrefix("http") && !s.url.hasPrefix("http://127.0.0.1") {
-            let q = quality(s)
-            let cur = q.flatMap { by[$0] } ?? (q == nil ? unknown : nil)
-            if let c = cur, !better(s, c.source) { continue }
-            let o = Option(quality: q, bytes: bytes(s), source: s)
-            if let q = q { by[q] = o } else { unknown = o }
-        }
-        let out = qualities.compactMap { by[$0] }
-        if out.isEmpty, let u = unknown { return [u] }
-        return out
-    }
+    static func options(_ src: Sources) -> [Option] { core(src, wanted: nil).options }
 
     /// For a whole season: the wanted quality, else the closest lower one, else the closest higher one.
     static func pick(_ src: Sources, wanted: String) -> Option? {
-        let all = options(src)
-        guard !all.isEmpty else { return nil }
-        let w = qualities.firstIndex(of: wanted) ?? 2
-        for i in w..<qualities.count { if let o = all.first(where: { $0.quality == qualities[i] }) { return o } }
-        for i in stride(from: w - 1, through: 0, by: -1) { if let o = all.first(where: { $0.quality == qualities[i] }) { return o } }
-        return all.first
+        let r = core(src, wanted: wanted)
+        guard let p = r.pick, p >= 0, p < r.options.count else { return nil }
+        return r.options[p]
     }
 
     static func fileExtension(_ s: Source) -> String {
