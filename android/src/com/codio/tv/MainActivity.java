@@ -47,6 +47,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     private SurfaceView dvVideo;
     private android.widget.TextView dvSubs;
     private PlayerShell mpv;
+    /** Playing without the web page (Codio's own engine, ui/Engine.ON). */
+    private Playback playback;
     private long lastBackAt = 0;
     private String shim;
 
@@ -733,6 +735,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                     main.post(new Runnable() {
                         @Override
                         public void run() {
+                            if (playback != null) playback.shell(sig, arg);
                             if (tvUi != null) tvUi.playerEvent(sig, arg);
                         }
                     });
@@ -740,7 +743,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             } catch (Exception ignored) {
             }
         }
-        js("window.__codioShellMessage && window.__codioShellMessage(" + JSONObject.quote(message) + ")");
+        if (!com.codio.tv.ui.Engine.ON) js("window.__codioShellMessage && window.__codioShellMessage(" + JSONObject.quote(message) + ")");
     }
 
     @Override
@@ -1209,6 +1212,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     private final class NativeHost implements com.codio.tv.ui.TvView.Host {
         @Override
         public void play(com.codio.tv.ui.Store.Meta m, String videoId) {
+            if (com.codio.tv.ui.Engine.ON && playback() != null) {
+                tvUi.showLoading(m, videoId != null ? videoId : m.id);
+                playOverlay = true;
+                playMeta = m;
+                playVideo = videoId != null ? videoId : m.id;
+                playback.play(m, videoId, null);
+                return;
+            }
             // Codio's own "finding your stream" screen stays up while the web page searches and the player starts.
             tvUi.showLoading(m, videoId != null ? videoId : m.id);
             playOverlay = true;
@@ -1225,6 +1236,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         @Override
         public void cancelPlay() {
             Log.i(TAG, "play cancelled on the loading screen");
+            if (playback != null) playback.stopPlayer(false);
+            if (com.codio.tv.ui.Engine.ON) {
+                playOverlay = false;
+                tvUi.hideLoading();
+                return;
+            }
             playOverlay = false;
             showNative(null);
         }
@@ -1278,6 +1295,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
         @Override
         public void prefetch(com.codio.tv.ui.Store.Meta m, String videoId) {
+            if (com.codio.tv.ui.Engine.ON) {
+                if (playback() != null) playback.sources(m, videoId);
+                return;
+            }
             if (web == null || webShown) return;
             String route = detailRoute(m, videoId);
             if (route.equals(prefetchRoute)) return;
@@ -1291,6 +1312,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
         @Override
         public void prefetchEnd() {
+            if (com.codio.tv.ui.Engine.ON) return;
             if (prefetchRoute == null || webShown) return;
             prefetchRoute = null;
             web.evaluateJavascript("window.__codioNativePark && window.__codioNativePark()", null);
@@ -1300,6 +1322,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
         @Override
         public void playSource(com.codio.tv.ui.Store.Meta m, String videoId, com.codio.tv.ui.Store.Source source) {
+            if (com.codio.tv.ui.Engine.ON && playback() != null) {
+                tvUi.showLoading(m, videoId != null ? videoId : m.id);
+                playOverlay = true;
+                playMeta = m;
+                playVideo = videoId != null ? videoId : m.id;
+                playback.play(m, videoId, source);
+                return;
+            }
             tvUi.showLoading(m, videoId != null ? videoId : m.id);
             tvUi.loadingStatus("starting", "Starting" + (source.quality != null ? " in " + ("2160p".equals(source.quality) ? "4K" : source.quality) : "") + "…");
             playOverlay = true;
@@ -1314,7 +1344,9 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         public void player(String method, JSONArray params) {
             if (mpv != null) mpv.handle(method, params);
             // A seek in Codio's own controls: the core saves the new spot too (a rewind is then kept for Resume).
-            if ("mpv-set-prop".equals(method) && params != null && "time-pos".equals(params.optString(0)) && !offlinePlaying)
+            if (com.codio.tv.ui.Engine.ON && playback != null && "mpv-set-prop".equals(method) && params != null && "time-pos".equals(params.optString(0)))
+                playback.seeked(params.optDouble(1, 0));
+            else if ("mpv-set-prop".equals(method) && params != null && "time-pos".equals(params.optString(0)) && !offlinePlaying)
                 js("window.__codioNativeSeek && window.__codioNativeSeek()");
         }
 
@@ -1373,6 +1405,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 return;
             }
             Log.i(TAG, "leaving the player");
+            if (com.codio.tv.ui.Engine.ON && playback != null && playback.active()) {
+                playback.stopPlayer(true);
+                com.codio.tv.ui.SleepTimer.videoClosed();
+                playOverlay = false;
+                tvUi.hidePlayer();
+                tvUi.resumed();
+                return;
+            }
             if (mpv instanceof HybridShell) ((HybridShell) mpv).leftPlayer();
             if (web != null) web.evaluateJavascript("window.__codioBack ? window.__codioBack() : history.back()", null);
         }
@@ -1953,6 +1993,61 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 });
             }
         });
+    }
+
+    private Playback playback() {
+        if (playback == null && store != null) playback = new Playback(store, com.codio.tv.ui.Engine.get(this), new Playback.Host() {
+            @Override
+            public PlayerShell player() {
+                return mpv;
+            }
+
+            @Override
+            public void status(String kind, String text) {
+                if (tvUi != null && playOverlay) tvUi.loadingStatus(kind, text);
+            }
+
+            @Override
+            public void started(com.codio.tv.ui.Store.Meta m, String videoId) {
+                if (tvUi == null) return;
+                playOverlay = false;
+                tvUi.hideLoading();
+                tvUi.showPlayer(m, videoId);
+                tvUi.view().setVisibility(View.VISIBLE);
+                tvUi.view().requestFocus();
+            }
+
+            @Override
+            public void showList(com.codio.tv.ui.Store.Meta m, String videoId) {
+                playOverlay = false;
+                if (tvUi == null) return;
+                tvUi.hideLoading();
+                tvUi.openSources(m, videoId);
+            }
+
+            @Override
+            public void sourcesChanged(com.codio.tv.ui.Store.Sources s) {
+                if (tvUi != null) tvUi.dataChanged(false);
+            }
+
+            @Override
+            public void toast(String text) {
+                if (tvUi instanceof com.codio.tv.ui.TvView) ((com.codio.tv.ui.TvView) tvUi).toast(text);
+                else if (tvUi instanceof com.codio.tv.ui.PhoneUi) ((com.codio.tv.ui.PhoneUi) tvUi).toast(text);
+            }
+
+            @Override
+            public boolean dvPreferred() {
+                if (BuildConfig.PHONE || "off".equals(getSharedPreferences("codio", MODE_PRIVATE).getString("dolby_vision", "on"))) return false;
+                return DvShell.deviceSupports(MainActivity.this);
+            }
+
+            @Override
+            public boolean tv4k() {
+                return !BuildConfig.PHONE && tvSupports4k();
+            }
+        });
+        return playback;
     }
 
     /** Codio's own engine (ui/Engine): changes reach the screens, its events show as toasts, and it syncs with the account. */
