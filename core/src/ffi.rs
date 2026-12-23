@@ -142,6 +142,63 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: A = serde_json::from_value(req.args).map_err(err)?;
             serde_json::to_value(crate::foryou::rows(&a.seeds, &a.trending, &a.day, &a.seen, &a.details)).map_err(err)
         }
+        "newEpisodesFollow" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                library: Vec<crate::newep::Entry>,
+                #[serde(default)]
+                addons: Vec<crate::newep::Addon>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::newep::follow(&a.library, &a.addons, a.now)).map_err(err)
+        }
+        "newEpisodesRequests" => {
+            #[derive(Deserialize)]
+            struct A {
+                watch: Vec<crate::newep::Watch>,
+                source: crate::newep::Source,
+                #[serde(default)]
+                found: Vec<String>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::newep::requests(&a.watch, &a.source, &a.found)))
+        }
+        "newEpisodesKeep" => {
+            #[derive(Deserialize)]
+            struct A {
+                answer: Value,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(Value::Object(crate::newep::keep(&a.answer, a.now)))
+        }
+        "newEpisodesAlerts" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                watch: Vec<crate::newep::Watch>,
+                #[serde(default)]
+                found: serde_json::Map<String, Value>,
+                #[serde(default)]
+                seen: serde_json::Map<String, Value>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::newep::alerts(&a.watch, &a.found, &a.seen, a.now)).map_err(err)
+        }
+        "newEpisodesTell" => {
+            #[derive(Deserialize)]
+            struct A {
+                alerts: Vec<crate::newep::Alert>,
+                #[serde(default)]
+                told: serde_json::Map<String, Value>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::newep::tell(&a.alerts, &a.told, a.now)).map_err(err)
+        }
         "sourceFit" => {
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(source_fit(&a.text, a.want.as_ref())))
