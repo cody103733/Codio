@@ -15,6 +15,7 @@ import { useUpdate, updateLabel, updateHelp } from './update';
 import SyncPanel, { SYNC_HELP, syncLabel } from './SyncPanel';
 import { useSyncStatus } from './vault';
 import { useSendSettings, SEND_HELP, sendValue } from './sendReceiver';
+import { logText, logCount, clearLog, onLogChange } from './errorLog';
 
 declare const process: { env: Record<string, string | undefined> };
 
@@ -39,8 +40,9 @@ type Sync = { kind: 'sync', label: string, help: string };
 type External = { kind: 'external', label: string, help: string, url: string };
 type More = { kind: 'more', label: string, help: string, section: string };
 type Send = { kind: 'send', label: string, help: string };
+type Log = { kind: 'log', label: string, help: string };
 
-type Item = Choice | Link | Account | Profiles | Heading | Update | Sync | External | Send | More;
+type Item = Choice | Link | Account | Profiles | Heading | Update | Sync | External | Send | More | Log;
 
 const BITRATES = [0, 25, 40, 60, 70, 80, 100, 150];
 
@@ -97,6 +99,10 @@ const ITEMS: Item[] = [
 
     { kind: 'heading', label: 'About' },
     { kind: 'update', label: 'Updates', help: '' },
+    {
+        kind: 'log', label: 'Error log',
+        help: 'Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys, e-mail addresses and other account details are taken out before anything is written, so the log is safe to send. Press Enter to copy it.',
+    },
     {
         kind: 'external', label: 'Legal', url: 'https://github.com/cody103733/Codio/blob/main/NOTICE.md',
         help: 'Codio is free software under the GNU GPL version 2, based on Stremio Web (© Smart Code OOD). It is not affiliated with or endorsed by Stremio, TMDB, YouTube, Apple, Last.fm, MusicBrainz or any addon.\n\n'
@@ -205,6 +211,8 @@ const Settings = () => {
             platform.openExternal?.(item.url);
         } else if (item.kind === 'send') {
             send.toggle();
+        } else if (item.kind === 'log') {
+            copyLog();
         } else if (item.kind === 'update') {
             if (update_.state.phase === 'current') update_.check();
             else update_.install();
@@ -223,6 +231,7 @@ const Settings = () => {
         if (item.kind === 'account') return email ? 'Sign out' : 'Sign in';
         if (item.kind === 'update') return updateLabel(update_.state);
         if (item.kind === 'send') return sendValue(send.settings);
+        if (item.kind === 'log') return logNote || (logErrors === 0 ? 'No errors · Copy' : `${logErrors} error${logErrors === 1 ? '' : 's'} · Copy`);
         if (item.kind === 'sync') return syncLabel(syncStatus, !!email);
         if (item.kind === 'profiles') {
             if (profiles.list.length === 0) return email ? 'Make profiles on the iPhone' : 'Sign in first';
@@ -236,6 +245,25 @@ const Settings = () => {
         return index >= 0 ? item.labels[index] : String(value ?? '');
     };
 
+    // Error log: the count on its row, the newest lines under its help, and Copy / Save / Clear.
+    const [logVersion, setLogVersion] = useState(0);
+    const [logNote, setLogNote] = useState('');
+    React.useEffect(() => onLogChange(() => setLogVersion((v) => v + 1)), []);
+    const logErrors = useMemo(() => logCount('E'), [logVersion]);
+    const copyLog = () => {
+        navigator.clipboard.writeText(logText()).then(() => setLogNote('Copied'), () => setLogNote('Couldn\'t copy'));
+        setTimeout(() => setLogNote(''), 3000);
+    };
+    const saveLog = () => {
+        const url = URL.createObjectURL(new Blob([logText()], { type: 'text/plain' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `codio-error-log-${new Date().toISOString().slice(0, 10)}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+    };
     const syncItem = ITEMS.find((i) => i.kind === 'sync')!;
     const helpItem = syncOpen ? syncItem : (items.find((i) => keyOf(i) === focus) ?? ITEMS[1]);
 
@@ -283,7 +311,7 @@ const Settings = () => {
                                 <div className={styles['help-title']}>{helpItem.label}</div>
                                 {helpItem.kind === 'update' ? <div className={classnames(styles['body'], styles['lines'])}>{`You have Codio ${version}.\n\n${updateHelp(update_.state)}`}</div>
                                     : helpItem.kind === 'external' ? <div className={classnames(styles['body'], styles['lines'])}>{helpItem.help}</div>
-                                    : 'help' in helpItem ? <div className={styles['body']}>{helpItem.help}</div> : null}
+                                        : 'help' in helpItem ? <div className={styles['body']}>{helpItem.help}</div> : null}
                                 {
                                     helpItem.kind === 'profiles' && profiles.list.length > 0 ?
                                         <div className={styles['profile-picks']}>
@@ -302,6 +330,20 @@ const Settings = () => {
                                         : null
                                 }
                                 {helpItem.kind === 'sync' ? <SyncPanel /> : null}
+                                {
+                                    helpItem.kind === 'log' ?
+                                        <>
+                                            <div className={styles['log-buttons']}>
+                                                <button onClick={copyLog}>{logNote || 'Copy'}</button>
+                                                <button onClick={saveLog}>Save as file</button>
+                                                <button onClick={() => clearLog()}>Clear</button>
+                                            </div>
+                                            <pre className={styles['log-lines']} data-version={logVersion}>
+                                                {logText().split('\n').slice(1).filter(Boolean).slice(-60).reverse().join('\n')}
+                                            </pre>
+                                        </>
+                                        : null
+                                }
                                 {helpItem.kind === 'profiles' && profiles.error ? <div className={styles['sign-in-error']}>{profiles.error}</div> : null}
                             </>
                     }

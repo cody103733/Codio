@@ -1913,6 +1913,38 @@
     }
 }
 
+// ---- Settings: error log in the help pane
+.settings .log-buttons {
+    display: flex;
+    gap: calc(@u * 16);
+    margin-top: calc(@u * 28);
+
+    button {
+        padding: calc(@u * 10) calc(@u * 22);
+        border-radius: calc(@u * 8);
+        font-size: calc(@u * 20);
+        color: @text;
+        background: rgba(255, 255, 255, 0.12);
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+    }
+}
+
+.settings .log-lines {
+    margin-top: calc(@u * 24);
+    max-height: calc(@u * 520);
+    overflow: auto;
+    font-family: Consolas, monospace;
+    font-size: calc(@u * 15);
+    line-height: 1.45;
+    color: @dim;
+    white-space: pre-wrap;
+    word-break: break-all;
+    user-select: text;
+}
+
 // ---- Trailer (YouTube's player over the title page)
 .trailer {
     position: absolute;

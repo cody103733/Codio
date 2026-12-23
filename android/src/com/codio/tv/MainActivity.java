@@ -8,7 +8,6 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
 import android.view.KeyEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -54,6 +53,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ErrorLog.init(this);
         if (LockActivity.redirect(this)) return;
         com.codio.tv.ui.CastInfo.init(getSharedPreferences("codio", MODE_PRIVATE));
         com.codio.tv.ui.Vault.init(this);
@@ -185,6 +185,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             @Override
             public boolean onConsoleMessage(ConsoleMessage m) {
                 Log.d("CodioWeb", m.message() + " (" + m.sourceId() + ":" + m.lineNumber() + ")");
+                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+                    String src = m.sourceId() != null ? m.sourceId().replaceAll(".*/", "") : "";
+                    ErrorLog.add('E', "web", m.message() + (src.isEmpty() ? "" : " (" + src + ":" + m.lineNumber() + ")"));
+                }
                 return true;
             }
         });
@@ -952,6 +956,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         @JavascriptInterface
         public void postMessage(String message) {
             onShellMessage(message);
+        }
+
+        /** A line for the error log from the web engine (auto-play, the player). Level E, W or I. */
+        @JavascriptInterface
+        public void log(String level, String area, String message) {
+            char l = level != null && !level.isEmpty() ? Character.toUpperCase(level.charAt(0)) : 'I';
+            ErrorLog.add(l == 'E' || l == 'W' ? l : 'I', area != null ? area : "web", message);
         }
 
         /** Auto-play should put Dolby Vision sources first: the setting is on and this TV shows real Dolby Vision. */

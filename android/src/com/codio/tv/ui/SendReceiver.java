@@ -6,7 +6,7 @@ import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
+import com.codio.tv.Log;
 
 import org.json.JSONObject;
 
@@ -98,6 +98,12 @@ public final class SendReceiver {
         if (!enabled(c)) return "Off";
         String ip = localAddress();
         return ip != null ? "On  ·  " + ip : "On";
+    }
+
+    /** "http://192.168.86.70:47632" while the receiver is listening, or null. */
+    public static synchronized String address() {
+        String ip = localAddress();
+        return running != null && running.port > 0 && ip != null ? "http://" + ip + ":" + running.port : null;
     }
 
     /** The TV's address on the home network (for typing it in on a phone), or null. */
@@ -262,6 +268,18 @@ public final class SendReceiver {
                 int n = in.read(body, got, length - got);
                 if (n < 0) break;
                 got += n;
+            }
+            if (method.equals("GET") && path.startsWith("/log/")) {
+                // Settings > About > Error log: a browser on the home network reads the (already cleaned) log with the
+                // code the TV shows, for 15 minutes.
+                boolean ok = com.codio.tv.ErrorLog.shareCodeOk(path.substring(5));
+                byte[] out = (ok ? com.codio.tv.ErrorLog.text() : "This address has run out. In Codio on the TV, open Settings > Error log again for a new one.\n").getBytes("UTF-8");
+                OutputStream o = c.getOutputStream();
+                o.write(("HTTP/1.1 " + (ok ? "200 OK" : "403 No") + "\r\nContent-Type: text/plain; charset=utf-8\r\nCache-Control: no-store\r\nContent-Length: "
+                        + out.length + "\r\nConnection: close\r\n\r\n").getBytes("UTF-8"));
+                o.write(out);
+                o.flush();
+                return;
             }
             JSONObject answer;
             int code = 200;

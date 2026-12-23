@@ -3,7 +3,6 @@ package com.codio.tv;
 import android.content.Context;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.util.Log;
 import android.view.Surface;
 
 import org.json.JSONObject;

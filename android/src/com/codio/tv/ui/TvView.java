@@ -15,7 +15,7 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.text.TextUtils;
-import android.util.Log;
+import com.codio.tv.Log;
 import android.view.KeyEvent;
 import android.view.View;
 

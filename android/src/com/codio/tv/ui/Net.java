@@ -57,6 +57,11 @@ public final class Net {
             in.close();
             ok = true;
             return out.toByteArray();
+        } catch (Missing e) {
+            throw e;
+        } catch (IOException e) {
+            com.codio.tv.ErrorLog.add('W', "net", shortUrl(url) + ": " + e);
+            throw e;
         } finally {
             // A finished answer leaves its connection open for the next request to the same server.
             if (!ok) c.disconnect();

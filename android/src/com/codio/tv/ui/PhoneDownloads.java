@@ -8,7 +8,7 @@ import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.util.Log;
+import com.codio.tv.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

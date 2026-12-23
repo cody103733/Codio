@@ -16,7 +16,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.util.Log;
+import com.codio.tv.Log;
 
 import com.codio.tv.music.ListenBrainz;
 import com.codio.tv.music.MusicPlayer;

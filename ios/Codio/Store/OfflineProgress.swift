@@ -138,10 +138,10 @@ enum OfflineProgress {
             for k in keys where jdouble(now[k] as? JSON, "at") == jdouble(mine[k] as? JSON, "at") { now[k] = nil }
             all[who] = now
             save(all)
-            NSLog("Codio: downloads' progress is in the account (\(changes.count))")
+            clog("downloads' progress is in the account (\(changes.count))")
             if !changes.isEmpty { onPushed?() }
         } catch {
-            NSLog("Codio: downloads' progress waits for internet")
+            clog("downloads' progress waits for internet")
         }
     }
 

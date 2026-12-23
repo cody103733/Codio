@@ -116,6 +116,7 @@ struct SettingsView: View {
                         if Updater.shared.available != nil { Updater.shared.install() } else { engine.show(toast: "Codio is up to date") }
                     }
                 }
+                NavigationLink { ErrorLogPage() } label: { Text("Error log") }
                 NavigationLink { LegalPage() } label: { Text("Legal") }
             } header: {
                 Text("About")

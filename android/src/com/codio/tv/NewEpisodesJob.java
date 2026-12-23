@@ -13,7 +13,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.util.Log;
 
 import com.codio.tv.ui.Net;
 import com.codio.tv.ui.NewEpisodes;
@@ -53,6 +52,7 @@ public final class NewEpisodesJob extends JobService {
     @Override
     public boolean onStartJob(final JobParameters params) {
         final Context c = getApplicationContext();
+        ErrorLog.init(c);
         if (!NewEpisodes.enabled(c)) return false;
         Net.IO.execute(new Runnable() {
             @Override

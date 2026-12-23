@@ -113,7 +113,7 @@ final class SleepTimer: ObservableObject {
             }
             return
         }
-        NSLog("Codio: sleep timer ran out")
+        clog("sleep timer ran out")
         off()
         stopVideo?()
         stopMusic?()

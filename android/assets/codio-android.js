@@ -5,6 +5,44 @@
     var native = window.CodioNative;
     if (!native) return;
     window.__codioAndroid = true;
+    // ---- Error log (Settings > About > Error log). Lines go to the app, which cleans out links and keys before
+    // writing them (LOGGING.md). Android also logs the page's console errors by itself; the iPhone needs them sent.
+    var log = function (level, area, message) {
+        try { if (native.log) native.log(level, area, String(message).slice(0, 2000)); } catch (e) { /* no log then */ }
+    };
+    window.__codioLog = log;
+    if (window.__codioIos) {
+        window.addEventListener('error', function (e) {
+            log('E', 'web', (e.message || 'error') + (e.filename ? ' (' + String(e.filename).replace(/.*\//, '') + ':' + e.lineno + ')' : ''));
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+            var r = e.reason;
+            log('E', 'web', 'unhandled: ' + (r && r.stack ? String(r.stack).split('\n').slice(0, 4).join(' | ') : String(r)));
+        });
+        var consoleError = console.error;
+        console.error = function () {
+            try {
+                log('E', 'web', Array.prototype.map.call(arguments, function (a) {
+                    return a && a.stack ? String(a.stack).split('\n').slice(0, 4).join(' | ') : typeof a === 'object' ? (function () { try { return JSON.stringify(a); } catch (x) { return String(a); } })() : String(a);
+                }).join(' '));
+            } catch (x) { /* keep going */ }
+            return consoleError.apply(console, arguments);
+        };
+    }
+    // Toasts the engine shows (auto-play moving to another source, player errors) go to the log too.
+    if (typeof WeakSet === 'function') {
+        var seenToasts = new WeakSet();
+        setInterval(function () {
+            var all = document.querySelectorAll('[class*="toast-item-container"]');
+            for (var i = 0; i < all.length; i++) {
+                var t = all[i];
+                if (seenToasts.has(t)) continue;
+                seenToasts.add(t);
+                var title = t.querySelector('[class*="title-container"]'), msg = t.querySelector('[class*="message-container"]');
+                log(/error/.test(t.className) ? 'W' : 'I', 'toast', (title ? title.textContent + ': ' : '') + (msg ? msg.textContent : ''));
+            }
+        }, 1000);
+    }
     // Auto-play ranking (patched into the web build): Dolby Vision sources this TV shows in real Dolby Vision go
     // first. Big Blu-ray remuxes (Profile 7, TrueHD) only play as HDR10 here, so they don't count.
     var dvOn = null, dvAt = 0;
@@ -1007,6 +1045,7 @@
         var status = kind + '|' + text;
         if (status !== lastStatus) {
             lastStatus = status;
+            if (kind !== 'none') log(kind === 'failed' ? 'W' : 'I', 'autoplay', kind + (text ? ': ' + text : ''));
             native.playStatus(kind, text);
         }
     }, 300);

@@ -107,7 +107,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         player = fresh
         attach(fresh)
         old.drawable = nil
-        NSLog("Codio subtitles: \(style)")
+        clog("subtitles: \(style)", area: "player")
     }
 
     // MARK: VLCMediaPlayerDelegate (VLCKit 4)
@@ -311,7 +311,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         pendingStartMs = startAt > 0 ? VlcShell.msOf(startAt) : 0
         player.media = media
         player.play()
-        NSLog("Codio loadfile" + (startAt > 0 ? " from \(startAt)s" : ""))
+        clog("loadfile" + (startAt > 0 ? " from \(startAt)s" : ""), area: "player")
         setBuffering(true)
         forward("pause", false)
         onActiveChanged?(true)
@@ -452,7 +452,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         if error && started {
             err = ["message": "Playback stopped unexpectedly.", "critical": false, "code": 81]
         }
-        NSLog("Codio end-file: \(reason) at \(timeMs)/\(lengthMs)")
+        clog("end-file: \(reason) at \(timeMs)/\(lengthMs)", area: "player")
         started = false
         onActiveChanged?(false)
         forward("eof-reached", reason == "eof")
@@ -477,7 +477,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         let current = tracks.firstIndex { $0.isSelected }
         guard let i = AudioLang.best(list, preferred: preferredAudio(), current: current), i != current else { return }
         tracks[i].isSelectedExclusively = true
-        NSLog("Codio audio track \(i + 1) (\(tracks[i].trackName))")
+        clog("audio track \(i + 1) (\(tracks[i].trackName))", area: "player")
     }
 
     private func sendSelection() {

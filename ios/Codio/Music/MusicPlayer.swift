@@ -122,7 +122,8 @@ final class MusicPlayer: ObservableObject {
     func say(_ text: String?) {
         messageTask?.cancel()
         message = text
-        guard text != nil else { return }
+        guard let text = text else { return }
+        clog(text, area: "music")
         messageTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 6_000_000_000)
             if !Task.isCancelled { self?.message = nil }
@@ -277,14 +278,31 @@ final class MusicPlayer: ObservableObject {
             .receive(on: RunLoop.main)
             .sink { [weak self] status in
                 guard let self = self, mine == self.token, status == .failed else { return }
+                clog("iPhone player couldn't open \u{201C}\(t.title)\u{201D}: \(item.error?.localizedDescription ?? "no reason"), trying VLC", "W", area: "music")
                 self.playWithVLC(url, t, mine)
             }
             .store(in: &itemBag)
         NotificationCenter.default.publisher(for: .AVPlayerItemFailedToPlayToEndTime, object: item)
             .receive(on: RunLoop.main)
-            .sink { [weak self] _ in
+            .sink { [weak self] n in
                 guard let self = self, mine == self.token, !self.usingVLC else { return }
+                let e = n.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
+                clog("iPhone player failed at \(Int(self.position)) s of \u{201C}\(t.title)\u{201D}: \(e?.localizedDescription ?? "no reason"), going on with VLC", "W", area: "music")
                 self.playWithVLC(url, t, mine, from: self.position)
+            }
+            .store(in: &itemBag)
+        NotificationCenter.default.publisher(for: .AVPlayerItemPlaybackStalled, object: item)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self = self, mine == self.token else { return }
+                clog("song stalled at \(Int(self.position)) s, waiting for data (\u{201C}\(t.title)\u{201D})", "W", area: "music")
+            }
+            .store(in: &itemBag)
+        NotificationCenter.default.publisher(for: .AVPlayerItemNewErrorLogEntry, object: item)
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                guard let self = self, mine == self.token, let e = item.errorLog()?.events.last else { return }
+                clog("iPhone player: \(e.errorStatusCode) \(e.errorComment ?? "") (\(e.errorDomain))", "W", area: "music")
             }
             .store(in: &itemBag)
         NotificationCenter.default.publisher(for: .AVPlayerItemDidPlayToEndTime, object: item)
@@ -319,6 +337,7 @@ final class MusicPlayer: ObservableObject {
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 10_000_000_000)
             guard let self = self, mine == self.token, !self.usingVLC, item.status != .readyToPlay else { return }
+            clog("song not ready after 10 s in the iPhone player, trying VLC", "W", area: "music")
             self.playWithVLC(url, t, mine)
         }
     }

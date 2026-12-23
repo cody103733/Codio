@@ -9,7 +9,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
+import com.codio.tv.Log;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.view.Window;

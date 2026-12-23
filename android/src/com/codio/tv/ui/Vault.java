@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Base64;
-import android.util.Log;
+import com.codio.tv.Log;
 
 import com.codio.tv.music.Addons;
 import com.codio.tv.music.ListenBrainz;

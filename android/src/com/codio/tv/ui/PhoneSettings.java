@@ -32,8 +32,8 @@ import java.util.Set;
  * of their own (the same class, showing one of them).
  */
 final class PhoneSettings extends PhoneUi.Page {
-    private static final int MAIN = 0, ACCOUNT = 1, ADDONS = 2, CAST = 3, SYNC = 4, LEGAL = 5;
-    private static final String[] TITLES = {"Settings", "Account", "Addons", "Cast photos", "Sync passcode", "Legal"};
+    private static final int MAIN = 0, ACCOUNT = 1, ADDONS = 2, CAST = 3, SYNC = 4, LEGAL = 5, LOG = 6;
+    private static final String[] TITLES = {"Settings", "Account", "Addons", "Cast photos", "Sync passcode", "Legal", "Error log"};
 
     private final int page;
     /** Sections whose rarely changed settings are showing. */
@@ -119,6 +119,9 @@ final class PhoneSettings extends PhoneUi.Page {
             case LEGAL:
                 legal();
                 break;
+            case LOG:
+                errorLog();
+                break;
             default:
                 main();
                 break;
@@ -164,6 +167,7 @@ final class PhoneSettings extends PhoneUi.Page {
                 ui.host.checkUpdates();
             }
         }));
+        add(about, pageRow(LOG, "Error log", ""));
         add(about, pageRow(LEGAL, "Legal", ""));
         TextView ver = PhoneKit.text(ctx(), "Codio " + ui.host.version() + " for Android", 13, PhoneKit.SECONDARY, PhoneKit.REGULAR);
         ver.setGravity(Gravity.CENTER);
@@ -242,6 +246,86 @@ final class PhoneSettings extends PhoneUi.Page {
             }
         }));
         footer(Legal.TEXT);
+    }
+
+    /** Settings > About > Error log: the newest lines, and Share / Copy / Clear. The log is cleaned as it's written. */
+    private void errorLog() {
+        LinearLayout g = group();
+        add(g, button("Share log", Theme.RED, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Net.IO.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        final String text = com.codio.tv.ErrorLog.text();
+                        h.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                                send.setType("text/plain");
+                                send.putExtra(android.content.Intent.EXTRA_SUBJECT, "Codio error log");
+                                send.putExtra(android.content.Intent.EXTRA_TEXT, text);
+                                try {
+                                    ctx().startActivity(android.content.Intent.createChooser(send, "Share the error log"));
+                                } catch (Exception e) {
+                                    android.widget.Toast.makeText(ctx(), "No app here can share text", android.widget.Toast.LENGTH_SHORT).show();
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+        }));
+        add(g, button("Copy", Theme.RED, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Net.IO.execute(new Runnable() {
+                    @Override
+                    public void run() {
+                        final String text = com.codio.tv.ErrorLog.text();
+                        h.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                android.content.ClipboardManager cm = (android.content.ClipboardManager) ctx().getSystemService(android.content.Context.CLIPBOARD_SERVICE);
+                                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("Codio error log", text));
+                                android.widget.Toast.makeText(ctx(), "Error log copied", android.widget.Toast.LENGTH_SHORT).show();
+                            }
+                        });
+                    }
+                });
+            }
+        }));
+        add(g, button("Clear", PhoneKit.DESTRUCTIVE, new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                com.codio.tv.ErrorLog.clear();
+                fill();
+            }
+        }));
+        footer("Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys, e-mail addresses "
+                + "and other account details are taken out before anything is written, so the log is safe to send.");
+        final TextView view = PhoneKit.text(ctx(), "Loading…", 11, PhoneKit.SECONDARY, PhoneKit.REGULAR);
+        view.setTypeface(android.graphics.Typeface.MONOSPACE);
+        view.setTextIsSelectable(true);
+        view.setPadding(dp(16), dp(16), dp(16), 0);
+        list.addView(view, new LinearLayout.LayoutParams(-1, -2));
+        Net.IO.execute(new Runnable() {
+            @Override
+            public void run() {
+                String all = com.codio.tv.ErrorLog.text();
+                // The newest 300 lines here, newest first; Share and Copy send all of it.
+                String[] lines = all.split("\n");
+                StringBuilder b = new StringBuilder();
+                for (int i = lines.length - 1; i >= Math.max(1, lines.length - 300); i--) b.append(lines[i]).append('\n');
+                final String shown = b.length() == 0 ? "Nothing logged yet." : b.toString();
+                h.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        view.setText(shown);
+                    }
+                });
+            }
+        });
     }
 
     // ------------------------------------------------------------------ the grouped list

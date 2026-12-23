@@ -107,7 +107,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
                                                object: nil, queue: .main) { [weak self] _ in
             // Low on memory: let go of the pictures held in memory (they stay on disk).
-            NSLog("Codio: memory warning")
+            clog("memory warning", "W")
             let c = URLCache.shared
             let cap = c.memoryCapacity
             c.memoryCapacity = 0
@@ -134,7 +134,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                 postMessage: call('postMessage'), streams: call('streams'), userPick: call('userPick'),
                 coreEvent: call('coreEvent'), playStatus: call('playStatus'), route: call('route'),
                 requestExit: call('requestExit'), exitApp: call('exitApp'), showKeyboard: call('showKeyboard'),
-                profileChanged: call('profileChanged'),
+                profileChanged: call('profileChanged'), log: call('log'),
                 info: function () { return JSON.stringify({ version: 'ios', mpv: true, engine: 'vlc', hwdec: 'videotoolbox' }); }
             };
             // First run: Smart auto-play on with sources hidden, bitrate cap 70 Mbit/s (changeable in Settings).
@@ -200,6 +200,10 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             playStatus(a0 ?? "none", args.count > 1 ? (args[1] as? String ?? "") : "")
         case "route":
             if let h = a0 { webRoute(h) }
+        case "log":
+            if args.count > 2, let l = (args[0] as? String)?.uppercased().first, let area = args[1] as? String, let m = args[2] as? String {
+                ErrorLog.add(l == "E" || l == "W" ? l : "I", area, m)
+            }
         default:
             break // requestExit / exitApp / showKeyboard: nothing to do on iPhone
         }
@@ -250,6 +254,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         case "mpv-event-ended":
             if let err = o["error"] as? JSON, jbool(err, "critical") == true {
                 playerState.error = jstr(err, "message") ?? "This video could not be played."
+                clog("video ended with an error: \(playerState.error ?? "")", "E", area: "player")
             } else if offlinePlaying != nil, jstr(o, "reason") == "eof" {
                 saveOfflineProgress(ended: true)
             }
@@ -340,7 +345,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             return
         }
         autoRun += 1
-        NSLog("Codio: next episode by itself (\(autoRun) in a row)")
+        clog("next episode by itself (\(autoRun) in a row)")
         play(m, vid, byItself: true)
     }
 
@@ -353,7 +358,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     }
 
     private func askStillWatching(_ m: Meta, _ vid: String) {
-        NSLog("Codio: still watching? (\(autoRun) episodes in a row by themselves)")
+        clog("still watching? (\(autoRun) episodes in a row by themselves)")
         autoRun = 0
         stopPlayer()
         stillWatching = StillWatching(meta: m, videoId: vid)
@@ -362,7 +367,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     /// The sleep timer ran out (or was set to the end of the episode, which just ended): the video stops and goes
     /// back to its page. Music pauses through its own hook.
     func sleepNow() {
-        NSLog("Codio: sleep timer stops the video")
+        clog("sleep timer stops the video")
         if overlay != .none || offlinePlaying != nil || webShown { stopPlayer() }
         SleepTimer.shared.videoClosed()
     }
@@ -430,7 +435,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         if let a = args { inner["args"] = a }
         let json = toJSONString(["action": "Ctx", "args": inner] as JSON)
         js("window.__codioDispatch ? window.__codioDispatch(\(jsQuote(json))) : 'no-shim'") { value in
-            NSLog("Codio action \(action): \(value ?? "nil")")
+            clog("action \(action): \(value ?? "nil")")
         }
         readStorage(after: 1.2)
     }
@@ -555,7 +560,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                     // The web player moved on by itself at the end of the video.
                     if id != was.id {
                         // Never into another title: only the next episode of what's playing may start by itself.
-                        NSLog("Codio: stopped a jump from \(was.id) to \(id)")
+                        clog("stopped a jump from \(was.id) to \(id)")
                         stopPlayer()
                         return
                     }
@@ -568,7 +573,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                         return
                     }
                     autoRun += 1
-                    NSLog("Codio: next episode by itself (\(autoRun) in a row)")
+                    clog("next episode by itself (\(autoRun) in a row)")
                 }
                 if playMeta?.id != id { playMeta = Meta(id: id, type: type) }
                 playVideo = vid
@@ -599,7 +604,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                         // Same rules as the player moving on by itself (above): never into another title, and
                         // "Still watching?" after a few in a row.
                         if id != was.id {
-                            NSLog("Codio: stopped a jump from \(was.id) to \(id)")
+                            clog("stopped a jump from \(was.id) to \(id)")
                             stopPlayer()
                             return
                         }
@@ -612,7 +617,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
                             return
                         }
                         autoRun += 1
-                        NSLog("Codio: next episode by itself through auto-play (\(autoRun) in a row)")
+                        clog("next episode by itself through auto-play (\(autoRun) in a row)")
                     }
                     if playMeta?.id != id { playMeta = Meta(id: id, type: type) }
                     playVideo = vid
@@ -694,7 +699,7 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         // iOS can stop the page's process to save memory (in the background, or after many hours of episodes).
         // The page runs the player, so a video playing now would carry on with nothing behind it: no progress
         // saved, no next episode, and no way to stop it. Stop it, load the page again and pick the video back up.
-        NSLog("Codio: engine page stopped by iOS")
+        clog("engine page stopped by iOS", "W")
         if offlinePlaying == nil, overlay != .none, let m = playMeta, let v = playVideo {
             shell.handle(method: "mpv-command", params: ["stop"])
             webShown = false

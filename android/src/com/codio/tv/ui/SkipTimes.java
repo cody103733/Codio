@@ -3,7 +3,7 @@ package com.codio.tv.ui;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.util.Log;
+import com.codio.tv.Log;
 
 import org.json.JSONObject;
 

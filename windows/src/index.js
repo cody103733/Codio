@@ -5,6 +5,9 @@ if (typeof process.env.SENTRY_DSN === 'string') {
     Sentry.init({ dsn: process.env.SENTRY_DSN });
 }
 
+// Codio: the shareable error log (Settings > About > Error log) starts before anything else can fail.
+require('./routes/Codio/errorLog').install();
+
 const Bowser = require('bowser');
 const browser = Bowser.parse(window.navigator?.userAgent || '');
 if (browser?.platform?.type === 'desktop') {

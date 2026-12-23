@@ -10,7 +10,6 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Looper;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.Surface;
 import android.view.SurfaceHolder;
@@ -705,7 +704,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                 m = player.getMedia();
                 IMedia.Stats st = m != null ? m.getStats() : null;
                 if (st != null && statsPrev != null && player.isPlaying()) {
-                    Log.i(TAG, "stats 10s: shown=" + (st.displayedPictures - statsPrev.displayedPictures)
+                    Log.d(TAG, "stats 10s: shown=" + (st.displayedPictures - statsPrev.displayedPictures)
                             + " lost=" + (st.lostPictures - statsPrev.lostPictures)
                             + " decoded=" + (st.decodedVideo - statsPrev.decodedVideo)
                             + " audio-lost=" + (st.lostAbuffers - statsPrev.lostAbuffers)

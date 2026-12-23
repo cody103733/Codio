@@ -2,7 +2,6 @@ package com.codio.tv;
 
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.util.Log;
 
 import org.json.JSONArray;
 

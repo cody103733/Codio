@@ -400,6 +400,46 @@ final class SettingsScreen extends Screen {
                 SettingsScreen.this.tv.host.checkUpdates();
             }
         });
+        all.add(new Item("Error log", "Codio notes problems as they happen (sources that fail, player errors, crashes), with links, keys and "
+                + "account details taken out. Press OK to get an address: open it in a browser on a phone or computer on the same Wi-Fi to "
+                + "read the log, then copy or share it.") {
+            private String link;
+
+            @Override
+            String value() {
+                return link != null ? link : "Get address";
+            }
+
+            @Override
+            String help() {
+                return link == null ? help : "Open " + link + " in a browser on a phone or computer on the same Wi-Fi to see this TV's log. "
+                        + "The address works for 15 minutes. Press OK again for a new one.";
+            }
+
+            @Override
+            void ok() {
+                String at = SendReceiver.address();
+                if (at == null) {
+                    SettingsScreen.this.tv.toast(SendReceiver.enabled(SettingsScreen.this.tv.getContext())
+                            ? "This TV isn't on a home network right now" : "Switch on Send to TV first: it shares the log");
+                    return;
+                }
+                link = at + "/log/" + com.codio.tv.ErrorLog.newShareCode();
+                SettingsScreen.this.tv.invalidate();
+            }
+        });
+        all.add(new Item("Clear error log", "Empties this TV's error log, for example before trying something again.") {
+            @Override
+            String value() {
+                return "Clear";
+            }
+
+            @Override
+            void ok() {
+                com.codio.tv.ErrorLog.clear();
+                SettingsScreen.this.tv.toast("Error log cleared");
+            }
+        }.extra());
         all.add(new Item("Legal", Legal.TV_TEXT) {
             @Override
             String value() {

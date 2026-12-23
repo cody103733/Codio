@@ -60,8 +60,12 @@ final class MusicVLC: NSObject, VLCMediaPlayerDelegate {
                 // A stop right after loading is the old song going away, not this one ending.
                 guard Date().timeIntervalSince(self.loadedAt) > 1.5 else { return }
                 self.onPlaying?(false)
-                if self.startedPlaying { self.onEnd?() } else { self.onError?() }
+                if self.startedPlaying { self.onEnd?() } else {
+                    clog("VLC stopped before the song started", "W", area: "music")
+                    self.onError?()
+                }
             case .error:
+                clog("VLC couldn't play the song", "W", area: "music")
                 self.onPlaying?(false)
                 self.onError?()
             default:

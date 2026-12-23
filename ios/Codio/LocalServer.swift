@@ -46,7 +46,7 @@ final class LocalServer {
                 guard let self = self else { return }
                 switch state {
                 case .failed(let error):
-                    NSLog("Codio server failed: \(error)")
+                    clog("server failed: \(error)")
                     l.cancel()
                     if self.listener === l { self.listener = nil }
                     self.queue.asyncAfter(deadline: .now() + 1) { if self.listener == nil { self.startListener() } }
@@ -59,7 +59,7 @@ final class LocalServer {
             listener = l
             l.start(queue: queue)
         } catch {
-            NSLog("Codio server could not start: \(error)")
+            clog("server could not start: \(error)")
             queue.asyncAfter(deadline: .now() + 1) { self.startListener() }
         }
     }

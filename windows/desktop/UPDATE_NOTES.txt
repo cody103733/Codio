@@ -1,1 +1,1 @@
-Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music.
+New: Settings > About > Error log. Codio notes problems (sources that fail, player errors, crashes) with links and keys taken out, so you can share it.

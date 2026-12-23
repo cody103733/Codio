@@ -9,6 +9,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+        ErrorLog.start()
         // Netflix red on the segmented pickers (Library, Search).
         UISegmentedControl.appearance().selectedSegmentTintColor = UIColor(Theme.red)
         UISegmentedControl.appearance().setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)

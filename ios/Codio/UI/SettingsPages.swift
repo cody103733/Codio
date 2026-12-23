@@ -360,6 +360,48 @@ struct SyncPage: View {
     }
 }
 
+/// Settings > About > Error log: Share / Copy / Clear and the newest lines. The log is cleaned as it's written.
+struct ErrorLogPage: View {
+    @EnvironmentObject var engine: Engine
+    @State private var text = ""
+
+    private var newestFirst: String {
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).dropFirst()
+        let shown = lines.suffix(300).reversed().joined(separator: "\n")
+        return shown.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "Nothing logged yet." : shown
+    }
+
+    var body: some View {
+        Form {
+            Section {
+                ShareLink(item: text, subject: Text("Codio error log")) {
+                    Text("Share log")
+                }
+                Button("Copy") {
+                    UIPasteboard.general.string = text
+                    engine.show(toast: "Error log copied")
+                }
+                Button("Clear", role: .destructive) {
+                    ErrorLog.clear()
+                    text = ErrorLog.text()
+                }
+            } footer: {
+                Text("Codio notes problems as they happen: sources that fail, player and music errors, sound interruptions and crashes. Links, keys, e-mail addresses and other account details are taken out before anything is written, so the log is safe to send.")
+            }
+            Section {
+                Text(newestFirst)
+                    .font(.system(size: 11, design: .monospaced))
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            } header: {
+                Text("Newest first")
+            }
+        }
+        .settingsPage("Error log")
+        .onAppear { text = ErrorLog.text() }
+    }
+}
+
 struct LegalPage: View {
     var body: some View {
         Form {

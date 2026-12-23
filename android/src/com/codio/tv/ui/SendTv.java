@@ -6,7 +6,7 @@ import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Log;
+import com.codio.tv.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;

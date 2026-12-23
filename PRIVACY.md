@@ -28,4 +28,6 @@ Each service handles that data under its own privacy policy. Like any internet r
 
 **Your stats.** When signed in, the play time and song plays that Codio counts for Your stats are kept in a hidden entry of your Stremio library (not encrypted), so all your devices show the same numbers. They hold title names and ids, song titles and artists, and counts. Nothing else is sent anywhere for stats.
 
+**Error log.** Each app keeps a log of problems on the device (Settings, About, Error log), with links, keys, email addresses and other account details taken out before anything is written (rules in [LOGGING.md](LOGGING.md)). It is sent nowhere unless you share it yourself. On a TV, "Get address" lets a browser on your home network read it for 15 minutes with the code shown.
+
 Removing the app and its data removes what it kept on that device. What a service already received is controlled by that service.

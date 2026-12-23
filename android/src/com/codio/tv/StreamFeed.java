@@ -1,7 +1,6 @@
 package com.codio.tv;
 
 import android.os.SystemClock;
-import android.util.Log;
 
 import java.io.IOException;
 import java.io.InputStream;

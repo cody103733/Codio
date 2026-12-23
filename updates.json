@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.22.0",
-    "versionCode": 98,
+    "version": "1.23.0",
+    "versionCode": 99,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music."
+    "notes": "New: Settings > About > Error log. Codio notes problems (sources that fail, player errors, crashes) with links and keys taken out, so you can share it."
   },
   "phone": {
-    "version": "1.16.0",
-    "versionCode": 56,
+    "version": "1.17.0",
+    "versionCode": 57,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music."
+    "notes": "New: Settings > About > Error log. Codio notes problems (sources that fail, player errors, crashes) with links and keys taken out, so you can share it."
   },
   "windows": {
     "version": "1.25.0",
