@@ -11,7 +11,7 @@ try{
  await p.click('#homebtn');await wait(900);await k.shot('k-home');const homeFaint=await faint();ok('readable: home',!homeFaint.length,homeFaint.join('; '));await k.omni('John 3:16');await k.shot('k1');
  const see=async n=>{await wait(800);const f=await faint();ok('readable: '+n,!f.length,f.join('; '))};
  for(const t of ['Word','Verse','Guide','Notes']){await k.press(t,'#panel-a');await see(t)}
- for(const t of ['lexicon','fathers','xref','search','atlas','study','subjects','senses','sermons','books','courses','plans','speakers','quotes','manuscripts','gospels','diagram']){await p.select('#panel-a .tools select',t);await see(t);await k.shot('k-'+t)}
+ for(const t of ['lexicon','fathers','sentence','ancient','xref','search','atlas','study','subjects','senses','sermons','books','courses','plans','speakers','quotes','manuscripts','gospels','diagram']){await p.select('#panel-a .tools select',t);await see(t);await k.shot('k-'+t)}
  for(const b of ['#place','#library','#settings']){await p.click(b);await see(b);await k.shot('k-'+b.slice(1));await p.keyboard.press('Escape');await wait(150)}
  const choose=async n=>{await p.click('#settings');await wait(300);await k.press(n,'dialog');await wait(700);await p.keyboard.press('Escape')};
  await choose('Light');ok('light can be chosen',await theme()==='light'&&k.state().settings.theme==='light');await p.reload();await wait(1000);await p.click('#homebtn');ok('and is kept',await theme()==='light');

@@ -25,8 +25,20 @@ Early church writers: English translations printed from 1838 to 1921 (public dom
   Shortened for Lantern. The lines about the writers were written by Claude, an AI.
 The Berean Bible read aloud: Bob Souer, Barry Hays and Jordan Gilbert (CC0), openbible.com/audio.
   Lantern plays it from there; it is not part of this program.
+Open Study Notes and Open Bible Dictionary (library: openstudy, opendict): adapted in 2026 by Mission Mutual from
+  Tyndale Open Study Notes and Tyndale Open Bible Dictionary, copyright 2023 Tyndale House Publishers (CC BY-SA 4.0).
+Open Translator's Notes (silnotes): copyright 2024 SIL International (CC BY-SA 4.0).
+Biblica Study Notes (biblica): copyright 2023 Biblica, Inc. (CC BY-SA 4.0).
+  These four come from github.com/BibleAquifer. Converted for Lantern without pictures, and shared under CC BY-SA 4.0.
+Sentence grammar (data/grammar.zip): MACULA Greek and MACULA Hebrew Linguistic Datasets, copyright 2022-2024 Biblica,
+  Inc. (CC BY 4.0), github.com/Clear-Bible, with Westminster Hebrew Syntax, copyright 1991-2018 J. Alan Groves Center,
+  and Cherith Glosses, copyright 2022 Cherith Analytics (both CC BY 4.0). Simplified for Lantern.
+Greek Old Testament and Vulgate (data/ancient.zip): Brenton's Greek text, 1851 (public domain; typed text CC0), with
+  dictionary forms from STEPBible (CC BY 4.0) and Swete's Septuagint analyzed by Morpheus, github.com/QuantForgeSoftware/lxx
+  (CC BY-SA 4.0). Clementine Vulgate and Douay-Rheims Bible (public domain), github.com/mborders/vulgata.
+  data/ancient.zip is shared under CC BY-SA 4.0.
 Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
 Word definitions, the passage guide, the timeline, the notes on quotations, manuscripts and
-  the Gospels, the subject pages, illustrations, discussion questions and courses were written by Claude, an AI.
+  the Gospels, the subject pages, what connecting words do, illustrations, discussion questions and courses were written by Claude, an AI.
 
 Because of the non-commercial parts, this may not be sold.

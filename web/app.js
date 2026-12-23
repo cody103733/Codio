@@ -704,7 +704,7 @@ function libraryDialog() {
         S.lib = await api('/api/library/' + m.id, { method: 'DELETE' }); delete S.set.names?.[m.id]; if (S.set.version === m.id) { S.set.version = S.hasKey ? 'ESV' : 'BSB'; S.word = null; await load(); } saveSet(); draw(); bar(); refresh('verse');
       } }, 'Remove'))); return box; };
     const mine = added();
-    works.replaceChildren(h('div.sub', 'Bibles you added'), ...(mine.length ? mine.map(bibleRow) : [empty('None yet.')]), h('div.sub', { style: 'margin-top:20px' }, 'Commentaries'), ...commentaries().map(row), h('div.sub', { style: 'margin-top:20px' }, 'Dictionaries, used in Search'), ...S.lib.filter(m => m.kind === 'dictionary').map(row), ...(app.packList(() => { draw(); refresh('verse'); }) || []));
+    works.replaceChildren(...(app.packList(() => { draw(); refresh('verse'); }) || []), h('div.sub', 'Bibles you added'), ...(mine.length ? mine.map(bibleRow) : [empty('None yet.')]), h('div.sub', { style: 'margin-top:20px' }, 'Commentaries'), ...commentaries().map(row), h('div.sub', { style: 'margin-top:20px' }, 'Dictionaries, used in Search'), ...S.lib.filter(m => m.kind === 'dictionary').map(row));
   };
   const add = async (files, kind = '') => {
     for (const f of files) {

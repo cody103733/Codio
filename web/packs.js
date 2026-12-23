@@ -33,6 +33,6 @@ export default function packs(app) {
     return [h('h3.gloss', name), h('p', `${about}. The texts are large, so they are not part of the app itself.`), h('div', b), said, empty(`You need the internet once. After that they stay on ${HERE()}.`)];
   };
   /** The part of the Library with everything that can still be added, or null. */
-  app.packList = done => Object.keys(S.extras || {}).length ? [h('div.sub', { style: 'margin-top:20px' }, 'More to add, free'), h('p.quiet', { style: 'margin-bottom:6px' }, `These are large, so they are not part of the app itself. They stay on ${HERE()} once added.`),
-    Object.keys(S.extras).map(id => { const [name, about] = named(id), [b, said] = getter(id, done); return h('div.work.pack', h('span', h('b', name), h('div.quiet', about), said), b); })] : null;
+  app.packList = done => Object.keys(S.extras || {}).length ? [h('div.sub', 'More to add, free'), h('p.quiet', { style: 'margin-bottom:6px' }, `These are large, so they are not part of the app itself. They stay on ${HERE()} once added.`),
+    ...Object.keys(S.extras).map(id => { const [name, about] = named(id), [b, said] = getter(id, done); return h('div.work.pack', h('span', h('b', name), h('div.quiet', about), said), b); }), h('div', { style: 'height:20px' })] : null;
 }

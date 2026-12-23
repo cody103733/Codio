@@ -31,11 +31,24 @@ Study
   Ctrl+K               go to a passage ("rom 8:28"), search a word, or a Strong's number ("G26")
   Library              choose commentaries or add your own
   Guide tab            writer, date, setting, outline, key words and all commentaries on a chapter
-  Notes tab            notes, topics such as Grace or Prayer, and highlights by color
+  Notes tab            your notes, topics such as Grace or Prayer, and highlights by color
   Tools tab            linked passages, search, maps with people and a timeline,
                        the study builder, reading plans, memory verses, and the tools below
 
+Notes and tags
+  Click a verse number, then Note, to write about that verse. New note in the Notes tab starts one of its own.
+  Tag a verse, another note, a study, a topic or one of your books with "Add a tag". Typing @ in a note does it too,
+  and a passage you write, such as Romans 5:8, becomes a tag by itself.
+  In the Bible text a page icon means you wrote a note on the verse. A tag icon means the verse is tagged:
+  click it to see where, and click a line to open that note.
+
+Sources
+  Each definition, explanation and note says where it comes from. The mark "AI-written" means that Claude,
+  an AI, wrote it and no scholar has checked it. "Copy citation" copies a source for a footnote.
+
 Look deeper (Tools tab)
+  Sentence grammar      every sentence clause by clause: subject, verb, object, and what joins them
+  Greek and Latin Bibles  the Greek Old Testament and the Vulgate, each whole, with English
   Early church writers  what Augustine, Chrysostom and more than forty others wrote on a verse
   Who's speaking        who says what to whom, and a search of everything one person said
   Old Testament in New  quotations and allusions side by side, with the Greek Old Testament

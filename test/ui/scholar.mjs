@@ -5,7 +5,7 @@ const click=(s,t)=>p.evaluate((s,t)=>{const e=[...document.querySelectorAll(s)].
 const tool=t=>p.evaluate(t=>{const s=document.querySelector('#panel-a .tools select');s.value=t;s.dispatchEvent(new Event('change',{bubbles:true}))},t),body=()=>txt('#panel-a .body'),has=async(n,...x)=>{const t=await body()||'';ok(n,x.every(y=>t.includes(y.normalize('NFC'))),x.filter(y=>!t.includes(y.normalize('NFC'))).join('|')+' :: '+t.slice(0,500))};
 await p.evaluate(()=>{window.__c='';Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>{window.__c=t}}})});const copied=()=>p.evaluate(()=>window.__c);
 try{
- await k.omni('John 3:16');await tool('sentence');await wait(700);await has('a sentence','John 3:16','gives the reason','gives the purpose','tells more about');await k.shot('g1');
+ await k.omni('John 3:16');await tool('sentence');await wait(700);await has('a sentence','John 3:16','gives the reason','gives the purpose','names someone');await k.shot('g1');
  ok('clauses are set in',await p.$$eval('.gl',l=>l.length>3&&l.some(e=>e.style.getPropertyValue('--in')>1)));
  await p.click('#panel-a .check input');await wait(500);await has('every part named','Subject','Verb','Object','ἠγάπησεν');await k.shot('g2');
  await click('.gw','loved');await wait(900);await has('a word opens its study','ἀγαπάω','In the Greek Old Testament','AI-written','Copy citation');await k.shot('g3');
