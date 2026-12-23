@@ -234,6 +234,21 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: A = serde_json::from_value(req.args).map_err(err)?;
             serde_json::to_value(crate::calendar::page(a.items, a.now, a.tz)).map_err(err)
         }
+        "musicNormalise" => {
+            let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::music::normalise(&a.text)))
+        }
+        "musicMatch" => {
+            // The first of `candidates` that is the recording `wanted`, or -1.
+            #[derive(Deserialize)]
+            struct A {
+                wanted: crate::music::Track,
+                candidates: Vec<crate::music::Track>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            let i = a.candidates.iter().position(|c| crate::music::same_recording(&a.wanted, c));
+            Ok(json!(i.map(|i| i as i64).unwrap_or(-1)))
+        }
         "statsSlot" => {
             #[derive(Deserialize)]
             struct A {

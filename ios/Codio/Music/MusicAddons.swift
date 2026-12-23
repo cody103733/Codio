@@ -316,35 +316,16 @@ enum MusicAddonClient {
 enum MusicMatch {
     static let toleranceMs = 3000
 
-    /// Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation.
+    /// Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation (core/src/music.rs).
     static func normalise(_ text: String) -> String {
-        var t = text.folding(options: .diacriticInsensitive, locale: nil).lowercased()
-        t = t.replacingOccurrences(of: "\\s*[(\\[][^)\\]]*(remaster|version|edit|mix|mono|stereo|deluxe|bonus|feat|ft\\.|with)[^)\\]]*[)\\]]", with: "", options: .regularExpression)
-        t = t.replacingOccurrences(of: "\\s+-\\s+(remaster(ed)?( \\d{4})?|\\d{4} remaster(ed)?|mono|stereo|single version|radio edit)$", with: "", options: .regularExpression)
-        t = t.replacingOccurrences(of: "&", with: " and ")
-        t = t.replacingOccurrences(of: "[^a-z0-9]+", with: " ", options: .regularExpression)
-        return t.trimmingCharacters(in: .whitespaces)
-    }
-
-    private static func artistMatches(_ wanted: String, _ got: String) -> Bool {
-        func bare(_ s: String) -> String {
-            let n = normalise(s)
-            return n.hasPrefix("the ") ? String(n.dropFirst(4)) : n
-        }
-        let a = bare(wanted), b = bare(got)
-        if a.isEmpty || b.isEmpty { return false }
-        return a == b || a.hasPrefix(b + " ") || b.hasPrefix(a + " ") || a.contains(" " + b + " ") || b.contains(" " + a + " ")
+        (Core.call("musicNormalise", ["text": text]) as? String) ?? text.lowercased()
     }
 
     /// Is `candidate` the recording `wanted`? An equal ISRC says yes outright; otherwise title and artist must agree and
-    /// the length must be within a few seconds (when both are known).
+    /// the length must be within a few seconds (when both are known). The rule is in Codio's shared core.
     static func isSameRecording(_ wanted: MusicTrack, _ candidate: MusicTrack) -> Bool {
-        if let a = wanted.isrc, let b = candidate.isrc { return a.uppercased() == b.uppercased() }
-        let title = normalise(wanted.title)
-        if title.isEmpty || title != normalise(candidate.title) { return false }
-        if !artistMatches(wanted.artist, candidate.artist) { return false }
-        if let x = wanted.durationMs, let y = candidate.durationMs, abs(x - y) > toleranceMs { return false }
-        return true
+        func json(_ t: MusicTrack) -> Any { (try? JSONEncoder().encode(t)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? [String: Any]() }
+        return (Core.call("musicMatch", ["wanted": json(wanted), "candidates": [json(candidate)]]) as? NSNumber)?.intValue == 0
     }
 
     struct Playable {

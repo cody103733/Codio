@@ -4,7 +4,10 @@ import com.codio.tv.music.Model.Addon;
 import com.codio.tv.music.Model.Results;
 import com.codio.tv.music.Model.Track;
 
-import java.text.Normalizer;
+import com.codio.tv.SharedCore;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
 import java.util.List;
 import java.util.Locale;
 
@@ -20,34 +23,26 @@ import java.util.Locale;
 public final class Matcher {
     private Matcher() {}
 
-    public static final long DURATION_TOLERANCE_MS = 3000;
-
-    /** Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation. */
+    /** Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation (core/src/music.rs). */
     public static String normalise(String text) {
-        String s = Normalizer.normalize(text == null ? "" : text, Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(Locale.US);
-        s = s.replaceAll("\\s*[(\\[][^)\\]]*(remaster|version|edit|mix|mono|stereo|deluxe|bonus|feat|ft\\.|with)[^)\\]]*[)\\]]", "");
-        s = s.replaceAll("\\s+-\\s+(remaster(ed)?( \\d{4})?|\\d{4} remaster(ed)?|mono|stereo|single version|radio edit)$", "");
-        s = s.replace("&", " and ").replaceAll("[^a-z0-9]+", " ").trim();
-        return s;
-    }
-
-    private static boolean artistMatches(String wanted, String got) {
-        String a = normalise(wanted).replaceFirst("^the ", ""), b = normalise(got).replaceFirst("^the ", "");
-        if (a.length() == 0 || b.length() == 0) return false;
-        return a.equals(b) || a.startsWith(b + " ") || b.startsWith(a + " ") || a.contains(" " + b + " ") || b.contains(" " + a + " ");
+        try {
+            return (String) SharedCore.call("musicNormalise", new JSONObject().put("text", text == null ? "" : text));
+        } catch (Exception e) {
+            return text == null ? "" : text.trim().toLowerCase(Locale.US);
+        }
     }
 
     /**
      * Is candidate the recording wanted? An equal ISRC says yes outright; otherwise title and artist must agree and the
-     * length must be within a few seconds (when both are known).
+     * length must be within a few seconds (when both are known). The rule is in Codio's shared core (core/src/music.rs).
      */
     public static boolean isSameRecording(Track wanted, Track candidate) {
-        if (wanted.isrc != null && candidate.isrc != null) return wanted.isrc.equalsIgnoreCase(candidate.isrc);
-        String wt = normalise(wanted.title);
-        if (!wt.equals(normalise(candidate.title)) || wt.length() == 0) return false;
-        if (!artistMatches(wanted.artist, candidate.artist)) return false;
-        if (wanted.durationMs > 0 && candidate.durationMs > 0 && Math.abs(wanted.durationMs - candidate.durationMs) > DURATION_TOLERANCE_MS) return false;
-        return true;
+        try {
+            Object i = SharedCore.call("musicMatch", new JSONObject().put("wanted", wanted.toJson()).put("candidates", new JSONArray().put(candidate.toJson())));
+            return i instanceof Number && ((Number) i).intValue() == 0;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public static final class Playable {
