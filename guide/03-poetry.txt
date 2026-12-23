@@ -50,7 +50,11 @@ outline: 1-2 Job loses everything; 3-27 Job and his three friends; 28 Where is w
 42|Job sees God|1-6 "Now my eye sees you"; 7-9 The friends rebuked; 10-17 Job restored|God says that Job, who argued, spoke rightly, and that the friends, who defended God, did not.
 
 # Psalms
-writer: Many writers. The headings name David for 73 psalms, and also Asaph, the sons of Korah, Solomon, Moses, Heman and Ethan. The headings are ancient, but their Hebrew can mean "by", "for" or "about".
+writer: Many writers. The headings name David for 73 psalms, and also Asaph, the sons of Korah, Solomon, Moses, Heman and Ethan.
+ask: Are the names in the headings right?
+held: The headings are part of the Hebrew text and older than any copy we have. Jesus takes the name in the heading of Psalm 110 as true and builds an argument on it (Mark 12:35-37), and Peter does the same with Psalm 16 (Acts 2:25-31). David was known as a player and a maker of songs (1 Samuel 16:18, 2 Samuel 23:1).
+other: Many scholars think that headings were added when the psalms were collected. The Hebrew can mean "by David", but also "for David" or "about David", and the Greek translation has some headings that the Hebrew lacks. They point to psalms under David's name that seem to know the temple, which was built after him, such as 5:7 and 138:2.
+see: Open Study Notes on Psalms; Mark 12:35-37.
 date: From the time of Moses or David to after the exile, about 1000 to 400 BC. The book was arranged as we have it after the exile.
 to: Worshipers in Israel, for the temple and for private prayer.
 setting: Temple worship, royal life, illness, danger, exile and return.
@@ -249,7 +253,10 @@ outline: 1-9 A father's appeals and Lady Wisdom; 10:1-22:16 Proverbs of Solomon;
 31|Lemuel's mother, and the capable woman|1-9 Speak up for those who cannot; 10-31 A woman of strength|The closing alphabet poem describes a trader, manager and teacher. She is Lady Wisdom at home.
 
 # Ecclesiastes
-writer: "The Teacher" (Qohelet), son of David, king in Jerusalem. Tradition says Solomon. Many scholars think a later writer took on Solomon's voice, because of the late style of the Hebrew.
+writer: "The Teacher" (Qohelet), son of David, king in Jerusalem (1:1). Jewish and Christian tradition has understood this as Solomon.
+held: The Teacher was king over Israel in Jerusalem (1:12) and had wisdom, riches, great buildings and many women (1:16, 2:4-9), which fits Solomon as 1 Kings 3 to 11 describes him. The title means one who gathers an assembly, and Solomon did that too (1 Kings 8:1). The last verses (12:9-14) speak about the Teacher and may come from someone who passed on his words.
+other: Most scholars today, among them some who hold firmly to the truth of the Bible, think a later teacher speaks in Solomon's voice. The book never uses the name Solomon. Its Hebrew is like that of the latest books of the Old Testament and has two words that look Persian (in 2:5 and 8:11). After chapter 2 the writer speaks of kings as one who has to live under them (8:2-4, 10:20).
+see: Open Study Notes on Ecclesiastes.
 date: About 930 BC if Solomon, or otherwise about 450 to 250 BC.
 to: People trying to find meaning "under the sun".
 setting: Jerusalem, looking back on a life of wealth, work and learning.
@@ -270,7 +277,10 @@ outline: 1:1-11 All is breath; 1:12-6:12 The search; 7:1-12:8 Living without all
 12|Remember your Creator|1-8 Growing old; 9-14 The end of the matter|A poem on aging: the house, the grinders and the windows are parts of the body. The last verses give the final word.
 
 # Song of Solomon
-writer: The heading says it is Solomon's, which can mean by him, for him or in his style.
+writer: Solomon, by the heading (1:1). In Hebrew the heading can also mean that the song is for him or about him.
+held: The plainest sense of the heading is that the song is Solomon's own, and 1 Kings 4:32 says that he composed 1,005 songs. The places in it lie all over the land, north and south, as if it were still one kingdom, and 6:4 sets Tirzah beside Jerusalem, which suits a time before the north made its capital in Samaria. Solomon traded with many countries, so a few foreign words are no surprise.
+other: Many scholars think of a later poet, or of a collection of love songs from different times. They point to a word that looks Persian (4:13), to forms of Hebrew known from later books, and to verses that speak of Solomon from the outside (3:6-11, 8:11-12). Some think that he wrote part of it.
+see: Open Study Notes on Song of Solomon.
 date: Anywhere from about 950 to 300 BC.
 to: Those who celebrate love, perhaps first at weddings.
 setting: Gardens, hills and the streets of Jerusalem in spring.

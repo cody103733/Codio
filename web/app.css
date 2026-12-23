@@ -174,7 +174,7 @@ details.prose>div{font:14.5px/1.6 var(--read)}
 .outline{list-style:none;margin:0;padding:0;display:grid;gap:1px}
 .outline button{display:grid;grid-template-columns:4.4em 1fr;gap:8px;width:100%;text-align:left;padding:6px 9px;border-radius:7px}.outline button:hover{background:var(--fill)}
 .outline span{color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}.outline .on button{background:var(--lamp-soft)}
-.facts.wide{margin-top:12px;font-size:14.5px}
+.facts.wide{margin-top:12px;font-size:14.5px}.views{display:grid;gap:12px;margin:16px 0 4px}.views>.sub{margin:0}.views>div>b{font-weight:600;font-size:14.5px}.views p{margin-top:2px}
 details.vol{padding:0}details.vol>summary{padding:10px 15px}details.vol .quiet{font-weight:400}
 
 /* ---- people and places */
@@ -413,3 +413,19 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .agr{font:17.5px/1.7 var(--orig)}.agr[lang=la]{font:16.5px/1.6 var(--read)}.aw{font:inherit;border-radius:4px;padding:0 1px}.aw:hover{background:var(--teal-soft)}.aw.on{background:var(--lamp)}[data-theme=dark] .aw.on{color:#0b1211}.aen{font:15px/1.6 var(--read);color:var(--soft)}.av.on .aen{color:inherit}
 .wordcard{background:var(--page);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin:6px 0 8px}.wordcard p{margin:4px 0 8px;font-size:14px}
 @media(max-width:699px){.gl{margin-left:calc(var(--in)*11px)}.agr{font-size:18.5px}}
+/* creeds and confessions */
+.pickfirst{border:1px solid var(--line);border-radius:10px;background:var(--page);padding:10px 14px 12px}.pickfirst p{margin:0 0 8px;font-weight:600}
+.tradition{border-top:1px solid var(--line);padding:4px 0}.tradition:first-child{border-top:0}.tradition>summary{padding:8px 0;cursor:pointer}.tradition>summary .quiet{font-weight:400}.tradition .vol{margin:0 0 12px}
+.ask{font-weight:600}.creed .fbody .prose p{margin:0 0 6px}mark.cited{padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.set .mini{justify-self:start;padding:5px 8px}
+.unit{padding:14px 0;border-top:1px solid var(--line);scroll-margin-top:8px}.unit:first-child{border-top:0;padding-top:0}.unit h4{margin:0 0 6px;font-size:15.5px}.unit.found h4{background:var(--lamp-soft);border-radius:4px;padding:2px 6px;margin-left:-6px}
+.unit sup{color:var(--teal);font-size:.68em;font-weight:600;margin-left:1px;line-height:0}.proofs{line-height:1.7}.turn{justify-content:space-between}
+
+/* Spurgeon's sermons */
+.oldwords{align-items:center;gap:8px;cursor:pointer}.badge.plain{border-color:var(--line);cursor:default;background:var(--fill);color:var(--soft)}.wording{margin:6px 0 10px}
+.prose.read p{margin:0 0 .85em}.prose.read h4{margin:1.3em 0 .5em}.prose.read blockquote,blockquote.preachedon{margin:0 0 1em;padding:2px 0 2px 14px;border-left:3px solid var(--line)}blockquote.preachedon{border-color:var(--lamp);font-family:var(--read);font-size:calc(var(--csize) + 1px);line-height:1.55}blockquote.preachedon .link{font-family:var(--ui);font-size:14px}
+
+/* where a writer stands */
+.stand{font:600 12px/1.5 var(--ui);color:var(--soft);background:var(--fill);border-radius:6px;padding:1px 8px;text-align:left}.stand:hover,.stand[aria-expanded=true]{color:var(--teal)}.work .stand{margin-left:8px}
+.standing{padding:0 16px 10px;font-size:14px}.standing p{margin:0 0 6px}.work .standing{padding:6px 0}.vol.shut .standing{display:none}
+@media(pointer:coarse){.stand{padding:5px 10px}}

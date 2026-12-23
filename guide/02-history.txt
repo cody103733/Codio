@@ -1,5 +1,8 @@
 # Joshua
-writer: Not named. Tradition points to Joshua himself, with later additions such as his death. Many scholars see it as part of one long history running from Deuteronomy to Kings.
+writer: Not named. The Talmud says that Joshua wrote it, and the book says that he recorded words in the Book of the Law of God (24:26). His death is told by a later hand.
+held: Some lines sound as if they were written close to the events. Rahab is said to be living in Israel "to this day" (6:25), the Jebusites still live in Jerusalem, which David took later (15:63), and 5:6 speaks of the land God swore "to give us". On this view the book goes back to Joshua or to people who served with him, and was finished not long after.
+other: Many scholars see it as one part of a long history that runs from Deuteronomy to Kings and was finished in the 600s or 500s BC, because its language and themes are so like Deuteronomy's. They read the repeated words "to this day" as the voice of someone looking back over a long time, and note that 10:13 quotes an older work, the Book of Jashar, which also held David's lament for Saul (2 Samuel 1:18).
+see: Open Study Notes on Joshua; Babylonian Talmud, Baba Bathra 14b-15a.
 date: The events fall around 1400 or 1230 BC. Many scholars place the finished book in the 600s or 500s BC.
 to: Israel living in the land, or longing for it in exile.
 setting: Canaan, a land of small walled cities, each with its own king.
@@ -11,11 +14,11 @@ outline: 1-5 Entering the land; 6-12 Taking the land; 13-21 Dividing the land; 2
 3|Crossing the Jordan|1-6 Follow the ark; 7-13 What will happen; 14-17 The river stops|It was the flood season of spring. The crossing repeats the Red Sea for a new generation.
 4|Twelve stones|1-10 Stones from the riverbed; 11-18 The river returns; 19-24 What to tell the children|Memory needed something to point at. The stones were meant to make children ask questions.
 5|Preparing at Gilgal|1-9 Circumcision; 10-12 Passover, and the manna stops; 13-15 The commander of the LORD's army|Joshua asks whose side the stranger is on. The answer is that God does not take sides; people join his.
-6|Jericho falls|1-7 Strange orders; 8-21 Seven days of marching; 22-27 Rahab saved|The first city is won without a siege, so no one could claim it. The date of the ruins at Jericho is debated.
+6|Jericho falls|1-7 Strange orders; 8-21 Seven days of marching; 22-27 Rahab saved|The first city is won without a fight for its walls, so no one could claim it. Some archaeologists date the burned ruins of Jericho to about 1400 BC, which fits the early date for Joshua. Most date them to about 1550 BC.
 7|Achan's theft|1-5 Defeat at Ai; 6-15 Joshua's prayer and God's answer; 16-26 Achan found out|A hidden sin harms the whole people. The verbs "saw, wanted, took" recall Eve in Genesis 3.
 8|Ai taken, and the law read|1-29 An ambush; 30-35 Blessings and curses at Mount Ebal|After victory, Israel stops to hear the whole law, including women, children and foreigners.
 9|The trick of Gibeon|1-15 Worn shoes and moldy bread; 16-27 The oath is kept|The mistake is named in verse 14: they did not ask the LORD. Even so, a promise made in God's name is kept.
-10|The southern campaign|1-15 The long day at Gibeon; 16-28 Five kings; 29-43 Cities of the south|Verses 12 and 13 quote a poem from a lost book. How the sun "stood" is explained in several ways.
+10|The southern campaign|1-15 The long day at Gibeon; 16-28 Five kings; 29-43 Cities of the south|The text tells of a miracle, on a day like no other (10:14). Verses 12 and 13 quote a poem from a lost book, and how the sun "stood" is explained in several ways.
 11|The northern campaign|1-9 Hazor's alliance; 10-15 Hazor burned; 16-23 The land taken|Hazor was the largest city in Canaan. Its ruins show a great fire in the 1200s BC.
 12|The kings defeated|1-6 East of the Jordan; 7-24 Thirty-one kings in the west|The list looks like ancient victory records. It ends the war half of the book.
 13|Land still to be taken|1-7 Much is left; 8-33 The eastern tribes|God tells the aged Joshua to divide land that is not yet won. The gift comes before full possession.
@@ -75,8 +78,8 @@ outline: 1 Emptied; 2 Gleaning; 3 At the threshing floor; 4 Filled again
 4|Boaz the redeemer|1-12 At the town gate; 13-17 A son for Naomi; 18-22 The line of David|A redeemer was a relative who bought back what a family had lost. The child is the grandfather of David.
 
 # 1 Samuel
-writer: Not named. 1 Chronicles 29:29 mentions records of Samuel, Nathan and Gad, which may have been used. First and Second Samuel were one book.
-date: The events run from about 1100 to 1010 BC. The book took shape some time after David, and many scholars place its final form in the 600s or 500s BC.
+writer: Not named. Jewish tradition says Samuel, and Gad and Nathan after his death. 1 Chronicles 29:29 mentions records by all three. First and Second Samuel were one book.
+date: The events run from about 1100 to 1010 BC. By the tradition it was written close to them, in the 900s BC. Many scholars place its final form in the 600s or 500s BC.
 to: Israel under the kings, and later in exile, asking what a king should be.
 setting: The hill country of Israel under Philistine pressure, as loose tribes become a kingdom.
 about: Samuel, the last judge, anoints Israel's first two kings. Saul looks the part and fails. David, the overlooked shepherd, waits for God's time.
@@ -116,7 +119,7 @@ outline: 1-7 Samuel; 8-15 Saul becomes king and fails; 16-31 David rises and Sau
 
 # 2 Samuel
 writer: Not named. See 1 Samuel, with which it was once a single book.
-date: The events cover David's reign, about 1010 to 970 BC. Its final form is often placed in the 600s or 500s BC.
+date: The events cover David's reign, about 1010 to 970 BC. By the tradition it was written soon after them. Many scholars place its final form in the 600s or 500s BC.
 to: Israel, living under David's descendants or remembering them in exile.
 setting: Hebron, then Jerusalem, which David makes his capital.
 about: David unites Israel, and God promises him a house that will last forever. Then David sins with Bathsheba, and his family and kingdom are torn apart.

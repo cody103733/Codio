@@ -1,12 +1,15 @@
 """Checks guide/*.txt and packs them into guide.json, for the passage guide.
    python3 guide.py DATA_DIR OUT_DIR
    Each book: "# Name", then writer, date, to, setting, about, themes, outline, then one line per chapter:
-   number|title|outline as "1-5 text; 6-9 text"|what to know. Written for Lantern by Claude (AI)."""
+   number|title|outline as "1-5 text; 6-9 text"|what to know. Written for Lantern by Claude (AI).
+   Where Christians differ on a book, both views follow the writer, each with its reasons: held (the traditional view,
+   always first), other, and see (where a reader can check them). ask is the question, when it is not who wrote the book."""
 import sys, re, json, glob, os
 DATA, OUT = sys.argv[1:3]
 books = json.load(open(f"{DATA}/books.json")); by = {b["name"]: b for b in books}
 here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "guide")
 FIELDS = ["writer", "date", "to", "setting", "about", "themes", "outline"]
+VIEWS = ["ask", "held", "other", "see"]
 out, bad = {}, []
 for f in sorted(glob.glob(here + "/*.txt")):
     cur = None
@@ -19,7 +22,7 @@ for f in sorted(glob.glob(here + "/*.txt")):
             if not b: bad.append(f"{at} unknown book"); cur = None; continue
             cur = out[b["n"]] = {"c": {}}; continue
         m = re.match(r"(\w+): (.+)", line)
-        if m and m[1] in FIELDS: cur[m[1]] = m[2]; continue
+        if m and m[1] in FIELDS + VIEWS: cur[m[1]] = m[2]; continue
         p = line.split("|")
         if len(p) != 4 or not p[0].isdigit(): bad.append(f"{at} not a chapter line: {line[:50]}"); continue
         c = int(p[0]); last = b["v"][c - 1] if c <= b["ch"] else 0; parts = []; want = 1
@@ -36,6 +39,7 @@ for b in books:
     g = out.get(b["n"])
     if not g: bad.append(f"missing {b['name']}"); continue
     bad += [f"{b['name']} lacks {k}" for k in FIELDS if k not in g]
+    if any(k in g for k in VIEWS) and not all(k in g for k in ("held", "other", "see")): bad.append(f"{b['name']} needs held, other and see together")
     gone = [c for c in range(1, b["ch"] + 1) if c not in g["c"]]
     if gone: bad.append(f"{b['name']} lacks chapters {gone}")
     want = (1, 1); parts = []

@@ -1,6 +1,9 @@
 # Genesis
-writer: Jewish and Christian tradition names Moses, and the first five books are often called the books of Moses. Genesis itself does not name a writer. Many scholars think older sources were gathered and edited over several centuries.
-date: If Moses wrote it, the 1400s or 1200s BC. Many scholars place the finished form between the 900s and 400s BC.
+writer: Genesis does not name its writer. Jewish and Christian tradition names Moses, and the first five books are called the books of Moses.
+held: The next four books say more than once that Moses wrote at God's command (Exodus 17:14, 24:4, 34:27, Numbers 33:2, Deuteronomy 31:9). The rest of the Old Testament speaks of the Book of the Law of Moses (Joshua 8:31, 2 Kings 14:6), and Jesus says that Moses wrote about him (John 5:46-47). Moses had the schooling for it (Acts 7:22). Genesis tells of times long before his own, so many who hold this view think that he used older records and family lists, and that a later hand added a few notes, such as the line about Israel's kings in 36:31.
+other: Many scholars think the five books were put together from several older sources between about the 900s and 400s BC. They point to events that seem to be told twice, such as creation in chapters 1 and 2, to changes in style and in the name used for God, and to remarks that sound later, such as the one about the Canaanites in 12:6. They do not agree on how many sources there were or when they were joined.
+see: Open Study Notes on Genesis; Babylonian Talmud, Baba Bathra 14b-15a.
+date: If Moses wrote it, the 1400s or 1200s BC, depending on the date of the exodus. Many scholars place the finished form between the 900s and 400s BC.
 to: Israel, a people who needed to know who their God is, where they came from and why the land was promised to them.
 setting: The story moves from Mesopotamia to Canaan and ends in Egypt. The family histories fit the world of about 2100 to 1600 BC.
 about: Genesis tells how God made a good world, how people broke faith with him, and how he began to put things right by choosing one family, Abraham's, to bless every nation.
@@ -58,7 +61,10 @@ outline: 1-11 The beginnings of the world and the nations; 12:1-25:18 Abraham; 2
 50|Joseph forgives|1-14 Jacob is buried at Hebron; 15-21 "You meant evil, but God meant it for good"; 22-26 Joseph dies in Egypt|Verse 20 sums up the whole story. The book that began with life ends with a coffin in Egypt and a promise still waiting.
 
 # Exodus
-writer: Tradition names Moses, and the book says he wrote parts of it (17:14, 24:4, 34:27). Many scholars see several sources joined over time.
+writer: Moses, by Jewish and Christian tradition. The book says that he wrote parts of it (17:14, 24:4, 34:27).
+held: Jesus quotes the story of the burning bush as standing in the Book of Moses (Mark 12:26), and gives the command to honor father and mother as what Moses said (Mark 7:10). The book tells most of its events as someone who was there would know them, and it is at home in Egypt and the Sinai desert, down to the acacia wood of the ark (25:10). Laws about fields and vineyards suit a people on its way to a land of its own.
+other: Many scholars see several sources joined over centuries, as in Genesis. They point to accounts that seem to be told twice, such as the call of Moses in chapters 3 and 6, and to laws that fit farmers already settled in the land (22:5-6).
+see: Open Study Notes on Exodus and Genesis.
 date: If Moses wrote it, the 1400s or 1200s BC, depending on the date of the exodus. Many scholars place the finished form in the 500s or 400s BC.
 to: The people of Israel, who retold these events every Passover.
 setting: Egypt's Nile delta, then the Sinai wilderness. The exodus is dated to about 1446 BC from 1 Kings 6:1, or to about 1260 BC from the building of the city of Rameses.
@@ -107,7 +113,10 @@ outline: 1:1-15:21 Out of Egypt; 15:22-18:27 Through the wilderness; 19-24 The c
 40|God moves in|1-15 Instructions for setting up; 16-33 Moses finishes the work; 34-38 The glory fills the tent|The book began with slaves building cities for Pharaoh. It ends with free people building a home for God. Moses cannot go in, which leads into Leviticus.
 
 # Leviticus
-writer: Tradition names Moses, and the book says many times that the LORD spoke to Moses. Many scholars link its laws with priests who wrote them down over a long period.
+writer: Moses, by Jewish and Christian tradition. The book does not say who wrote it down, but it says more than thirty times that the LORD spoke to Moses.
+held: Nearly the whole book is given as God's words to Moses at Sinai (1:1, 27:34). Jesus sends a healed man to bring the offering that Moses prescribed (Matthew 8:4, Leviticus 14), and Paul quotes 18:5 with the words "Moses writes" (Romans 10:5). Israel's neighbors were writing down detailed rules for worship before and during the time of Moses, so such a book is not out of place that early.
+other: Many scholars link the book with priests who wrote down the practice of the temple over a long time, and they date the finished book to the exile or after it. They point to its style, which is unlike Deuteronomy's, and to places where its laws differ from those in Exodus and Deuteronomy. Many of them think that the customs are older than the book.
+see: Open Study Notes on Leviticus and Genesis.
 date: If from Moses, the 1400s or 1200s BC. Many scholars date the finished book to the 500s or 400s BC.
 to: Israel as a whole, with special instructions for the priests, who came from the tribe of Levi.
 setting: The camp at Mount Sinai, in the month after the tabernacle was finished.
@@ -143,7 +152,10 @@ outline: 1-7 The offerings; 8-10 The first priests; 11-15 Clean and unclean; 16 
 27|Vows and dedications|1-13 People and animals; 14-25 Houses and land; 26-34 What cannot be vowed, and tithes|Vows were voluntary but had to be kept. This practical chapter closes the book.
 
 # Numbers
-writer: Tradition names Moses, and 33:2 says he recorded the stages of the journey. Many scholars see older records gathered and edited later.
+writer: Moses, by Jewish and Christian tradition. The book says that he recorded the stages of the journey (33:2).
+held: Most of the book is what God said to Moses in the desert, together with headcounts, camp orders and a list of stopping places, which read like records kept on the way. Jesus points back to one of its events, the bronze snake, as something Moses did (John 3:14). A line such as 12:3, on how humble Moses was, may be a note by a later hand.
+other: Many scholars see old records, laws and poems that were gathered and edited later, mostly by priests. They point out that Moses is spoken of as "he" throughout, that the book quotes another work, the Book of the Wars of the LORD (21:14), and that its style changes.
+see: Open Study Notes on Numbers and Genesis.
 date: If from Moses, the 1400s or 1200s BC. The finished form is often dated to the 500s or 400s BC.
 to: The generation of Israel about to enter the land, and those after them.
 setting: From Sinai to Kadesh and at last to the plains of Moab, across the Jordan from Jericho. It covers about 39 years.
@@ -188,7 +200,10 @@ outline: 1:1-10:10 Getting ready at Sinai; 10:11-12:16 On the move and complaini
 36|Marriage and inheritance|1-4 A question about land; 5-13 The daughters marry within the tribe|The book ends with the five sisters again, people who believed there would be land to inherit.
 
 # Deuteronomy
-writer: The book presents itself as the last speeches of Moses, with a closing account of his death by another hand. Many scholars link its present form with the reforms of Josiah.
+writer: Moses, as the book presents it. It gives his last speeches and says that he wrote down this law (31:9, 31:24). The account of his death in chapter 34 is by another hand.
+held: Other books of the Old Testament treat it as from Moses (1 Kings 2:3, 2 Kings 14:6), and so do Jesus and the apostles (Matthew 19:7-8, Acts 3:22, Romans 10:19). Its shape, with history first, then laws, blessings and curses, is close to Hittite treaties of about 1500 to 1200 BC, the time in which Moses is placed. The Talmud, which gives the book to Moses, says that Joshua wrote the last eight verses.
+other: Since the 1800s many scholars have linked the book with the scroll found in the temple under King Josiah, about 622 BC (2 Kings 22), and think it was written or completed around that time. They point to its command to worship in one place only, which Josiah carried out, to its style, which is like that of the books of Kings, and to Assyrian treaties of the 600s BC that also resemble it. Many of them think it holds older material.
+see: Open Study Notes on Deuteronomy; Babylonian Talmud, Baba Bathra 14b-15a.
 date: If from Moses, about 1406 or 1220 BC. Many scholars date the main form to the 600s BC, with later additions.
 to: The second generation of Israel, just before they crossed the Jordan.
 setting: The plains of Moab, east of the Jordan, over a few weeks at the end of the forty years.

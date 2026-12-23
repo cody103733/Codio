@@ -5,6 +5,7 @@ import { HERE } from './phone.js';
 /** What can be added: [name, what it is]. The program knows the sizes. */
 const PACKS = {
   fathers: ['Early church writers', 'What Augustine, Chrysostom and more than forty other early Christians wrote about a verse'],
+  spurgeon: ['Spurgeon’s sermons', 'More than 3,500 sermons, each beside the passage he preached on'],
   ancient: ['Greek Old Testament and Latin Vulgate', 'Both whole, each with an English translation, and how the Greek words match the Hebrew'],
   grammar: ['Sentence grammar', 'Every sentence of the Bible taken apart, clause by clause'],
 };

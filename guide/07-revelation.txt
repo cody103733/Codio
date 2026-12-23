@@ -1,5 +1,8 @@
 # Revelation
-writer: John, a Christian prophet who had been sent to the island of Patmos (1:9). Tradition says the apostle John. Some scholars think of another John, because the Greek differs from the Gospel.
+writer: John, who was on the island of Patmos because of his witness to Jesus (1:9). Early tradition says that he is the apostle.
+held: Justin Martyr, about AD 155, says that the revelation was made to "John, one of the apostles of Christ", and Irenaeus says the same. The writer needs to give only his first name to the churches of Asia. Like the Gospel of John, the book calls Jesus the Word (19:13) and the Lamb, though with another Greek word for lamb, and it speaks of the one they pierced (1:7, John 19:37) and of the water of life. The rougher Greek may come from writing down visions, or from writing without a helper.
+other: Some scholars think of another John. Dionysius, bishop of Alexandria in the 200s, already compared the Greek with that of the Gospel, found it much rougher, and thought of a second John at Ephesus. The writer calls himself a servant and a prophet, not an apostle, and speaks of the twelve apostles as a group (21:14).
+see: Open Study Notes on Revelation; Justin Martyr, Dialogue with Trypho 81; Dionysius, in Eusebius, Church History 7.25.
 date: Most say about AD 95, under Domitian. Some say the late 60s, after Nero's persecution.
 to: Seven churches in the Roman province of Asia, now western Turkey.
 setting: Emperor worship was strong in these cities. Those who would not take part could lose trade, standing or life.
@@ -18,7 +21,7 @@ outline: 1-3 Christ and the seven churches; 4-5 The throne and the Lamb; 6-16 Se
 10|The little scroll|1-11 Sweet and bitter|John eats a scroll, as Ezekiel did.
 11|The two witnesses|1-14 Killed and raised; 15-19 The seventh trumpet|The witnesses look like Moses and Elijah. Many see in them the church that speaks the truth.
 12|The woman and the dragon|1-6 The child is born; 7-17 War in heaven|The center of the book. The believers win by the blood of the Lamb and by not clinging to their lives.
-13|Two beasts|1-10 From the sea; 11-18 From the land|The number 666 probably stands for Nero Caesar, whose name in Hebrew letters adds up to it.
+13|Two beasts|1-10 From the sea; 11-18 From the land|Many Christians see here a last enemy of Christ who is still to come. Others think first of Rome and of Nero Caesar, whose name in Hebrew letters adds up to 666.
 14|The Lamb on Mount Zion|1-5 Those who follow him; 6-20 Three angels and two harvests|"Fallen is Babylon" is announced before it happens.
 15|Seven bowls made ready|1-8 The song of Moses and the Lamb|As Israel sang beside the Red Sea, the victors sing beside a sea of glass.
 16|The bowls poured out|1-21 To Armageddon|Armageddon means "mountain of Megiddo", a plain where many battles had been fought.

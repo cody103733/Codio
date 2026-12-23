@@ -1,0 +1,12 @@
+// The labels that say where each commentary's writer stands: in Commentary, in the Guide and in the Library.
+import {start} from './base.mjs';
+const k=await start(8640,'/tmp/homest');const {p,wait,ok,press,shot}=k;
+try{
+ await k.omni('Romans 9:11');await press('Commentary','#panel-b');await wait(900);const names=()=>p.$$eval('#panel-b article.vol .stand',l=>l.map(e=>e.textContent));
+ const l=await names();ok('each open commentary has one',l.length>=5&&l.includes('Reformed')&&l.includes('Presbyterian')&&l.includes('Southern Baptist'),l.join());
+ await p.evaluate(()=>[...document.querySelectorAll('#panel-b .stand')].find(e=>e.textContent==='Reformed').click());await wait(200);ok('a press says more',await p.$$eval('#panel-b .standing:not([hidden])',l=>l.length===1&&l[0].textContent.includes('Geneva')&&l[0].textContent.includes('AI-written')));await p.evaluate(()=>[...document.querySelectorAll('#panel-b .stand')].find(e=>e.textContent==='Reformed').scrollIntoView({block:'start'}));await shot('t1');ok('and the notes stay open',await p.$$eval('#panel-b .vol.shut',l=>!l.length));
+ await press('Guide','#panel-a');await wait(1200);await p.evaluate(()=>[...document.querySelectorAll('#panel-a details.vol .stand')].find(e=>e.textContent==='Methodist').click());await wait(600);ok('in the Guide it opens the notes with the line',await p.$$eval('#panel-a details.vol[open] .standing:not([hidden])',l=>l.length===1));await p.evaluate(()=>document.querySelector('#panel-a details.vol[open]').scrollIntoView({block:'center'}));await shot('t2');
+ await p.click('#library');await wait(500);const lib=await p.$$eval('#dialog .stand',l=>l.map(e=>e.textContent));ok('in the Library',lib.length===17&&lib.includes('Dispensational')&&lib.includes('Restoration Movement')&&lib.filter(x=>x==='Tradition not stated').length===3,lib.length+lib.join());
+ const box=()=>p.$$eval('#dialog .work input[type=checkbox]',l=>l.map(e=>e.checked).join());const was=await box();await p.evaluate(()=>[...document.querySelectorAll('#dialog .stand')].find(e=>e.textContent==='Dispensational').click());await wait(200);ok('a press there does not switch the work on',await box()===was);await p.evaluate(()=>[...document.querySelectorAll('#dialog .stand')].find(e=>e.textContent==='Dispensational').scrollIntoView({block:'center'}));await shot('t3');
+}catch(e){console.log('THREW',e);await shot('terr')}finally{await k.end()}
+process.exit();

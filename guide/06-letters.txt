@@ -49,7 +49,11 @@ outline: 1-4 Divisions; 5-7 Sex, courts and marriage; 8-10 Food offered to idols
 16|Last things|1-12 The collection and travel plans; 13-24 Greetings|"Our Lord, come" in verse 22 is Aramaic, maranatha, from the first believers.
 
 # 2 Corinthians
-writer: Paul, with Timothy. Some scholars think chapters 10 to 13 were first a separate letter, because the tone changes.
+writer: Paul, with Timothy. His authorship is not in doubt.
+ask: Is it one letter or two?
+held: Every copy we have gives it as one letter. Paul may have had fresh news from Corinth before he wrote chapter 10, or he may turn there from the church as a whole to the people who were working against him.
+other: Some scholars think that chapters 10 to 13 were first a separate letter, because their tone is so much sharper than the glad words of chapter 7. Some connect them with the letter written with many tears (2:4), and others with a letter sent later.
+see: Open Study Notes on 2 Corinthians.
 date: About AD 55 to 56, from Macedonia.
 to: The church in Corinth.
 setting: After a painful visit and a letter written in tears, most of the church had come round, but rival "super-apostles" were attacking Paul.
@@ -86,7 +90,10 @@ outline: 1-2 Paul's gospel is from God; 3-4 Faith, not law; 5-6 Freedom to love
 6|Carry one another's burdens|1-10 Sowing and reaping; 11-18 In large letters|What counts is a new creation.
 
 # Ephesians
-writer: The letter names Paul. Many scholars think a disciple of Paul wrote it in his name, because of its style. Others defend Paul as the writer.
+writer: Paul, as the letter says (1:1, 3:1).
+held: The early church had no doubt about it. Irenaeus quotes it as Paul's, and the Muratorian list has it among his letters. It is close to Colossians because both were written at the same time and carried by Tychicus (6:21, Colossians 4:7). It is calm and general because it was probably meant for several churches: some of the oldest copies lack the words "in Ephesus" (1:1). Paul also had others write for him (Romans 16:22), which can affect the style.
+other: Many scholars think that a disciple of Paul wrote it in his name about AD 80 to 90. They point to its very long sentences, to about forty words that he does not use elsewhere, to how much it shares with Colossians, and to the lack of greetings to a church where he had worked for three years (Acts 20:31). They also think that it speaks of the church as a whole in a way that is later than Paul (2:20).
+see: Open Study Notes on Ephesians; Irenaeus, Against Heresies 5.2.3; the Muratorian list.
 date: About AD 60 to 62 if by Paul in prison, or about 80 to 90.
 to: "The saints in Ephesus", but the oldest copies lack the words "in Ephesus", so it may have been a letter for several churches in the area.
 setting: The province of Asia, now western Turkey, where many feared spirits and magic.
@@ -114,7 +121,10 @@ outline: 1 Joy in prison; 2 The mind of Christ; 3 Everything else is loss; 4 Rej
 4|The peace of God|1-9 Do not be anxious; 10-23 I have learned to be content|"I can do all things" in verse 13 is about being hungry and being full, not about winning.
 
 # Colossians
-writer: The letter names Paul and Timothy. Some scholars think a disciple of Paul wrote it. Others hold to Paul.
+writer: Paul, with Timothy, as the letter says (1:1). He signs it with his own hand (4:18).
+held: The early church had no doubt about it. The same people send greetings here as in Philemon, among them Epaphras, Mark, Aristarchus, Demas and Luke, and the same Onesimus is on his way (4:9-14, Philemon 1:10, 1:23-24), and hardly anyone doubts that Paul wrote Philemon. New words are to be expected where he answers a new teaching.
+other: Scholars are divided. Some think that a disciple of Paul wrote it, because of its long sentences and unusual words, and because it says more than his earlier letters about Christ as head of all things (1:15-20) and about believers as already raised with him (2:12, 3:1). Some think that Timothy did much of the wording.
+see: Open Study Notes on Colossians; the Muratorian list.
 date: About AD 60 to 62, or somewhat later if not by Paul.
 to: The church in Colossae, in the Lycus valley of Asia Minor. It was started by Epaphras, not by Paul.
 setting: Some taught that believers also needed special rules, visions and the worship of angels.
@@ -141,7 +151,10 @@ outline: 1-3 Thanks and memories; 4-5 Living in hope
 5|Children of the day|1-11 Like a thief in the night; 12-28 Rejoice, pray, give thanks|Short commands come one after another at the end, like a father's last words at the door.
 
 # 2 Thessalonians
-writer: The letter names Paul, Silvanus and Timothy. Some scholars doubt it because it is so close to 1 Thessalonians and yet differs about the end.
+writer: Paul, with Silvanus and Timothy, as the letter says (1:1).
+held: Paul signs it with his own hand and says that this is his mark in every letter (3:17). Polycarp, early in the 100s, already seems to quote it, and no one in the early church doubted it. It is like the first letter because it followed soon after, to the same people. That the Lord comes suddenly and that some things happen first are both also in the teaching of Jesus (Matthew 24:29-44).
+other: Some scholars think that a later writer took the first letter as his pattern. They point to how closely the two agree in wording and order, to a cooler tone, and to 2:3-4, where certain things must come first, while 1 Thessalonians 5:2 says that the day comes like a thief. When over a hundred British scholars were asked in 2011, more than half accepted it as Paul's and about one in eight did not.
+see: Open Study Notes on 2 Thessalonians; the Muratorian list.
 date: About AD 51 to 52, soon after the first letter, or later in the century if not by Paul.
 to: The church in Thessalonica.
 setting: Persecution had grown worse, and some believed that the day of the Lord had already come. Some had stopped working.
@@ -153,7 +166,10 @@ outline: 1 God is just; 2 Not yet; 3 Work and pray
 3|Do not be idle|1-5 Pray for us; 6-18 "If anyone will not work"|The rule is about those who refuse to work, not those who cannot.
 
 # 1 Timothy
-writer: The letter names Paul. Many scholars think a follower wrote it in his name, because of its language and church order. Others hold to Paul.
+writer: Paul, as the letter says (1:1).
+held: Irenaeus, about 180, quotes it as Paul's, the Muratorian list has it, and Polycarp, early in the 100s, already seems to use it. From then until about 1800 the church hardly questioned it, though its first readers had Greek as their own language and knew Paul's other letters well. An older man writing to a fellow worker about running a church will use other words than in a letter to a whole congregation, and he may have had a different person write it down. Elders and deacons are already there in Paul's time (Acts 14:23, Philippians 1:1). Its journeys do not fit into Acts because they come after it, when Paul, by early report, had been set free from Rome.
+other: Most scholars today think that a follower wrote it in Paul's name after his death, together with 2 Timothy and Titus. About a third of the words in these three letters are not found in his other letters, some of his main ideas are put differently, church offices seem more settled, and the journeys do not fit into Acts. Marcion, about 140, left the three out of his list of Paul's letters, though he also left out other books that he disagreed with.
+see: Open Study Notes on 1 Timothy; the Muratorian list; Irenaeus, Against Heresies 2.14.7.
 date: About AD 62 to 66 if by Paul, or about 80 to 110.
 to: Timothy, Paul's younger co-worker, in Ephesus.
 setting: False teachers were causing arguments in the church in Ephesus.
@@ -168,7 +184,10 @@ outline: 1 The task; 2-3 Worship and leaders; 4-6 Advice to Timothy
 6|The love of money|1-10 Content with food and clothing; 11-21 Fight the good fight|Not money but the love of it is a root of all kinds of evil.
 
 # 2 Timothy
-writer: The letter names Paul. As with 1 Timothy, many scholars see a follower's hand, though some find real notes from Paul in it.
+writer: Paul, writing from prison in Rome when he expected to die soon (1:8, 1:17, 4:6).
+held: The early witness is the same as for 1 Timothy. The letter is full of small personal things that are hard to explain if someone else made them up: the cloak and the scrolls left at Troas (4:13), friends who stayed and friends who left (4:10-12), and the first hearing at which no one stood by him (4:16).
+other: Most scholars think that a follower wrote it, for the same reasons as with 1 Timothy. Some of them think that he used real notes from Paul, especially in chapter 4. A few accept this letter as Paul's while they doubt the other two.
+see: Open Study Notes on 2 Timothy and 1 Timothy; the Muratorian list.
 date: About AD 64 to 67 if by Paul, or about 80 to 110.
 to: Timothy.
 setting: Paul is in prison in Rome, cold and nearly alone, and expects to be put to death.
@@ -181,7 +200,10 @@ outline: 1-2 Do not be ashamed; 3-4 Hold on to the end
 4|I have finished the race|1-8 Preach the word; 9-22 "Come before winter"|He asks for his cloak and his scrolls. Demas has left, and Luke is still there.
 
 # Titus
-writer: The letter names Paul. Scholars differ, as with 1 and 2 Timothy.
+writer: Paul, as the letter says (1:1).
+held: The early witness is the same as for 1 Timothy. Titus is well known from Paul's other letters as a helper whom he trusted (2 Corinthians 8:23, Galatians 2:1-3). Plans such as spending the winter at Nicopolis (3:12) match nothing in Acts, which is just what one would expect if Paul went on working after the book ends.
+other: Most scholars think that a follower of Paul wrote it, for the same reasons as with 1 Timothy. Acts says nothing about Paul starting churches on Crete, and the letter repeats much of what 1 Timothy says about elders.
+see: Open Study Notes on Titus and 1 Timothy; the Muratorian list.
 date: About AD 62 to 66 if by Paul, or about 80 to 110.
 to: Titus, a Gentile co-worker of Paul, on the island of Crete.
 setting: Young churches needed leaders and good teaching.
@@ -225,7 +247,10 @@ outline: 1-4 Greater than angels and Moses; 5-10 The great high priest; 11-13 Li
 13|Go to him outside the camp|1-19 Love strangers; 20-25 A blessing|Jesus Christ is the same yesterday, today and forever.
 
 # James
-writer: "James, a servant of God", traditionally the brother of Jesus and leader of the church in Jerusalem. Some scholars think another wrote in his name, because of the fine Greek.
+writer: "James, a servant of God and of the Lord Jesus Christ" (1:1). By tradition he is the brother of Jesus who led the church in Jerusalem (Galatians 1:19, Acts 15:13).
+held: The writer gives only his name, so he must have been known everywhere, and that fits the brother of the Lord best. The letter opens with the same Greek word of greeting as the letter from Jerusalem in Acts 15:23, and "listen, my brothers" (2:5) is close to what James says in Acts 15:13. It is full of echoes of the teaching of Jesus, and it knows the weather and farming of Palestine (5:7). Greek was widely spoken in Galilee and Jerusalem, and James may also have had help.
+other: Some scholars think that another person wrote in his name, about AD 70 to 100 or later. The Greek is very good, the writer does not say that he is the Lord's brother, and the letter is not clearly quoted before the 200s. Eusebius, about AD 325, still counts it among the books that some disputed, though most knew it.
+see: Open Study Notes on James; Eusebius, Church History 3.25.
 date: If by James, before AD 62 and perhaps as early as the 40s. Otherwise about 70 to 100.
 to: "The twelve tribes scattered abroad", Jewish Christians outside the land.
 setting: Communities with poor workers and rich landowners.
@@ -239,7 +264,10 @@ outline: 1 Hear and do; 2 Faith and works; 3-4 Words, wars and wisdom; 5 Patienc
 5|Be patient|1-6 The cry of unpaid workers; 7-20 Pray for one another|Elijah was a person like us, and he prayed.
 
 # 1 Peter
-writer: The letter names the apostle Peter, written "through Silvanus" (5:12). Some scholars think a disciple wrote it after his death.
+writer: The apostle Peter (1:1), who says that he wrote through Silvanus (5:12).
+held: Eusebius counts it among the books that everyone accepted, and says that the oldest elders already used it. The writer calls himself a witness of the sufferings of Christ (5:1), and there are echoes of Peter's speeches in Acts and of the words of Jesus. Silvanus, who had also worked with Paul, may explain both the good Greek and the likeness to Paul's letters. "Babylon" (5:13) is most likely a name for Rome, where early reports place Peter at the end of his life.
+other: Some scholars think that a disciple wrote it after Peter's death. They doubt that a fisherman whom Acts 4:13 calls unschooled wrote such polished Greek and quoted the Old Testament from the Greek Bible, and they think that trouble for believers all over Asia Minor fits a later time.
+see: Open Study Notes on 1 Peter; Eusebius, Church History 3.3 and 3.25.
 date: About AD 62 to 64 if by Peter, or about 70 to 95.
 to: Christians scattered through five provinces of what is now Turkey.
 setting: Believers were mocked and shut out by neighbors. "Babylon" in 5:13 probably means Rome.
@@ -253,8 +281,11 @@ outline: 1:1-2:10 A living hope; 2:11-4:11 Good lives among neighbors; 4:12-5:14
 5|Shepherds of the flock|1-5 To the elders; 6-14 Cast your cares on him|Peter, told by Jesus to feed his sheep, now tells others to.
 
 # 2 Peter
-writer: The letter names Simon Peter. Many scholars, ancient and modern, have doubted it because of its style and its use of Jude. Others accept it.
-date: About AD 65 to 68 if by Peter, or as late as 100 to 130.
+writer: Simon Peter, as the letter says (1:1).
+held: The writer says that he was on the mountain with Jesus (1:16-18), that Jesus had told him about his death (1:14, John 21:18-19), and that this is his second letter to them (3:1). The early church knew the doubts, weighed them, and received the letter, while it turned down other books that used Peter's name. Jerome explained the difference in style by a different secretary. The letter and Jude share a good deal, and either may have used the other.
+other: Most scholars think that a follower wrote it later, as a last message in Peter's name. The Greek is very unlike 1 Peter, it seems to use Jude, it speaks of Paul's letters as a collection next to the other Scriptures (3:15-16), and it answers people who mock because Christ has not come back yet (3:4). The first to mention it clearly is Origen, in the early 200s, who says that it was doubted. Eusebius says so too.
+see: Open Study Notes on 2 Peter; Eusebius, Church History 3.3, 3.25 and 6.25.
+date: About AD 65 to 68 if by Peter. Most of those who doubt it say about 80 to 130.
 to: Christians in general.
 setting: Teachers were saying that the Lord would not come and that how one lives does not matter.
 about: Remember what you were taught, grow in it, and do not be fooled by delay.
@@ -299,7 +330,10 @@ outline: 1-8 Gaius; 9-10 Diotrephes; 11-14 Demetrius and closing
 1|Fellow workers for the truth|1-8 Gaius welcomes strangers; 9-10 Diotrephes wants to be first; 11-14 Demetrius, and peace to you|Counted by its words in Greek, this is the shortest book of the Bible.
 
 # Jude
-writer: "Jude, a brother of James", probably also a brother of Jesus. Some scholars think a later writer used his name.
+writer: "Jude, a servant of Jesus Christ and a brother of James" (1:1), and so also a brother of Jesus (Mark 6:3).
+held: Jude was not a famous name, and someone who borrowed it would hardly have left out that he was the Lord's brother. The Muratorian list, from about the late 100s, already accepts the letter. Its main worry, teachers who use grace as an excuse (1:4), is known from Paul's time.
+other: Some scholars think that a later writer used his name, because 1:17 looks back on the words of the apostles and 1:3 speaks of the faith as something handed down once for all. Some in the early church hesitated, partly because it quotes the book of Enoch (1:14-15), and Eusebius counts it among the disputed books that most people knew.
+see: Open Study Notes on Jude; the Muratorian list; Eusebius, Church History 3.25.
 date: Between about AD 60 and 90.
 to: Christians in general.
 setting: People had slipped into the church who turned grace into permission to do as they liked.

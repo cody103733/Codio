@@ -1,6 +1,9 @@
 # Matthew
-writer: The book does not name its writer. Early Christians from the second century on name Matthew, the tax collector and apostle. Many scholars think an unknown Jewish Christian teacher wrote it, using Mark.
-date: Usually dated about AD 70 to 90, though some place it in the 60s.
+writer: Matthew, the tax collector and apostle (9:9, 10:3), by the witness of the early church. The book itself does not name its writer.
+held: No other name is connected with this Gospel in the early church. Papias, in the early 100s, says that Matthew put together the sayings of the Lord, and Irenaeus, about 180, says that he wrote a Gospel. He was not one of the leading apostles, so his is not a name that people would be likely to pick. Only this Gospel calls the man at the tax booth Matthew (9:9). If Mark wrote down what Peter preached, as Papias also says, an apostle had good reason to use his book.
+other: Many scholars think that a Jewish Christian teacher whose name is lost wrote it about AD 80 to 90. Most of Mark is found again in this Gospel, and they ask why someone who had been there would lean so much on the book of a man who had not. Papias speaks of a work in Hebrew, and this Gospel does not read like a translation. They take 22:7 as looking back on the burning of Jerusalem in AD 70.
+see: Open Study Notes on Matthew; Irenaeus, Against Heresies 3.1.1; Papias, in Eusebius, Church History 3.39.
+date: In the 50s or 60s, if it was written before the temple fell in AD 70, or about AD 70 to 90, as many scholars think.
 to: Probably a church with many Jewish believers, perhaps in Syrian Antioch.
 setting: Galilee and Judea under Rome and the family of Herod, about 5 BC to AD 30.
 about: Jesus is the promised king, the son of David and of Abraham, who fulfills Israel's story and sends his followers to all nations.
@@ -36,8 +39,11 @@ outline: 1-4 The king arrives; 5-7 The Sermon on the Mount; 8-10 Works and missi
 28|Risen|1-10 The empty tomb; 11-15 The guards' story; 16-20 Go to all nations|Women are the first witnesses, though their word counted for little in court. "I am with you always."
 
 # Mark
-writer: The book does not name its writer. Early tradition says John Mark wrote down what Peter preached, in Rome.
-date: Usually dated about AD 65 to 75. Most scholars think it is the earliest Gospel.
+writer: John Mark, who worked with Paul and with Peter, by the witness of the early church. The book itself does not name its writer.
+held: Papias, in the early 100s, says that Mark was Peter's interpreter and wrote down accurately what he remembered of Peter's teaching. Irenaeus says the same. Mark was not an apostle, and he had once left Paul in the middle of a journey (Acts 13:13, 15:38), so there was little reason to make up his name. 1 Peter 5:13 places him with Peter and calls him his son.
+other: Some scholars think that the name was a later guess. The book never says that Peter stands behind it, and they think some of its geography, such as the route in 7:31, is odd for someone from Jerusalem. Most scholars, whoever they think wrote it, date it close to the war of AD 66 to 70, because of chapter 13.
+see: Open Study Notes on Mark; Papias, in Eusebius, Church History 3.39; Irenaeus, Against Heresies 3.1.1.
+date: In the 50s or 60s, or about AD 65 to 75, as most scholars think. Most also think it is the earliest Gospel.
 to: Probably non-Jewish Christians, perhaps in Rome, facing persecution. Jewish customs and Aramaic words are explained.
 setting: Galilee, the road to Jerusalem, and Jerusalem.
 about: A fast, vivid account. The first half asks who Jesus is, and the second answers: the Messiah who serves and suffers, and calls others to follow him.
@@ -58,11 +64,14 @@ outline: 1:1-8:26 Who is this?; 8:27-10:52 On the way to the cross; 11-13 In Jer
 13|"Keep awake"|1-23 The temple will fall; 24-37 The Son of Man|The four watches in verse 35, evening, midnight, cockcrow and dawn, fit the next night's events.
 14|The last night|1-11 A woman's costly gift; 12-31 The Supper; 32-52 Gethsemane; 53-72 Trial and denial|The perfume was worth a year's wages. In Gethsemane Jesus prays "Abba".
 15|The cross|1-20 Pilate and the soldiers; 21-41 Crucified; 42-47 Buried|A Roman officer is the first person in Mark to call Jesus the Son of God.
-16|The empty tomb|1-8 "He is not here"; 9-20 A later ending|The oldest manuscripts stop at verse 8, with the women silent and afraid. Verses 9 to 20 were known early but are probably not from Mark.
+16|The empty tomb|1-8 "He is not here"; 9-20 The risen Jesus appears|Nearly all manuscripts have verses 9 to 20, and they were known in the 100s. The two oldest full copies stop at verse 8, so most scholars, many conservatives among them, think that these verses were added early to finish the book.
 
 # Luke
-writer: The book does not name its writer. Early tradition says Luke, the physician and companion of Paul (Colossians 4:14). The same person wrote Acts.
-date: Usually dated about AD 75 to 90, though some place it in the early 60s.
+writer: Luke, the physician and companion of Paul (Colossians 4:14), by the witness of the early church. The same person wrote Acts. Neither book names its writer.
+held: Both books are addressed to Theophilus (1:3, Acts 1:1), and in parts of Acts the writer says "we" as he travels with Paul (Acts 16:10-17, 27:1-28:16). Luke was with Paul in Rome (Philemon 1:24, 2 Timothy 4:11). Irenaeus, about 180, and a list of New Testament books from about the same time both name him, and no one in the early church names anyone else. Acts stops while Paul is waiting in Rome, about AD 62, so many who hold this view date this Gospel to about AD 60.
+other: Some scholars think that the writer was an admirer of Paul who did not know him well. They point to differences between Acts and Paul's own letters, such as the number of his visits to Jerusalem (Galatians 1:18-2:1). Many, including some who accept Luke, date the Gospel to about AD 75 to 90, because it seems to use Mark and because they take 21:20 as looking back on the fall of Jerusalem in AD 70.
+see: Open Study Notes on Luke; Irenaeus, Against Heresies 3.1.1; the Muratorian list.
+date: About AD 60, if Luke wrote it before Acts ends, or about AD 75 to 90, as many scholars think.
 to: Theophilus, perhaps a patron, and through him Greek-speaking readers outside Judaism.
 setting: From the temple in Jerusalem to Galilee and back to Jerusalem.
 about: An orderly account showing Jesus as savior for all: the poor, women, Samaritans, tax collectors and foreigners.
@@ -94,7 +103,10 @@ outline: 1:1-4:13 Birth and beginnings; 4:14-9:50 Galilee; 9:51-19:27 The long r
 24|Risen|1-12 The empty tomb; 13-35 The road to Emmaus; 36-53 "It is I myself"|He is known in the breaking of bread. The book ends where it began, in the temple, with joy.
 
 # John
-writer: The book points to "the disciple whom Jesus loved" as its witness (21:24). Early tradition names John the son of Zebedee. Some scholars think of another disciple or of a circle around him.
+writer: John the son of Zebedee, one of the twelve, by the witness of the early church. The book does not name him, but says that "the disciple whom Jesus loved" wrote these things down (21:20-24).
+held: That disciple was beside Jesus at the last supper (13:23), at the cross (19:26) and at the empty tomb (20:2). This Gospel never calls the apostle John by name, though he is one of the leading men in the others, which makes sense if he is the one telling it. Irenaeus, who in his youth had heard Polycarp, a man who knew John, says that John published it at Ephesus. The writer knows Jerusalem well, as in the pool with five covered walks (5:2), whose remains have been dug up.
+other: Some scholars think of another disciple, or of a circle of John's students who finished the book, because 21:24 says "we know that his testimony is true". They also point to how different this Gospel is from the other three in what it tells and in the way Jesus speaks, and to a second John, called the elder, whom Papias mentions.
+see: Open Study Notes on John; Irenaeus, Against Heresies 3.1.1; Papias, in Eusebius, Church History 3.39.
 date: Usually dated about AD 85 to 100.
 to: Believers and seekers, perhaps around Ephesus.
 setting: More in Jerusalem and Judea than the other Gospels, and built around Jewish feasts.
@@ -124,8 +136,11 @@ outline: 1:1-18 The Word; 1:19-12:50 The signs; 13-17 The last evening; 18-20 De
 21|Breakfast on the shore|1-14 153 fish; 15-25 "Do you love me?"|Three times Peter denied by a charcoal fire, and three times he is asked beside another.
 
 # Acts
-writer: The writer of the Gospel of Luke. In parts of the journeys he says "we". Early tradition names Luke, Paul's companion.
-date: Usually dated about AD 80 to 90. Some date it to about 62, where the story stops.
+writer: Luke, the companion of Paul, by the witness of the early church. It is the second book by the writer of the Gospel of Luke (1:1).
+held: In parts of the journeys the writer says "we" (16:10-17, 20:5-15, 21:1-18, 27:1-28:16), which is most easily explained if he was there. He gets local details right that would be hard to know from a distance, such as the special title of the city officials in Thessalonica (17:6) and Gallio's term as proconsul in Corinth (18:12), both confirmed by inscriptions. Irenaeus and the Muratorian list name Luke. The story stops with Paul still waiting in Rome, which many take as a sign that it was written then, about AD 62.
+other: Some scholars think that a later writer used a travel diary, or wrote "we" as a way of telling the story. They find it hard to fit Acts together with what Paul says about himself, especially in Galatians 1 and 2. Many scholars, including many who accept Luke, date it to about AD 80 to 90, after his Gospel, and think that he ended with Paul in Rome because the good news had reached the capital.
+see: Open Study Notes on Acts; Irenaeus, Against Heresies 3.14; the Muratorian list.
+date: About AD 62, where the story stops, or about AD 80 to 90, as many scholars think.
 to: Theophilus, as in Luke.
 setting: From Jerusalem through Syria, Turkey and Greece to Rome, about AD 30 to 62.
 about: The risen Jesus goes on working through the Holy Spirit. The good news moves from Jerusalem to the ends of the earth and crosses every border on the way.

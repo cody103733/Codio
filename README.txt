@@ -45,16 +45,22 @@ Notes and tags
 Sources
   Each definition, explanation and note says where it comes from. The mark "AI-written" means that Claude,
   an AI, wrote it and no scholar has checked it. "Copy citation" copies a source for a footnote.
+  The label beside a commentary's name, such as Methodist or Dispensational, says where its writer stands.
+  Click it for a line about the writer.
 
 Look deeper (Tools tab)
   Sentence grammar      every sentence clause by clause: subject, verb, object, and what joins them
   Greek and Latin Bibles  the Greek Old Testament and the Vulgate, each whole, with English
   Early church writers  what Augustine, Chrysostom and more than forty others wrote on a verse
+  Creeds and confessions  which confessions and catechisms cite a verse, from Baptist to Lutheran,
+                        and what they cite it for. Choose which tradition comes first. All can be read whole
+  Spurgeon's sermons    more than 3,500 sermons, each beside the passage he preached on
   Who's speaking        who says what to whom, and a search of everything one person said
   Old Testament in New  quotations and allusions side by side, with the Greek Old Testament
   Passage diagram       a passage as a main point and supporting points; drag to rearrange
   Manuscripts           where ancient copies differ, in plain words
   Gospels side by side  the same event in each Gospel, with the differences marked
+  Creeds and confessions and Spurgeon's sermons can be hidden, at the bottom of each tool or in Settings.
 
 Subjects, meanings and charts (Tools tab)
   Subjects from A to Z  one page for each subject, person or place, with key passages
