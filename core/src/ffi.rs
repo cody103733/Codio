@@ -398,12 +398,21 @@ fn dispatch(req: Request) -> Result<Value, String> {
 }
 
 /// Handles one JSON request and returns the JSON reply.
+/// A mistake in the core (a Rust panic) comes back as an error reply on the native apps instead of closing the app
+/// (WebAssembly is built with panic = abort, where the page's call fails instead).
 pub fn call(request: &str) -> String {
     let reply = match serde_json::from_str::<Request>(request) {
-        Ok(req) => match dispatch(req) {
-            Ok(v) => json!({ "ok": v }),
-            Err(e) => json!({ "error": e }),
-        },
+        Ok(req) => {
+            let name = req.name.clone();
+            match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| dispatch(req))) {
+                Ok(Ok(v)) => json!({ "ok": v }),
+                Ok(Err(e)) => json!({ "error": e }),
+                Err(p) => {
+                    let why = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()));
+                    json!({ "error": format!("{name} failed inside the core: {}", why.unwrap_or_default()) })
+                }
+            }
+        }
         Err(e) => json!({ "error": format!("bad request: {e}") }),
     };
     reply.to_string()

@@ -20,7 +20,7 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 opt-level = "s"
 lto = true
 codegen-units = 1
-panic = "abort"
+# Native apps unwind, so ffi::call can turn a panic into an error reply; core/build.sh sets abort for WebAssembly.
 strip = true
 
 [target.'cfg(target_os = "android")'.dependencies]

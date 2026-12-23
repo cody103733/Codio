@@ -11,7 +11,14 @@ private func codio_core_free(_ reply: UnsafeMutablePointer<CChar>?)
 enum Core {
     /// The function's result (decoded JSON), or nil when the call failed (logged).
     static func call(_ fn: String, _ args: Any) -> Any? {
-        guard let data = try? JSONSerialization.data(withJSONObject: ["fn": fn, "args": args]),
+        // data(withJSONObject:) throws an Objective-C exception (which closes the app) for values JSON can't hold,
+        // such as NaN or a Swift type: check first.
+        let message: [String: Any] = ["fn": fn, "args": args]
+        guard JSONSerialization.isValidJSONObject(message) else {
+            clog("core \(fn): arguments are not valid JSON", "E", area: "core")
+            return nil
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: message),
               let request = String(data: data, encoding: .utf8) else { return nil }
         guard let reply = request.withCString({ codio_core_call($0) }) else { return nil }
         defer { codio_core_free(reply) }

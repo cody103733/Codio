@@ -8,7 +8,7 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 cd "$HERE"
-cargo build --release --target wasm32-unknown-unknown
+CARGO_PROFILE_RELEASE_PANIC=abort cargo build --release --target wasm32-unknown-unknown
 WASM="$HERE/target/wasm32-unknown-unknown/release/codio_core.wasm"
 # Smaller with Binaryen's wasm-opt (about 15 %), when it's there: on PATH, or from npm (`npx -p binaryen`).
 # The features are the ones Rust's output already uses (the same as Stremio's own WebAssembly), so nothing new.
