@@ -315,7 +315,7 @@ final class Playback {
         JSONArray cmd = new JSONArray().put("loadfile").put(playingUrl).put("replace");
         if (from > 1) cmd.put("start=" + from);
         p.handle("mpv-command", cmd);
-        final int s = session, at = attempt;
+        final int at = attempt;
         int timeout = autoPlay.optInt("startupTimeoutSeconds", 20);
         if (picking && timeout > 0) {
             main.postDelayed(new Runnable() {
@@ -325,7 +325,7 @@ final class Playback {
                 }
             }, timeout * 1000L);
         }
-        subtitles(s);
+        // Addon subtitles are not added up front: the player opens every added file, which made starting and seeking slow.
     }
 
     /** Where to start: the library's spot for this episode, unless it was nearly over. */
@@ -360,47 +360,6 @@ final class Playback {
         failed = true;
         Log.w(TAG, "play failed: " + message);
         host.status("failed", message);
-    }
-
-    /** The addons' subtitles for this video, added to the player's list. */
-    private void subtitles(final int s) {
-        final JSONArray reqs;
-        try {
-            reqs = (JSONArray) SharedCore.call("addonRequests", new JSONObject().put("addons", store.addonDescriptors())
-                    .put("resource", "subtitles").put("type", meta.type).put("id", videoId));
-        } catch (Exception e) {
-            return;
-        }
-        for (int i = 0; i < reqs.length(); i++) {
-            final JSONObject r = reqs.optJSONObject(i);
-            Net.IO.execute(new Runnable() {
-                @Override
-                public void run() {
-                    try {
-                        final JSONArray subs = new JSONObject(Net.get(r.getString("url"))).optJSONArray("subtitles");
-                        if (subs == null) return;
-                        main.post(new Runnable() {
-                            @Override
-                            public void run() {
-                                PlayerShell p = host.player();
-                                if (s != session || p == null) return;
-                                int added = 0;
-                                for (int j = 0; j < subs.length() && added < 40; j++) {
-                                    JSONObject sub = subs.optJSONObject(j);
-                                    String url = sub != null ? sub.optString("url", "") : "";
-                                    if (!url.startsWith("http")) continue;
-                                    p.handle("mpv-command", new JSONArray().put("sub-add").put(url).put("auto")
-                                            .put(r.optString("addon")).put(sub.optString("lang", "")));
-                                    added++;
-                                }
-                            }
-                        });
-                    } catch (Exception e) {
-                        Log.w(TAG, r.optString("addon") + ": no subtitles (" + e.getMessage() + ")");
-                    }
-                }
-            });
-        }
     }
 
     /** What the player reports (the shell's signals: mpv-prop-change {name, data}, mpv-event-ended {reason, error}). */

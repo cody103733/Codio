@@ -5,7 +5,7 @@ options:
     iOS: "16.0"
 settings:
   base:
-    MARKETING_VERSION: "0.26.1"
+    MARKETING_VERSION: "0.26.2"
     CURRENT_PROJECT_VERSION: "1"
 targets:
   Codio:

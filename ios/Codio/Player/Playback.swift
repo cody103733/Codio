@@ -219,7 +219,7 @@ final class Playback {
                 if attempt == at, !started, active { skip("This source did not start within \(timeout)s.") }
             }
         }
-        subtitles(session)
+        // Addon subtitles are not added up front: VLC opens every added file, which made starting and seeking slow.
     }
 
     /// Where to start: the library's spot for this episode, unless it was nearly over.
@@ -251,22 +251,6 @@ final class Playback {
         failed = true
         clog("play failed: \(message)", "W", area: "play")
         host.status("failed", message)
-    }
-
-    /// The addons' subtitles for this video, added to the player's list.
-    private func subtitles(_ s: Int) {
-        guard let m = meta else { return }
-        let reqs = (Core.call("addonRequests", ["addons": addons, "resource": "subtitles", "type": m.type, "id": videoId]) as? [JSON]) ?? []
-        for r in reqs {
-            Task {
-                guard let answer = try? await Net.json(jstr(r, "url") ?? "") as? JSON, let subs = answer["subtitles"] as? [JSON],
-                      s == session, let shell = host.shell() else { return }
-                for sub in subs.prefix(40) {
-                    guard let url = jstr(sub, "url"), url.hasPrefix("http") else { continue }
-                    shell.handle(method: "mpv-command", params: ["sub-add", url, "auto", jstr(r, "addon") ?? "", jstr(sub, "lang") ?? ""])
-                }
-            }
-        }
     }
 
     /// What VLC reports (mpv-prop-change {name, data}, mpv-event-ended {reason, error}).
