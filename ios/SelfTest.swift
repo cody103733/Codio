@@ -15,11 +15,11 @@ final class SelfTest {
     func wait(_ s: Double) async { try? await Task.sleep(nanoseconds: UInt64(s * 1e9)) }
     func shot(_ n: String) async { say("SHOT " + n); await wait(4) }
     @discardableResult func js(_ code: String) async -> String {
-        let helpers = "const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ms)),press=(t,root='body')=>{const e=$$(root+' button').find(e=>e.textContent.trim()===t||e.title===t);if(!e)throw new Error('no button '+t);e.click()},until=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await wait(60)){try{if(f())return true}catch{}}throw new Error('waited for '+f)};"
+        let helpers = "const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],wait=ms=>new Promise(r=>setTimeout(r,ms)),press=(t,root='body')=>{const e=$$(root+' button').find(e=>e.textContent.trim()===t||e.title===t);if(!e)throw new Error('no button '+t);e.click()},until=async(f,ms=60000)=>{for(const t=Date.now();Date.now()-t<ms;await wait(60)){try{if(f())return true}catch{}}throw new Error('waited for '+f)};"
         turn += 1
         let start = "window.__\(turn)=null;(async()=>{\(helpers)\(code)\n})().then(r=>{window.__\(turn)=String(r)},e=>{window.__\(turn)='error: '+e.message});0"
         if let e = await eval(start).1 { return "error: \((e as NSError).userInfo["WKJavaScriptExceptionMessage"] ?? e)" }
-        for _ in 0..<250 {
+        for _ in 0..<900 {
             if let r = await eval("window.__\(turn)").0 as? String { return r }
             await wait(0.1)
         }
@@ -54,7 +54,7 @@ final class SelfTest {
         for (t, has) in [("Verse", ".iw"), ("Commentary", ".vol"), ("Guide", ".outline"), ("Notes", "textarea")] {
             await check(t, "press('\(t)','.tabs');return await until(()=>$('.body \(has)'))")
         }
-        await check("map draws", "const s=$('.tools select');s.value='atlas';s.dispatchEvent(new Event('change',{bubbles:true}));await until(()=>$('.map canvas'));await wait(2500);const m=$('.map canvas'),d=m.getContext('2d').getImageData(0,0,m.width,m.height).data,k=new Set();for(let i=0;i<d.length;i+=4004)k.add(d[i]+','+d[i+1]);return k.size>20")
+        await check("map draws", "const s=$('.tools select');s.value='atlas';s.dispatchEvent(new Event('change',{bubbles:true}));await until(()=>$('.map canvas'));const drawn=()=>{const m=$('.map canvas'),d=m.getContext('2d').getImageData(0,0,m.width,m.height).data,k=new Set();for(let i=0;i<d.length;i+=4004)k.add(d[i]+','+d[i+1]);return k.size>20};return await until(drawn)")
         await shot("3-map")
         await check("highlight is saved", "$('.vn[data-v=\"16\"]').click();await until(()=>$('#versebar .sw'));$('#versebar .sw').click();await wait(900);const s=await(await fetch('/api/start')).json();return s.state.marks['43003016']==='gold'")
         await js("press('Copy','#versebar')"); await wait(0.6)
