@@ -3,13 +3,13 @@
     "version": "1.25.0",
     "versionCode": 101,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "For You picks now come from Codio's shared core, the same code on every device, and download quality picking moved there too."
+    "notes": "Codio's shared core: For You, new episode alerts, Your stats, the Calendar, the Daily mix and music song matching now run on the same code on every device. Download quality picking moved there too."
   },
   "phone": {
     "version": "1.19.0",
     "versionCode": 59,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "For You picks now come from Codio's shared core, the same code on every device, and download quality picking moved there too."
+    "notes": "Codio's shared core: For You, new episode alerts, Your stats, the Calendar, the Daily mix and music song matching now run on the same code on every device. Download quality picking moved there too."
   },
   "windows": {
     "version": "1.26.0",
