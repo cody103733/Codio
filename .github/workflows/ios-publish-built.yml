@@ -1,0 +1,38 @@
+name: Publish an iPhone build that was already made
+
+# Publishes the ipa of an earlier "Build Codio for iPhone" run as the regular iPhone release, without building again.
+# Started by a push that changes this file (set RUN_ID and BUILD below).
+on:
+  push:
+    paths: ['.github/workflows/ios-publish-built.yml']
+
+permissions:
+  contents: write
+  actions: read
+
+env:
+  RUN_ID: '51447325843'
+  BUILD: '93'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Codio-ipa
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+          path: ipa
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          IPA=$(ls ipa/Codio-*.ipa | head -1)
+          VERSION=$(basename "$IPA" .ipa | sed 's/^Codio-//')
+          TAG="ios-v$VERSION-build$BUILD"
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" \
+            --title "Codio for iPhone $VERSION (build $BUILD)" \
+            --notes "Unofficial personal build, provided as is, not for general use. Unsigned. Source is this repository at this tag (GPL-2.0)." "$IPA"
+          ios/publish-release.sh "$IPA" "$VERSION" "$BUILD"
