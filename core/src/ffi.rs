@@ -109,10 +109,12 @@ fn dispatch(req: Request) -> Result<Value, String> {
             #[derive(Deserialize)]
             struct A {
                 items: Vec<Value>,
+                #[serde(default)]
+                ratings: Vec<crate::foryou::Rating>,
                 now: f64,
             }
             let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::seeds(&a.items, a.now)).map_err(err)
+            serde_json::to_value(crate::foryou::seeds(&a.items, &a.ratings, a.now)).map_err(err)
         }
         "forYouPlan" => {
             #[derive(Deserialize)]
