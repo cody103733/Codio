@@ -7,6 +7,7 @@ name=$1 shots=$2; mkdir -p "$shots"
 id=$(xcrun simctl list devices available | grep -F "    $name (" | head -1 | grep -oE '[0-9A-F-]{36}')
 [ -n "$id" ] || { echo "FAIL no simulator $name"; xcrun simctl list devices available; exit 1; }
 xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b >/dev/null
+sleep 120 # a simulated phone that has just started is busy for a while with its own first-start work
 xcrun simctl install "$id" out/sim/Lantern.app
 data=$(mktemp -d); for z in data/*.zip; do unzip -qo "$z" 'books.json' 'bsb/43/3.json' 'bsb/19/117.json' -d "$data" 2>/dev/null; done
 DIR=$data node test/mock_esv.mjs 8801 & mock=$!
