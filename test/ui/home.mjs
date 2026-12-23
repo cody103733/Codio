@@ -1,0 +1,21 @@
+// The home page.
+import {start} from './base.mjs';
+const k=await start(8920,'/tmp/homeh');const {p,ok,wait,txt,press}=k;
+const has=async(n,...x)=>{const t=await txt('#home')||'';ok(n,x.every(y=>t.includes(y)),x.filter(y=>!t.includes(y)).join('|')+' :: '+t.slice(0,300))},shut=()=>p.$eval('#home',e=>e.hidden),home=async()=>{if(await shut()){await p.click('#homebtn');await wait(700)}};
+try{
+ ok('closes with its button',await shut());await home();ok('opens again',!await shut());
+ await has('empty home','Continue reading','John 3','Choose a reading plan','To learn a verse by heart','Begin a study','Lexicon','Manuscript differences');ok('a verse for the day',(await txt('.dayverse blockquote')).length>20,await txt('.dayverse'));await k.shot('h1');
+ const cover=await p.evaluate(()=>{const r=document.querySelector('#text').getBoundingClientRect();return document.elementFromPoint(r.left+80,r.top+200)?.closest('#home')!==null});ok('covers the text',cover);
+ await press('Choose a reading plan','#home');await wait(500);ok('goes to the plans',await shut()&&(await txt('#panel-a')).includes('Choose a reading plan'));await p.evaluate(()=>[...document.querySelectorAll('.found-row')].find(b=>b.textContent.startsWith('The New Testament in 90')).click());await wait(400);
+ await k.omni('Romans 8');await p.evaluate(()=>document.querySelector('.vn[data-v="28"]').click());await wait(300);await press('Learn','#versebar');await wait(500);await p.evaluate(()=>{const s=document.querySelector('.tools select');s.value='study';s.dispatchEvent(new Event('change',{bubbles:true}))});await wait(500);await press('Lesson','#panel-a');await wait(700);
+ await home();await has('what is waiting','Romans 8:28','The New Testament in 90 days, day 1 of 90','Matthew 1','Review 1 passage','Lesson on Romans 8','Last changed today');await k.shot('h2');
+ await p.click('.homereads input');await wait(600);await home();ok('ticking off a reading',await p.$eval('.homereads input',e=>e.checked));await wait(500);ok('is saved',Object.keys(k.state().plans[0].done).length===1);
+ await press('Review 1 passage','#home');await wait(700);await press('I knew it','dialog');await wait(300);await press('Close','dialog .dbody');await wait(600);await has('after the review','Nothing is due today','due tomorrow');
+ await p.evaluate(()=>document.querySelector('.left').click());await wait(600);ok('study opens',await shut()&&(await p.$eval('.titlefield',e=>e.value)).startsWith('Lesson on'));
+ await home();const n=await p.$$eval('.toollist button',l=>l.length);let bad=[];for(let i=0;i<n;i++){await home();const t=await p.evaluate(i=>{const b=document.querySelectorAll('.toollist button')[i];b.click();return b.querySelector('b').textContent},i);await wait(450);const on=await p.$$eval('.tabs [aria-selected=true]',l=>l.map(e=>e.classList.contains('tools')?e.querySelector('select').selectedOptions[0].textContent:e.textContent));if(!on.includes(t)||!await shut())bad.push(t+' '+on)}ok(`all ${n} tools open`,n>19&&!bad.length,bad.join('|'));
+ await home();await p.keyboard.press('Escape');await wait(100);ok('Escape closes it',await shut());await p.keyboard.down('Alt');await p.keyboard.press('Home');await p.keyboard.up('Alt');await wait(200);ok('Alt+Home opens it',!await shut());
+ await k.omni('Psalm 23');ok('going to a passage closes it',await shut()&&(await txt('.chapter-title')).includes('23'));
+ await p.evaluate(()=>document.querySelector('.vn[data-v="4"]').click());await wait(500);await p.reload();await wait(1200);ok('starts at home',!await shut());await has('at the last passage','Psalm 23:4');await press('Continue','#home');await wait(100);ok('at its place in the text',await p.$eval('.vn[data-v="4"]',e=>{const y=e.getBoundingClientRect().top;return y>60&&y<innerHeight}));
+ await p.click('#settings');await wait(200);await press('Where I was reading','dialog');await wait(600);await p.reload();await wait(1000);ok('can open at the text',await shut());
+ const today=await p.evaluate(async()=>{const m=await import('/home.js'),T=await import('/text.js');return m.verseList.map(r=>[r,T.parseRef(r)]).filter(([r,x])=>!x||!x.v).map(x=>x[0])});ok('every daily verse is a real passage',!today.length,today.join());
+}catch(e){console.log('THREW',e);await k.shot('herr')}finally{await k.end()}

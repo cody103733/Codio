@@ -13,4 +13,4 @@ export async function start(port=8810,home='/tmp/homeb',keep=false){
   state:()=>JSON.parse(fs.readFileSync(home+'/userdata.json','utf8')),
   omni:async q=>{await p.click('#q');await p.$eval('#q',e=>e.value='');await p.type('#q',q);await p.keyboard.press('Enter');await wait(900)},
   end:async()=>{console.log(errs.length?'ERRORS '+errs.join('\n'):'no page errors');await b.close();mock.kill();srv.kill()}};
- await p.goto(url);await wait(900);return k}
+ await p.goto(url);await wait(900);await p.click('#homebtn');await wait(100);return k}

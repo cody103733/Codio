@@ -52,6 +52,11 @@ export default function sermons(app) {
       h('div.row', h('button.btn', 'Save'), h('button.btn.plain', { type: 'button', onclick: () => { if (!take()) return; if (!study) { const made = app.newStudy(s.title || span(s) || 'Untitled sermon', 'sermon', s.a && Math.floor(s.a / 1000) === Math.floor(s.z / 1000) ? { t: 'verse', a: s.a, z: s.z, ver: S.shown } : null); s.study = made.id; keep(s); } close(); app.openStudy(s.study); } }, study ? 'Open its study' : 'Write it in the study builder'), study ? h('button.btn.plain', { type: 'button', onclick: () => { close(); app.preach(study); } }, 'Preach') : null,
         S.sermons.includes(s) ? h('button.link', { type: 'button', onclick: () => { const i = S.sermons.indexOf(s); S.sermons.splice(i, 1); app.save('sermons'); close(); app.undo('Deleted', () => { S.sermons.splice(i, 0, s); app.save('sermons'); again(); }); } }, 'Delete') : null)));
   }
+  /** The next sermon or lesson in the planner, for the home page. */
+  app.nextSermon = () => {
+    const s = S.sermons.filter(s => s.date >= today).sort((a, b) => a.date - b.date)[0]; if (!s) return null;
+    return { title: s.title || span(s) || 'Untitled', when: [say(s.date, { weekday: 'long', month: 'long', day: 'numeric' }), s.title && span(s)].filter(Boolean).join(', '), open: () => { app.show('sermons'); edit(s); } };
+  };
   const blank = n => ({ id: uid(), date: n, title: '', series: '', note: '', a: 0, z: 0, study: '' });
   const weekday = () => S.set.preachDay ?? 0, DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const next = (n, wd) => n + (wd - date(n).getUTCDay() + 7) % 7;

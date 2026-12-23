@@ -10,7 +10,7 @@ const ok=(n,c,x='')=>console.log(c?'ok  ':'FAIL',n,x);
 const txt=s=>p.$eval(s,e=>e.textContent.normalize('NFC')).catch(()=>null);
 const click=(v,w)=>p.evaluate((v,w)=>{const e=[...document.querySelectorAll('.w')].find((e,i,l)=>e.textContent===w&&(()=>{let k=l.indexOf(e);const vn=[...document.querySelectorAll('.vn')].filter(x=>x.compareDocumentPosition(e)&4).pop();return vn&&+vn.dataset.v===v})());if(!e)return false;e.click();return true},v,w);
 try{
- await p.goto(url);await wait(900);await shot('1-first');
+ await p.goto(url);await wait(900);await p.click('#homebtn');await wait(100);await shot('1-first');
  ok('BSB loads without key',(await txt('#text')).includes('Nicodemus'));ok('notice',(await txt('#notice')).includes('free key'));
  await click(16,'loved');await wait(700);await shot('2-word');
  ok('word study',(await txt('#panel-a')).includes('ἀγαπάω'));ok('why',(await txt('.why'))?.includes('loved'),await txt('.why'));

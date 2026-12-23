@@ -46,6 +46,9 @@ final class SelfTest {
         await check("nothing wider than the screen", "return document.documentElement.scrollWidth<=innerWidth")
         await check("safe area", "return getComputedStyle(document.body).paddingTop!=='0px'||innerWidth>700")
         await shot("1-first")
+        await check("home page", "return await until(()=>$('.dayverse blockquote')&&$$('.toollist button').length>15)&&document.documentElement.scrollWidth<=innerWidth")
+        await shot("0-home")
+        await check("home closes", "$('#homebtn').click();return $('#home').hidden")
         await check("word study", "$$('.w').find(e=>e.textContent==='loved').click();return await until(()=>$('#panel-a').textContent.normalize('NFC').includes('ἀγαπάω')&&$('.why'))")
         await shot("2-word")
         for (t, has) in [("Verse", ".iw"), ("Commentary", ".vol"), ("Guide", ".outline"), ("Notes", "textarea")] {

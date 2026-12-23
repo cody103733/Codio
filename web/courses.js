@@ -21,6 +21,12 @@ export default function courses(app) {
       h('div', h('div.sub', 'Check yourself'), h('p', q.ask), answers, C.picked === null ? null : h('p', { role: 'status' }, h('b', C.picked ? 'Not quite. ' : 'Yes. '), q.why)),
       h('div.row', done(c, i) ? h('span.quiet', 'Finished ', h('button.link', { onclick: () => { finish(c, i, false); C.picked = null; again(); } }, 'Mark as not finished')) : h('button.btn.plain', { onclick: () => { finish(c, i, true); again(); } }, 'Mark as finished'), last ? null : h('button.btn', { onclick: () => open(c.id, i + 1) }, 'Next lesson'))];
   }
+  /** The next lesson of the course worked on last, for the home page. */
+  app.nextLesson = async () => {
+    const all = await data('courses.json') || [], last = c => Math.max(0, ...Object.values(S.courses[c.id]?.done || {}));
+    const c = all.filter(c => last(c) && count(c) < c.lessons.length).sort((a, b) => last(b) - last(a))[0]; if (!c) return null;
+    const i = c.lessons.findIndex((_, i) => !done(c, i)); return { title: c.lessons[i].title, about: `${c.title}, lesson ${i + 1} of ${c.lessons.length}`, open: () => { app.show('courses'); open(c.id, i); } };
+  };
   VIEWS.courses = async () => {
     const all = await data('courses.json'); if (!all) return empty('The courses are missing from Lantern’s data folder.');
     const c = all.find(x => x.id === C.course), credit = h('p.quiet', 'The courses were written for Lantern by Claude, an AI, and have not been checked by a scholar.');

@@ -13,6 +13,7 @@
 <body>
 <header id="bar">
   <div class="group">
+    <button id="homebtn" class="icon" title="Home (Alt+Home)" aria-label="Home" aria-pressed="false"><svg><use href="#i-home"/></svg></button>
     <button id="back" class="icon" title="Back (Alt+Left)" aria-label="Back"><svg><use href="#i-back"/></svg></button>
     <button id="forward" class="icon" title="Forward (Alt+Right)" aria-label="Forward"><svg><use href="#i-fwd"/></svg></button>
   </div>
@@ -30,6 +31,7 @@
   </div>
 </header>
 <main id="desk">
+  <section id="home" tabindex="-1" aria-label="Home" hidden></section>
   <section id="reader" tabindex="-1" aria-label="Bible text"><div id="notice"></div><article id="text"></article><footer id="credit"></footer></section>
   <div class="grip" data-side="a" role="separator" aria-label="Resize the study panel"></div>
   <section class="panel" id="panel-a" aria-label="Study panel"></section>
@@ -41,6 +43,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="dialog"></dialog>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9M10 19v-5h4v5"/></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6M4 12h16"/></symbol>
 <symbol id="i-fwd" viewBox="0 0 24 24"><path d="M14 6l6 6-6 6M20 12H4"/></symbol>
 <symbol id="i-left" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>

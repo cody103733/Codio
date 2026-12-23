@@ -54,7 +54,7 @@ kbd{font:600 12px var(--ui);color:var(--soft);white-space:nowrap}
 #omni input{flex:1;min-width:0;border:0;background:none;outline:0;color:var(--ink)}
 
 /* ---- desk */
-#desk{flex:1;min-height:0;display:flex;padding:0 14px 14px}
+#desk{position:relative;flex:1;min-height:0;display:flex;padding:0 14px 14px}
 #reader{flex:1 1 0;min-width:320px;overflow:auto;background:var(--page);border-radius:12px;outline:0;scroll-padding:80px 0 120px}
 .panel{width:var(--a,430px);min-width:300px;background:var(--panel);border-radius:12px;display:flex;flex-direction:column;overflow:hidden}
 #panel-b{width:var(--b,400px)}
@@ -350,3 +350,19 @@ audio{height:36px;width:270px}
 .lex:hover>td{background:var(--fill)}.lex.on>td,.lex.on+.more>td{background:var(--teal-soft)}.lexicon .more>td{padding:4px 12px 14px;border-top:0}
 .lexmore{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.lexmore p{margin:0 0 6px}.lexmore .sub{margin-bottom:2px}.lexmore .lemma .big{font-size:28px}.lexmore .sounds .link{display:none}
 .link.root{font-size:inherit}.kids{gap:6px}.kids .chip{text-align:left;max-width:100%}.origin p{margin:0 0 8px}
+
+/* The home page lies over the text, which keeps its place underneath */
+.athome>:not(#home){visibility:hidden}
+#home{position:absolute;inset:0;z-index:4;overflow:auto;outline:0;background:var(--desk);container-type:inline-size}
+.homein{max-width:1120px;margin:0 auto;padding:34px 24px 60px}
+#home h1{font:600 15px var(--ui);color:var(--soft);margin:0 0 12px}#home h2{font-size:16px}#home h3{font-size:14px;color:var(--soft);margin-bottom:4px}
+.dayverse{min-height:92px}.dayverse blockquote{margin:0 0 10px;max-width:33em;font:400 clamp(21px,2.7cqi,29px)/1.42 var(--read);text-wrap:pretty}
+.homecards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:34px 0 40px}
+.homecard{background:var(--page);border-radius:12px;padding:18px 20px 20px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0}
+.homecard .btn{display:inline-flex;gap:7px;align-items:center}.homecard .btn svg{width:18px;height:18px}
+.homecard .where{font:600 27px/1.2 var(--read)}.homecard .where+.quiet{margin-top:-6px}
+.homereads{display:grid;gap:9px;width:100%}
+.lefts{display:grid;gap:4px;width:calc(100% + 20px);margin:0 -10px -8px}.left{display:grid;text-align:left;padding:7px 10px;border-radius:8px}.left:hover{background:var(--fill)}.left span,.left small{font-size:13.5px;color:var(--soft)}
+.hometools h2{margin-bottom:14px}.toolgroups{columns:3 270px;column-gap:26px}.toolgroups section{break-inside:avoid;margin-bottom:22px}
+.toollist{display:grid;margin:0 -10px}.toollist button{display:block;text-align:left;padding:7px 10px;border-radius:8px}.toollist button:hover{background:var(--page)}.toollist b{display:block;font-weight:600}.toollist span{color:var(--soft);font-size:13.5px;line-height:1.4;display:block}
+@container(max-width:640px){.homein{padding:20px 16px calc(40px + var(--safe-b))}.homecards{grid-template-columns:minmax(0,1fr);margin:24px 0 30px}.homecard{padding:15px 16px 17px}}

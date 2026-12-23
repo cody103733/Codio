@@ -44,6 +44,7 @@ export default function plans(app) {
   const plan = () => S.plans.find(p => p.id === S.set.plan) || S.plans[0];
   const isDone = (p, d) => daysOf(p)[d].every((_, i) => p.done[`${d}.${i}`]);
   const name = r => S.books[r.b - 1].ch === 1 ? S.books[r.b - 1].name : `${S.books[r.b - 1].name} ${r.a}${r.z > r.a ? `–${r.z}` : ''}`;
+  const minutes = r => `about ${Math.max(1, Math.round(S.books[r.b - 1].v.slice(r.a - 1, r.z).reduce((x, y) => x + y) * 25 / 220))} min`;
   const redraw = () => app.refresh('plans');
   const due = () => S.memory.filter(m => m.due <= day());
 
@@ -68,12 +69,25 @@ export default function plans(app) {
     const to = i => { openDay = i; redraw(); }, wk = Math.floor(d / 7) * 7;
     return [which, h('div', h('div.progress', { role: 'progressbar', 'aria-valuenow': read, 'aria-valuemax': p.days }, h('i', { style: `width:${100 * read / p.days}%` })), h('p.quiet', finished ? 'You have finished this plan.' : `${read} of ${p.days} days read${behind ? `, ${behind} behind` : today > 0 && read > today ? `, ${read - today} ahead` : ''}. Ends ${shown(p.start + p.days - 1, { month: 'long', day: 'numeric', year: 'numeric' })}.`)),
       h('div.card', h('div.row', iconBtn('left', 'Day before', () => to(d - 1), { disabled: !d }), h('div', { style: 'flex:1;text-align:center' }, h('b', d === today ? 'Today' : shown(p.start + d)), h('div.quiet', `Day ${d + 1}${d === today ? `, ${shown(p.start + d)}` : ''}`)), iconBtn('right', 'Day after', () => to(d + 1), { disabled: d === p.days - 1 })),
-        days[d].length ? h('div.readings', days[d].map((r, i) => h('div.reading', h('input', { type: 'checkbox', checked: !!p.done[`${d}.${i}`], 'aria-label': `${name(r)} read`, onchange: e => set(i, e.target.checked) }), h('button.link', { onclick: () => app.go(r.b, r.a) }, name(r)), h('span.quiet', `about ${Math.max(1, Math.round(S.books[r.b - 1].v.slice(r.a - 1, r.z).reduce((x, y) => x + y) * 25 / 220))} min`)))) : empty('Nothing to read on this day. Use it to catch up.')),
+        days[d].length ? h('div.readings', days[d].map((r, i) => h('div.reading', h('input', { type: 'checkbox', checked: !!p.done[`${d}.${i}`], 'aria-label': `${name(r)} read`, onchange: e => set(i, e.target.checked) }), h('button.link', { onclick: () => app.go(r.b, r.a) }, name(r)), h('span.quiet', minutes(r))))) : empty('Nothing to read on this day. Use it to catch up.')),
       h('div.week', days.slice(wk, wk + 7).map((_, i) => h('button', { 'aria-pressed': String(wk + i === d), class: isDone(p, wk + i) ? 'done' : wk + i < today ? 'late' : '', title: shown(p.start + wk + i), onclick: () => to(wk + i) }, h('span', shown(p.start + wk + i, { weekday: 'short' })), h('b', shown(p.start + wk + i, { day: 'numeric' }))))),
       h('div.row', behind ? h('button.chip', { title: 'Moves the plan so that the first unread day is today', onclick: () => { p.start = day() - firstOpen; openDay = null; app.save('plans'); redraw(); toast('The first unread day is now today'); } }, 'Start again from where I stopped') : null, behind ? h('button.chip', { onclick: () => to(firstOpen) }, 'Go to first unread day') : null, openDay !== null && today >= 0 && today < p.days ? h('button.chip', { onclick: () => to(null) }, 'Today') : null,
         h('label.row', 'Starts', begins),
         h('button.chip', { onclick: () => { const i = S.plans.indexOf(p); S.plans.splice(i, 1); app.save('plans'); redraw(); app.undo(`Removed “${p.name}”`, () => { S.plans.splice(i, 0, p); S.set.plan = p.id; app.save('plans'); redraw(); }); } }, 'Remove plan'))];
   }
+
+  // ---------- for the home page
+  app.openPlans = t => { tab = t; app.show('plans'); redraw(); };
+  /** Today's part of the plan in use: what to read, and whether it was read. */
+  app.todaysReading = () => {
+    const p = plan(); if (!p) return null;
+    const days = daysOf(p), d = day() - p.start, behind = days.slice(0, Math.max(0, Math.min(d, p.days))).filter((_, i) => !isDone(p, i)).length;
+    if (d < 0) return { note: `${p.name} starts ${shown(p.start)}.`, list: [], behind: 0 };
+    if (d >= p.days) return { note: behind ? `${p.name} has ended.` : `You have finished ${p.name}.`, list: [], behind };
+    return { note: `${p.name}, day ${d + 1} of ${p.days}${days[d].length ? '' : '. Nothing to read today'}`, behind, list: days[d].map((r, i) => ({ name: name(r), time: minutes(r), done: !!p.done[`${d}.${i}`], go: () => app.go(r.b, r.a), set: on => { if (on) p.done[`${d}.${i}`] = Date.now(); else delete p.done[`${d}.${i}`]; app.save('plans'); redraw(); } })) };
+  };
+  app.toReview = () => { const n = Math.min(...S.memory.map(m => m.due)) - day(); return { due: due().map(refOf), all: S.memory.length, next: n === 1 ? 'tomorrow' : `in ${n} days` }; };
+  app.reviewDue = () => review(due());
 
   // ---------- memory
   app.learn = () => {
