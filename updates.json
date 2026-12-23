@@ -12,10 +12,10 @@
     "notes": "New: Settings > About > Error log. Codio notes problems (sources that fail, player errors, crashes) with links and keys taken out, so you can share it."
   },
   "windows": {
-    "version": "1.25.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.25.0/CodioSetup-1.25.0.exe",
-    "size": 66674054,
-    "sha256": "0c5e416972a16dad957afce25ca1c0203eb5073e12a51c3110acd4740ee1e0df",
-    "notes": "Pick a song and Codio keeps playing music like it. Pick an artist and it plays more of their songs than the ones shown, then similar music."
+    "version": "1.26.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.26.0/CodioSetup-1.26.0.exe",
+    "size": 66679991,
+    "sha256": "903e9351f82c29e6bc94b6fdfa8ec3b9c27fbbbad9f80f543af5f703cdb1c54d",
+    "notes": "New: Settings > About > Error log. Codio notes problems (sources that fail, player errors, crashes) with links and keys taken out, so you can share it."
   }
 }
