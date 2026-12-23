@@ -4,6 +4,7 @@
 // format as android/.../ui/Stats.java and ios/Codio/Store/Stats.swift (DESIGN.md "Your stats").
 
 import type { MusicTrack } from './music/types';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 
 const WATCH = 'codioStatsWatch2';
 const LISTEN = 'codioStatsListen';
@@ -12,9 +13,6 @@ const DEVICE = 'codioStatsDevice';
 const ITEM_ID = 'codio:stats';
 const API = 'https://api.strem.io/api/';
 export const MAX_SONGS = 2000;
-const SYNC_TITLES = 400;
-const SYNC_SONGS = 150;
-const SYNC_ARTISTS = 100;
 
 export const thisYear = () => new Date().getFullYear();
 
@@ -174,30 +172,11 @@ export const recordListen = (t: MusicTrack) => {
 
 // ---- This PC's slot in the account, and everyone's together
 
+// This PC's slot for the account (the shared core picks what goes in: core/src/stats.rs).
 const mySlot = (profile: string): any => {
-    const w = readJson(WATCH)[profile] ?? {};
-    const watch: Record<string, any> = {};
-    Object.keys(w.years ?? {}).forEach((y) => {
-        const titles = w.years[y] ?? {};
-        const keep: Record<string, any> = {};
-        Object.keys(titles).sort((a, b) => (Number(titles[b]?.[0]) || 0) - (Number(titles[a]?.[0]) || 0)).slice(0, SYNC_TITLES)
-            .forEach((id) => { keep[id] = titles[id]; });
-        watch[y] = keep;
-    });
-    const l = readJson(LISTEN)[profile] ?? {};
-    const listen: Record<string, any> = {};
-    Object.keys(l).forEach((y) => {
-        const v = l[y] as ListenYear;
-        if (!v || typeof v !== 'object') return;
-        const songs: Record<string, any> = {};
-        Object.keys(v.songs ?? {}).sort((a, b) => v.songs[b].count - v.songs[a].count).slice(0, SYNC_SONGS)
-            .forEach((k) => { songs[k] = [v.songs[k].count, v.songs[k].track]; });
-        const artists: Record<string, any> = {};
-        Object.keys(v.artists ?? {}).sort((a, b) => v.artists[b].count - v.artists[a].count).slice(0, SYNC_ARTISTS)
-            .forEach((k) => { artists[k] = [v.artists[k].count, v.artists[k].name]; });
-        listen[y] = { s: Math.round(Number(v.seconds) || 0), p: Number(v.plays) || 0, songs, artists };
-    });
-    return { kind: 'windows', at: Date.now(), since: w.since ?? undefined, watch, listen };
+    const core = codioCore();
+    if (!core) throw new Error('Codio core is not loaded');
+    return core.call('statsSlot', { watch: readJson(WATCH)[profile] ?? {}, listen: readJson(LISTEN)[profile] ?? {}, kind: 'windows', at: Date.now() });
 };
 
 // Every device's slot for the profile: the others as last read from the account, this PC's as it is now.
@@ -206,7 +185,7 @@ const slots = (): any[] => {
     const others = readJson(REMOTE)[profile] ?? {};
     const me = deviceId();
     const out = Object.keys(others).filter((id) => id !== me && others[id] && typeof others[id] === 'object').map((id) => others[id]);
-    out.push(mySlot(profile));
+    try { out.push(mySlot(profile)); } catch (e) { console.error('core statsSlot', e); }
     return out;
 };
 
@@ -275,42 +254,21 @@ export type Watch = { ms: number, before: number, since: number, shows: Title[],
 
 // year 0 = all time. lib gives names, posters and the older totals for "before Codio".
 export const watchStats = (lib: LibraryEntry[], _profile: string, year: number): Watch => {
-    const out: Watch = { ms: 0, before: 0, since: 0, shows: [], movies: [] };
-    const ms = new Map<string, number>();
-    const info = new Map<string, any[]>();
-    slots().forEach((slot) => {
-        const since = Number(slot?.since) || 0;
-        if (since > 0 && (out.since === 0 || since < out.since)) out.since = since;
-        const watch = slot?.watch ?? {};
-        Object.keys(watch).forEach((y) => {
-            if (year > 0 && y !== String(year)) return;
-            const titles = watch[y] ?? {};
-            Object.keys(titles).forEach((id) => {
-                const e = titles[id];
-                if (!Array.isArray(e)) return;
-                ms.set(id, (ms.get(id) ?? 0) + (Number(e[0]) || 0));
-                info.set(id, e);
-            });
+    const core = codioCore();
+    const empty: Watch = { ms: 0, before: 0, since: 0, shows: [], movies: [] };
+    if (!core) return empty;
+    try {
+        const w = core.call('statsWatch', { slots: slots(), library: lib, year });
+        const byId = new Map(lib.map((e) => [e.id, e]));
+        const title = (t: any): Title => ({
+            entry: byId.get(t.id) ?? { id: t.id, type: t.type, name: t.name, poster: t.poster ?? null, overall: 0, lastWatched: null },
+            ms: t.ms,
         });
-    });
-    const byId = new Map(lib.map((e) => [e.id, e]));
-    ms.forEach((t, id) => {
-        if (t < 60000) return;
-        const e = info.get(id) ?? [];
-        const entry: LibraryEntry = byId.get(id) ?? { id, type: String(e[1] ?? 'movie'), name: String(e[2] ?? ''), poster: typeof e[3] === 'string' ? e[3] : null, overall: 0, lastWatched: null };
-        const type = entry.type || String(e[1] ?? 'movie');
-        if (type !== 'movie' && type !== 'series') return;
-        out.ms += t;
-        (type === 'series' ? out.shows : out.movies).push({ entry, ms: t });
-    });
-    if (year === 0) {
-        lib.forEach((e) => {
-            if ((e.type === 'movie' || e.type === 'series') && e.overall > 0) out.before += Math.max(0, e.overall - (ms.get(e.id) ?? 0));
-        });
+        return { ms: w.ms, before: w.before, since: w.since, shows: w.shows.map(title), movies: w.movies.map(title) };
+    } catch (e) {
+        console.error('core statsWatch', e);
+        return empty;
     }
-    out.shows.sort((a, b) => b.ms - a.ms);
-    out.movies.sort((a, b) => b.ms - a.ms);
-    return out;
 };
 
 export const sinceLine = (w: Watch) => w.since > 0
@@ -327,34 +285,11 @@ export const count = (n: number, word: string) => n === 1 ? `1 ${word}` : `${n} 
 
 // year 0 = all years added together; every device of the profile.
 export const listenStats = (year: number): Listen => {
-    const songs = new Map<string, { track: MusicTrack, count: number }>();
-    const artists = new Map<string, { name: string, count: number }>();
-    const out: Listen = { seconds: 0, plays: 0, songs: [], artists: [] };
-    slots().forEach((slot) => {
-        const listen = slot?.listen ?? {};
-        Object.keys(listen).forEach((k) => {
-            if (year > 0 && k !== String(year)) return;
-            const y = listen[k];
-            if (!y || typeof y !== 'object') return;
-            out.plays += Number(y.p) || 0;
-            out.seconds += Number(y.s) || 0;
-            Object.keys(y.songs ?? {}).forEach((sk) => {
-                const v = y.songs[sk];
-                if (!Array.isArray(v) || !v[1]) return;
-                const e = songs.get(sk) ?? { track: v[1] as MusicTrack, count: 0 };
-                e.count += Number(v[0]) || 0;
-                songs.set(sk, e);
-            });
-            Object.keys(y.artists ?? {}).forEach((ak) => {
-                const v = y.artists[ak];
-                if (!Array.isArray(v)) return;
-                const e = artists.get(ak) ?? { name: String(v[1] ?? ak), count: 0 };
-                e.count += Number(v[0]) || 0;
-                artists.set(ak, e);
-            });
-        });
-    });
-    out.songs = Array.from(songs.values()).sort((a, b) => b.count - a.count);
-    out.artists = Array.from(artists.values()).sort((a, b) => b.count - a.count);
-    return out;
+    const core = codioCore();
+    try {
+        if (core) return core.call('statsListen', { slots: slots(), year }) as Listen;
+    } catch (e) {
+        console.error('core statsListen', e);
+    }
+    return { seconds: 0, plays: 0, songs: [], artists: [] };
 };

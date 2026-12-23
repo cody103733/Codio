@@ -9,7 +9,6 @@ enum WatchStats {
     static let itemId = "codio:stats"
     private static let watchKey = "stats_watch_v2", remoteKey = "stats_remote_v1", deviceKey = "stats_device_id"
     private static let api = "https://api.strem.io/api/"
-    static let syncTitles = 400, syncSongs = 150, syncArtists = 100
 
     static var thisYear: Int { Calendar.current.component(.year, from: Date()) }
 
@@ -87,33 +86,11 @@ enum WatchStats {
 
     // MARK: - This phone's slot in the account, and everyone's together
 
-    static func mySlot() -> JSON {
-        var slot: JSON = ["kind": "iphone", "at": Date().timeIntervalSince1970 * 1000]
+    /// This phone's counts for the account (the shared core picks what goes in: core/src/stats.rs).
+    static func mySlot() -> JSON? {
         let w = (load(watchKey)[profile] as? JSON) ?? [:]
-        if let s = w["since"] { slot["since"] = s }
-        var watch: JSON = [:]
-        for (y, v) in (w["years"] as? JSON) ?? [:] {
-            guard let titles = v as? JSON else { continue }
-            let ms = { (k: String) -> Double in (((titles[k] as? [Any])?.first) as? NSNumber)?.doubleValue ?? 0 }
-            let keep = titles.keys.sorted { ms($0) > ms($1) }.prefix(syncTitles)
-            var out: JSON = [:]
-            for k in keep { out[k] = titles[k] }
-            watch[y] = out
-        }
-        slot["watch"] = watch
-        var listen: JSON = [:]
-        for (y, v) in ListenStats.shared.mine {
-            let songs = v.songs.sorted { $0.value.count > $1.value.count }.prefix(syncSongs)
-            var s2: JSON = [:]
-            for (k, s) in songs {
-                if let d = try? JSONEncoder().encode(s.track), let t = try? JSONSerialization.jsonObject(with: d) { s2[k] = [s.count, t] as [Any] }
-            }
-            var a2: JSON = [:]
-            for (k, a) in v.artists.sorted(by: { $0.value.count > $1.value.count }).prefix(syncArtists) { a2[k] = [a.count, a.name] as [Any] }
-            listen[y] = ["s": v.seconds.rounded(), "p": v.plays, "songs": s2, "artists": a2] as JSON
-        }
-        slot["listen"] = listen
-        return slot
+        let listen = (try? JSONEncoder().encode(ListenStats.shared.mine)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? [String: Any]()
+        return Core.call("statsSlot", ["watch": w, "listen": listen, "kind": "iphone", "at": Date().timeIntervalSince1970 * 1000]) as? JSON
     }
 
     /// Every device's slot for the profile: the others as last read from the account, this phone's as it is now.
@@ -123,7 +100,7 @@ enum WatchStats {
         for (id, v) in (load(remoteKey)[profile] as? JSON) ?? [:] where id != me {
             if let s = v as? JSON { out.append(s) }
         }
-        out.append(mySlot())
+        if let mine = mySlot() { out.append(mine) }
         return out
     }
 
@@ -151,8 +128,8 @@ enum WatchStats {
             var remote = load(remoteKey)
             remote[who] = devices
             save(remoteKey, remote)
-            if dirty || devices[deviceId] == nil {
-                devices[deviceId] = mySlot()
+            if dirty || devices[deviceId] == nil, let mine = mySlot() {
+                devices[deviceId] = mine
                 let box: JSON = ["v": 1, "devices": devices]
                 _ = try await call("datastorePut", ["authKey": auth, "collection": "libraryItem", "changes": [hidden(toJSONString(box))]])
                 dirty = false
@@ -210,41 +187,24 @@ enum WatchStats {
     /// year nil = all time. lib gives names, posters and the older totals for "before Codio".
     static func summary(_ lib: [String: LibraryEntry], profile _: String? = nil, year: Int?) -> Summary {
         var out = Summary()
-        var ms: [String: Double] = [:]
-        var info: [String: [Any]] = [:]
-        for slot in slots() {
-            if let s = (slot["since"] as? NSNumber)?.doubleValue, s > 0 {
-                let d = Date(timeIntervalSince1970: s / 1000)
-                if out.since == nil || d < out.since! { out.since = d }
-            }
-            for (y, v) in (slot["watch"] as? JSON) ?? [:] {
-                if let year = year, y != String(year) { continue }
-                for (id, e) in (v as? JSON) ?? [:] {
-                    guard let a = e as? [Any] else { continue }
-                    ms[id, default: 0] += (a.first as? NSNumber)?.doubleValue ?? 0
-                    info[id] = a
-                }
-            }
-        }
-        for (id, t) in ms where t >= 60_000 {
-            let a = info[id] ?? []
-            let type = lib[id]?.type ?? (a.count > 1 ? a[1] as? String : nil) ?? "movie"
-            guard type == "movie" || type == "series" else { continue }
-            let entry = lib[id] ?? {
-                var o: JSON = ["id": id, "type": type, "name": (a.count > 2 ? a[2] as? String : nil) ?? ""]
-                if a.count > 3, let p = a[3] as? String { o["poster"] = p }
-                return LibraryEntry(id: id, type: type, meta: Meta.parse(o))
-            }()
-            out.ms += t
-            if type == "series" { out.shows.append(Title(entry: entry, ms: t)) } else { out.movies.append(Title(entry: entry, ms: t)) }
-        }
-        if year == nil {
-            for e in lib.values where (e.type == "movie" || e.type == "series") && e.overall > 0 {
-                out.before += max(0, e.overall - (ms[e.id] ?? 0))
+        let library: [JSON] = lib.values.map { ["id": $0.id, "type": $0.type, "overall": $0.overall] }
+        guard let w = Core.call("statsWatch", ["slots": slots(), "library": library, "year": year ?? 0]) as? JSON else { return out }
+        out.ms = jdouble(w, "ms") ?? 0
+        out.before = jdouble(w, "before") ?? 0
+        if let s = jdouble(w, "since"), s > 0 { out.since = Date(timeIntervalSince1970: s / 1000) }
+        func titles(_ key: String) -> [Title] {
+            ((w[key] as? [JSON]) ?? []).map { t in
+                let id = jstr(t, "id") ?? ""
+                let entry = lib[id] ?? {
+                    var o: JSON = ["id": id, "type": jstr(t, "type") ?? "movie", "name": jstr(t, "name") ?? ""]
+                    if let p = jstr(t, "poster") { o["poster"] = p }
+                    return LibraryEntry(id: id, type: jstr(t, "type") ?? "movie", meta: Meta.parse(o))
+                }()
+                return Title(entry: entry, ms: jdouble(t, "ms") ?? 0)
             }
         }
-        out.shows.sort { $0.ms > $1.ms }
-        out.movies.sort { $0.ms > $1.ms }
+        out.shows = titles("shows")
+        out.movies = titles("movies")
         return out
     }
 
@@ -319,26 +279,17 @@ final class ListenStats: ObservableObject {
     /// year nil = all years added together; every device of the profile (from the account).
     func summary(year: Int?) -> ListenYear {
         var out = ListenYear()
-        for slot in WatchStats.slots() {
-            for (k, v) in (slot["listen"] as? JSON) ?? [:] {
-                if let y = year, k != String(y) { continue }
-                guard let y = v as? JSON else { continue }
-                out.seconds += (y["s"] as? NSNumber)?.doubleValue ?? 0
-                out.plays += (y["p"] as? NSNumber)?.intValue ?? 0
-                for (sk, sv) in (y["songs"] as? JSON) ?? [:] {
-                    guard let a = sv as? [Any], a.count > 1, let n = (a[0] as? NSNumber)?.intValue else { continue }
-                    if var e = out.songs[sk] {
-                        e.count += n
-                        out.songs[sk] = e
-                    } else if let d = try? JSONSerialization.data(withJSONObject: a[1]), let t = try? JSONDecoder().decode(MusicTrack.self, from: d) {
-                        out.songs[sk] = ListenSong(track: t, count: n)
-                    }
-                }
-                for (ak, av) in (y["artists"] as? JSON) ?? [:] {
-                    guard let a = av as? [Any], a.count > 1, let n = (a[0] as? NSNumber)?.intValue else { continue }
-                    out.artists[ak] = ListenArtist(name: out.artists[ak]?.name ?? (a[1] as? String) ?? ak, count: (out.artists[ak]?.count ?? 0) + n)
-                }
-            }
+        guard let l = Core.call("statsListen", ["slots": WatchStats.slots(), "year": year ?? 0]) as? JSON else { return out }
+        out.seconds = jdouble(l, "seconds") ?? 0
+        out.plays = jint(l, "plays") ?? 0
+        for s in (l["songs"] as? [JSON]) ?? [] {
+            guard let k = jstr(s, "key"), let raw = s["track"], let d = try? JSONSerialization.data(withJSONObject: raw),
+                  let t = try? JSONDecoder().decode(MusicTrack.self, from: d) else { continue }
+            out.songs[k] = ListenSong(track: t, count: jint(s, "count") ?? 0)
+        }
+        for a in (l["artists"] as? [JSON]) ?? [] {
+            guard let k = jstr(a, "key") else { continue }
+            out.artists[k] = ListenArtist(name: jstr(a, "name") ?? k, count: jint(a, "count") ?? 0)
         }
         return out
     }

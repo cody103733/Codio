@@ -199,6 +199,43 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: A = serde_json::from_value(req.args).map_err(err)?;
             serde_json::to_value(crate::newep::tell(&a.alerts, &a.told, a.now)).map_err(err)
         }
+        "statsSlot" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                watch: Value,
+                #[serde(default)]
+                listen: Value,
+                kind: String,
+                at: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(crate::stats::slot(&a.watch, &a.listen, &a.kind, a.at))
+        }
+        "statsWatch" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                slots: Vec<Value>,
+                #[serde(default)]
+                library: Vec<crate::stats::Title>,
+                #[serde(default)]
+                year: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::stats::watch(&a.slots, &a.library, a.year)).map_err(err)
+        }
+        "statsListen" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                slots: Vec<Value>,
+                #[serde(default)]
+                year: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::stats::listen(&a.slots, a.year)).map_err(err)
+        }
         "sourceFit" => {
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(source_fit(&a.text, a.want.as_ref())))

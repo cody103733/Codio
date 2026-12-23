@@ -11,6 +11,7 @@ pub mod language;
 pub mod newep;
 pub mod quality;
 pub mod rank;
+pub mod stats;
 mod util;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
