@@ -32,6 +32,9 @@ jobs:
         run: |
           rustup target add aarch64-apple-ios
           cargo build --release --lib --target aarch64-apple-ios --manifest-path core/Cargo.toml
+          # Only the static library may be found: with the .dylib next to it, -lcodio_core links that instead and
+          # the app can't open on the phone (build 93).
+          rm -f core/target/aarch64-apple-ios/release/libcodio_core.dylib
           ls -l core/target/aarch64-apple-ios/release/libcodio_core.a
 
       - name: Tools
@@ -60,6 +63,9 @@ jobs:
           # a failed build can leave a half-made Codio.app (resources only): never ship that
           grep -q "BUILD SUCCEEDED" build.log
           test -f build/Build/Products/Release-iphoneos/Codio.app/Codio
+          # Every library the app loads must be on the phone or inside the app.
+          otool -L build/Build/Products/Release-iphoneos/Codio.app/Codio
+          ! otool -L build/Build/Products/Release-iphoneos/Codio.app/Codio | tail -n +2 | grep -vE "^\s+(/System/|/usr/lib/|@rpath/)"
 
       - name: Package Codio.ipa
         working-directory: ios
