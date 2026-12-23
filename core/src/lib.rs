@@ -4,6 +4,7 @@
 //! that a native binding (JNI on Android, a static library on iPhone) can be added later without changing them.
 
 pub mod account;
+pub mod autoplay;
 pub mod calendar;
 pub mod dailymix;
 pub mod download;

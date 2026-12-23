@@ -271,6 +271,17 @@ fn dispatch(req: Request) -> Result<Value, String> {
         }
         "dailyMixMadeForYou" => Ok(crate::dailymix::made_for_you(&req.args)),
         "dailyMixPlaylist" => Ok(json!(crate::dailymix::playlist_tracks(&req.args))),
+        // Playing without the web page (core/src/autoplay.rs)
+        "autoplaySettings" => Ok(crate::autoplay::settings(&req.args["saved"], req.args["tv"].as_bool().unwrap_or(false), req.args["tv4k"].as_bool().unwrap_or(false))),
+        "addonRequests" => {
+            let addons = req.args["addons"].as_array().cloned().unwrap_or_default();
+            let s = |k: &str| req.args[k].as_str().unwrap_or("").to_string();
+            Ok(json!(crate::autoplay::requests(&addons, &s("resource"), &s("type"), &s("id"))))
+        }
+        "addonStreams" => Ok(json!(crate::autoplay::streams(&req.args["answer"], req.args["addon"].as_str().unwrap_or("Addon")))),
+        "autoplayReady" => Ok(json!(crate::autoplay::ready(&req.args))),
+        "autoplayTooSmall" => Ok(crate::autoplay::too_small(&req.args)),
+        "autoplayNext" => Ok(crate::autoplay::next(&req.args)),
         // The library (core/src/library.rs)
         "libraryFromMeta" => Ok(crate::library::with_meta(req.args.get("item"), &req.args["meta"], req.args["now"].as_f64().unwrap_or(0.0))),
         "libraryProgress" => Ok(crate::library::progress(&req.args)),
