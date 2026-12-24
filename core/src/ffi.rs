@@ -340,6 +340,20 @@ fn dispatch(req: Request) -> Result<Value, String> {
         "sourceRows" => Ok(crate::sources::rows(&req.args)),
         "autoplayTooSmall" => Ok(crate::autoplay::too_small(&req.args)),
         "autoplayNext" => Ok(crate::autoplay::next(&req.args)),
+        // While a video plays (core/src/watch.rs)
+        "sourceWatch" => Ok(crate::watch::watch(&req.args)),
+        "sourceProbe" => Ok(json!(crate::watch::probe(&req.args))),
+        "matchTracks" => Ok(crate::watch::match_tracks(&req.args)),
+        "sourceSwitch" => {
+            let a = &req.args;
+            let read = |v: &Value| serde_json::from_value::<Stream>(v.clone()).ok();
+            let streams: Vec<Stream> = a["streams"].as_array().map(|l| l.iter().filter_map(read).collect()).unwrap_or_default();
+            let failed: Vec<String> = a["failed"].as_array().map(|l| l.iter().filter_map(|x| x.as_str().map(String::from)).collect()).unwrap_or_default();
+            let n = |k: &str| a[k].as_f64().unwrap_or(0.0);
+            let options: Options = serde_json::from_value(a["options"].clone()).unwrap_or_default();
+            Ok(crate::watch::switch(a["mode"].as_str().unwrap_or("next"), &streams, read(&a["playing"]).as_ref(), (n("width"), n("height")),
+                &failed, n("capMbps"), &settings_from(a["settings"].clone()), &options))
+        }
         // The library (core/src/library.rs)
         "libraryFromMeta" => Ok(crate::library::with_meta(req.args.get("item"), &req.args["meta"], req.args["now"].as_f64().unwrap_or(0.0))),
         "libraryProgress" => Ok(crate::library::progress(&req.args)),

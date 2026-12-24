@@ -191,6 +191,25 @@
         },
         {
           "kind": "choice",
+          "id": "switchBetter",
+          "store": "autoplay",
+          "key": "switchBetter",
+          "label": "Switch sources while watching",
+          "under": "enabled",
+          "extra": true,
+          "help": "Moves to a closer match for your preferred quality when one turns up, or to a lighter file when your internet is too slow, and carries on from the same spot. A source you picked yourself is never swapped.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
           "id": "hideSources",
           "only": [
             "big"

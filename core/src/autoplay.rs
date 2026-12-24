@@ -11,7 +11,7 @@ pub fn settings(saved: &Value, tv: bool, tv4k: bool) -> Value {
         "enabled": false, "hideSources": true, "preferredQuality": "1080p", "fallbackMode": "closest",
         "countdownSeconds": 3, "addonWaitSeconds": 5, "skipOnError": true, "startupTimeoutSeconds": 30,
         "verifyResolution": true, "preferCached": true, "excludeKeywords": "CAM, HDCAM, TS, TELESYNC, HDTS, TC, SCR",
-        "maxAttempts": 8, "maxBitrateMbps": 70,
+        "maxAttempts": 8, "maxBitrateMbps": 70, "switchBetter": true,
     });
     let fresh = !saved.is_object();
     if fresh && tv {

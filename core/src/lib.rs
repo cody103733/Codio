@@ -30,6 +30,7 @@ pub mod station;
 pub mod stats;
 pub mod trailer;
 pub mod vault;
+pub mod watch;
 pub mod watched;
 mod scan;
 mod util;
