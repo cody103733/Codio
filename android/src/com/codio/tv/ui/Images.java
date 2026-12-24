@@ -52,10 +52,20 @@ public final class Images {
         boolean fit;
     }
 
-    public Images(Listener listener) {
+    /** Under about 2.5 GB of memory (the Fire TV has 1.7 GB): smaller picture cache, trimmed while a video plays. */
+    public static boolean lowRam;
+
+    public Images(Listener listener, android.content.Context ctx) {
         this.listener = listener;
         long max = Runtime.getRuntime().maxMemory();
-        int bytes = (int) Math.min(96L * 1024 * 1024, max / 4);
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE);
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            lowRam = am.isLowRamDevice() || mi.totalMem < 2500L * 1024 * 1024;
+        } catch (Exception ignored) {
+        }
+        int bytes = (int) Math.min((lowRam ? 40L : 96L) * 1024 * 1024, max / 4);
         Log.i(TAG, "image cache " + (bytes >> 20) + " MB (heap " + (max >> 20) + " MB)");
         cache = new LruCache<String, Bitmap>(bytes) {
             @Override
@@ -164,7 +174,7 @@ public final class Images {
             java.util.concurrent.Executors.newFixedThreadPool(WORKERS, Net.named("codio-img", Thread.MIN_PRIORITY + 1));
 
     private static Bitmap load(Job j) throws Exception {
-        byte[] data = Net.getBytes(j.url);
+        byte[] data = Pictures.get(j.url);
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(data, 0, data.length, o);

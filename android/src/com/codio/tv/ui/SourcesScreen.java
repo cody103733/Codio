@@ -50,6 +50,11 @@ final class SourcesScreen extends Screen {
     }
 
     @Override
+    void sourcesChanged() {
+        refresh();
+    }
+
+    @Override
     void onShow() {
         tv.host.prefetch(meta, videoId);
         refresh();

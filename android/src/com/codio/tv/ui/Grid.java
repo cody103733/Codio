@@ -79,6 +79,7 @@ final class Grid {
     /** Draws rows that are on screen; y0 is the top of the first row after scrolling. */
     void draw(Screen s, Canvas c, float x0, float y0, boolean focused, float dt) {
         TvView tv = s.tv;
+        if (focused) tv.dwell(focused());
         float g = s.step(grow, dt);
         int firstRow = Math.max(0, (int) Math.floor((-y0 - PH) / STEP_Y));
         int lastRow = Math.min(rows() - 1, (int) ((TvView.H - y0) / STEP_Y));

@@ -306,7 +306,11 @@ public final class Store {
         }
 
         static Sources parse(String json) throws Exception {
-            JSONObject o = new JSONObject(json);
+            return from(new JSONObject(json));
+        }
+
+        /** Builds the list from {key, loading, streams, ranked}; slow with thousands of sources, so never on the main thread. */
+        public static Sources from(JSONObject o) throws Exception {
             Sources out = new Sources();
             out.key = o.optString("key");
             out.loading = o.optBoolean("loading");
@@ -363,6 +367,11 @@ public final class Store {
                 }
             }
         });
+    }
+
+    /** A list built off the main thread (Playback): becomes the current one. Main thread. */
+    public void setSources(Sources s) {
+        sources = s;
     }
 
     /** Sources for this movie/episode, if the hidden page has loaded them. */
@@ -883,6 +892,20 @@ public final class Store {
             cb.done(m, null);
             return;
         }
+        // Already on its way (warmed while the poster had focus, or a second page): wait for that answer.
+        List<Runnable> waiting = metaLoading.get(key);
+        if (waiting != null) {
+            waiting.add(new Runnable() {
+                @Override
+                public void run() {
+                    Meta f = metaCache.get(key);
+                    if (f != null) m.merge(f);
+                    cb.done(f != null ? m : null, f != null ? null : new java.io.IOException("no details"));
+                }
+            });
+            return;
+        }
+        metaLoading.put(key, new ArrayList<Runnable>());
         final List<Addon> list = addons();
         Net.IO.execute(new Runnable() {
             @Override
@@ -912,10 +935,32 @@ public final class Store {
                             metaCache.put(key, f);
                             m.merge(f);
                         }
+                        List<Runnable> others = metaLoading.remove(key);
                         cb.done(f != null ? m : null, e2);
+                        if (others != null) for (Runnable r : others) r.run();
                     }
                 });
             }
+        });
+    }
+
+    /** Title pages whose details are being fetched; each waiting page is told when they arrive. Main thread. */
+    private final Map<String, List<Runnable>> metaLoading = new HashMap<>();
+
+    /**
+     * Fetches a title's details ahead of a click (the poster has had focus for a moment), so its page opens complete.
+     * Main thread; the item itself is left untouched.
+     */
+    public void warmMeta(Meta m) {
+        if (m == null || m.full || m.id == null || m.type == null) return;
+        String key = m.type + "/" + m.id;
+        if (metaCache.get(key) != null || metaLoading.containsKey(key)) return;
+        Meta copy = new Meta();
+        copy.id = m.id;
+        copy.type = m.type;
+        loadMeta(copy, new Callback<Meta>() {
+            @Override
+            public void done(Meta value, Exception error) {}
         });
     }
 

@@ -12,6 +12,9 @@ public interface NativeUi {
 
     void dataChanged(boolean addonsChanged);
 
+    /** A title's source list moved on: only the pages that show it need to look (not Home, Library...). */
+    void sourcesChanged();
+
     void navigate(int item);
 
     void openDetail(Store.Meta m);

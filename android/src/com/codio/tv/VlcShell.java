@@ -492,7 +492,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                     double s = num(value, -1);
                     if (s < 0) break;
                     long ms = (long) (s * 1000);
-                    player.setTime(ms);
+                    seekTo(ms);
                     synchronized (this) {
                         timeMs = ms;
                     }
@@ -586,6 +586,16 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         }
     }
 
+    /**
+     * Big jumps (the seek bar, chapters, skipping an intro) land on the nearest keyframe, which starts much sooner on
+     * 4K streams than decoding up to the exact frame; short skips stay exact (keyframes can be seconds apart).
+     */
+    private void seekTo(long ms) {
+        long now = player.getTime();
+        boolean far = now >= 0 && Math.abs(ms - now) > 60000;
+        player.setTime(ms, far);
+    }
+
     private int startBufferMs() {
         int fallback = BuildConfig.PHONE ? 3000 : 4000;
         if (prefs == null || BuildConfig.PHONE) return fallback;
@@ -632,7 +642,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                         double s = num(cmd[1], 0);
                         boolean absolute = cmd.length > 2 && cmd[2].startsWith("absolute");
                         long target = absolute ? (long) (s * 1000) : player.getTime() + (long) (s * 1000);
-                        player.setTime(Math.max(0, target));
+                        seekTo(Math.max(0, target));
                     }
                     break;
                 default:

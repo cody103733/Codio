@@ -142,7 +142,7 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         super(ctx);
         this.store = store;
         this.host = host;
-        this.images = new Images(this);
+        this.images = new Images(this, ctx);
         setFocusable(true);
         setFocusableInTouchMode(true);
         setBackgroundColor(Color.BLACK);
@@ -446,6 +446,31 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     /** Addons or library changed (after the web UI has saved something). */
     public void dataChanged(boolean addonsChanged) {
         for (Screen s : stack) s.dataChanged(addonsChanged);
+        kick();
+    }
+
+    private Store.Meta dwellOn;
+    private final Runnable warmDwell = new Runnable() {
+        @Override
+        public void run() {
+            store.warmMeta(dwellOn);
+        }
+    };
+
+    /**
+     * The poster with focus (called while drawing): once it has kept focus for a moment, its details are fetched, so
+     * OK opens a complete title page instead of one that fills in a second later.
+     */
+    void dwell(Store.Meta m) {
+        if (m == dwellOn) return;
+        dwellOn = m;
+        removeCallbacks(warmDwell);
+        if (m != null && !m.full) postDelayed(warmDwell, 450);
+    }
+
+    @Override
+    public void sourcesChanged() {
+        for (Screen s : stack) s.sourcesChanged();
         kick();
     }
 
