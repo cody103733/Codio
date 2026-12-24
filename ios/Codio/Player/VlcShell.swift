@@ -51,6 +51,8 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     /// so a resumed video opens from 0 and jumps here once it plays.
     private var pendingStartMs: Int32 = 0
     private var startTriedAt = Date.distantPast
+    /// Times the player's volume was found off and set back during this video (checkSound).
+    private var soundFixes = 0
     /// Picture-in-picture: VLC draws through this, and it hands iOS's mini player window back to us.
     let pip = PiPBridge()
     /// True while the mini player is showing.
@@ -319,6 +321,8 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         media.addOption(":network-caching=3000")
         media.addOption(":file-caching=3000")
         pendingStartMs = startAt > 0 ? VlcShell.msOf(startAt) : 0
+        soundFixes = 0
+        SoundSession.ensurePlayback("a video")
         player.media = media
         player.play()
         clog("loadfile" + (startAt > 0 ? " from \(startAt)s" : ""), area: "player")
@@ -386,10 +390,20 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         stallTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             guard let self = self, self.active else { return }
             self.lookAtPictures()
+            self.checkSound()
             if self.started, !self.wantPause, Date().timeIntervalSince(self.lastProgressAt) > 1.2 {
                 self.setBuffering(true)
             }
         }
+    }
+
+    /// The sound hold for Resume, a track change or iOS can leave VLC's volume off while the picture plays:
+    /// once the hold is over, the volume is what the viewer set.
+    private func checkSound() {
+        guard started, pendingStartMs == 0, !muted, soundFixes < 5, let a = audio, a.volume >= 0, a.volume != volume else { return }
+        soundFixes += 1
+        clog("player volume was \(a.volume), set back to \(volume) (\(SoundSession.summary))", "W", area: "player")
+        a.volume = volume
     }
 
     private func setBuffering(_ b: Bool) {
@@ -457,6 +471,8 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
             if pendingStartMs > 0 { jumpToStart() }
             audio?.volume = muted || pendingStartMs > 0 ? 0 : volume
             pickAudio()
+            let names = player.audioTracks.map { ($0.isSelected ? "*" : "") + $0.trackName }
+            clog("audio tracks: \(names.isEmpty ? "none" : names.joined(separator: " | ")); sound \(SoundSession.summary)", area: "player")
             sendTracks()
             sendSelection()
             let size = player.videoSize

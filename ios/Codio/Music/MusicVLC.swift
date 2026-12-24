@@ -28,6 +28,7 @@ final class MusicVLC: NSObject, VLCMediaPlayerDelegate {
         }
         loadedAt = Date()
         startedPlaying = false
+        SoundSession.ensurePlayback("a song")
         player.media = media
         player.audio?.volume = Int32(max(0, min(100, volume * 100)))
         player.play()

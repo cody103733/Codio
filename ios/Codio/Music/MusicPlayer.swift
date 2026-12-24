@@ -324,6 +324,7 @@ final class MusicPlayer: ObservableObject {
                 self.advance(auto: true)
             }
             .store(in: &itemBag)
+        SoundSession.ensurePlayback("a song")
         player.replaceCurrentItem(with: item)
         loading = false
         quality = q
