@@ -1,0 +1,88 @@
+== study
+ok   agape near God 
+ok   marks 
+47 verses, 61 uses
+[
+  'χάρις charisgrace (Greek)',
+  'חֵן chenfavor (Hebrew)',
+  'חָנַן cha.nanbe gracious (Hebrew)',
+  'חֶ֫סֶד che.sedkindness (Hebrew)',
+  'תְּחִנָּה te.chin.nahsupplication (Hebrew)'
+]
+ok   english to greek + case 
+ok   omnibox goes to english 
+ok   topic chip 
+ok   topic lists verse 
+ok   highlights 
+ok   blocks 
+ok   undo remove 
+ok   word file 
+ok   print 
+ok   only references kept 
+ok   day read 
+ok   learn 
+ok   review text 
+n b w, s t n o c b.
+ok   done 
+ok   scheduled 
+no page errors
+== backup
+ok   summary 
+ok   downloaded 
+ok   preview 
+ok   both texts kept 
+ok   told 
+ok   safety copy listed 
+ok   replaced 
+no page errors
+== dark
+ok   dark by default 
+ok   title bar color 
+ok   readable: home 
+ok   readable: Word 
+ok   readable: Verse 
+ok   readable: Guide 
+ok   readable: Notes 
+ok   readable: lexicon 
+ok   readable: fathers 
+ok   readable: confessions 
+ok   readable: spurgeon 
+ok   readable: sentence 
+ok   readable: ancient 
+ok   readable: xref 
+ok   readable: search 
+ok   readable: atlas 
+ok   readable: study 
+ok   readable: subjects 
+ok   readable: senses 
+ok   readable: sermons 
+ok   readable: books 
+ok   readable: courses 
+ok   readable: plans 
+ok   readable: speakers 
+ok   readable: quotes 
+ok   readable: manuscripts 
+ok   readable: gospels 
+ok   readable: diagram 
+ok   readable: #place 
+ok   readable: #library 
+ok   readable: #settings 
+ok   light can be chosen 
+ok   and is kept 
+ok   or the computer decides 
+ok   and follows it 
+no page errors
+== esvstudy
+ESV
+V2: He makes me lie down in green pastures; He leads me beside quiet waters.
+ok   esv chosen 
+[
+  'He makes me lie down in green pastures; He leads me beside quiet waters.',
+  '16For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life. 17For God did not send His Son into the world to condemn the world, but to save the world through Him. 18Whoever believes in Him is not condemned, but whoever does not believe has already been condemned, because he has not believed in the name of God’s one and only Son. '
+]
+ok   credit 
+ok   refuses too much 
+ok   no text saved 
+ok   memory esv 
+ok   speaker names in the ESV 
+no page errors
