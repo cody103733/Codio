@@ -1,1 +1,1 @@
-Codio for Windows now follows the same rules as the TV, phone and iPhone apps for how long addons get and how the Sources list is ordered and labelled. Title pages and sources now also stop waiting for a slow addon after 5 seconds; before, some requests still waited 40.
+Auto-play now uses the same default settings and the same rule for when to start as the TV, phone and iPhone apps. Your saved settings stay as they are. Codio also uses less power while Play waits for sources.

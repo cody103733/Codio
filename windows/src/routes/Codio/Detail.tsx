@@ -316,31 +316,51 @@ const Detail = () => {
         if (search.get('sources') === '1') setShowSources(goodVideoId ?? (type === 'movie' ? id : resumeVideo?.id ?? null));
     }, [search]);
 
-    // Wait for slow addons, but not forever (same rules as auto-play on the old page).
+    // Wait for slow addons, but not forever: the core says when there is enough to pick from (autoplayReady), asked
+    // again whenever an addon answers and a few times a second in between.
+    const searching = !!play && play.phase === 'searching' && sourcesReady && streamsFor === play.videoId;
+    const anySources = allStreams.length > 0;
+    const firstSources = useRef(0);
+    useEffect(() => {
+        firstSources.current = searching && anySources ? performance.now() : 0;
+    }, [searching, play?.videoId, anySources]);
+    const enough = () => !!codioCore()?.call('autoplayReady', {
+        loading: loadingAddons > 0,
+        waitedMs: firstSources.current > 0 ? performance.now() - firstSources.current : 0,
+        topQuality: ranked[0]?.quality ?? null,
+        count: ranked.length,
+        settings,
+    });
+    const enoughNow = useRef(enough);
+    enoughNow.current = enough;
     const [waited, setWaited] = useState(false);
     useEffect(() => {
         setWaited(false);
-        if (!play || play.phase !== 'searching' || !sourcesReady || allStreams.length === 0) return;
-        const timer = setTimeout(() => setWaited(true), Math.min(limits().playWaitMaxMs, Math.max(0, settings.addonWaitSeconds) * 1000));
-        return () => clearTimeout(timer);
-    }, [play?.phase, play?.videoId, sourcesReady, allStreams.length > 0, settings.addonWaitSeconds]);
-    // When the sources in so far don't fit (only torrents, say) while a slower addon (debrid) is still
-    // answering, keep waiting for it instead of giving up, but no longer than the core's limit.
+        if (!searching || !anySources) return;
+        const timer = setInterval(() => {
+            if (!enoughNow.current()) return;
+            clearInterval(timer);
+            setWaited(true);
+        }, 200);
+        return () => clearInterval(timer);
+    }, [searching, play?.videoId, anySources]);
+    // When none of the sources in so far fit (only torrents, say) while a slower addon (debrid) is still answering,
+    // keep waiting for it instead of giving up, but no longer than the core's limit.
     const [waitedLong, setWaitedLong] = useState(false);
     useEffect(() => {
         setWaitedLong(false);
         if (!play || play.phase !== 'searching') return;
         const timer = setTimeout(() => setWaitedLong(true), limits().playWaitMaxMs);
         return () => clearTimeout(timer);
-    }, [play?.phase, play?.videoId, settings.addonWaitSeconds]);
+    }, [play?.phase, play?.videoId]);
 
     useEffect(() => {
-        if (!play || play.phase !== 'searching' || !sourcesReady || streamsFor !== play.videoId) return;
-        const doneLoading = loadingAddons === 0;
-        const goodEnough = ranked.length > 0 && ranked[0].quality === settings.preferredQuality;
-        const stillHoping = ranked.length === 0 && !doneLoading && !waitedLong;
-        if (!(doneLoading || waited || goodEnough) || stillHoping) {
-            if (allStreams.length > 0) setPlay((p) => p && p.phase === 'searching' ? { ...p, text: `Checking ${allStreams.length} sources…` } : p);
+        if (!play || !searching) return;
+        const nothingFits = ranked.length === 0 && (loadingAddons === 0 || waitedLong);
+        if (!nothingFits && !enough()) {
+            const text = `Checking ${allStreams.length} sources…`;
+            // The same text again must stay the same object: this effect follows it, and would run without end.
+            if (anySources) setPlay((p) => p && p.phase === 'searching' && p.text !== text ? { ...p, text } : p);
             return;
         }
         if (ranked.length === 0) {
@@ -353,7 +373,7 @@ const Detail = () => {
         // Opened by the player for the next episode (?next=1): the player takes this page's place, so a night of
         // episodes doesn't pile up pages behind it.
         navigate(toPath(ranked[0].link), { replace: search.get('next') === '1' });
-    }, [search, play, sourcesReady, streamsFor, loadingAddons, ranked, waited, waitedLong, allStreams.length, settings.preferredQuality]);
+    }, [search, play, searching, loadingAddons, ranked, waited, waitedLong, allStreams.length, settings]);
 
     const playSource = (source: Source, videoId: string) => {
         clearQueue();

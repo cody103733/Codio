@@ -1,4 +1,4 @@
-export { default as useAutoPlaySettings, loadAutoPlaySettings, saveAutoPlaySettings, DEFAULT_SETTINGS, QUALITIES, QUALITY_HEIGHT } from './settings';
+export { default as useAutoPlaySettings, loadAutoPlaySettings, saveAutoPlaySettings, QUALITIES, QUALITY_HEIGHT } from './settings';
 export type { AutoPlaySettings, Quality, FallbackMode } from './settings';
 export { rankStreams } from './quality';
 export { codioCore } from './core';

@@ -2,6 +2,7 @@
 // Stored in localStorage (the core's settings struct is fixed, so we keep these client-side).
 
 import { useCallback, useEffect, useState } from 'react';
+import { core } from 'codio/engine/engine';
 
 export type Quality = '2160p' | '1440p' | '1080p' | '720p' | '480p';
 
@@ -61,19 +62,9 @@ export const QUALITY_HEIGHT: Record<Quality, number> = {
     '480p': 480,
 };
 
-export const DEFAULT_SETTINGS: AutoPlaySettings = {
-    enabled: false,
-    hideSources: true,
-    preferredQuality: '1080p',
-    fallbackMode: 'closest',
-    countdownSeconds: 3,
-    addonWaitSeconds: 5,
-    skipOnError: true,
-    startupTimeoutSeconds: 30,
-    verifyResolution: true,
-    preferCached: true,
-    excludeKeywords: 'CAM, HDCAM, TS, TELESYNC, HDTS, TC, SCR',
-    maxAttempts: 8,
+// What only Windows has a default for here. Every other default is the shared core's (autoplaySettings in
+// core/src/autoplay.rs), the same on every Codio app.
+const WINDOWS_DEFAULTS = {
     maxBitrateMbps: 70,
     skipButtons: true,
     autoSkip: 0,
@@ -86,15 +77,16 @@ export const DEFAULT_SETTINGS: AutoPlaySettings = {
 const STORAGE_KEY = 'autoPlaySettings';
 const CHANGE_EVENT = 'autoplay-settings-changed';
 
+/** What you saved, with the defaults filled in (nothing is written back). */
 export const loadAutoPlaySettings = (): AutoPlaySettings => {
+    let saved: Partial<AutoPlaySettings> = {};
     try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...DEFAULT_SETTINGS };
-        const parsed = JSON.parse(raw);
-        return { ...DEFAULT_SETTINGS, ...(parsed && typeof parsed === 'object' ? parsed : {}) };
+        const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? 'null');
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) saved = parsed;
     } catch (_e) {
-        return { ...DEFAULT_SETTINGS };
+        // Unreadable or no storage: the defaults.
     }
+    return core('autoplaySettings', { saved: { ...WINDOWS_DEFAULTS, ...saved }, tv: false, tv4k: false }) as AutoPlaySettings;
 };
 
 export const saveAutoPlaySettings = (settings: AutoPlaySettings) => {
