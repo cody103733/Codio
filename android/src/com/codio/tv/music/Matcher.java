@@ -104,7 +104,6 @@ public final class Matcher {
                         Playable hit = via(addon, id, null, waiting);
                         if (hit != null) return hit;
                     }
-                    continue;
                 }
                 if (addon.has("resolve")) {
                     Track item = Addons.resolveTrack(addon, wanted);
@@ -112,15 +111,17 @@ public final class Matcher {
                         Playable hit = via(addon, item.id, item.streamURL, waiting);
                         if (hit != null) return hit;
                     }
-                    continue;
                 }
                 if (addon.has("search")) {
                     Results found = Addons.search(addon, (wanted.artist + " " + wanted.title).trim());
+                    // The same song is often listed more than once, and not every copy has a link: try the first three.
+                    int tried = 0;
                     for (Track t : found.tracks) {
+                        if (waiting != null && waiting.cancelled()) return null;
                         if (!isSameRecording(wanted, t)) continue;
                         Playable hit = via(addon, t.id, t.streamURL, waiting);
                         if (hit != null) return hit;
-                        break;
+                        if (++tried == 3) break;
                     }
                 }
             } catch (Exception ignored) {

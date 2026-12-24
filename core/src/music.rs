@@ -81,9 +81,15 @@ fn artist_matches(wanted: &str, got: &str) -> bool {
 /// Is `candidate` the recording `wanted`?
 pub fn same_recording(wanted: &Track, candidate: &Track) -> bool {
     let isrc = |t: &Track| t.isrc.clone().filter(|i| !i.is_empty());
-    if let (Some(a), Some(b)) = (isrc(wanted), isrc(candidate)) {
-        return a.eq_ignore_ascii_case(&b);
+    let codes = (isrc(wanted), isrc(candidate));
+    if let (Some(a), Some(b)) = &codes {
+        if a.eq_ignore_ascii_case(b) {
+            return true;
+        }
     }
+    // A popular song has many ISRCs (single, album, remaster, country), so two different ones don't say it's another
+    // song: then title, artist and a known length on both sides must agree.
+    let need_length = codes.0.is_some() && codes.1.is_some();
     let text = |s: &Option<String>| s.clone().unwrap_or_default();
     let title = normalise(&text(&wanted.title));
     if title.is_empty() || title != normalise(&text(&candidate.title)) {
@@ -94,7 +100,7 @@ pub fn same_recording(wanted: &Track, candidate: &Track) -> bool {
     }
     match (wanted.duration_ms.filter(|d| *d > 0.0), candidate.duration_ms.filter(|d| *d > 0.0)) {
         (Some(a), Some(b)) => (a - b).abs() <= DURATION_TOLERANCE_MS,
-        _ => true,
+        _ => !need_length,
     }
 }
 
@@ -104,6 +110,10 @@ mod tests {
 
     fn t(title: &str, artist: &str, ms: f64) -> Track {
         Track { title: Some(title.into()), artist: Some(artist.into()), isrc: None, duration_ms: Some(ms) }
+    }
+
+    fn b_with(b: &Track, isrc: &str) -> Track {
+        Track { isrc: Some(isrc.into()), ..b.clone() }
     }
 
     #[test]
@@ -127,5 +137,12 @@ mod tests {
         a.isrc = Some("usabc".into());
         b.isrc = Some("USABC".into());
         assert!(same_recording(&a, &b));
+        // Another ISRC of the same song: fine when the length agrees too, not when it's unknown or differs.
+        let mut c = t("X", "Y", 2000.0);
+        c.isrc = Some("GBXYZ".into());
+        assert!(same_recording(&a, &c));
+        c.duration_ms = None;
+        assert!(!same_recording(&a, &c));
+        assert!(!same_recording(&a, &b_with(&b, "GBXYZ")));
     }
 }

@@ -140,7 +140,10 @@ enum MusicAddonClient {
         query["q"] = q
         let reply = await call(addon, "/search", query)
         notice(addon, reply.json)
-        guard reply.status == 200, let j = reply.json as? JSON else { return MusicResults() }
+        guard reply.status == 200, let j = reply.json as? JSON else {
+            clog("\(addon.name): search failed (answer \(reply.status))", "W", area: "music")
+            return MusicResults()
+        }
         return MusicResults(
             artists: marr(j["artists"]).compactMap { toArtist(addon, $0) },
             albums: marr(j["albums"]).compactMap { toAlbum(addon, $0) },
@@ -198,7 +201,11 @@ enum MusicAddonClient {
                 if Task.isCancelled { return nil }
                 continue
             }
-            guard reply.status == 200, let j = reply.json as? JSON, let url = mstr(j["url"]) else { return nil }
+            guard reply.status == 200, let j = reply.json as? JSON, let url = mstr(j["url"]) else {
+                let said = mstr(((reply.json as? JSON)?["notice"] as? JSON)?["message"])
+                clog("\(addon.name): no link (answer \(reply.status))" + (said.map { ": " + String($0.prefix(120)) } ?? ""), "W", area: "music")
+                return nil
+            }
             return MusicStream(url: url, quality: mstr(j["quality"]), format: mstr(j["format"]))
         }
     }
@@ -322,7 +329,7 @@ enum MusicMatch {
     }
 
     /// Is `candidate` the recording `wanted`? An equal ISRC says yes outright; otherwise title and artist must agree and
-    /// the length must be within a few seconds (when both are known). The rule is in Codio's shared core.
+    /// the length must be within a few seconds (when both are known; two different ISRCs need both). The rule is in Codio's shared core.
     static func isSameRecording(_ wanted: MusicTrack, _ candidate: MusicTrack) -> Bool {
         func json(_ t: MusicTrack) -> Any { (try? JSONEncoder().encode(t)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? [String: Any]() }
         return (Core.call("musicMatch", ["wanted": json(wanted), "candidates": [json(candidate)]]) as? NSNumber)?.intValue == 0
@@ -355,18 +362,27 @@ enum MusicMatch {
             }
             // Each way the addon offers, in turn: an addon that doesn't know the ISRC may still find the song by name.
             if let isrc = wanted.isrc, addon.has("isrc") {
-                if let id = await MusicAddonClient.resolveIsrc(addon, isrc), let hit = await via(addon, id: id, direct: nil, onPreparing) { return hit }
+                let id = await MusicAddonClient.resolveIsrc(addon, isrc)
+                if let id = id, let hit = await via(addon, id: id, direct: nil, onPreparing) { return hit }
                 if Task.isCancelled { return nil }
+                clog("\(addon.name): " + (id == nil ? "doesn't know this ISRC" : "knows the ISRC but gave no link"), "W", area: "music")
             }
             if addon.has("resolve") {
-                if let item = await MusicAddonClient.resolve(addon, wanted), let hit = await via(addon, id: item.id, direct: item.streamURL, onPreparing) { return hit }
+                let item = await MusicAddonClient.resolve(addon, wanted)
+                if let item = item, let hit = await via(addon, id: item.id, direct: item.streamURL, onPreparing) { return hit }
                 if Task.isCancelled { return nil }
+                clog("\(addon.name): " + (item == nil ? "couldn't resolve the song" : "resolved the song but gave no link"), "W", area: "music")
             }
             if addon.has("search") {
                 let found = await MusicAddonClient.search(addon, "\(wanted.artist) \(wanted.title)".trimmingCharacters(in: .whitespaces))
-                if let best = found.tracks.first(where: { isSameRecording(wanted, $0) }),
-                   let hit = await via(addon, id: best.id, direct: best.streamURL, onPreparing) { return hit }
-                clog("\(addon.name): no exact match among \(found.tracks.count) search results for \u{201C}\(wanted.title)\u{201D}", "W", area: "music")
+                // The same song is often listed more than once, and not every copy has a link: try the first three.
+                let same = Array(found.tracks.filter { isSameRecording(wanted, $0) }.prefix(3))
+                for t in same {
+                    if let hit = await via(addon, id: t.id, direct: t.streamURL, onPreparing) { return hit }
+                    if Task.isCancelled { return nil }
+                }
+                clog("\(addon.name): \(found.tracks.count) search results, \(same.count) the same song"
+                    + (same.isEmpty ? "" : " but no link") + " (\u{201C}\(wanted.title)\u{201D})", "W", area: "music")
             }
         }
         return nil

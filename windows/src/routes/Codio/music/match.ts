@@ -63,7 +63,6 @@ export const findAudio = async (track: MusicTrack, addons: MusicAddon[], isrcLoo
                     const hit = await viaId(addon, id, null, waiting);
                     if (hit) return hit;
                 }
-                continue;
             }
             if (has(addon, 'resolve')) {
                 const item = await resolveTrack(addon, wanted);
@@ -71,13 +70,13 @@ export const findAudio = async (track: MusicTrack, addons: MusicAddon[], isrcLoo
                     const hit = await viaId(addon, item.id, item.streamURL, waiting);
                     if (hit) return hit;
                 }
-                continue;
             }
             if (has(addon, 'search')) {
                 const found = await searchAddon(addon, `${wanted.artist} ${wanted.title}`.trim());
-                const best = found.tracks.find((t) => isSameRecording(wanted, t));
-                if (best) {
-                    const hit = await viaId(addon, best.id, best.streamURL, waiting);
+                // The same song is often listed more than once, and not every copy has a link: try the first three.
+                for (const t of found.tracks.filter((x) => isSameRecording(wanted, x)).slice(0, 3)) {
+                    if (waiting?.cancelled?.()) return null;
+                    const hit = await viaId(addon, t.id, t.streamURL, waiting);
                     if (hit) return hit;
                 }
             }

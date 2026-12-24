@@ -41,6 +41,11 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     private var lastProgressAt = Date()
     private var buffering = false
     private var stallTimer: Timer?
+    /// Pictures VLC had shown at the last look, and how many looks in a row found new ones (startStallTimer).
+    private var shownPictures = 0
+    private var movingLooks = 0
+    /// The last seek, until the picture moves again (the error log notes how long that took).
+    private var seekAt: Date?
     private var loadAt = Date.distantPast
     /// Resume point still to jump to. VLCKit 4's :start-time option blocks seeking back before it,
     /// so a resumed video opens from 0 and jumps here once it plays.
@@ -208,6 +213,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
             guard s.isFinite, s >= 0 else { return }
             timeMs = VlcShell.msOf(s)
             clearPendingStart()
+            noteSeek()
             player.time = VLCTime(int: timeMs)
             forward("seeking", false)
             forward("time-pos", s)
@@ -276,6 +282,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
                 guard s.isFinite else { return }
                 let absolute = cmd.count > 2 && cmd[2].hasPrefix("absolute")
                 clearPendingStart()
+                noteSeek()
                 let current = Int64(VlcShell.ms(player.time))
                 let target = absolute ? Int64(VlcShell.msOf(s)) : current + Int64(VlcShell.msOf(abs(s))) * (s < 0 ? -1 : 1)
                 player.time = VLCTime(int: Int32(clamping: max(0, target)))
@@ -299,6 +306,9 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         wantPause = false
         timeMs = 0
         lengthMs = 0
+        shownPictures = 0
+        movingLooks = 0
+        seekAt = nil
         lastValues.removeAll()
         audioPicked = false
         onLoad?()
@@ -342,12 +352,40 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         }
     }
 
-    /// VLC 3 on iOS gives no buffer percentage, so "buffering" means: not paused and the clock isn't moving.
+    private func noteSeek() {
+        seekAt = Date()
+        movingLooks = 0
+        shownPictures = picturesNow
+    }
+
+    private var picturesNow: Int { Int(player.media?.statistics.displayedPictures ?? 0) }
+
+    /// VLC's clock can stay silent for a while after a seek although the picture already moves. New pictures at two
+    /// looks in a row (one alone is only the frame shown while seeking) mean the video plays.
+    private func lookAtPictures() {
+        guard started, !wantPause, pendingStartMs == 0 else { return }
+        let n = picturesNow
+        movingLooks = n > shownPictures ? movingLooks + 1 : 0
+        shownPictures = n
+        if movingLooks >= 2 { moving("picture") }
+    }
+
+    private func moving(_ sign: String) {
+        lastProgressAt = Date()
+        if let at = seekAt {
+            seekAt = nil
+            clog(String(format: "playing again %.1f s after the seek (%@)", Date().timeIntervalSince(at), sign), area: "player")
+        }
+        if buffering { setBuffering(false) }
+    }
+
+    /// VLC gives no buffer percentage, so "buffering" means: not paused, and neither the clock nor the picture moves.
     private func startStallTimer() {
         stallTimer?.invalidate()
         lastProgressAt = Date()
-        stallTimer = Timer.scheduledTimer(withTimeInterval: 0.5, repeats: true) { [weak self] _ in
+        stallTimer = Timer.scheduledTimer(withTimeInterval: 0.25, repeats: true) { [weak self] _ in
             guard let self = self, self.active else { return }
+            self.lookAtPictures()
             if self.started, !self.wantPause, Date().timeIntervalSince(self.lastProgressAt) > 1.2 {
                 self.setBuffering(true)
             }
@@ -402,9 +440,8 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         }
         if ms != timeMs {
             timeMs = ms
-            lastProgressAt = Date()
             if !started { onPlaying() }
-            if buffering { setBuffering(false) }
+            moving("clock")
         }
         if Date().timeIntervalSince(lastTimeSent) >= 0.25 {
             lastTimeSent = Date()
