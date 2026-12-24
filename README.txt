@@ -41,6 +41,15 @@ Study
   Tools tab            linked passages, search, maps with people and a timeline,
                        the study builder, reading plans, memory verses, and the tools below
 
+Guided study (Tools tab)
+  Three steps for any passage: what it says, what it means and how to live it.
+  Mark the words that come back, write your own answers, then open what others say.
+  Your answers are kept as a note in the folder "Guided study".
+
+Notes written by AI
+  Settings > Notes written by AI hides every explanation, definition and introduction that
+  an AI wrote. The commentaries, dictionaries and texts written by people stay.
+
 Notes, links and tags
   Notes on the home page, or the page icon at the top, opens all your notes: folders, topics and Bible books on the
   left, then the list, then the note. Drag a note onto a folder, or choose the folder under its title.

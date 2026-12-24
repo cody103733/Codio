@@ -1,0 +1,129 @@
+# Where others see a hard passage differently. Written by Claude (an AI) for Lantern from general knowledge; not checked by a scholar.
+# Haley's answer from 1875 always comes first in the app, and this after it. Format: "= " and the passages, then the text.
+# tools/hard.py ties each text to the case of Haley's that has a passage from every group (groups are divided by "/").
+= Genesis 1:25-27 / Genesis 2:18-19
+Many scholars read Genesis 1 and 2 as two accounts of creation, by different writers, that were later joined, and they let the order of events differ. Others who hold that one writer stands behind both say the second chapter follows its subject and not the clock. Some translations show this by writing “had formed” in 2:19, which the Hebrew allows but does not require.
+= Genesis 6:19-20 / Genesis 7:2-3
+Many scholars see two older accounts of the flood woven together here, one with a pair of every kind and one with seven of the clean animals. Those who see a single writer answer that chapter 7 only adds a detail to the general command in chapter 6.
+= Genesis 12:7-8, 22:14 / Exodus 6:3
+This verse did much to start the view that Genesis and Exodus were put together from several sources, some of which used the name of the LORD from the beginning and some only from Moses on. Others read it as Haley does, of what the name meant and not of the name itself.
+= Genesis 15:13, Exodus 12:40-41 / Galatians 3:17
+Christians still differ on how long Israel was in Egypt. The Greek Old Testament and the Samaritan text count the years in Canaan in the 430, which leaves about 215 in Egypt. Others keep the Hebrew wording and give Egypt all 430 years. On that view Paul counts from the last time the promise was repeated, to Jacob, or simply uses the number his readers knew from their Greek Bible.
+= Genesis 32:30, Exodus 24:9-11, Exodus 33:11, Numbers 12:8 / Exodus 33:20, John 1:18, 1 Timothy 6:16
+Many scholars take these as different voices in the tradition, some bolder than others in saying that people saw God. Eastern Orthodox teaching puts it another way: God lets himself be seen in his energies, that is, in what he does and gives, while his essence remains out of sight. Many Christians have also held that it was the Son who was seen in the Old Testament.
+= Genesis 6:6, 1 Samuel 15:11, Jonah 3:10 / Numbers 23:19, 1 Samuel 15:29, Malachi 3:6
+Some Christians, among them those called open theists, take the words about God changing his mind more literally: God truly responds, and part of the future is open even to him. Most churches have not followed them. They hold, as Haley does, that such words describe God in human terms.
+= Exodus 20:5, Exodus 34:7 / Ezekiel 18:20, Deuteronomy 24:16
+Many scholars see a development here: early Israel thought of the family as one, and Ezekiel, speaking to the exiles, puts the weight on each person. Others hold that the two were always taught side by side, since Deuteronomy has both.
+= Deuteronomy 20:16-17, Joshua 10:40, 1 Samuel 15:3 / Psalm 145:9
+Christians answer the commands to destroy whole peoples in different ways. Some hold with Haley that God, the giver of life, used Israel to judge a people whose evil had gone on for centuries. Some point out that war reports of that time used sweeping words for a victory, and that Canaanites are still there in the next book. Others say that Israel understood God only in part, and that Jesus’ command to love enemies is the measure for reading these chapters.
+= Judges 11:30-31, Judges 11:39 / Deuteronomy 12:31, Leviticus 18:21
+Most interpreters today, conservative ones among them, think that Jephthah did kill his daughter. They read the story as a picture of how far Israel had fallen, since the book never says that God wanted or accepted it. Others hold that she was given to God’s service and never married.
+= 1 Samuel 16:19-23 / 1 Samuel 17:55-58
+Many scholars think that two stories of how David came to Saul stand side by side here. One old Greek copy, Vaticanus, does not have 17:55 to 18:5 at all, and some take that shorter text to be the older one. Others think that the Greek left the verses out because of this very difficulty.
+= 1 Samuel 17:50-51 / 2 Samuel 21:19
+Many scholars think that the victory over Goliath was first told of Elhanan and later of David, and that Chronicles smoothed this over by adding “the brother of.” Others, with Haley, think that a copyist damaged the verse in Samuel and that Chronicles keeps the true wording. The Hebrew letters of the two verses are close enough to make such a slip possible.
+= 1 Samuel 28:11-19 / Job 7:9-10
+Christians have never agreed on what the woman of Endor brought up. Some of the early writers and many since say that it was truly Samuel, by God’s leave. Others, among them Luther and Calvin, held that it was an evil spirit in his likeness.
+= 1 Samuel 31:4 / 2 Samuel 1:6-10
+Some scholars have taken these as two separate accounts of Saul’s death. Most readers of every kind now think that the Amalekite was lying in the hope of a reward, as Haley also allows.
+= 2 Samuel 24:1 / 1 Chronicles 21:1
+Many scholars think that the later writer of Chronicles was uneasy with saying that God moved David to do wrong, and named Satan instead, as Jewish thought about him had grown. Others note that the Hebrew has no “the” before the name, so that it may mean only “an adversary,” perhaps an enemy nation.
+= 2 Samuel 24:9 / 1 Chronicles 21:5
+Many scholars take the two totals as different traditions, or as numbers that suffered in copying, and think that both are too large for the land. Some suggest that the word for “thousand” first meant a troop or clan.
+= 2 Samuel 24:13 / 1 Chronicles 21:12
+The Greek translation has three years in Samuel too. For that reason many translations and scholars, conservative ones among them, take “three” as the older reading and “seven” as a copyist’s slip.
+= 2 Samuel 24:24 / 1 Chronicles 21:25
+Many scholars think that Chronicles raised the price to honor the place where the temple would stand. The larger sum comes to fifty shekels for each of the twelve tribes. Others hold with Haley that one is the price of the oxen and the floor and the other of the whole site.
+= 1 Kings 4:26 / 2 Chronicles 9:25
+There is little dispute here. Most interpreters of every kind take 40,000 as a slip in copying and 4,000 as the true number.
+= 1 Kings 6:1 / Acts 13:19-20
+Those who date the exodus to the 1200s BC take the 480 years as a round number, twelve generations of forty years. Those who date it about 1446 BC take it as it stands. Lantern’s timeline shows both dates.
+= 1 Kings 7:26 / 2 Chronicles 4:5
+Some think that the two books used different sizes of the measure called a bath, or that one gives what the basin usually held and the other what it could hold. Many others see a slip in copying the number.
+= 2 Kings 8:26 / 2 Chronicles 22:2
+There is little dispute here. A king of forty-two would have been older than his own father, so nearly all interpreters take the number in Chronicles as a copyist’s slip. Many modern translations print “twenty-two” with a footnote.
+= 2 Kings 24:8 / 2 Chronicles 36:9
+Most interpreters take “eight” as a copyist’s slip for “eighteen,” which some Hebrew and Greek copies have. A few think that he was named king beside his father at eight.
+= Psalm 139:21-22, Psalm 109:6-15, Psalm 137:9 / Matthew 5:44
+Christians pray these psalms in different ways. Some say with Haley that they ask for God’s justice and not for private revenge. Others hear honest human anger brought to God, which Scripture records without telling us to copy it. Some churches leave the harshest lines out of their public prayers.
+= Proverbs 16:4, Romans 9:18 / Ezekiel 18:32, 1 Timothy 2:4, 2 Peter 3:9
+This is one of the lasting differences between churches. Reformed Christians teach that God chose from eternity whom he would save, and that he wants all to be saved in the sense that all kinds of people are called. Methodists, many Baptists, and others in the line of Arminius teach that God gives everyone grace enough to believe, and that his choice rests on the faith he foresees. Lutherans teach that God chooses those who are saved and that the lost have only themselves to blame, and leave the question there.
+= Ecclesiastes 1:4, Psalm 104:5 / 2 Peter 3:10, Revelation 21:1
+Christians differ on whether this earth will be replaced or made new. Many hold that the fire of 2 Peter cleans and does not destroy, and that Paul’s words about creation set free point the same way. Others expect a wholly new world.
+= Ecclesiastes 9:5, Psalm 146:4, Psalm 6:5 / Luke 16:22-23, Philippians 1:23, Luke 23:43
+Seventh-day Adventists and some others read these verses to say that the dead know nothing until the resurrection, and they take the story of the rich man as a parable. Roman Catholics teach that some of the saved are first made clean in purgatory. Most other churches hold with Haley that the soul is awake with God at once. Many scholars add that the hope of life after death only became clear late in the Old Testament.
+= Psalm 37:20, Malachi 4:1-3 / Matthew 25:46, Revelation 20:10
+A growing number of evangelicals, John Stott among them, have held that the lost finally cease to be, and that “eternal” describes the result and not the pain. A smaller number hope that all will be saved in the end. Most churches still teach punishment without end.
+= Matthew 1:16 / Luke 3:23
+Haley’s view, that Luke gives Mary’s line, is still held by some. Many conservative scholars now think that both lists are Joseph’s: Matthew gives the line of kings and Luke the line of his ancestors by blood. Many other scholars think that the two lists cannot be joined, and that each was shaped to make a point: that Jesus is David’s heir, and that he belongs to all people.
+= Matthew 2:13-15, Matthew 2:22-23 / Luke 2:39
+Many scholars think that Matthew and Luke each knew a different account of the birth, and that Luke did not know of the flight to Egypt. Others hold with Haley that each left out what the other tells.
+= Luke 2:1-2 / Matthew 2:1
+The known census of Quirinius was in AD 6, about ten years after Herod died. Many historians therefore think that Luke mixed up two events. Those who hold that he was right suggest an earlier census or an earlier office of Quirinius, or translate “before Quirinius was governor.” None of these has been proved from outside the Bible.
+= Matthew 5:17-18 / Romans 10:4, Ephesians 2:15, Hebrews 7:18
+Churches describe this differently. Reformed teaching divides the law into moral, civil and ceremonial parts and keeps the first. Lutherans stress that the law still shows sin but no longer rules the believer. Dispensational teachers say that the law of Moses as a whole was for Israel, and that Christians are under the law of Christ. Some recent scholars say that Paul was speaking against making non-Jews live as Jews.
+= Exodus 20:8-10 / Romans 14:5, Colossians 2:16
+Seventh-day Adventists and Seventh Day Baptists keep Saturday, because the command was never changed. The Westminster Confession says that the day moved to Sunday and is to be kept as a Sabbath. Others hold that the Sabbath was a sign for Israel that Christ has fulfilled, and that meeting on Sunday is a good custom and not a Sabbath.
+= Genesis 17:10-13 / Galatians 5:2, 1 Corinthians 7:18-19
+Haley’s answer is widely shared. Churches differ on what follows from it. Those that baptize infants say that baptism has taken the place of circumcision. Baptists answer that the New Testament ties baptism to faith and never makes that link plain.
+= Deuteronomy 24:1-2 / Matthew 5:32, Matthew 19:9, Mark 10:11-12, Luke 16:18
+Churches differ here. The Roman Catholic Church teaches that a valid marriage between Christians cannot be ended. Many Protestants allow divorce and a new marriage after adultery or desertion, from Matthew 19 and 1 Corinthians 7. The Orthodox churches bless a second marriage in some cases as a mercy. Many scholars think that Mark has the older saying and that Matthew added the exception.
+= Matthew 8:5-8 / Luke 7:3-6
+Many scholars think that Matthew shortened the story or that the two heard it told differently. Haley’s answer, that what a man does through others he is said to do himself, is old and still common.
+= Matthew 8:28 / Mark 5:2, Luke 8:27
+Many scholars think that Matthew doubled the figure, as he also does with the blind men at Jericho, perhaps because two witnesses were needed in law. Haley’s answer, that where there were two there was also one, is the usual conservative one.
+= Matthew 10:9-10 / Mark 6:8-9
+Haley’s way of joining these is one of several. Others say that Matthew forbids getting an extra staff and Mark allows the one in hand. Many scholars think that the saying was handed down in two forms.
+= Matthew 12:40 / Mark 15:42, Matthew 28:1
+A few Christians hold that Jesus died on a Wednesday or Thursday, so that three full days and nights fit. Nearly all churches keep Friday and agree with Haley that a part of a day was counted as a day.
+= Matthew 17:1 / Luke 9:28
+There is little dispute here. Luke’s “about eight days” counts the days at both ends, or is simply a round number.
+= Matthew 20:30 / Mark 10:46, Luke 18:35
+Many scholars think that Luke moved the scene to the way into the city to lead up to Zacchaeus, and that Matthew doubled the blind man. Some conservatives point out that there was an old and a new Jericho, so that Jesus could leave one while coming near the other.
+= Matthew 21:12, Mark 11:15, Luke 19:45 / John 2:14-16
+Most scholars today, and some evangelicals among them, think that Jesus cleared the temple once, and that John put it at the beginning to show from the start what Jesus came to do. Others hold with Haley that it happened twice, since the words and details differ.
+= Matthew 21:18-19 / Mark 11:12-14, Mark 11:20
+Haley’s answer, that Matthew tells it all at once, is widely shared. Many scholars add that Mark wrapped the story of the tree around the temple on purpose, so that each explains the other.
+= Matthew 26:17, Mark 14:12, Luke 22:7-8 / John 13:1, John 18:28, John 19:14
+This is one of the most debated questions in the Gospels. Many scholars think that John is right that Jesus died on the day before Passover, or that he moved the day so that Jesus dies as the lambs are killed. Some suggest that two calendars were in use. Others hold with Haley that John uses “Passover” for the whole feast, and that all four mean the same night.
+= Matthew 26:34, Luke 22:34, John 13:38 / Mark 14:30
+Haley’s answer is widely shared: Mark gives a detail that the others leave out. Some old copies of Mark leave out one of the two crowings, which shows that readers noticed the difference early.
+= Matthew 27:5-8 / Acts 1:18-19
+Many scholars think that two different accounts of the end of Judas were told in the church. The way Haley joins them, that he hanged himself and later fell, goes back at least to Augustine’s time and is still the usual conservative one.
+= Matthew 27:9-10 / Zechariah 11:12-13
+Some think that Matthew names Jeremiah because he has Jeremiah’s potter and field in mind as well (Jeremiah 18 and 32) and names only the greater prophet. Others think that Matthew or an early copyist slipped. A few old copies have no name here.
+= Matthew 27:44, Mark 15:32 / Luke 23:39-43
+Many scholars think that Luke had a tradition of his own. The older answer, that both men mocked and one of them changed his mind, is common, and so is Haley’s.
+= Mark 15:25 / John 19:14
+Many scholars think that John chose the hour when the lambs began to be killed, to show who Jesus is. Others suggest a slip in copying, since the signs for three and six looked alike, or say that people without clocks spoke in rough quarters of the day. The idea that John counted from midnight has lost ground.
+= Matthew 28:1-8, Mark 16:1-8 / Luke 24:1-10, John 20:1-12
+Scholars differ widely on the morning of the resurrection. Some think that the accounts cannot be fitted together and grew apart as they were told. Others say that such differences are what one expects from several witnesses, and have worked out an order of events for all four. The Gospels agree that the tomb was empty, that women found it, and that Jesus was seen alive.
+= Matthew 28:10, Matthew 28:16-17 / Luke 24:33-36, Luke 24:49
+Many scholars think that there were two traditions, one of Galilee and one of Jerusalem, and that Luke tells only the second because his story goes on from there. Others hold with Haley that Jesus was seen in both places during the forty days.
+= Mark 2:26 / 1 Samuel 21:1-6
+Many scholars take the name Abiathar as a slip of memory. Others translate “in the passage about Abiathar,” or say that he is named because he was the better known high priest of David’s time.
+= John 5:31 / John 8:14
+There is little dispute here. Most readers agree that in chapter 5 Jesus speaks of what counts as proof in court.
+= John 10:30, John 1:1 / John 14:28, Mark 13:32
+The churches that hold the Nicene Creed read these as Haley does: the Son is equal to the Father in being God, and less than him in having become man. Jehovah’s Witnesses and others deny that the Son is God in the same sense, as Arius did in the 300s. The Orthodox churches also understand “greater” of the Father as the source of the Son.
+= John 10:28-29, Romans 8:38-39 / Hebrews 6:4-6, 2 Peter 2:20-21, Ezekiel 18:24
+Reformed Christians and most Baptists teach that a true believer will be kept to the end, and that those who fall away never truly believed. Methodists, Lutherans, Roman Catholics, Orthodox and many Pentecostals teach that a believer can turn away and be lost.
+= Acts 7:14 / Genesis 46:27, Exodus 1:5
+Stephen follows the Greek Old Testament, which has 75. A Hebrew copy of Exodus found among the Dead Sea Scrolls has 75 as well, so the number is an old one.
+= Acts 7:16 / Genesis 23:16-18, Genesis 33:19, Joshua 24:32
+Many interpreters, Calvin among them, thought that a name had slipped here, in the speech or in the copying. Others think that Stephen put two purchases together to be brief, or that Abraham too had bought land at Shechem.
+= Acts 9:7 / Acts 22:9
+Many translations now say that the men “did not understand” the voice, and some scholars rest this on a rule of Greek grammar. Others think the rule is not firm enough to carry that, and say that Luke did not mind telling it in two ways.
+= Romans 3:28, Galatians 2:16, Ephesians 2:8-9 / James 2:24
+This was at the heart of the Reformation. Protestants say with Haley that faith alone saves, but the faith that saves is never alone. The Roman Catholic Church teaches that a person is made right by faith working through love, and points to James. Luther at first called James “an epistle of straw.” Some recent scholars think that by “works of the law” Paul meant above all the marks of being Jewish, such as circumcision.
+= 1 Corinthians 10:8 / Numbers 25:9
+Many scholars think that Paul quoted from memory or had the 23,000 of Numbers 26:62 in mind. Calvin thought that both used round numbers for a sum between the two.
+= 1 Corinthians 14:34-35, 1 Timothy 2:11-12 / 1 Corinthians 11:5, Galatians 3:28, Acts 18:26
+Churches differ here. Some hold that women may pray and prophesy but not teach or lead the church. Others hold that Paul was dealing with disorder in particular churches, and that women may serve in every office. A number of scholars think that 14:34–35 was not in Paul’s letter at first, because some copies have it in another place.
+= 1 John 3:6-9 / 1 John 1:8-10, Ecclesiastes 7:20, James 3:2
+Haley’s reading, that John means a life of sin and not a single act, is the most common one, and many translations build it in. Wesley and the holiness churches taught that God can so fill a believer with love in this life that he no longer sins willfully. Others think that John describes what will be fully true only at the end.
+= Genesis 22:1 / James 1:13
+There is little dispute here. The same Greek word can mean to test and to tempt, and most readers agree with Haley that God does the first and never the second.
+= Matthew 16:28, Matthew 24:34, 1 Thessalonians 4:15 / Matthew 24:36, 2 Thessalonians 2:2-3, 2 Peter 3:8
+Many scholars think that the first Christians expected the end in their own lifetime and later had to think again. Some conservative interpreters say that much of what Jesus foretold came true when Jerusalem fell in AD 70. Others take “this generation” to mean the Jewish people, or those who are alive when the signs begin.

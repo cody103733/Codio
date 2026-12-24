@@ -491,3 +491,4 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .gasks{display:grid;gap:16px}.gask{display:grid;gap:6px}.gask label{font-weight:600}.gown{border-left:3px solid var(--line);padding:2px 0 2px 12px}.gmore{padding:8px 0 4px;display:grid;gap:8px}.helps{gap:2px}
 .pens .chip.color[aria-pressed=true] i{border-color:var(--on-teal)}
 .hardbody{display:grid;gap:14px;padding-top:10px;container-type:inline-size}.hardbody .pair2 h4{margin:0 0 4px;font-size:14px}.answer .sub{margin-top:0}.answer .prose{padding:0}.or{color:var(--soft);font-weight:400;font-size:13px}
+.chip[aria-pressed=true] .quiet{color:inherit}.helps>details+details{margin-top:16px}

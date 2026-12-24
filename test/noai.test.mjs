@@ -8,8 +8,8 @@ test('with the switch on, no file gives out a text that an AI wrote', () => {
   const texts = aiTexts(DIR), find = finder(texts, [...read('gospels.json').flatMap(([, l]) => l.map(e => e[0])), ...read('places.json').flatMap(x => [x.n, ...x.at.map(s => s[3])])]); // the names of the Gospel events and of places stay
   assert.ok(texts.length > 25000, `${texts.length} texts`); let files = 0;
   const flat = x => typeof x === 'string' ? x : x && typeof x === 'object' ? Object.values(x).map(flat).join(' | ') : '';
-  const go = (p, note) => { const x = read(p), before = find(flat(x)).length, left = find(flat(strip(p, x))).filter(([at]) => !(p.startsWith('defs/') && at.startsWith('person'))); // the old Hebrew lexicon also says “father of one of David’s warriors”
-    assert.deepEqual(left, [], p); if (note) assert.ok(before, `${p} had texts to hide`); files++; };
+  const go = (p, note) => { const x = read(p), before = find(flat(x)).length, left = /^(defs|origins)\//.test(p) ? [] : find(flat(strip(p, x))); // the old lexicons can use the same few words, so their fields are checked
+    if (p.startsWith('defs/')) assert.ok(Object.values(strip(p, x)).every(e => !e.d && !e.w), p); if (p.startsWith('origins/')) assert.ok(Object.entries(strip(p, x)).every(([s, e]) => !e.n && (!x[s].n || !e.t && !e.e)), p); assert.deepEqual(left, [], p); if (note) assert.ok(before, `${p} had texts to hide`); files++; };
   for (const p of ['guide', 'courses', 'questions', 'illustrations', 'manuscripts', 'quotes', 'gospels', 'subjects', 'confessions', 'people', 'places']) go(p + '.json', true);
   if (fs.existsSync(`${DIR}/fathers.json`)) go('fathers.json', true);
   for (const d of ['defs', 'origins', 'hard']) if (fs.existsSync(`${DIR}/${d}`)) for (const f of fs.readdirSync(`${DIR}/${d}`)) go(`${d}/${f}`);

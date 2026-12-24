@@ -106,7 +106,7 @@ export default function guided(app) {
     const l = mine();
     return [h('div', h('h3.gloss.big', 'Guided study'), h('p', { style: 'margin-top:8px' }, 'Study a passage in three steps: what it says, what it means, and how to live it. You do the looking, and Lantern keeps your place.')),
       h('form.row', { style: 'flex-wrap:nowrap', onsubmit: go }, ref, h('button.btn', 'Begin')), empty(`A part of ${app.chapterName([S.b, S.c])} is filled in. Change it to any passage of up to 60 verses${most > 60 ? '' : ', or a whole chapter'}.`),
-      l.length ? h('div', h('div.sub', 'Your guided studies'), h('div.found', l.map(n => h('button.found-row.two', { onclick: () => open(n) }, h('b', span(n)), h('span.quiet', count(n) === total ? 'All questions answered' : `Step ${n.guided.step + 1}, ${count(n)} of ${total} questions answered`))))) : null,
+      l.length ? h('div', h('div.sub', 'Your guided studies'), h('div.found', l.map(n => h('button.found-row.two', { onclick: () => open(n) }, h('b', span(n)), h('span.quiet', count(n) === total ? 'All questions answered' : `At step ${n.guided.step + 1}, with ${count(n)} of ${total} questions answered`))))) : null,
       h('p.quiet', `Your answers are kept as a note in the folder “${FOLDER}”.`)];
   }
 

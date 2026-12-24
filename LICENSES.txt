@@ -52,6 +52,7 @@ Greek Old Testament and Vulgate (data/ancient.zip): Brenton's Greek text, 1851 (
 Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
 Word definitions, the passage guide, the timeline, the notes on quotations, manuscripts and
   the Gospels, the subject pages, what connecting words do, illustrations, discussion questions, courses and
-  the lines on where commentators stand were written by Claude, an AI.
+  the lines on where commentators stand were written by Claude, an AI. So were STEPBible's descriptions of people
+  and places. Settings > Notes written by AI hides all of it.
 
 Because of the non-commercial parts, this may not be sold.
