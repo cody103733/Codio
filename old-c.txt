@@ -1,0 +1,124 @@
+== deeper
+ok   speeches of a chapter 
+ok   names in the text 
+ok   before a quotation mark 
+ok   search 
+ok   words in a speech 
+    8 speeches
+ok   serpent 
+ok   quotation 
+ok   same words marked 
+ok   from the old side 
+ok   books 
+ok   one book 
+ok   verse tab: Greek Old Testament 
+ok   verse tab: other tools 
+ok   manuscripts 
+ok   major list 
+ok   events here 
+ok   one event 
+ok   marks 
+ok   columns 
+ok   first layout 
+ok   saved without text 
+ok   drag sideways 
+ok   drag up 
+ok   undo 
+ok   split 
+ok   join 
+ok   in a study 
+ok   Word file 
+no page errors
+== deeper
+ok   speeches of a chapter 
+ok   names in the text 
+ok   before a quotation mark 
+ok   search 
+ok   words in a speech 
+    8 speeches
+ok   serpent 
+ok   quotation 
+ok   same words marked 
+ok   from the old side 
+ok   books 
+ok   one book 
+ok   verse tab: Greek Old Testament 
+ok   verse tab: other tools 
+ok   manuscripts 
+ok   major list 
+ok   events here 
+ok   one event 
+ok   marks 
+ok   columns 
+ok   first layout 
+ok   saved without text 
+ok   drag sideways 
+ok   drag up 
+ok   undo 
+ok   split 
+ok   join 
+ok   in a study 
+ok   Word file 
+no page errors
+== deeper
+ok   speeches of a chapter 
+ok   names in the text 
+ok   before a quotation mark 
+ok   search 
+ok   words in a speech 
+    8 speeches
+ok   serpent 
+ok   quotation 
+ok   same words marked 
+ok   from the old side 
+ok   books 
+ok   one book 
+ok   verse tab: Greek Old Testament 
+ok   verse tab: other tools 
+ok   manuscripts 
+ok   major list 
+ok   events here 
+ok   one event 
+ok   marks 
+ok   columns 
+ok   first layout 
+ok   saved without text 
+ok   drag sideways 
+ok   drag up 
+ok   undo 
+ok   split 
+ok   join 
+ok   in a study 
+ok   Word file 
+no page errors
+== deeper
+ok   speeches of a chapter 
+ok   names in the text 
+ok   before a quotation mark 
+ok   search 
+ok   words in a speech 
+    8 speeches
+ok   serpent 
+ok   quotation 
+ok   same words marked 
+ok   from the old side 
+ok   books 
+ok   one book 
+ok   verse tab: Greek Old Testament 
+ok   verse tab: other tools 
+ok   manuscripts 
+ok   major list 
+ok   events here 
+ok   one event 
+ok   marks 
+ok   columns 
+ok   first layout 
+ok   saved without text 
+ok   drag sideways 
+ok   drag up 
+ok   undo 
+ok   split 
+ok   join 
+ok   in a study 
+ok   Word file 
+no page errors
