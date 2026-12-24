@@ -20,6 +20,8 @@ final class Playback {
         var toast: (String) -> Void
         /// Play on a show picked this episode (the shared core's playTarget).
         var video: (String) -> Void = { _ in }
+        /// Another source takes over in the middle of the video: the loading screen covers the player until started().
+        var switching: (String) -> Void = { _ in }
     }
 
     private let store: Store
@@ -49,6 +51,30 @@ final class Playback {
     private var startedAt = Date.distantPast
     /// VLC's values are followed already (asking again would repeat the previous video's).
     private var following = false
+
+    // While it plays: a source that dies, internet that is too slow, a better match (rules in core/src/watch.rs).
+    private static let watchEvery: UInt64 = 2_000_000_000
+    /// What the internet managed last time it was too slow (0: no such trouble), kept for an hour, for the next videos too.
+    private static var capMbps = 0.0
+    private static var capAt = Date.distantPast
+    private static var cap: Double { Date().timeIntervalSince(capAt) < 3600 ? capMbps : 0 }
+    private var watchState: Any = NSNull()
+    private var watchedAt = Date()
+    /// The playing source is what the settings ask for.
+    private var ideal = false
+    /// Sources are being asked or checked for a switch.
+    private var looking = false
+    private var paused = false
+    private var playingUrl = ""
+    /// Where the next source starts, when it takes over from one that played (nil: the library's spot).
+    private var spot: Double?
+    /// Addresses that didn't play, for this movie/episode.
+    private var bad: Set<String> = []
+    private var width = 0.0, height = 0.0
+    private var tracks: [JSON] = []
+    private var aid: Any = NSNull(), sid: Any = NSNull()
+    /// The sound and subtitles that were on, to find again in the next source.
+    private var keepTracks: JSON?
 
     init(store: Store, engine: NativeEngine, host: Host) {
         self.store = store
@@ -87,6 +113,7 @@ final class Playback {
             index = -1
             started = false; progressed = false; failed = false
             time = 0; duration = 0
+            forget()
             autoPlay = settings()
         } else {
             begin(m, vid)
@@ -127,12 +154,24 @@ final class Playback {
         firstAt = nil
         started = false; progressed = false; failed = false
         time = 0; duration = 0
+        forget()
         fetch(session)
         if !m.full { Task { await store.loadMeta(m) } }
     }
 
+    private func forget() {
+        spot = nil
+        bad = []
+        keepTracks = nil
+        looking = false
+    }
+
     func settings() -> JSON {
-        (Core.call("autoplaySettings", ["saved": engine.autoPlay, "tv": false, "tv4k": false]) as? JSON) ?? [:]
+        var s = (Core.call("autoplaySettings", ["saved": engine.autoPlay, "tv": false, "tv4k": false]) as? JSON) ?? [:]
+        // The internet was too slow a moment ago: files above what it managed are tried last, for now.
+        let limit = jdouble(s, "maxBitrateMbps") ?? 0, cap = Playback.cap
+        if cap > 0, jbool(s, "switchBetter") ?? true, limit <= 0 || cap < limit { s["maxBitrateMbps"] = cap }
+        return s
     }
 
     private func playTarget(_ m: Meta) -> JSON {
@@ -212,9 +251,10 @@ final class Playback {
     }
 
     /// One addon's sources (none when it doesn't answer).
-    private func ask(_ r: JSON) async -> [JSON] {
+    /// now: past the HTTP cache, what the addon says at this moment.
+    private func ask(_ r: JSON, now: Bool = false) async -> [JSON] {
         do {
-            let answer = try await Net.addon(jstr(r, "url") ?? "")
+            let answer = try await Net.addon(jstr(r, "url") ?? "", now: now)
             let name = jstr(r, "addon") ?? "Addon"
             // A big answer takes a while to read: not on the screen's thread.
             return await Task.detached(priority: .userInitiated) {
@@ -329,9 +369,16 @@ final class Playback {
         finished = false
         let c = list[i]
         let url = jstr(c, "link") ?? ""
+        playingUrl = url
         let q = jstr(c, "quality")
         host.status("starting", "Starting" + (q.map { " in " + ($0 == "2160p" ? "4K" : $0) } ?? "") + "…")
-        let from = resumeAt()
+        let from = spot ?? resumeAt()
+        looking = false
+        ideal = false
+        paused = false
+        width = 0; height = 0
+        watchState = NSNull()
+        watchedAt = Date()
         clog("starting source \(i + 1)/\(list.count)\(q.map { " " + $0 } ?? "")\(from > 0 ? " from \(Int(from))s" : "")", area: "play")
         startedFrom = from
         startedAt = Date()
@@ -345,6 +392,7 @@ final class Playback {
         if from > 1 { cmd.append("start=\(from)") }
         shell.handle(method: "mpv-command", params: cmd)
         let at = attempt
+        watch(at)
         let timeout = jint(autoPlay, "startupTimeoutSeconds") ?? 30
         if picking, timeout > 0 {
             Task {
@@ -365,6 +413,8 @@ final class Playback {
 
     private func skip(_ reason: String) {
         guard let list = trying else { return }
+        bad.insert(playingUrl)
+        if started, time > 0 { leaveSpot() }
         let next = index + 1 < list.count ? list[index + 1] : nil
         guard let r = Core.call("autoplayNext", ["reason": reason, "index": index, "total": list.count, "quality": next?["quality"] ?? NSNull()]) as? JSON else {
             fail(reason)
@@ -386,6 +436,184 @@ final class Playback {
         host.status("failed", message)
     }
 
+    // MARK: - while it plays
+
+    /// Another source goes on from here, with the same sound and subtitles.
+    private func leaveSpot() {
+        spot = time
+        keepTracks = ["before": tracks, "aid": aid, "sid": sid]
+        if progressed, !finished { save(stopping: false) }
+    }
+
+    /// Asks the core every 2 seconds how the source is doing, for as long as this source plays.
+    private func watch(_ at: Int) {
+        Task {
+            while true {
+                try? await Task.sleep(nanoseconds: Playback.watchEvery)
+                guard attempt == at, active, !finished else { return }
+                if started, !looking { look() } else { watchedAt = Date() }
+            }
+        }
+    }
+
+    private func look() {
+        let now = Date()
+        let r = Core.call("sourceWatch", ["state": watchState, "dtMs": now.timeIntervalSince(watchedAt) * 1000, "time": time, "duration": duration,
+                                          "paused": paused, "picked": !picking, "ideal": ideal, "settings": autoPlay]) as? JSON
+        watchedAt = now
+        guard let r = r else { return }
+        watchState = r["state"] ?? NSNull()
+        let message = jstr(r, "message")
+        switch jstr(r, "do") {
+        case "lost": _ = lost(message ?? "This source stopped.", ended: false)
+        case "slow": change("lighter", askAddons: false, message)
+        case "have": change("better", askAddons: false, nil)
+        case "ask": change("better", askAddons: true, nil)
+        default: if let m = message { host.toast(m) }
+        }
+    }
+
+    /// Looks for a better match or a lighter file (mode), asking the addons again first when told to. A source that
+    /// really answers takes over at the same spot; the one playing now stays next in line in case the new one fails.
+    private func change(_ mode: String, askAddons: Bool, _ message: String?) {
+        guard let m = meta else { return }
+        looking = true
+        let at = attempt, vid = videoId, url = playingUrl, have = streams
+        var args: JSON = ["mode": mode, "width": width, "height": height, "failed": Array(bad), "capMbps": Playback.cap,
+                          "settings": autoPlay, "options": rankOptions(m, vid)]
+        Task {
+            var list = have
+            if askAddons {
+                list = []
+                for r in requests(m, vid) { list += await ask(r, now: true) }
+                guard attempt == at, active else { return }
+            }
+            let all = list
+            args["playing"] = have.first(where: { jstr($0, "url") == url }).map { $0 as Any } ?? NSNull()
+            args["streams"] = all
+            let request = args
+            let answer = await Task.detached(priority: .utility) { Core.call("sourceSwitch", request) as? JSON }.value
+            let pick = answer?["pick"] as? JSON
+            var ok = false
+            if let p = pick { ok = await Playback.answers(jstr(p, "link") ?? "") }
+            guard attempt == at, active else { return }
+            looking = false
+            guard let r = answer, started, !finished else { return }
+            ideal = jbool(r, "ideal") ?? false
+            if mode == "lighter", let cap = jdouble(r, "capMbps") {
+                Playback.capMbps = cap
+                Playback.capAt = Date()
+            }
+            if askAddons {
+                let known = Set(streams.compactMap { jstr($0, "url") })
+                streams += all.filter { !known.contains(jstr($0, "url") ?? "") }
+            }
+            if let p = pick, !ok { bad.insert(jstr(p, "link") ?? "") }
+            let q = pick.flatMap { jstr($0, "quality") }
+            clog("\(mode) source: \(ok ? "moving to \(q ?? "?")" : ideal ? "this one is what was asked for" : "none")", area: "play")
+            // Paused meanwhile: a video never starts by itself, the next look finds it again.
+            guard ok, let to = pick, !paused else { return }
+            var next = [to]
+            if let l = trying, index >= 0, index < l.count { next.append(l[index]) }
+            next += (r["rest"] as? [JSON]) ?? []
+            leaveSpot()
+            trying = next
+            host.switching("Switching source…")
+            host.toast(message ?? "Found a better source\(q.map { " (" + ($0 == "2160p" ? "4K" : $0) + ")" } ?? ""). Switching.")
+            start(0)
+        }
+    }
+
+    /// Does this address give a video right now? Only its first bytes are asked for.
+    private nonisolated static func answers(_ url: String) async -> Bool {
+        guard let u = URL(string: url) else { return false }
+        var req = URLRequest(url: u, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+        req.setValue("bytes=0-1", forHTTPHeaderField: "Range")
+        // bytes(for:) hands over the headers without reading a server's whole file when it ignores the range.
+        guard let (bytes, response) = try? await Net.session.bytes(for: req), let h = response as? HTTPURLResponse else { return false }
+        bytes.task.cancel()
+        var total = 0.0
+        if let range = h.value(forHTTPHeaderField: "Content-Range") {
+            total = range.split(separator: "/").last.flatMap { Double($0) } ?? 0
+        } else if h.statusCode == 200 {
+            total = Double(max(0, h.expectedContentLength))
+        }
+        let args: JSON = ["status": h.statusCode, "type": h.value(forHTTPHeaderField: "Content-Type") ?? "", "total": total]
+        return Core.call("sourceProbe", args) as? Bool ?? false
+    }
+
+    /// The source stopped in the middle: the next one that answers goes on from the same spot. `ended`: VLC gave up
+    /// (then the same address is tried again first, its link may only have dropped); otherwise the picture stands
+    /// still, and nothing changes until another source answers (the internet itself may be gone for a moment).
+    private func lost(_ reason: String, ended: Bool) -> Bool {
+        guard let all = trying, ended || !looking, jbool(autoPlay, "skipOnError") ?? true else { return false }
+        var list: [JSON] = []
+        if ended, index >= 0, index < all.count, Date().timeIntervalSince(startedAt) > 60 { list.append(all[index]) }
+        if picking, index + 1 < all.count { list += all[(index + 1)...] }
+        guard !list.isEmpty else { return false }
+        clog("\(reason) At \(Int(time)) s, \(list.count) to try.", "W", area: "play")
+        if ended {
+            leaveSpot()
+            attempt += 1
+            started = false
+            host.switching("This source stopped. Reconnecting…")
+        }
+        looking = true
+        let at = attempt, stoodAt = time, sources = list
+        Task {
+            var found: Int?
+            for round in 0..<(ended ? 5 : 1) where found == nil {
+                if round > 0 { try? await Task.sleep(nanoseconds: 4_000_000_000) }
+                for (i, s) in sources.enumerated() {
+                    guard attempt == at, active else { return }
+                    if await Playback.answers(jstr(s, "link") ?? "") {
+                        found = i
+                        break
+                    }
+                }
+            }
+            guard attempt == at, active else { return }
+            looking = false
+            guard let n = found else {
+                if ended { fail("This source stopped, and no other one answers. Check your internet connection.") }
+                return
+            }
+            if !ended {
+                // It came back by itself, or the viewer paused it.
+                if paused || abs(time - stoodAt) > 0.5 { return }
+                bad.insert(playingUrl)
+                leaveSpot()
+                host.switching("Switching source…")
+            }
+            trying = Array(sources[n...])
+            if jstr(sources[n], "link") != playingUrl { host.toast(reason + " Moving to another one.") }
+            start(0)
+        }
+        return true
+    }
+
+    /// The new source's own tracks are known a moment after it starts.
+    private func sameTracks() {
+        guard var k = keepTracks else { return }
+        keepTracks = nil
+        let at = attempt
+        Task {
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            guard attempt == at, active, let shell = host.shell() else { return }
+            k["after"] = tracks
+            guard let r = Core.call("matchTracks", k) as? JSON else { return }
+            // Counts as the viewer's pick: it was.
+            shell.userPickAt = Date()
+            for (kind, now) in [("aid", aid), ("sid", sid)] {
+                guard let to = r[kind], !(to is NSNull), "\(to)" != "\(now)" else { continue }
+                shell.handle(method: "mpv-set-prop", params: [kind, to])
+            }
+        }
+    }
+
+    /// "The end" well before the end: the server cut the file off.
+    private var early: Bool { duration > 0 && time > 0 && time < duration - max(60, duration * 0.08) }
+
     /// What VLC reports (mpv-prop-change {name, data}, mpv-event-ended {reason, error}).
     func signal(_ name: String, _ arg: Any) {
         guard active, let a = arg as? JSON else { return }
@@ -397,6 +625,7 @@ final class Playback {
                     started = true
                     failed = false // it was only slow
                     host.started()
+                    sameTracks()
                 }
                 time = t
                 if started, duration > 0 {
@@ -405,7 +634,18 @@ final class Playback {
                 }
             } else if prop == "duration", let d = (a["data"] as? NSNumber)?.doubleValue {
                 duration = d
-            } else if prop == "video-params", let v = a["data"] as? JSON, picking, let list = trying, index >= 0, index < list.count {
+            } else if prop == "pause" {
+                paused = (a["data"] as? Bool) ?? false
+            } else if prop == "track-list", let l = a["data"] as? [JSON] {
+                tracks = l
+            } else if prop == "aid" {
+                aid = (a["data"] as? NSNumber).map { $0 as Any } ?? NSNull()
+            } else if prop == "sid" {
+                sid = (a["data"] as? NSNumber).map { $0 as Any } ?? NSNull()
+            } else if prop == "video-params", let v = a["data"] as? JSON {
+                width = jdouble(v, "dw") ?? jdouble(v, "w") ?? 0
+                height = jdouble(v, "dh") ?? jdouble(v, "h") ?? 0
+                guard picking, let list = trying, index >= 0, index < list.count else { return }
                 let why = Core.call("autoplayTooSmall", ["quality": list[index]["quality"] ?? NSNull(), "width": jdouble(v, "dw") ?? jdouble(v, "w") ?? 0,
                                                          "height": jdouble(v, "dh") ?? jdouble(v, "h") ?? 0, "settings": autoPlay])
                 if let w = why as? String { skip(w) }
@@ -414,6 +654,8 @@ final class Playback {
             let err = a["error"] as? JSON
             if let e = err, jbool(e, "critical") == true, !started, jbool(autoPlay, "skipOnError") ?? true {
                 skip(jstr(e, "message") ?? "This source failed to play.")
+            } else if started, err != nil || early, lost("This source stopped.", ended: true) {
+                clog("looking for a source to go on with", area: "play")
             } else if jstr(a, "reason") == "eof" {
                 save(stopping: true)
                 finished = true

@@ -64,6 +64,43 @@ public final class Net {
         return new String(getBytes(url, limit("addonMs", 5000)), StandardCharsets.UTF_8);
     }
 
+    /** addon(), past the HTTP cache: what the addon says now. */
+    public static String addonNow(String url) throws IOException {
+        return new String(getBytes(url, limit("addonMs", 5000), false), StandardCharsets.UTF_8);
+    }
+
+    /** Asks for a file's first bytes: {status, type, total (bytes of the whole file, 0 when it doesn't say)}. */
+    public static org.json.JSONObject head(String url) throws Exception {
+        return head(url, 6);
+    }
+
+    private static org.json.JSONObject head(String url, int hops) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setUseCaches(false);
+        c.setConnectTimeout(8000);
+        c.setReadTimeout(8000);
+        c.setInstanceFollowRedirects(true);
+        c.setRequestProperty("Range", "bytes=0-1");
+        try {
+            int code = c.getResponseCode();
+            // From https to http (or back) Java doesn't follow by itself.
+            String to = code / 100 == 3 ? c.getHeaderField("Location") : null;
+            if (to != null && hops > 0) return head(new URL(new URL(url), to).toString(), hops - 1);
+            String range = c.getHeaderField("Content-Range");
+            long total = 0;
+            try {
+                if (range != null) total = Long.parseLong(range.substring(range.lastIndexOf('/') + 1).trim());
+                else if (code == 200) total = Math.max(0, c.getContentLengthLong());
+            } catch (NumberFormatException ignored) {
+                // "bytes 0-1/*": it doesn't say
+            }
+            String type = c.getContentType();
+            return new org.json.JSONObject().put("status", code).put("type", type != null ? type : "").put("total", total);
+        } finally {
+            c.disconnect();
+        }
+    }
+
     /** limitMs > 0: the whole request, body included, gives up after that long (a server can send headers and stall). */
     static byte[] getBytes(String url, int limitMs) throws IOException {
         return getBytes(url, limitMs, true);

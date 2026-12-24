@@ -2143,6 +2143,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             }
 
             @Override
+            public void switching(com.codio.tv.ui.Store.Meta m, String videoId) {
+                if (tvUi == null) return;
+                playOverlay = true;
+                tvUi.showLoading(m, videoId);
+            }
+
+            @Override
             public void showList(com.codio.tv.ui.Store.Meta m, String videoId) {
                 playOverlay = false;
                 if (tvUi == null) return;

@@ -325,13 +325,15 @@ enum Net {
         return URLSession(configuration: c)
     }()
 
-    static func addon(_ url: String) async throws -> Any {
-        try await json(url, on: addonSession)
+    static func addon(_ url: String, now: Bool = false) async throws -> Any {
+        try await json(url, on: addonSession, now: now)
     }
 
-    static func json(_ url: String, on session: URLSession = Net.session) async throws -> Any {
+    /// now: past the HTTP cache.
+    static func json(_ url: String, on session: URLSession = Net.session, now: Bool = false) async throws -> Any {
         guard let u = URL(string: url) else { throw URLError(.badURL) }
-        let (data, response) = try await session.data(from: u)
+        let (data, response) = try await session.data(for: URLRequest(url: u, cachePolicy: now ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy,
+                                                                      timeoutInterval: session.configuration.timeoutIntervalForRequest))
         if let h = response as? HTTPURLResponse, h.statusCode / 100 != 2 { throw URLError(.badServerResponse) }
         return try JSONSerialization.jsonObject(with: data)
     }

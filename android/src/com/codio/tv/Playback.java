@@ -35,6 +35,9 @@ final class Playback {
         /** The video is up: the player's controls replace the loading screen. */
         void started(Store.Meta m, String videoId);
 
+        /** Another source takes over in the middle of the video: the loading screen covers the player until started(). */
+        void switching(Store.Meta m, String videoId);
+
         /** Auto-play is off: the viewer picks from the source list. */
         void showList(Store.Meta m, String videoId);
 
@@ -85,6 +88,30 @@ final class Playback {
     /** Counts every source start, so a late timer of an earlier one does nothing. */
     private int attempt;
 
+    // ---- while it plays: a source that dies, internet that is too slow, a better match (rules in core/src/watch.rs)
+    private static final long WATCH_MS = 2000;
+    /** What the internet managed last time it was too slow (0: no such trouble), kept for an hour, for the next videos too. */
+    private static double capMbps;
+    private static long capAt;
+    private Object watchState = JSONObject.NULL;
+    private long watchedAt;
+    /** The playing source is what the settings ask for. */
+    private boolean ideal;
+    /** Sources are being asked or checked for a switch. */
+    private boolean looking;
+    private boolean paused;
+    /** The player has let go of the video before this one: its last clock ticks no longer arrive. */
+    private boolean fresh;
+    /** Where the next source starts, in seconds, when it takes over from one that played (-1: the library's spot). */
+    private double spot = -1;
+    /** Addresses that didn't play, for this movie/episode. */
+    private final java.util.Set<String> bad = new java.util.HashSet<>();
+    private int width, height;
+    private JSONArray tracks = new JSONArray();
+    private Object aid = JSONObject.NULL, sid = JSONObject.NULL;
+    /** The sound and subtitles that were on, to find again in the next source: {before, aid, sid}. */
+    private JSONObject keepTracks;
+
     Playback(Store store, Engine engine, Host host) {
         this.store = store;
         this.engine = engine;
@@ -132,6 +159,7 @@ final class Playback {
             index = -1;
             started = progressed = failed = false;
             time = duration = 0;
+            forget();
             autoPlay = autoPlaySettings();
         } else {
             begin(m, vid);
@@ -176,6 +204,7 @@ final class Playback {
         firstAt = 0;
         started = progressed = failed = false;
         time = duration = 0;
+        forget();
         fetch(session);
         // The full details (episodes, for Watched marks and what comes next).
         if (!m.full) {
@@ -210,11 +239,22 @@ final class Playback {
         }
     }
 
+    private void forget() {
+        spot = -1;
+        bad.clear();
+        keepTracks = null;
+        looking = false;
+    }
+
     JSONObject autoPlaySettings() {
         try {
             JSONObject saved = engine.autoPlay();
-            return (JSONObject) SharedCore.call("autoplaySettings", new JSONObject().put("saved", saved != null ? saved : JSONObject.NULL)
+            JSONObject s = (JSONObject) SharedCore.call("autoplaySettings", new JSONObject().put("saved", saved != null ? saved : JSONObject.NULL)
                     .put("tv", !BuildConfig.PHONE).put("tv4k", host.tv4k()));
+            // The internet was too slow a moment ago: files above what it managed are tried last, for now.
+            double limit = s.optDouble("maxBitrateMbps", 0);
+            if (cap() > 0 && s.optBoolean("switchBetter", true) && (limit <= 0 || cap() < limit)) s.put("maxBitrateMbps", cap());
+            return s;
         } catch (Exception e) {
             Log.e(TAG, "auto-play settings", e);
             return new JSONObject();
@@ -339,15 +379,20 @@ final class Playback {
         try {
             JSONArray list = new JSONArray();
             for (JSONObject x : streams) list.put(x);
-            Object want = SharedCore.call("wantFromVideoId", new JSONObject().put("videoId", videoId).put("name", meta.name != null ? meta.name : JSONObject.NULL));
-            JSONObject options = new JSONObject().put("runtime", meta.runtime != null ? meta.runtime : JSONObject.NULL)
-                    .put("audioLanguage", settings != null ? settings.opt("audioLanguage") : JSONObject.NULL)
-                    .put("want", want).put("dolbyVision", dv).put("httpOnly", true);
-            return (JSONArray) SharedCore.call("rank", new JSONObject().put("streams", list).put("settings", autoPlay).put("options", options));
+            return (JSONArray) SharedCore.call("rank", new JSONObject().put("streams", list).put("settings", autoPlay)
+                    .put("options", rankOptions(meta, videoId, settings, dv)));
         } catch (Exception e) {
             Log.e(TAG, "ranking failed", e);
             return new JSONArray();
         }
+    }
+
+    /** What the core's ranking needs besides the sources and the auto-play settings. */
+    private static JSONObject rankOptions(Store.Meta meta, String videoId, JSONObject settings, boolean dv) throws Exception {
+        Object want = SharedCore.call("wantFromVideoId", new JSONObject().put("videoId", videoId).put("name", meta.name != null ? meta.name : JSONObject.NULL));
+        return new JSONObject().put("runtime", meta.runtime != null ? meta.runtime : JSONObject.NULL)
+                .put("audioLanguage", settings != null ? settings.opt("audioLanguage") : JSONObject.NULL)
+                .put("want", want).put("dolbyVision", dv).put("httpOnly", true);
     }
 
     private boolean ready() {
@@ -413,7 +458,13 @@ final class Playback {
         playingUrl = c.optString("link");
         String q = c.optString("quality", "");
         host.status("starting", "Starting" + (q.isEmpty() || "null".equals(q) ? "" : " in " + ("2160p".equals(q) ? "4K" : q)) + "…");
-        double from = resumeAt();
+        double from = spot >= 0 ? spot : resumeAt();
+        fresh = false;
+        looking = false;
+        ideal = false;
+        paused = false;
+        width = height = 0;
+        watchState = JSONObject.NULL;
         Log.i(TAG, "starting source " + (i + 1) + "/" + trying.length() + (q.isEmpty() ? "" : " " + q) + (from > 0 ? " from " + Math.round(from) + "s" : ""));
         com.codio.tv.ui.PlayerState.playingUrl = playingUrl;
         startedFrom = from;
@@ -426,6 +477,8 @@ final class Playback {
         if (from > 1) cmd.put("start=" + from);
         p.handle("mpv-command", cmd);
         final int at = attempt;
+        watchedAt = System.currentTimeMillis();
+        main.postDelayed(watchTick(at), WATCH_MS);
         int timeout = autoPlay.optInt("startupTimeoutSeconds", 20);
         if (picking && timeout > 0) {
             main.postDelayed(new Runnable() {
@@ -461,6 +514,8 @@ final class Playback {
 
     private void skip(String reason) {
         if (trying == null) return;
+        if (playingUrl != null) bad.add(playingUrl);
+        if (started && time > 0) leaveSpot();
         try {
             JSONObject next = trying.optJSONObject(index + 1);
             JSONObject r = (JSONObject) SharedCore.call("autoplayNext", new JSONObject().put("reason", reason).put("index", index)
@@ -483,20 +538,274 @@ final class Playback {
         host.status("failed", message);
     }
 
+    // ------------------------------------------------------------------ while it plays
+
+    private static double cap() {
+        return System.currentTimeMillis() - capAt < 3600000 ? capMbps : 0;
+    }
+
+    /** Another source goes on from here, with the same sound and subtitles. */
+    private void leaveSpot() {
+        spot = time;
+        try {
+            keepTracks = new JSONObject().put("before", tracks).put("aid", aid).put("sid", sid);
+        } catch (Exception e) {
+            keepTracks = null;
+        }
+        if (progressed && !finished) save(false);
+    }
+
+    private Runnable watchTick(final int at) {
+        return new Runnable() {
+            @Override
+            public void run() {
+                if (attempt != at || !active || finished) return;
+                main.postDelayed(this, WATCH_MS);
+                if (started && !looking) watch();
+                else watchedAt = System.currentTimeMillis();
+            }
+        };
+    }
+
+    private void watch() {
+        long now = System.currentTimeMillis();
+        try {
+            JSONObject r = (JSONObject) SharedCore.call("sourceWatch", new JSONObject().put("state", watchState).put("dtMs", now - watchedAt)
+                    .put("time", time).put("duration", duration).put("paused", paused).put("picked", !picking).put("ideal", ideal).put("settings", autoPlay));
+            watchedAt = now;
+            watchState = r.opt("state");
+            String what = r.isNull("do") ? "" : r.optString("do"), message = r.isNull("message") ? null : r.optString("message");
+            if ("lost".equals(what)) lost(message, false);
+            else if ("slow".equals(what)) look("lighter", false, message);
+            else if ("have".equals(what)) look("better", false, null);
+            else if ("ask".equals(what)) look("better", true, null);
+            else if (message != null) host.toast(message);
+        } catch (Exception e) {
+            Log.w(TAG, "watching the source", e);
+        }
+    }
+
+    /** What the core's sourceSwitch says for these sources. Background thread, except for the values read by the caller. */
+    private JSONObject switchArgs(String mode) throws Exception {
+        JSONArray failed = new JSONArray();
+        for (String b : bad) failed.put(b);
+        return new JSONObject().put("mode", mode).put("width", width).put("height", height).put("failed", failed).put("capMbps", cap())
+                .put("settings", new JSONObject(autoPlay.toString()));
+    }
+
+    private static JSONObject byUrl(List<JSONObject> list, String url) {
+        for (JSONObject x : list) if (url != null && url.equals(x.optString("url"))) return x;
+        return null;
+    }
+
+    /**
+     * Looks for a better match or a lighter file (mode), asking the addons again first when `ask`. A source that
+     * really answers takes over at the same spot; the one playing now stays next in line in case the new one fails.
+     */
+    private void look(final String mode, final boolean ask, final String message) throws Exception {
+        looking = true;
+        final int at = attempt;
+        final Store.Meta m = meta;
+        final String vid = videoId, url = playingUrl;
+        final JSONObject args = switchArgs(mode), settings = store.settingsCopy();
+        final boolean dv = host.dvPreferred();
+        final List<JSONObject> have = new ArrayList<>(streams);
+        final JSONArray addons = ask ? store.addonDescriptors() : null;
+        SWITCHER.execute(new Runnable() {
+            @Override
+            public void run() {
+                JSONObject answer = null, found = null;
+                List<JSONObject> list = have;
+                try {
+                    JSONObject playing = byUrl(have, url);
+                    args.put("playing", playing != null ? playing : JSONObject.NULL).put("options", rankOptions(m, vid, settings, dv));
+                    if (ask) list = askAgain(addons, m, vid);
+                    JSONArray all = new JSONArray();
+                    for (JSONObject x : list) all.put(x);
+                    answer = (JSONObject) SharedCore.call("sourceSwitch", args.put("streams", all));
+                    JSONObject pick = answer.optJSONObject("pick");
+                    if (pick != null && answers(pick.optString("link"))) found = pick;
+                    else if (pick != null) answer.put("dead", pick.optString("link"));
+                } catch (Exception e) {
+                    Log.w(TAG, "looking for a " + mode + " source", e);
+                }
+                final JSONObject r = answer, to = found;
+                final List<JSONObject> asked = ask ? list : null;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (attempt != at || !active) return;
+                        looking = false;
+                        if (r == null || !started || finished) return;
+                        ideal = r.optBoolean("ideal");
+                        if (r.has("dead")) bad.add(r.optString("dead"));
+                        if ("lighter".equals(mode) && !r.isNull("capMbps")) {
+                            capMbps = r.optDouble("capMbps");
+                            capAt = System.currentTimeMillis();
+                        }
+                        if (asked != null && !asked.isEmpty()) for (JSONObject x : asked) if (byUrl(streams, x.optString("url")) == null) streams.add(x);
+                        Log.i(TAG, mode + " source: " + (to != null ? "moving to " + to.optString("quality") : ideal ? "this one is what was asked for" : "none"));
+                        // Paused meanwhile: a video never starts by itself, the next look finds it again.
+                        if (to == null || paused) return;
+                        String q = to.isNull("quality") ? "" : to.optString("quality");
+                        moveTo(to, r.optJSONArray("rest"), message != null ? message : "Found a better source" + (q.isEmpty() ? "" : " (" + ("2160p".equals(q) ? "4K" : q) + ")") + ". Switching.");
+                    }
+                });
+            }
+        });
+    }
+
+    private static final java.util.concurrent.ExecutorService SWITCHER =
+            java.util.concurrent.Executors.newSingleThreadExecutor(Net.named("codio-switch", Thread.MIN_PRIORITY));
+
+    /** The addons' sources as they are now, one addon at a time. Background thread. */
+    private static List<JSONObject> askAgain(JSONArray addons, Store.Meta m, String vid) throws Exception {
+        List<JSONObject> out = new ArrayList<>();
+        JSONArray reqs = (JSONArray) SharedCore.call("addonRequests", new JSONObject().put("addons", addons)
+                .put("resource", "stream").put("type", m.type).put("id", vid));
+        for (int i = 0; i < reqs.length(); i++) {
+            JSONObject r = reqs.optJSONObject(i);
+            try {
+                JSONArray got = (JSONArray) SharedCore.call("addonStreams", new JSONObject()
+                        .put("answer", new JSONObject(Net.addonNow(r.getString("url")))).put("addon", r.optString("addon")));
+                for (int j = 0; j < got.length(); j++) out.add(got.optJSONObject(j));
+            } catch (Exception e) {
+                Log.w(TAG, r.optString("addon") + ": no sources (" + e.getMessage() + ")");
+            }
+        }
+        return out;
+    }
+
+    /** Does this address give a video right now? Background thread. */
+    private static boolean answers(String url) {
+        try {
+            return Boolean.TRUE.equals(SharedCore.call("sourceProbe", Net.head(url)));
+        } catch (Exception e) {
+            Log.i(TAG, "a source didn't answer (" + e.getClass().getSimpleName() + ")");
+            return false;
+        }
+    }
+
+    private void moveTo(JSONObject to, JSONArray rest, String message) {
+        JSONArray list = new JSONArray().put(to);
+        JSONObject current = trying != null ? trying.optJSONObject(index) : null;
+        if (current != null) list.put(current);
+        for (int i = 0; rest != null && i < rest.length(); i++) list.put(rest.optJSONObject(i));
+        leaveSpot();
+        trying = list;
+        host.switching(meta, videoId);
+        host.toast(message);
+        start(0);
+    }
+
+    /**
+     * The source stopped in the middle: the next one that answers goes on from the same spot. `ended`: the player gave
+     * up (then the same address is tried again first, its link may only have dropped); otherwise the picture stands
+     * still, and nothing changes until another source answers (the internet itself may be gone for a moment).
+     */
+    private boolean lost(final String reason, final boolean ended) {
+        if (trying == null || looking && !ended || !autoPlay.optBoolean("skipOnError", true)) return false;
+        final List<JSONObject> list = new ArrayList<>();
+        JSONObject current = trying.optJSONObject(index);
+        if (ended && current != null && System.currentTimeMillis() - startedAt > 60000) list.add(current);
+        if (picking) for (int i = index + 1; i < trying.length(); i++) list.add(trying.optJSONObject(i));
+        if (list.isEmpty()) return false;
+        Log.w(TAG, reason + " At " + Math.round(time) + "s, " + list.size() + " to try.");
+        if (ended) {
+            leaveSpot();
+            attempt++;
+            started = false;
+            host.switching(meta, videoId);
+            host.status("starting", "This source stopped. Reconnecting…");
+        }
+        looking = true;
+        final int at = attempt;
+        final double stoodAt = time;
+        SWITCHER.execute(new Runnable() {
+            @Override
+            public void run() {
+                int found = -1;
+                for (int round = 0; found < 0 && round < (ended ? 5 : 1) && attempt == at; round++) {
+                    if (round > 0) android.os.SystemClock.sleep(4000);
+                    for (int i = 0; found < 0 && i < list.size() && attempt == at; i++) if (answers(list.get(i).optString("link"))) found = i;
+                }
+                final int n = found;
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (attempt != at || !active) return;
+                        looking = false;
+                        if (n < 0) {
+                            if (ended) fail("This source stopped, and no other one answers. Check your internet connection.");
+                            return;
+                        }
+                        // It came back by itself, or the viewer paused it.
+                        if (!ended && (paused || Math.abs(time - stoodAt) > 0.5)) return;
+                        if (!ended) {
+                            if (playingUrl != null) bad.add(playingUrl);
+                            leaveSpot();
+                            host.switching(meta, videoId);
+                        }
+                        JSONArray next = new JSONArray();
+                        for (int i = n; i < list.size(); i++) next.put(list.get(i));
+                        trying = next;
+                        if (!list.get(n).optString("link").equals(playingUrl)) host.toast(reason + " Moving to another one.");
+                        start(0);
+                    }
+                });
+            }
+        });
+        return true;
+    }
+
+    /** The new source's own tracks are known a moment after it starts. */
+    private void sameTracks() {
+        final JSONObject k = keepTracks;
+        keepTracks = null;
+        if (k == null) return;
+        final int at = attempt;
+        main.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                PlayerShell p = host.player();
+                if (attempt != at || !active || p == null) return;
+                try {
+                    JSONObject r = (JSONObject) SharedCore.call("matchTracks", k.put("after", tracks));
+                    // Counts as the viewer's pick: it was.
+                    VlcShell.userPickAt = android.os.SystemClock.uptimeMillis();
+                    for (String kind : new String[]{"aid", "sid"}) {
+                        if (r.isNull(kind) || r.get(kind).toString().equals(String.valueOf("aid".equals(kind) ? aid : sid))) continue;
+                        p.handle("mpv-set-prop", new JSONArray().put(kind).put(r.get(kind)));
+                    }
+                } catch (Exception e) {
+                    Log.w(TAG, "tracks not matched", e);
+                }
+            }
+        }, 1500);
+    }
+
     /** What the player reports (the shell's signals: mpv-prop-change {name, data}, mpv-event-ended {reason, error}). */
     void shell(String signal, Object arg) {
         if (!active || !(arg instanceof JSONObject)) return;
         JSONObject a = (JSONObject) arg;
-        if ("mpv-prop-change".equals(signal)) {
+        if ("mpv-event-video-ready".equals(signal)) {
+            if (!a.optBoolean("ready")) fresh = true;
+        } else if ("mpv-prop-change".equals(signal)) {
             String name = a.optString("name");
             Object data = a.opt("data");
+            if ("pause".equals(name)) paused = Boolean.TRUE.equals(data);
+            else if ("track-list".equals(name) && data instanceof JSONArray) tracks = (JSONArray) data;
+            else if ("aid".equals(name)) aid = data instanceof Number ? data : JSONObject.NULL;
+            else if ("sid".equals(name)) sid = data instanceof Number ? data : JSONObject.NULL;
             if ("time-pos".equals(name) && data instanceof Number) {
+                if (!started && spot >= 0 && !fresh && System.currentTimeMillis() - startedAt < 3000) return;
                 if (!started && ((Number) data).doubleValue() > startedFrom + 30 && System.currentTimeMillis() - startedAt < 3000) return;
                 double t = ((Number) data).doubleValue();
                 if (!started && t > 0) {
                     started = true;
                     failed = false; // it was only slow
                     host.started(meta, videoId);
+                    sameTracks();
                 }
                 time = t;
                 if (started && duration > 0) progress();
@@ -504,6 +813,8 @@ final class Playback {
                 duration = ((Number) data).doubleValue();
             } else if ("video-params".equals(name) && data instanceof JSONObject && picking && trying != null) {
                 JSONObject v = (JSONObject) data;
+                width = (int) v.optDouble("dw", v.optDouble("w", 0));
+                height = (int) v.optDouble("dh", v.optDouble("h", 0));
                 try {
                     Object why = SharedCore.call("autoplayTooSmall", new JSONObject().put("quality", trying.optJSONObject(index).opt("quality"))
                             .put("width", v.optDouble("dw", v.optDouble("w", 0))).put("height", v.optDouble("dh", v.optDouble("h", 0))).put("settings", autoPlay));
@@ -515,6 +826,8 @@ final class Playback {
             JSONObject err = a.optJSONObject("error");
             if (err != null && err.optBoolean("critical") && !started && autoPlay.optBoolean("skipOnError", true)) {
                 skip(err.optString("message", "This source failed to play."));
+            } else if (started && (err != null || early()) && lost("This source stopped.", true)) {
+                Log.i(TAG, "looking for a source to go on with");
             } else if ("eof".equals(a.optString("reason"))) {
                 save(true);
                 finished = true;
@@ -524,6 +837,11 @@ final class Playback {
                 finished = true;
             }
         }
+    }
+
+    /** "The end" well before the end: the server cut the file off. */
+    private boolean early() {
+        return duration > 0 && time > 0 && time < duration - Math.max(60, duration * 0.08);
     }
 
     /** The video's spot to the library: kept every few seconds, saved now and then. */
