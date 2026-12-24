@@ -11,7 +11,7 @@ export default function backup(app) {
     await app.saveNow();
     const mine = S.lib.filter(m => m.user), msg = h('p', { role: 'status' }), look = h('div');
     const books = h('input', { type: 'checkbox', checked: mine.length > 0 }), key = h('input', { type: 'checkbox' });
-    const now = () => ({ notes: S.notes, marks: S.marks, topics: S.topics, studies: S.studies, plans: S.plans, memory: S.memory, diagrams: S.diagrams, shelf: S.shelf, sermons: S.sermons, stories: S.stories, courses: S.courses });
+    const now = () => ({ notes: [...S.notes, ...S.trash], folders: S.folders, marks: S.marks, topics: S.topics, studies: S.studies, plans: S.plans, memory: S.memory, diagrams: S.diagrams, shelf: S.shelf, sermons: S.sermons, stories: S.stories, courses: S.courses });
     const save = h('button.btn', { onclick: () => {
       h('a', { href: `/api/backup?books=${+books.checked}&key=${+key.checked}`, download: '' }).click();
       msg.className = ''; msg.textContent = S.ios ? 'Choose “Save to Files” or send the backup to yourself. Keep a copy somewhere besides this device.' : 'The backup is in your Downloads folder. Keep a copy somewhere else too, such as a USB drive or a cloud folder.';
@@ -27,7 +27,7 @@ export default function backup(app) {
         app.dropSaves();
         try {
           const r = await api('/api/backup/apply', { method: 'POST', body: JSON.stringify({ state, books: b.books.length > 0 && withBooks.checked, key: b.key && withKey.checked }) });
-          sessionStorage.setItem('said', r.trouble?.length ? `${done} These books could not be read: ${r.trouble.join(', ')}.` : done);
+          sessionStorage.setItem('said', [done, r.trouble?.length ? `These books could not be read: ${r.trouble.join(', ')}.` : '', r.lostPictures ? `${r.lostPictures} ${r.lostPictures === 1 ? 'picture' : 'pictures'} could not be brought back.` : ''].filter(Boolean).join(' '));
           location.reload();
         } catch (e) { msg.className = 'bad'; msg.textContent = e.message; }
       };

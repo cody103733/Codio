@@ -65,7 +65,7 @@ func TestBackupRoundTrip(t *testing.T) {
 	if w.Code != 200 || !got.Key || len(got.Books) != 1 || !strings.Contains(string(got.State["notes"]), "first") {
 		t.Fatal(w.Code, w.Body)
 	}
-	if string(b.st.data["notes"]) != `[{"ref":2,"text":"other"}]` {
+	if string(b.st.all()) != `{"notes":[{"id":"v2","ref":2,"text":"other"}]}` {
 		t.Fatal("opening a backup must not change anything")
 	}
 	in, _ := json.Marshal(map[string]any{"state": got.State, "books": true, "key": true})

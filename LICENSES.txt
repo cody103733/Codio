@@ -49,6 +49,8 @@ Greek Old Testament and Vulgate (data/ancient.zip): Brenton's Greek text, 1851 (
   dictionary forms from STEPBible (CC BY 4.0) and Swete's Septuagint analyzed by Morpheus, github.com/QuantForgeSoftware/lxx
   (CC BY-SA 4.0). Clementine Vulgate and Douay-Rheims Bible (public domain), github.com/mborders/vulgata.
   data/ancient.zip is shared under CC BY-SA 4.0.
+Text editor for the notes (web/vendor/prosemirror.js): ProseMirror, with orderedmap, rope-sequence and w3c-keyname, copyright
+  2015-2017 Marijn Haverbeke and others (MIT License; the full text stands at the top of that file), prosemirror.net
 Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
 Word definitions, the passage guide, the timeline, the notes on quotations, manuscripts and
   the Gospels, the subject pages, what connecting words do, illustrations, discussion questions, courses and

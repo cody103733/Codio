@@ -4,6 +4,7 @@ import backup from './backup.js';
 import lexicon from './lexicon.js';
 import guide from './guide.js';
 import atlas from './atlas.js';
+import notecore from './notecore.js';
 import study from './study.js';
 import notebook from './notebook.js';
 import topics from './topics.js';
@@ -31,6 +32,7 @@ import sources from './sources.js';
 import sentence from './sentence.js';
 import ancient from './ancient.js';
 import home from './home.js';
+import notespace from './notespace.js';
 import listen from './listen.js';
 import phone, { HERE, TAP, native, narrow, two } from './phone.js';
 
@@ -76,12 +78,13 @@ function data(path) {
 const shard = s => s[0] + Math.floor(+s.slice(1) / 100);
 const plainStrong = s => s.replace(/^([HG])0*(\d+).*/, '$1$2');
 
-const S = { b: 43, c: 3, v: 0, end: 0, words: [], word: null, set: {}, marks: {}, notes: [], topics: [], studies: [], plans: [], memory: [], diagrams: [], shelf: [], sermons: [], stories: [], courses: {}, past: [], future: [], footnotes: {} };
+const S = { b: 43, c: 3, v: 0, end: 0, words: [], word: null, set: {}, marks: {}, notes: [], trash: [], folders: [], topics: [], studies: [], plans: [], memory: [], diagrams: [], shelf: [], sermons: [], stories: [], courses: {}, past: [], future: [], footnotes: {} };
 const DEFAULTS = { version: 'ESV', theme: '', size: 20, csize: 16, red: false, shown: ['openstudy', 'mhcc', 'jfb', 'calvincommentaries', 'rwp'], tabs: ['word', 'comment'], split: null, a: 420, bw: 410 };
 /** What is kept on this computer, by name. */
-const KEPT = { settings: () => ({ ...S.set, place: [S.b, S.c, S.v] }), notes: () => S.notes, marks: () => S.marks, topics: () => S.topics, studies: () => S.studies, plans: () => S.plans, memory: () => S.memory, diagrams: () => S.diagrams, shelf: () => S.shelf, sermons: () => S.sermons, stories: () => S.stories, courses: () => S.courses };
+const KEPT = { settings: () => ({ ...S.set, place: [S.b, S.c, S.v] }), notes: () => [...S.notes, ...S.trash], folders: () => S.folders, marks: () => S.marks, topics: () => S.topics, studies: () => S.studies, plans: () => S.plans, memory: () => S.memory, diagrams: () => S.diagrams, shelf: () => S.shelf, sermons: () => S.sermons, stories: () => S.stories, courses: () => S.courses };
 const saving = {};
 function save(key) {
+  if (key === 'notes') app.N.reset(); // someone changed the whole list; single notes go through saveNotes
   clearTimeout(saving[key]?.t);
   const run = async () => {
     clearTimeout(saving[key]?.t); delete saving[key];
@@ -90,9 +93,42 @@ function save(key) {
   };
   saving[key] = { run, t: setTimeout(run, 350) };
 }
-const saveSet = () => save('settings'), saveNow = () => Promise.all(Object.values(saving).map(x => x.run()));
-const dropSaves = () => { for (const k of Object.keys(saving)) { clearTimeout(saving[k].t); delete saving[k]; } };
-addEventListener('pagehide', () => { for (const k of Object.keys(saving)) fetch('/api/state/' + k, { method: 'PUT', body: JSON.stringify(KEPT[k]()), keepalive: true }).catch(() => {}); });
+const saveSet = () => save('settings'), saveNow = () => { app.flushNotes?.(); return Promise.all([...Object.values(saving).map(x => x.run()), sendNotes()]); };
+const dropSaves = () => { for (const k of Object.keys(saving)) { clearTimeout(saving[k].t); delete saving[k]; } clearTimeout(notesT); unsaved.clear(); sent.clear(); };
+
+/** Notes that still have to reach the disk: id to the note, or to null when it is gone for good. Only these are sent, never the whole list. */
+const unsaved = new Map(); let notesT = 0, sending = null, sent = new Map(), failed = 0;
+function saveNotes(changed = [], gone = []) {
+  for (const id of gone) unsaved.set(id, null); for (const n of changed) unsaved.set(n.id, n);
+  if (unsaved.size) { clearTimeout(notesT); notesT = setTimeout(sendNotes, 300); }
+}
+/** Cuts [id, note or null] pairs into requests of about max bytes. */
+function noteBodies(entries, max) {
+  const out = [], enc = new TextEncoder(); let put = [], del = [], size = 0;
+  const close = () => { if (put.length || del.length) out.push({ body: `{"put":[${put}],"del":${JSON.stringify(del)}}`, size }); put = []; del = []; size = 0; };
+  for (const [id, n] of entries) { const s = JSON.stringify(n || id), l = (max > 1e6 ? s.length : enc.encode(s).length) + 1; if (size && size + l > max) close(); if (n) put.push(s); else del.push(id); size += l; }
+  close(); return out;
+}
+/** Sends what is unsaved, one request at a time. What fails stays unsaved and is tried again. */
+function sendNotes() {
+  clearTimeout(notesT); if (sending) return sending.then(() => failed ? null : sendNotes()); if (!unsaved.size) return Promise.resolve();
+  sent = new Map(unsaved); unsaved.clear();
+  return sending = (async () => {
+    try {
+      await null; const all = [...sent]; for (let i = 0; i < all.length; i += 500) { const part = all.slice(i, i + 500); for (const { body } of noteBodies(part, 4e6)) await api('/api/notes', { method: 'PUT', body }); for (const [id] of part) sent.delete(id); }
+      if (failed) toast('Your notes are saved again.'); failed = 0;
+    } catch (e) {
+      for (const [id, n] of sent) if (!unsaved.has(id)) unsaved.set(id, n); // a newer change wins
+      if (failed++ % 5 === 0) toast('Not saved. ' + e.message);
+      clearTimeout(notesT); notesT = setTimeout(sendNotes, Math.min(30000, 1000 * 2 ** failed));
+    } finally { sent = new Map(); sending = null; }
+  })();
+}
+addEventListener('pagehide', () => { app.flushNotes?.(); for (const k of Object.keys(saving)) fetch('/api/state/' + k, { method: 'PUT', body: JSON.stringify(KEPT[k]()), keepalive: true }).catch(() => {});
+  let room = 60000; // a closing page may send 64 KB for certain; the rest goes as an ordinary request
+  for (const { body, size } of noteBodies([...sent, ...unsaved], 50000)) { const keepalive = size < room; if (keepalive) room -= size + 40; fetch('/api/notes', { method: 'PUT', body, keepalive }).catch(() => {}); }
+});
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { app.flushNotes?.(); sendNotes(); } });
 
 let toastT;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3800); }
@@ -780,8 +816,8 @@ document.addEventListener('pointerover', e => {
 });
 
 // ---------- the other tools, each in its own file
-const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, prevOf, followVerse, commentaries, workName, workAbout: id => NICE[id]?.[1] || '', copy, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, hides, hide, versions: () => [...BUILT_IN, ...added()], toolNames: () => ({ ...TABS, ...TOOLS }) };
-for (const part of [sources, packs, phone, backup, lexicon, study, notebook, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, confessions, spurgeon, sentence, ancient, home]) part(app);
+const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNotes, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, prevOf, followVerse, commentaries, workName, workAbout: id => NICE[id]?.[1] || '', copy, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, hides, hide, versions: () => [...BUILT_IN, ...added()], toolNames: () => ({ ...TABS, ...TOOLS }) };
+for (const part of [sources, packs, phone, backup, lexicon, notecore, study, notebook, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, confessions, spurgeon, sentence, ancient, home, notespace]) part(app);
 
 // ---------- wiring
 $('#text').addEventListener('click', e => {
@@ -798,7 +834,7 @@ $('#place').onclick = placeDialog; $('#library').onclick = libraryDialog; $('#se
 $('#version select').onchange = e => setVersion(e.target.value);
 $('#omni').addEventListener('submit', e => { e.preventDefault(); const q = $('#q').value, r = T.parseRef(q); if (!q.trim()) return; $('#q').blur(); if (r) { go(r.b, r.c, r.v, r.end); $('#q').value = ''; } else app.search(q); });
 document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+  if (!e.defaultPrevented && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#q').focus(); $('#q').select(); }
   if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); travel(S.past, S.future); }
   if (e.altKey && e.key === 'ArrowRight') { e.preventDefault(); travel(S.future, S.past); }
   if (e.key === 'Escape' && !$('#dialog').open) { hideTip(); markVerse(); }
@@ -817,7 +853,7 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', look);
   try {
     const s = await api('/api/start');
     S.books = s.books; S.lib = s.library; S.extras = s.extras || {}; S.hasKey = s.hasKey; S.folder = s.folder; S.ios = s.platform === 'ios'; document.documentElement.classList.toggle('ios', S.ios);
-    S.set = { ...DEFAULTS, ...s.state.settings }; S.marks = s.state.marks || {}; for (const k of ['notes', 'topics', 'studies', 'plans', 'memory', 'diagrams', 'shelf', 'sermons', 'stories']) S[k] = s.state[k] || []; S.courses = s.state.courses || {}; app.fixNotes();
+    S.set = { ...DEFAULTS, ...s.state.settings }; S.marks = s.state.marks || {}; for (const k of ['notes', 'folders', 'topics', 'studies', 'plans', 'memory', 'diagrams', 'shelf', 'sermons', 'stories']) S[k] = s.state[k] || []; S.courses = s.state.courses || {}; app.fixNotes();
     if (!S.set.newer && S.lib.some(m => m.id === 'openstudy')) { S.set.newer = 1; if (!S.set.shown.includes('openstudy')) S.set.shown = ['openstudy', ...S.set.shown]; } // once, when these notes first came
     if (S.set.split === null) S.set.split = innerWidth >= 1340;
     T.setBooks(S.books); look();

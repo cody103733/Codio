@@ -20,16 +20,19 @@ import (
 )
 
 // A backup is a zip with the reader's own work in lantern.json and, when asked
-// for, the works they added and their ESV key. Saved ESV chapters never go in.
+// for, the works they added and their ESV key. Pictures from their notes are in
+// files; the automatic copies leave them out, since they stay on the disk. Saved ESV chapters never go in.
 type backupFile struct {
 	App   string                     `json:"app"`
 	Made  time.Time                  `json:"made"`
 	State map[string]json.RawMessage `json:"state"`
+
+	pictures int
 }
 
 const keepCopies = 14
 
-func (a *app) writeBackup(w io.Writer, books, key bool) error {
+func (a *app) writeBackup(w io.Writer, books, key, pictures bool) error {
 	z := zip.NewWriter(w)
 	f, err := z.Create("lantern.json")
 	if err != nil {
@@ -44,6 +47,29 @@ func (a *app) writeBackup(w io.Writer, books, key bool) error {
 				return err
 			}
 			f.Write(b)
+		}
+	}
+	if pictures {
+		names, err := a.pictures()
+		if err != nil {
+			return err
+		}
+		for _, n := range names {
+			b, err := os.ReadFile(filepath.Join(a.filesDir(), n))
+			if err != nil {
+				return err
+			}
+			if nameOfPicture(b) != n {
+				log.Print("backup: the picture ", n, " is damaged and was left out")
+				continue
+			}
+			f, err := z.CreateHeader(&zip.FileHeader{Name: "files/" + n, Method: zip.Store})
+			if err != nil {
+				return err
+			}
+			if _, err := f.Write(b); err != nil {
+				return err
+			}
 		}
 	}
 	if books {
@@ -73,11 +99,11 @@ func (a *app) copyDir() string { return filepath.Join(a.dir, "backups") }
 
 // keepCopy saves the reader's work, without added books, in the backups folder.
 func (a *app) keepCopy(name string) error {
-	if string(a.st.all()) == "{}" {
+	if a.st.empty() {
 		return nil
 	}
 	var b bytes.Buffer
-	if err := a.writeBackup(&b, false, false); err != nil {
+	if err := a.writeBackup(&b, false, false, false); err != nil {
 		return err
 	}
 	return writeFile(filepath.Join(a.copyDir(), name+".zip"), b.Bytes())
@@ -107,7 +133,7 @@ func (a *app) getBackup(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	w.Header().Set("Content-Type", "application/zip")
 	w.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="Lantern backup %s.zip"`, time.Now().Format("2006-01-02")))
-	if err := a.writeBackup(w, q.Get("books") == "1", q.Get("key") == "1"); err != nil {
+	if err := a.writeBackup(w, q.Get("books") == "1", q.Get("key") == "1", true); err != nil {
 		log.Print("backup: ", err)
 		panic(http.ErrAbortHandler) // a cut-off download is better than one that looks whole
 	}
@@ -127,6 +153,14 @@ func (a *app) listCopies(w http.ResponseWriter, r *http.Request) {
 
 var copyName = regexp.MustCompile(`^[a-z0-9-]{1,60}$`)
 var libraryFile = regexp.MustCompile(`^library/([a-z0-9]{1,60})\.zip$`)
+
+// pictureFile gives the name of a picture in a backup, or "" for any other file.
+func pictureFile(path string) string {
+	if n, ok := strings.CutPrefix(path, "files/"); ok && pictureName.MatchString(n) {
+		return n
+	}
+	return ""
+}
 
 func readZipFile(f *zip.File, limit int64) ([]byte, error) {
 	r, err := f.Open()
@@ -174,7 +208,7 @@ func (a *app) openBackup(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, err)
 		return
 	}
-	send(w, map[string]any{"made": bk.Made, "state": bk.State, "books": books, "key": key})
+	send(w, map[string]any{"made": bk.Made, "state": bk.State, "books": books, "key": key, "pictures": bk.pictures})
 }
 
 func (a *app) readBackup(path string) (bk backupFile, books []string, key bool, err error) {
@@ -194,6 +228,8 @@ func (a *app) readBackup(path string) (bk backupFile, books []string, key bool, 
 			}
 		case f.Name == "esv-key.txt":
 			key = true
+		case pictureFile(f.Name) != "":
+			bk.pictures++
 		case libraryFile.MatchString(f.Name):
 			books = append(books, libraryFile.FindStringSubmatch(f.Name)[1])
 		}
@@ -227,27 +263,34 @@ func (a *app) applyBackup(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	path := filepath.Join(a.dir, "restore.tmp")
-	defer os.Remove(path)
 	if err := a.keepCopy("before-restore-" + time.Now().Format("2006-01-02-150405")); err != nil {
 		fail(w, 500, fmt.Errorf("nothing was changed, because a safety copy could not be saved: %w", err))
 		return
 	}
 	if err := a.st.replace(in.State); err != nil {
-		fail(w, 500, err)
+		failSave(w, err)
 		return
 	}
+	defer os.Remove(path) // not before, so that trying again after an error finds it
 	var trouble []string
-	if in.Books || in.Key {
-		z, err := zip.OpenReader(path)
-		if err != nil {
-			fail(w, 400, errors.New("your notes were restored, but the books in the backup could not be read"))
-			return
-		}
+	lost := 0 // pictures that could not be brought back
+	z, err := zip.OpenReader(path)
+	if err != nil && (in.Books || in.Key) {
+		fail(w, 400, errors.New("your notes were restored, but the books in the backup could not be read"))
+		return
+	}
+	if err == nil {
 		defer z.Close()
 		for _, f := range z.File {
 			if in.Key && f.Name == "esv-key.txt" {
 				if b, err := readZipFile(f, 4096); err == nil {
 					a.esv.useKey(strings.TrimSpace(string(b)))
+				}
+			}
+			if n := pictureFile(f.Name); n != "" {
+				if err := a.restorePicture(n, f); err != nil {
+					lost++
+					log.Print("restore ", n, ": ", err)
 				}
 			}
 			if m := libraryFile.FindStringSubmatch(f.Name); in.Books && m != nil {
@@ -258,7 +301,18 @@ func (a *app) applyBackup(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
-	send(w, map[string]any{"library": a.metas(), "hasKey": a.esv.hasKey(), "trouble": trouble})
+	send(w, map[string]any{"library": a.metas(), "hasKey": a.esv.hasKey(), "trouble": trouble, "lostPictures": lost})
+}
+
+func (a *app) restorePicture(name string, f *zip.File) error {
+	b, err := readZipFile(f, maxPicture)
+	if err != nil {
+		return err
+	}
+	if nameOfPicture(b) != name {
+		return errors.New("the picture is damaged")
+	}
+	return a.keepPicture(name, b)
 }
 
 func (a *app) restoreBook(id string, f *zip.File) error {

@@ -51,7 +51,7 @@ final class SelfTest {
         await check("home closes", "$('#homebtn').click();return $('#home').hidden")
         await check("word study", "$$('.w').find(e=>e.textContent==='loved').click();return await until(()=>$('#panel-a').textContent.normalize('NFC').includes('ἀγαπάω')&&$('.why'))")
         await shot("2-word")
-        for (t, has) in [("Verse", ".iw"), ("Commentary", ".vol"), ("Guide", ".outline"), ("Notes", "textarea")] {
+        for (t, has) in [("Verse", ".iw"), ("Commentary", ".vol"), ("Guide", ".outline"), ("Notes", ".ProseMirror")] {
             await check(t, "press('\(t)','.tabs');return await until(()=>$('.body \(has)'))")
         }
         await check("map draws", "const s=$('.tools select');s.value='atlas';s.dispatchEvent(new Event('change',{bubbles:true}));await until(()=>$('.map canvas'));const drawn=()=>{const m=$('.map canvas'),d=m.getContext('2d').getImageData(0,0,m.width,m.height).data,k=new Set();for(let i=0;i<d.length;i+=4004)k.add(d[i]+','+d[i+1]);return k.size>20};return await until(drawn)")
@@ -91,8 +91,17 @@ final class SelfTest {
         await shot("6-esv")
         await check("back to the BSB", "$('#version select').value='BSB';$('#version select').dispatchEvent(new Event('change'));await until(()=>$('#version span').textContent==='BSB'&&$('.hl-gold'));await wait(700);return true")
 
+        // the notes page
+        await check("notes page opens from home", "$('#homebtn').click();await until(()=>$('.notescard .btn'));press('Open notes','.notescard');return await until(()=>!$('#notespace').hidden)&&document.documentElement.scrollWidth<=innerWidth")
+        await shot("6-notes-empty")
+        await check("writes a note", "$('.newnote .btn').click();await until(()=>$('.ns-note .titlefield'));const t=$('.ns-note .titlefield');t.value='Born again';t.dispatchEvent(new Event('input',{bubbles:true}));const e=$('.ns-note .ProseMirror');e.focus();document.execCommand('insertText',false,'Jesus explains it in John 3:16 to Nicodemus.');return await until(()=>$('.ns-note .ProseMirror .ref')&&$('.ns-note .notetags').textContent.includes('John 3:16'))&&document.documentElement.scrollWidth<=innerWidth")
+        await shot("6-notes-page")
+        await check("the note is kept", "await wait(900);const s=await(await fetch('/api/start')).json();return (s.state.notes||[]).some(n=>n.title==='Born again'&&n.text.includes('Nicodemus'))")
+        await check("a picture is kept", "const b=await new Promise(ok=>{const c=document.createElement('canvas');c.width=c.height=8;c.getContext('2d').fillRect(0,0,8,8);c.toBlob(ok)});const r=await(await fetch('/api/files',{method:'POST',body:b})).json();const i=new Image();i.src=r.url;await i.decode();return i.naturalWidth===8")
+        await check("back to the text", "$('#notesbtn').click();return await until(()=>$('#notespace').hidden)")
+
         // typing: the page must end above the keyboard
-        await js("press('Notes','.tabs');await until(()=>$('.body textarea'))")
+        await js("press('Notes','.tabs');await until(()=>$('.body .ProseMirror'))")
         let full = web.frame.height
         NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil, userInfo: [UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: CGRect(x: 0, y: c.view.bounds.height - 300, width: c.view.bounds.width, height: 300))])
         ok("makes room for the keyboard", web.frame.height == full - 300, "\(web.frame.height) of \(full)")
@@ -100,7 +109,7 @@ final class SelfTest {
         ok("and takes it back", web.frame.height == full)
 
         // leaving the app with a note not saved yet, then coming back
-        say("LEAVE"); await js("const t=$('.body textarea');t.value='Written just before leaving';t.dispatchEvent(new Event('input',{bubbles:true}))")
+        say("LEAVE"); await js("$('.body .ProseMirror').focus();document.execCommand('insertText',false,'Written just before leaving')")
         await wait(12)
         await check("answers after coming back", "const s=await(await fetch('/api/start')).json();return JSON.stringify(s.state.notes||[]).includes('just before leaving')")
         await js("$$('.vn')[0].scrollIntoView()")

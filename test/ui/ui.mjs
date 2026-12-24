@@ -28,7 +28,7 @@ try{
  await omni('love');await shot('6-search');ok('search',(await txt('#panel-a')).includes('Original words behind')&&(await txt('#panel-a')).includes('MOCK'));
  await p.click('.tabs button:nth-child(2)');await wait(600);await shot('7-verse');ok('interlinear',(await p.$$('.iw')).length>3);
  await p.select('#panel-a .tools select','xref');await wait(600);ok('xref',(await p.$$('.hit')).length>5);await shot('8-links');
- await p.click('.tabs button:nth-child(5)');await wait(300);await p.type('textarea','My shepherd note');await wait(700);ok('note saved',fs.readFileSync('/tmp/home/userdata.json','utf8').includes('My shepherd note'));
+ await p.click('.tabs button:nth-child(5)');await wait(300);await p.type('.panel .ProseMirror','My shepherd note');await wait(700);ok('note saved',['json','journal'].some(x=>fs.existsSync('/tmp/home/notes.'+x)&&fs.readFileSync('/tmp/home/notes.'+x,'utf8').includes('My shepherd note')));
  await p.click('.vn[data-v="2"]');await wait(300);await p.click('.sw:nth-of-type(1)');await wait(500);ok('highlight',JSON.parse(fs.readFileSync('/tmp/home/userdata.json')).marks['19023002']==='gold');await shot('9-notes');
  await p.keyboard.press('Escape');await p.click('#place');await wait(300);await shot('10-place');await p.keyboard.press('Escape');
  // import

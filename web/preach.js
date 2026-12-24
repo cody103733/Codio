@@ -1,4 +1,5 @@
 // Preaching mode: a study in large type on an empty screen, one part at a time, with a clock.
+import { simpleText } from './notecore.js';
 
 export default function preach(app) {
   const { h, $, S, T, icon } = app;
@@ -14,7 +15,7 @@ export default function preach(app) {
       if (b.t === 'diagram') return h('div', (await app.diagramLines(b)).map(l => h('p', { style: `margin-left:${l.d}em${l.m ? ';font-weight:650' : ''}` }, l.text)));
       if (b.t === 'word') return h('div', h('p', app.orig(b.lemma), ` ${b.tr}, “${b.gloss}”`), lines(b.text));
       if (b.t === 'quote') return h('blockquote', lines(b.text), h('cite', b.source));
-      if (b.t === 'note') return h('div', lines(b.text));
+      if (b.t === 'note') return h('div', lines(b.plain ? b.text : simpleText(b.text)));
       return h('div', b.title || b.name ? h('h3', b.title || b.name) : null, lines(b.text), (b.list || []).map(x => h('p.dot', x)));
     } catch (e) { return h('p.bad', e.message); }
   }

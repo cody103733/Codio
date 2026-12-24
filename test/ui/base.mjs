@@ -11,6 +11,7 @@ export async function start(port=8810,home='/tmp/homeb',keep=false,more={}){
  const k={b,p,errs,wait,fs,home,dl,url,shot:n=>p.screenshot({path:`/tmp/npm/${n}.png`}),ok:(n,c,x='')=>console.log(c?'ok  ':'FAIL',n,c?'':x),txt:s=>p.$eval(s,e=>e.textContent.normalize('NFC')).catch(()=>null),
   press:(t,root='body')=>p.evaluate((t,root)=>{const e=[...document.querySelectorAll(root+' button,'+root+' summary')].find(b=>b.textContent.trim()===t||b.title===t);if(!e)return false;e.click();return true},t,root),
   state:()=>JSON.parse(fs.readFileSync(home+'/userdata.json','utf8')),
+  notes:()=>p.evaluate(async()=>(await(await fetch('/api/start')).json()).state.notes||[]),
   omni:async q=>{await p.click('#q');await p.$eval('#q',e=>e.value='');await p.type('#q',q);await p.keyboard.press('Enter');await wait(900)},
   end:async()=>{console.log(errs.length?'ERRORS '+errs.join('\n'):'no page errors');await b.close();mock.kill();srv.kill()}};
  await p.goto(url);await wait(900);await p.click('#homebtn');await wait(100);return k}

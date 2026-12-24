@@ -35,12 +35,17 @@ Study
   Tools tab            linked passages, search, maps with people and a timeline,
                        the study builder, reading plans, memory verses, and the tools below
 
-Notes and tags
-  Click a verse number, then Note, to write about that verse. New note in the Notes tab starts one of its own.
-  Tag a verse, another note, a study, a topic or one of your books with "Add a tag". Typing @ in a note does it too,
-  and a passage you write, such as Romans 5:8, becomes a tag by itself.
-  In the Bible text a page icon means you wrote a note on the verse. A tag icon means the verse is tagged:
-  click it to see where, and click a line to open that note.
+Notes
+  "Open notes" on the home page, Notes at the top left, or Alt+N opens the notes page. Alt+Shift+N starts a note.
+  Notebooks hold notes and other notebooks. Drag a note onto one, or use the menu. Choose several to move,
+  tag, export or delete them together. Deleted notes stay in the trash for 30 days.
+  Search looks through every note at once: words, "an exact phrase", -not this, or a passage such as Romans 8.
+  A passage you write, such as Romans 5:8, is linked by itself. Type @ to link a verse, note, study or book,
+  and # to add a topic. Click a passage to read it, open it, or put its text in the note.
+  "Bible books" lists your notes by book and chapter. "Open with" shows a note beside the text.
+  Bring in notes takes .txt and .md files. Pictures can be pasted, dropped or chosen.
+  In the Bible text a page icon means you wrote a note on the verse. A tag icon means the verse is linked
+  from somewhere: click it to see where, and click a line to open that note.
 
 Sources
   Each definition, explanation and note says where it comes from. The mark "AI-written" means that Claude,

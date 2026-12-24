@@ -88,5 +88,6 @@ export default function phone(app) {
 
   // ---------- the iPhone and iPad app
   window.lanternSave = app.saveNow; // called when the app goes to the background
+  if (native) addEventListener('click', e => { if (e.target.matches?.('input[type=file][accept="image/*"]:not([capture])')) native.postMessage({ photos: true }); }, true);
   if (native) window.print = () => native.postMessage({ print: document.title });
 }

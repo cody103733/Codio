@@ -13,7 +13,9 @@ export default function topics(app) {
   const toggle = (t, i) => { const k = has(t, i); if (k >= 0) t.items.splice(k, 1); else t.items.push(i); saved(); };
   /** Puts the chosen verses in one or more topics. */
   app.notesTab = () => { tab = 'notes'; };
-  app.openTopic = id => { tab = 'topics'; open = id; app.show('notes'); app.refresh('notes'); };
+  app.openTopic = id => { if (app.notesOpen?.()) return app.openNotes({ topic: id }); tab = 'topics'; open = id; app.show('notes'); app.refresh('notes'); };
+  /** Every highlighted verse, in the panel. */
+  app.openHighlights = () => { tab = 'colors'; app.show('notes'); app.refresh('notes'); };
   app.topicDialog = () => {
     const i = here(), name = T.refName({ b: S.b, c: S.c, v: S.v, end: S.end }), list = h('div.row', { style: 'margin:14px 0' }), field = h('input.field', { placeholder: 'New topic', 'aria-label': 'New topic' });
     const add = n => { n = n.trim(); if (!n) return; let t = S.topics.find(t => t.name.toLowerCase() === n.toLowerCase()); if (!t) S.topics.push(t = { id: uid(), name: n, about: '', items: [] }); if (has(t, i) < 0) toggle(t, i); field.value = ''; draw(); };
@@ -34,7 +36,7 @@ export default function topics(app) {
 
   const notes = VIEWS.notes;
   VIEWS.notes = async p => {
-    const seg = h('div.seg.fill', [['notes', 'Notes'], ['topics', 'Topics'], ['colors', 'Highlights']].map(([k, n]) => h('button', { 'aria-pressed': String(tab === k), onclick: () => { tab = k; open = ''; app.refresh('notes'); } }, n)));
+    const seg = h('div.seg.fill', [['notes', 'Notes'], ['topics', 'Topics'], ['colors', 'Highlights']].map(([k, n]) => h('button', { 'aria-pressed': String(tab === k), onclick: () => { tab = k; open = ''; app.shutPanelNote(); app.refresh('notes'); } }, n)));
     if (tab === 'topics') return [seg, ...topicView()];
     if (tab === 'colors') return [seg, ...colorView()];
     return [seg, ...await notes(p)];

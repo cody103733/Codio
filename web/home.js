@@ -18,7 +18,7 @@ export const GROUPS = [
   ['Words', [['word', 'What a word meant, and why it was translated so'], ['lexicon', 'Every word of the chapter in one table'], ['senses', 'Greek and Hebrew words grouped by what they mean'], ['search', 'Find a word, a phrase or a form of grammar']]],
   ['The passage', [['guide', 'What the chapter is about, with an outline'], ['verse', 'One verse word by word, and in other translations'], ['comment', 'Notes by commentators, verse by verse'], ['fathers', 'What Augustine, Chrysostom and others said about it'], ['spurgeon', 'What Spurgeon preached on it'], ['confessions', 'Which confessions and catechisms cite it, and what for'], ['xref', 'Other verses that belong with this one'], ['sentence', 'Every sentence taken apart: what each part does'], ['ancient', 'The Greek Old Testament and the Latin Vulgate'], ['speakers', 'Who says what, and to whom'], ['quotes', 'Where the New Testament uses the Old'], ['gospels', 'The same event told by each Gospel'], ['diagram', 'Lay out the flow of thought, line by line'], ['manuscripts', 'Where the old copies are not the same']]],
   ['People and subjects', [['atlas', 'Maps, family trees and a timeline'], ['subjects', 'A page for each subject, person and place']]],
-  ['Your work', [['plans', 'Reading plans, and verses to learn by heart'], ['notes', 'What you wrote, and your topics'], ['study', 'Put a study together, then print or save it'], ['sermons', 'Plan a year, with illustrations and questions'], ['courses', 'Short lessons with a question at the end'], ['books', 'Your own documents and printed books']]],
+  ['Your work', [['plans', 'Reading plans, and verses to learn by heart'], ['notes', 'Your notes beside the Bible text, with topics and highlights'], ['study', 'Put a study together, then print or save it'], ['sermons', 'Plan a year, with illustrations and questions'], ['courses', 'Short lessons with a question at the end'], ['books', 'Your own documents and printed books']]],
 ];
 
 export default function home(app) {
@@ -40,6 +40,11 @@ export default function home(app) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') app.homeAgain(); }); // the day may have changed
 
   const use = k => { app.home(false); app.show(k); };
+  const notes = () => {
+    const n = S.notes.length, l = app.N.query({ sort: 'updated' }).slice(0, 4), go = () => app.openNotes();
+    return h('section.homecard.notescard', h('div.nctop', h('h2', icon('note'), 'Notes'), h('span.quiet', n ? `${n.toLocaleString('en-US')} ${n === 1 ? 'note' : 'notes'}` : 'Write about any passage and find it again by word, topic or verse.'), h('div.row', h('button.btn', { onclick: go }, 'Open notes'), h('button.btn.plain', { onclick: () => { app.openNotes(); app.newNote(); } }, icon('plus'), 'New note'))),
+      l.length ? h('div.ncnotes', l.map(x => h('button.left', { onclick: () => app.openNotes({ view: 'all', note: x.id }) }, h('b', app.N.title(x)), h('span', app.N.snippet(x, 90)), h('small', app.noteDay(x.updated))))) : null);
+  };
   const card = (title, ...kids) => h('section.homecard', h('h2', title), kids);
   const item = (label, title, about, act) => h('button.left', { onclick: act }, h('span', label), h('b', title), about ? h('small', about) : null);
 
@@ -72,7 +77,7 @@ export default function home(app) {
     const title = guide?.[S.b]?.c?.[S.c]?.[0], at = page.scrollTop, had = page.querySelector('.dayverse[data-day]'), names = app.toolNames(), focus = page.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : '';
     const tools = GROUPS.map(([name, list]) => h('section', h('h3', name), h('div.toollist', list.filter(([k]) => VIEWS[k] && !app.hides(k)).map(([k, about]) => h('button', { onclick: () => use(k) }, h('b', names[k]), h('span', about))))));
     page.replaceChildren(h('div.homein', h('header', h('h1', named(d, { weekday: 'long', month: 'long', day: 'numeric' })), +had?.dataset.day === d ? had : quote),
-      h('div.homecards', h('section.homecard.go', h('h2', 'Continue reading'), h('p.where', T.refName({ b: S.b, c: S.c, v: S.v })), title ? h('p.quiet', title) : null, h('div.row', h('button.btn', { onclick: () => app.home(false) }, 'Continue'), app.canListen?.() ? h('button.btn.plain', { onclick: () => { app.home(false); app.listen(); } }, icon('audio'), 'Listen') : null)), reading(), review(), work),
+      h('div.homecards', notes(), h('section.homecard.go', h('h2', 'Continue reading'), h('p.where', T.refName({ b: S.b, c: S.c, v: S.v })), title ? h('p.quiet', title) : null, h('div.row', h('button.btn', { onclick: () => app.home(false) }, 'Continue'), app.canListen?.() ? h('button.btn.plain', { onclick: () => { app.home(false); app.listen(); } }, icon('audio'), 'Listen') : null)), reading(), review(), work),
       h('div.hometools', h('h2', 'Tools'), h('div.toolgroups', tools))));
     page.scrollTop = at; if (focus) page.querySelector(`[aria-label="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
     if (quote.isConnected) { quote.dataset.day = d; verse(quote).catch(() => quote.remove()); }

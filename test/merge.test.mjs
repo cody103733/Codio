@@ -19,3 +19,15 @@ test('summary reads as a sentence', () => {
   assert.equal(summary({ notes: [1], marks: { 1: 'gold', 2: 'gold' }, plans: [1] }), '1 note, 2 highlighted verses and 1 reading plan');
   assert.equal(joinText('', 'a'), 'a');
 });
+test('joining notebooks, trash and pins', () => {
+  const mine = { folders: [{ id: 'a', name: 'Sermons', up: '', n: 1 }, { id: 'b', name: 'Old', up: 'a', n: 1 }], topics: [{ id: 'g', name: 'Grace', items: [] }], notes: [{ id: '1', text: 'one', updated: 5, folder: 'a' }, { id: '2', text: 'two', updated: 5, gone: 9 }, { id: '3', text: 'three', updated: 5, gone: 6 }, { id: '4', text: 'four', updated: 5 }] };
+  const theirs = { folders: [{ id: 'z', name: 'Hope', up: 'y', n: 1 }, { id: 'y', name: ' old', up: 'x', n: 1 }, { id: 'x', name: 'sermons', up: '', n: 1 }, { id: 'w', name: 'Old', up: '', n: 2 }], topics: [{ id: 'h', name: 'grace', items: [] }],
+    notes: [{ id: '1', text: 'one', updated: 5, folder: 'z', pin: 1 }, { id: '2', text: 'two', updated: 7 }, { id: '3', text: 'three', updated: 8 }, { id: '4', text: 'four', updated: 5, gone: 8, folder: 'y' }, { id: '5', text: '[Grace](topic:h)', folder: 'z', tags: [{ k: 'topic', id: 'h' }] }] };
+  const keep = JSON.stringify(theirs), m = merge(mine, theirs), n = Object.fromEntries(m.notes.map(n => [n.id, n]));
+  assert.deepEqual(m.folders.map(f => [f.id, f.name, f.up]), [['a', 'Sermons', ''], ['b', 'Old', 'a'], ['z', 'Hope', 'b'], ['w', 'Old', '']]);
+  assert.equal(n[1].folder, 'a'); assert.equal(n[1].pin, 1); assert.equal(n[2].gone, 9, 'trashed after the other was written'); assert.equal(n[3].gone, undefined, 'written after the other was trashed'); assert.equal(n[4].gone, 8); assert.equal(n[4].folder, 'b');
+  assert.equal(n[5].folder, 'z'); assert.equal(n[5].text, '[Grace](topic:g)'); assert.equal(n[5].tags[0].id, 'g'); assert.equal(JSON.stringify(theirs), keep, 'the backup itself is not changed');
+  assert.deepEqual(merge(m, theirs), m, 'joining twice changes nothing'); assert.deepEqual(Object.fromEntries(merge({}, theirs).folders.map(f => [f.id, f.up])), { x: '', y: 'x', z: 'y', w: '' });
+  assert.equal(merge({ folders: [] }, { folders: [{ id: 'p', name: 'P', up: 'q' }, { id: 'q', name: 'Q', up: 'p' }] }).folders.length, 2);
+  assert.equal(summary({ notes: [{}, { gone: 1 }], folders: [1] }), '1 note and 1 notebook');
+});

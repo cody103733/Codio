@@ -110,7 +110,7 @@ export default function listen(app) {
   }
   function chapter(d) {
     const n = d > 0 ? app.nextOf(L.b, L.c) : app.prevOf(L.b, L.c); if (!n) return shut();
-    const { ver } = L, along = here() && $('#home').hidden; if (along) { const from = ++run; quiet(); app.go(n[0], n[1]).then(() => { if (from === run) start(n[0], n[1], ver, 1); }); } else start(n[0], n[1], ver, 1);
+    const { ver } = L, along = here() && $('#home').hidden && $('#notespace').hidden; if (along) { const from = ++run; quiet(); app.go(n[0], n[1]).then(() => { if (from === run) start(n[0], n[1], ver, 1); }); } else start(n[0], n[1], ver, 1);
   }
   function ended() { if (S.set.playOn === false || sleepAt === 1) { sleepAt = 0; shut(); } else chapter(1); }
 

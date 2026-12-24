@@ -1,3 +1,4 @@
+import PhotosUI
 import UIKit
 import UniformTypeIdentifiers
 import WebKit
@@ -27,6 +28,7 @@ enum Server {
 final class ReaderController: UIViewController {
     private(set) var web: WKWebView!
     private var address: URL?
+    private var photos = Date.distantPast // when the page last asked for a picture
     private var saved: [ObjectIdentifier: URL] = [:] // files being downloaded
     private var picked: (([URL]?) -> Void)?
 
@@ -114,6 +116,7 @@ final class ReaderController: UIViewController {
             let style: UIUserInterfaceStyle = t == "dark" ? .dark : t == "" ? .unspecified : .light
             if overrideUserInterfaceStyle != style { overrideUserInterfaceStyle = style }
         }
+        if m["photos"] != nil { photos = Date() }
         if m["saved"] != nil { endSave() }
         if let t = m["copy"] as? String { UIPasteboard.general.string = t }
         if let t = m["print"] as? String { printPage(t) }
@@ -192,11 +195,37 @@ extension ReaderController: WKNavigationDelegate, WKUIDelegate {
     /// Opens Files directly. Bible files have many endings that iOS does not know, so every file can be chosen.
     @available(iOS 18.4, *)
     func webView(_ w: WKWebView, runOpenPanelWith o: WKOpenPanelParameters, initiatedByFrame f: WKFrameInfo, completionHandler done: @escaping @MainActor ([URL]?) -> Void) {
+        if Date().timeIntervalSince(photos) < 3 { // a picture for a note comes from the photo library
+            photos = .distantPast
+            var set = PHPickerConfiguration(); set.filter = .images; set.selectionLimit = 10
+            let p = PHPickerViewController(configuration: set)
+            p.delegate = self
+            picked = done
+            return present(p, animated: true)
+        }
         let p = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
         p.allowsMultipleSelection = o.allowsMultipleSelection
         p.delegate = self
         picked = done
         present(p, animated: true)
+    }
+}
+
+extension ReaderController: PHPickerViewControllerDelegate {
+    func picker(_ p: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        p.dismiss(animated: true)
+        let done = picked; picked = nil
+        let group = DispatchGroup(), lock = NSLock(); var files: [Int: URL] = [:]
+        for (n, r) in results.enumerated() {
+            group.enter()
+            r.itemProvider.loadFileRepresentation(forTypeIdentifier: UTType.image.identifier) { url, _ in
+                defer { group.leave() }
+                guard let url else { return } // the file is only there until this returns
+                let to = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + "." + url.pathExtension)
+                if (try? FileManager.default.copyItem(at: url, to: to)) != nil { lock.lock(); files[n] = to; lock.unlock() }
+            }
+        }
+        group.notify(queue: .main) { done?(files.isEmpty ? nil : files.sorted { $0.key < $1.key }.map(\.value)) }
     }
 }
 

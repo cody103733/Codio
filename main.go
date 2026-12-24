@@ -297,6 +297,9 @@ func (a *app) handler() http.Handler {
 	m.HandleFunc("POST /api/extra/{name}", a.getExtra)
 	m.HandleFunc("GET /api/alive", a.alive)
 	m.HandleFunc("PUT /api/state/{key}", a.putState)
+	m.HandleFunc("PUT /api/notes", a.putNotes)
+	m.HandleFunc("POST /api/files", a.addFile)
+	m.HandleFunc("GET /files/{name}", a.serveFile)
 	m.HandleFunc("POST /api/key", a.putKey)
 	m.HandleFunc("GET /api/esv/{b}/{c}", a.esvChapter)
 	m.HandleFunc("GET /api/listen/{v}/{b}/{c}/sound.mp3", a.serveReading)
@@ -438,7 +441,7 @@ func (a *app) putState(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := a.st.set(k, b); err != nil {
-		fail(w, 500, fmt.Errorf("could not save to disk: %w", err))
+		failSave(w, err)
 		return
 	}
 	send(w, true)

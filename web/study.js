@@ -2,6 +2,7 @@
 // Verses are kept as references only. Their text is fetched when it is shown, which the ESV's terms require.
 
 import { HERE } from './phone.js';
+import { simpleText } from './notecore.js';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const START = {
   blank: ['Blank page', []],
@@ -22,7 +23,7 @@ export default function study(app) {
   /** Makes a study for a sermon, with its passage under the first heading. */
   app.newStudy = (title, kind, first) => { const s = create(title, kind); if (first) { s.blocks.splice(1, 0, first); after = first; touch(s); } return s; };
   /** Puts a block in the open study, and makes a study first when there is none. */
-  app.addBlock = block => { const s = current() || create('My first study'); insert(s, block); toast(`Added to “${s.title}”`); app.refresh('study'); };
+  app.addBlock = block => { if (block.t === 'note') block = { ...block, text: simpleText(block.text), plain: 1 }; const s = current() || create('My first study'); insert(s, block); toast(`Added to “${s.title}”`); app.refresh('study'); };
   app.addButton = (make, title = 'Add this to the study you have open') => h('button.chip', { title, onmousedown: e => e.preventDefault(), onclick: () => app.addBlock(make()) }, 'Add to study');
   app.openStudy = id => { if (id !== S.set.study) after = null; S.set.study = id; app.saveSet(); app.show('study'); app.refresh('study'); };
 
@@ -75,7 +76,7 @@ export default function study(app) {
   const undo = app.undo = (msg, back) => { toast(msg); $('#toast').append(' ', h('button.link', { onclick: () => { back(); toast('Put back'); } }, 'Undo')); };
   const starts = after => h('div.row', Object.entries(START).map(([k, [n]]) => h('button.btn.plain', { onclick: () => { const s = create(k === 'blank' ? 'Untitled study' : `${n} on ${app.chapterName([S.b, S.c])}`, k); after?.(); app.openStudy(s.id); } }, n)));
   const newDialog = () => { app.refresh('study'); app.dialog('New study', h('p', 'A sermon, lesson or word study starts with headings you can change or delete.'), h('div', { style: 'margin-top:14px' }, starts(() => $('#dialog').close()))); };
-  const noteDialog = put => app.dialog('Add one of my notes', S.notes.length ? h('div.hits', [...S.notes].sort((a, b) => (b.updated || 0) - (a.updated || 0)).map(n => h('button.hit', { onclick: () => { put({ t: 'note', ref: n.ref, title: app.noteTitle(n), text: n.text }); $('#dialog').close(); } }, h('strong', app.noteTitle(n)), n.text.slice(0, 220)))) : empty('You have no notes yet. Write one in the Notes tab.'));
+  const noteDialog = put => app.dialog('Add one of my notes', S.notes.length ? h('div.hits', app.N.query({ sort: 'updated' }).slice(0, 200).map(n => h('button.hit', { onclick: () => { put({ t: 'note', ref: n.ref, title: app.noteTitle(n), text: app.N.simple(n), plain: 1 }); $('#dialog').close(); } }, h('strong', app.noteTitle(n)), app.N.snippet(n, 220)))) : empty('You have no notes yet. Write one in the Notes tab.'));
 
   const grow = (b, s, key, ph, rows = 2) => { const a = h('textarea.field', { value: b[key] || '', rows, placeholder: ph, 'aria-label': ph, oninput: () => { b[key] = a.value; touch(s); } }); return a; };
   const NAMES = { heading: 'Heading', text: 'Text', verse: 'Passage', word: 'Word', note: 'Note', quote: 'Commentary', guide: 'Guide', place: 'Place', person: 'Person', diagram: 'Diagram' };
@@ -111,7 +112,7 @@ export default function study(app) {
         else if (b.t === 'verse') { const vs = await app.passage(b.a, b.z, b.ver); used.add(b.ver); add('Quote', ...(vs.length > 1 ? vs.flatMap(([v, t]) => [{ t: v % 1000 + ' ', soft: true }, { t: t + ' ' }]) : [{ t: (vs[0]?.[1] || '') + ' ' }]), { t: `${refOf(b)} (${app.label(b.ver)})`, b: true }); }
         else if (b.t === 'diagram') { used.add(b.ver); for (const l of await app.diagramLines(b)) { paras.push({ style: '', indent: l.d, runs: [l.k ? { t: l.k + ': ', i: true } : null, { t: l.text, b: !!l.m }, l.n ? { t: `  (${l.n})`, i: true } : null].filter(Boolean) }); } add('Small', { t: `${refOf(b)} (${app.label(b.ver)})` }); }
         else if (b.t === 'word') { add('Heading2', { t: b.lemma, lang: lang(b.lemma) }, { t: ` ${b.tr}, “${b.gloss}”` }); if (b.ref) add('Small', { t: `As used in ${T.refName(b.ref)}` }); lines('', b.text); ai ||= !!b.ai; }
-        else if (b.t === 'note') { add('Heading2', { t: b.title || `Note on ${T.refName(b.ref)}` }); lines('', b.text); }
+        else if (b.t === 'note') { add('Heading2', { t: b.title || `Note on ${T.refName(b.ref)}` }); lines('', b.plain ? b.text : simpleText(b.text)); }
         else if (b.t === 'quote') { lines('Quote', b.text); add('Small', { t: b.source }); if (b.cite) cited.add(b.cite.replace(/, on [^,]*\.$/, '.').replace(/^“[^”]*” in /, '')); }
         else if (b.t === 'guide') { add('Heading2', { t: b.title }); lines('', b.text); for (const x of b.list || []) add('Bullet', { t: x }); ai ||= !b.own; }
         else { add('Heading2', { t: b.name || '' }); lines('', b.text); }
