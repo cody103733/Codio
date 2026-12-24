@@ -38,7 +38,7 @@ export default function notebook(app) {
   function inText(n) {
     const t = n.text || '', old = said.get(n); if (old?.t === t) return old;
     const l = [], names = [...t.matchAll(BRACKET)].map(m => m[1]);
-    for (const m of t.matchAll(T.REF_IN_TEXT)) { const r = T.parseRef(m[0]); if (r?.v) { const x = passage(r); if (!l.some(y => sameTag(x, y))) l.push(x); } }
+    for (const m of t.replace(BRACKET, ' ').matchAll(T.REF_IN_TEXT)) { const r = T.parseRef(m[0]); if (r?.v) { const x = passage(r); if (!l.some(y => sameTag(x, y))) l.push(x); } }
     const x = { t, l, names }; said.set(n, x); return x;
   }
   let index = null, built = 0; // what has which name, for links typed by hand
@@ -218,7 +218,7 @@ export default function notebook(app) {
     const p = T.unvid(t.a), bk = S.books[p.b - 1]; return p.v === 1 && t.z > t.a && t.z - t.a + 1 === bk.v[p.c - 1] && bk.ch > 1 ? `[[${T.refName({ b: p.b, c: p.c, v: 0 })}]]` : T.refName(t.a, t.z > t.a ? t.z : 0);
   }
   /** Remembers what [[name]] stands for, so that it still fits after a rename. */
-  const hold = (n, t) => { if (t.k === 'verse') return; const name = clean(target(t).name), old = n.tags.find(x => sameTag(x, t)); if (!old) n.tags.push({ ...t, in: name }); else if (!old.in) { old.in = name; old.own = 1; } same(n); };
+  const hold = (n, t) => { if (t.k === 'verse') return; const name = clean(target(t).name), old = n.tags.find(x => sameTag(x, t)); for (const x of n.tags) if (x !== old && x.in === name) { delete x.in; if (!x.own) x.gone = 1; delete x.own; } n.tags = n.tags.filter(x => !x.gone); if (!old) n.tags.push({ ...t, in: name }); else if (!old.in) { old.in = name; old.own = 1; } same(n); };
 
   // ---------- choosing a verse in the Bible for a link
   const desk = $('#desk'), pill = h('div', { id: 'picker', role: 'status', hidden: true }); $('#reader').prepend(pill);

@@ -35,10 +35,14 @@ Study
   Tools tab            linked passages, search, maps with people and a timeline,
                        the study builder, reading plans, memory verses, and the tools below
 
-Notes and tags
-  Click a verse number, then Note, to write about that verse. New note in the Notes tab starts one of its own.
-  Tag a verse, another note, a study, a topic or one of your books with "Add a tag". Typing @ in a note does it too,
-  and a passage you write, such as Romans 5:8, becomes a tag by itself.
+Notes, links and tags
+  Notes on the home page, or the page icon at the top, opens all your notes: folders, topics and Bible books on the
+  left, then the list, then the note. Drag a note onto a folder, or choose the folder under its title.
+  Type @ in a note to link a verse, another note, a study, a topic or one of your books. Faint letters show how a
+  passage is written: "Rom" goes on as "ans chapter:verse". Press Tab to take them.
+  The Link button does the same, and with the Bible open beside the note you can click the verse instead.
+  A verse written out, such as John 3:16, is a link by itself. [[Name of a note]] is a link to that note.
+  Click a verse number, then Note, to write about that verse.
   In the Bible text a page icon means you wrote a note on the verse. A tag icon means the verse is tagged:
   click it to see where, and click a line to open that note.
 

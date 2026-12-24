@@ -93,13 +93,12 @@ export default function notespage(app) {
     const was = open; open = true; page.hidden = false; desk.classList.add('innotes'); button.setAttribute('aria-pressed', 'true'); app.home(false); app.markVerse(); $('#tip').hidden = true; B.drawAim();
     if (id) return app.openNote(id); if (id === '') { B.unlink(); N.open = ''; } if (B.current()) B.fresh(B.current()); drawn = ''; to(B.current() ? 'note' : 'list'); draw(); if (!was) page.focus({ preventScroll: true });
   }
-  function shut() { if (!open) return; open = false; page.hidden = true; desk.classList.remove('innotes'); button.setAttribute('aria-pressed', 'false'); note.replaceChildren(); drawn = ''; N.kept = null; app.refresh('notes'); B.drawAim(); }
+  function shut(linking) { if (!open) return; if (linking !== true) B.unlink(); open = false; page.hidden = true; desk.classList.remove('innotes'); button.setAttribute('aria-pressed', 'false'); note.replaceChildren(); drawn = ''; N.kept = null; app.refresh('notes'); B.drawAim(); }
   /** The Bible with the open note beside it. With two panels, the first one stays free for words and commentaries. */
-  function beside() { shut(); app.notesTab(); if (two(S)) { if (!S.set.tabs.includes('notes')) app.setTab(1, 'notes'); else app.refresh('notes'); } else { if (S.set.tabs[0] !== 'notes') app.setTab(0, 'notes'); else app.refresh('notes'); app.reveal(N.link ? 'half' : ''); } B.drawAim(); }
+  function beside() { shut(true); app.notesTab(); if (two(S)) { if (!S.set.tabs.includes('notes')) app.setTab(1, 'notes'); else app.refresh('notes'); } else { if (S.set.tabs[0] !== 'notes') app.setTab(0, 'notes'); else app.refresh('notes'); app.reveal(N.link ? 'half' : ''); } B.drawAim(); }
   /** Going to a passage from the page: the Bible opens, and an open note stays beside it. */
   const leave = () => { if (open) B.current() ? beside() : shut(); };
 
   app.notesPage = { show, shut, beside, leave, draw, see, list: () => { if (open) { fill(); drawSide(); } }, get open() { return open; }, begin: () => { Object.assign(V, S.set.notesview); if (V.k === 'topic' && !S.topics.some(t => t.id === V.id) || V.k === 'folder' && !B.folders().some(f => same(f, V.id)) || !VIEW[V.k]) { V.k = 'all'; V.id = ''; } } };
   button.onclick = () => open ? shut() : (app.notesPage.begin(), show());
-  addEventListener('keydown', e => { if (open && (e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'n') { e.preventDefault(); start(); } });
 }
