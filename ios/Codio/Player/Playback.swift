@@ -327,6 +327,7 @@ final class Playback {
                 if !started, t > startedFrom + 30, Date().timeIntervalSince(startedAt) < 3 { return }
                 if !started, t > 0 {
                     started = true
+                    failed = false // it was only slow
                     host.started()
                 }
                 time = t

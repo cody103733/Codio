@@ -38,7 +38,10 @@ jobs:
           ls -l core/target/aarch64-apple-ios/release/libcodio_core.a
 
       - name: Tools
-        run: brew install xcodegen
+        run: |
+          # The release build: Homebrew can take a quarter of an hour on the Intel Macs.
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/xcodegen.zip" https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip &&
+            unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP" && echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH" || brew install xcodegen
 
       - name: Generate the Xcode project
         working-directory: ios

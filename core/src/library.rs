@@ -131,6 +131,8 @@ pub fn progress(a: &Value) -> Value {
     let n = |s: &Map<String, Value>, k: &str| num(&s[k]);
     if s["video_id"].as_str() != Some(video_id.as_str()) {
         s.insert("video_id".into(), json!(video_id));
+        // The spot belonged to the other episode.
+        s.insert("timeOffset".into(), json!(0));
         let overall = n(&s, "overallTimeWatched") + n(&s, "timeWatched");
         s.insert("overallTimeWatched".into(), json!(overall as u64));
         s.insert("timeWatched".into(), json!(0));
@@ -442,6 +444,15 @@ mod tests {
         assert_eq!(continue_watching(&[after.clone()]).len(), 1);
         let added = add(&json!({"item": after, "meta": meta(), "now": NOW}));
         assert_eq!((added["removed"].clone(), added["temp"].clone()), (json!(false), json!(false)));
+    }
+
+    #[test]
+    fn another_episode_starts_with_its_own_spot() {
+        let at = |item: Value, vid: &str, t: f64| progress(&json!({"item": item, "meta": meta(), "videos": eps(), "videoId": vid, "time": t, "duration": 600_000.0, "now": NOW}))["item"].clone();
+        let first = at(Value::Null, "tt1:1:1", 400_000.0);
+        let second = at(first, "tt1:1:3", 20_000.0);
+        assert_eq!(second["state"]["video_id"], json!("tt1:1:3"));
+        assert_eq!(second["state"]["timeOffset"], json!(20_000));
     }
 
     #[test]

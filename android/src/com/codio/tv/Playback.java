@@ -389,6 +389,7 @@ final class Playback {
                 double t = ((Number) data).doubleValue();
                 if (!started && t > 0) {
                     started = true;
+                    failed = false; // it was only slow
                     host.started(meta, videoId);
                 }
                 time = t;

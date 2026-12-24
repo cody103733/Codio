@@ -23,7 +23,7 @@ final class NativeEngine {
 
     private(set) var profile: JSON = [:]
     private var items: [String: JSON] = [:]
-    private(set) var autoPlay: JSON
+    private(set) var autoPlay: JSON = NativeEngine.firstAutoPlay
     /// First run: Smart auto-play on with sources hidden, bitrate cap 70 Mbit/s (changeable in Settings).
     private static let firstAutoPlay: JSON = ["enabled": true, "hideSources": true, "maxBitrateMbps": 70]
     private(set) var adopted = false
@@ -39,7 +39,7 @@ final class NativeEngine {
         adopted = p != nil
         profile = (parseJSON(p) as? JSON) ?? NativeEngine.signedOut(nil)
         items = NativeEngine.readItems(read("library.json"))
-        autoPlay = (parseJSON(read("autoplay.json")) as? JSON) ?? NativeEngine.firstAutoPlay
+        if let a = parseJSON(read("autoplay.json")) as? JSON { autoPlay = a }
     }
 
     // MARK: - what the screens read
