@@ -76,7 +76,7 @@ def wait(name, pattern, seconds):
 def tap(text):
     sh("uiautomator dump /sdcard/ui.xml")
     ui = sh("cat /sdcard/ui.xml")
-    m = re.search(r'text="%s"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % text, ui)
+    m = re.search(r'text="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % text, ui)
     if not m:
         print("on screen:", re.findall(r'text="([^"]+)"', ui))
         return False
@@ -128,7 +128,7 @@ profile = json.loads(sh("cat %s/files/engine/profile.json" % DATA))
 manifest = json.loads(subprocess.run(["curl", "-s", "http://127.0.0.1:8000/manifest.json"], capture_output=True, text=True).stdout)
 profile["addons"].append({"manifest": manifest, "transportUrl": "http://10.0.2.2:8000/manifest.json", "flags": {}})
 put(DATA + "/files/engine/profile.json", json.dumps(profile))
-put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70}))
+put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 60, "fasterStartV1": True}))
 adb("logcat", "-c")
 start("--es open_show cdt1 --es open_type series --es open_name Test")
 time.sleep(15)
@@ -137,7 +137,7 @@ check("second start has no web page", "Chrome version" not in log())
 if KIND == "tv":
     sh("input keyevent KEYCODE_DPAD_CENTER")
 else:
-    check("Play is on the page", tap("Play") or tap("▶ Play") or tap("Play S1 E1"))
+    check("Play is on the page", tap("Play  ?S1 E1"))
 wait("auto-play starts a source", r"starting source 1/\d.*", 30)
 wait("the broken source is skipped", r"starting source 2/\d.*", 60)
 time.sleep(12)
@@ -151,11 +151,14 @@ while time.time() < end and len(re.findall(r"starting source 2/", log())) < 2:
 check("the next episode starts by itself", len(re.findall(r"starting source 2/", log())) >= 2)
 time.sleep(10)
 shot("next")
-end = time.time() + 120
-while time.time() < end and library().get("cdt1", {}).get("state", {}).get("timesWatched", 0) < 2 and len(re.findall(r"end-file: eof|end-file: EOF|ended", log())) < 2:
+end = time.time() + 150
+while time.time() < end and len(re.findall(r"end-file: eof", log())) < 2:
     time.sleep(3)
-time.sleep(12)
+check("the last episode plays to its end", len(re.findall(r"end-file: eof", log())) >= 2)
+time.sleep(5)
 shot("after")
+state = library().get("cdt1", {}).get("state", {})
+check("both episodes count as watched", state.get("timesWatched") == 2, state)
 print("library", json.dumps(library().get("cdt1")))
 text = log()
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)

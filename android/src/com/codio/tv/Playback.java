@@ -71,6 +71,11 @@ final class Playback {
     private double time, duration;
     private long savedAt;
     private boolean active;
+    /** Where this source started and when: a clock far past that right away is still the previous video's. */
+    private double startedFrom;
+    private long startedAt;
+    /** The player whose values are followed already (asking again would repeat the previous video's). */
+    private PlayerShell followed;
     /** Counts every source start, so a late timer of an earlier one does nothing. */
     private int attempt;
 
@@ -316,7 +321,12 @@ final class Playback {
         double from = resumeAt();
         Log.i(TAG, "starting source " + (i + 1) + "/" + trying.length() + (q.isEmpty() ? "" : " " + q) + (from > 0 ? " from " + Math.round(from) + "s" : ""));
         com.codio.tv.ui.PlayerState.playingUrl = playingUrl;
-        for (String prop : new String[]{"time-pos", "duration", "pause", "paused-for-cache", "aid", "sid", "track-list", "video-params"}) p.handle("mpv-observe-prop", prop);
+        startedFrom = from;
+        startedAt = System.currentTimeMillis();
+        if (followed != p) {
+            followed = p;
+            for (String prop : new String[]{"time-pos", "duration", "pause", "paused-for-cache", "aid", "sid", "track-list", "video-params"}) p.handle("mpv-observe-prop", prop);
+        }
         JSONArray cmd = new JSONArray().put("loadfile").put(playingUrl).put("replace");
         if (from > 1) cmd.put("start=" + from);
         p.handle("mpv-command", cmd);
@@ -375,6 +385,7 @@ final class Playback {
             String name = a.optString("name");
             Object data = a.opt("data");
             if ("time-pos".equals(name) && data instanceof Number) {
+                if (!started && ((Number) data).doubleValue() > startedFrom + 30 && System.currentTimeMillis() - startedAt < 3000) return;
                 double t = ((Number) data).doubleValue();
                 if (!started && t > 0) {
                     started = true;

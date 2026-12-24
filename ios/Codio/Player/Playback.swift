@@ -42,6 +42,11 @@ final class Playback {
     /// The video ended and its last spot is saved.
     private var finished = false
     private(set) var active = false
+    /// Where this source started and when: a clock far past that right away is still the previous video's.
+    private var startedFrom = 0.0
+    private var startedAt = Date.distantPast
+    /// VLC's values are followed already (asking again would repeat the previous video's).
+    private var following = false
 
     init(store: Store, engine: NativeEngine, host: Host) {
         self.store = store
@@ -260,8 +265,13 @@ final class Playback {
         host.status("starting", "Starting" + (q.map { " in " + ($0 == "2160p" ? "4K" : $0) } ?? "") + "…")
         let from = resumeAt()
         clog("starting source \(i + 1)/\(list.count)\(q.map { " " + $0 } ?? "")\(from > 0 ? " from \(Int(from))s" : "")", area: "play")
-        for p in ["time-pos", "duration", "pause", "paused-for-cache", "aid", "sid", "track-list", "video-params"] {
-            shell.handle(method: "mpv-observe-prop", params: p)
+        startedFrom = from
+        startedAt = Date()
+        if !following {
+            following = true
+            for p in ["time-pos", "duration", "pause", "paused-for-cache", "aid", "sid", "track-list", "video-params"] {
+                shell.handle(method: "mpv-observe-prop", params: p)
+            }
         }
         var cmd: [Any] = ["loadfile", url, "replace"]
         if from > 1 { cmd.append("start=\(from)") }
@@ -314,6 +324,7 @@ final class Playback {
         if name == "mpv-prop-change" {
             let prop = jstr(a, "name")
             if prop == "time-pos", let t = (a["data"] as? NSNumber)?.doubleValue {
+                if !started, t > startedFrom + 30, Date().timeIntervalSince(startedAt) < 3 { return }
                 if !started, t > 0 {
                     started = true
                     host.started()
