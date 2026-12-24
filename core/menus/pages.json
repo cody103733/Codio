@@ -1,0 +1,181 @@
+{
+  "tabs": [
+    {
+      "id": "home",
+      "label": "Home"
+    },
+    {
+      "id": "forYou",
+      "label": "For You",
+      "only": [
+        "big"
+      ]
+    },
+    {
+      "id": "movies",
+      "label": "Movies",
+      "only": [
+        "big"
+      ]
+    },
+    {
+      "id": "shows",
+      "label": "Shows",
+      "only": [
+        "big"
+      ]
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "only": [
+        "phones"
+      ]
+    },
+    {
+      "id": "music",
+      "label": "Music"
+    },
+    {
+      "id": "library",
+      "label": "Library"
+    },
+    {
+      "id": "search",
+      "label": "Search",
+      "icon": true,
+      "only": [
+        "big"
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "Settings",
+      "icon@big": true
+    }
+  ],
+  "homePills": [
+    {
+      "id": "forYou",
+      "label": "For You"
+    },
+    {
+      "id": "shows",
+      "label": "Shows"
+    },
+    {
+      "id": "movies",
+      "label": "Movies"
+    }
+  ],
+  "searchKinds": [
+    {
+      "id": "both",
+      "label": "Both"
+    },
+    {
+      "id": "movie",
+      "label": "Movies"
+    },
+    {
+      "id": "series",
+      "label": "Shows"
+    }
+  ],
+  "searchHint": [
+    {
+      "id": "field",
+      "label": "Movies and shows"
+    },
+    {
+      "id": "recent",
+      "label": "Recent searches"
+    },
+    {
+      "id": "clearRecent",
+      "label": "Clear recent searches"
+    }
+  ],
+  "libraryFilters": [
+    {
+      "id": "all",
+      "label": "All"
+    },
+    {
+      "id": "movie",
+      "label": "Movies"
+    },
+    {
+      "id": "series",
+      "label": "Shows"
+    },
+    {
+      "id": "downloads",
+      "label": "Downloads",
+      "only": [
+        "phones",
+        "windows"
+      ]
+    },
+    {
+      "id": "calendar",
+      "label": "Calendar",
+      "only": [
+        "big"
+      ]
+    }
+  ],
+  "titleButtons": [
+    {
+      "id": "play",
+      "label": "Play"
+    },
+    {
+      "id": "download",
+      "label": "Download",
+      "only": [
+        "phones"
+      ]
+    },
+    {
+      "id": "library",
+      "label": "+ Library",
+      "label@phones": "Library",
+      "labelOn": "✓ Library",
+      "labelOn@phones": "Library"
+    },
+    {
+      "id": "trailer",
+      "label": "Trailer"
+    },
+    {
+      "id": "sendToTv",
+      "label": "Send to TV",
+      "only": [
+        "phones"
+      ]
+    },
+    {
+      "id": "sources",
+      "label": "Sources"
+    }
+  ],
+  "musicSections": [
+    {
+      "id": "forYou",
+      "label": "For you"
+    },
+    {
+      "id": "browse",
+      "label": "Browse"
+    },
+    {
+      "id": "yours",
+      "label": "Your music"
+    },
+    {
+      "id": "podcasts",
+      "label": "Podcasts"
+    }
+  ]
+}

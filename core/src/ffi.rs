@@ -81,6 +81,19 @@ fn dispatch(req: Request) -> Result<Value, String> {
     let err = |e: serde_json::Error| e.to_string();
     match req.name.as_str() {
         "version" => Ok(json!(crate::VERSION)),
+        // What is in the menus (Settings, tabs, filters, title buttons, Music sections) for one app: menus.rs.
+        "menus" | "settingsMenu" | "pageMenus" => {
+            #[derive(Deserialize)]
+            struct A {
+                platform: String,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            match req.name.as_str() {
+                "settingsMenu" => crate::menus::settings(&a.platform),
+                "pageMenus" => crate::menus::pages(&a.platform),
+                _ => crate::menus::menus(&a.platform),
+            }
+        }
         "rank" => {
             let a: RankArgs = serde_json::from_value(req.args).map_err(err)?;
             // A source the core can't read is skipped, not fatal.
