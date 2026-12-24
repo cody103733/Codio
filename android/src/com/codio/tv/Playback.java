@@ -66,6 +66,8 @@ final class Playback {
     private int index = -1;
     private String playingUrl;
     private boolean started, progressed, failed;
+    /** The video ended and its last spot is saved. */
+    private boolean finished;
     private double time, duration;
     private long savedAt;
     private boolean active;
@@ -86,8 +88,9 @@ final class Playback {
 
     /** Play: auto-play picks (chosen == null), or this source. */
     void play(Store.Meta m, String vid, Store.Source chosen) {
-        stopPlayer(false);
         String want = vid != null ? vid : m.id;
+        // On to another video while this one plays (Up Next): this one's last spot is saved first.
+        stopPlayer(!want.equals(videoId));
         // The sources may be loading already (the title's page asked for them early).
         boolean same = meta != null && meta.id.equals(m.id) && want.equals(videoId) && (pending > 0 || !streams.isEmpty());
         if (same) {
@@ -108,6 +111,7 @@ final class Playback {
         }
         picking = autoPlay.optBoolean("enabled", false);
         if (!picking) {
+            active = false;
             host.showList(m, videoId);
             return;
         }
@@ -305,6 +309,7 @@ final class Playback {
         index = i;
         attempt++;
         started = false;
+        finished = false;
         playingUrl = c.optString("link");
         String q = c.optString("quality", "");
         host.status("starting", "Starting" + (q.isEmpty() || "null".equals(q) ? "" : " in " + ("2160p".equals(q) ? "4K" : q)) + "…");
@@ -394,9 +399,11 @@ final class Playback {
                 skip(err.optString("message", "This source failed to play."));
             } else if ("eof".equals(a.optString("reason"))) {
                 save(true);
+                finished = true;
             } else if (err != null) {
                 failed = !started;
                 save(true);
+                finished = true;
             }
         }
     }
@@ -439,7 +446,11 @@ final class Playback {
         return out;
     }
 
-    private String nextVideoId() {
+    Store.Meta meta() {
+        return meta;
+    }
+
+    String nextVideoId() {
         if (meta == null || meta.videos.isEmpty()) return null;
         for (int i = 0; i < meta.videos.size() - 1; i++) if (meta.videos.get(i).id.equals(videoId)) return meta.videos.get(i + 1).id;
         return null;
@@ -467,7 +478,7 @@ final class Playback {
     /** Leaving the player or the loading screen: the spot is saved and the player stops. */
     void stopPlayer(boolean save) {
         if (!active) return;
-        if (save && started) save(true);
+        if (save && started && !finished) save(true);
         active = false;
         attempt++;
         PlayerShell p = host.player();

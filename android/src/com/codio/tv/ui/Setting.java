@@ -204,6 +204,8 @@ final class Setting {
         l.add(new Setting(PLAYBACK, DEVICE, "Still watching?", "When on, after this many episodes in a row with nobody "
                 + (phone ? "touching the phone" : "pressing a button") + ", Codio stops and asks before playing the next one, so a show doesn't play all night.",
                 StillWatching.PREF, 0, new Object[]{0, 2, 3, 5}, new String[]{"Off", "After 2 episodes", "After 3 episodes", "After 5 episodes"}, false).extra());
+        l.add(new Setting(PLAYBACK, DEVICE, "Engine", "Codio's own engine finds sources and keeps your library. If something is wrong with it, go back to the old Stremio web engine. Close and reopen Codio after changing this.",
+                "engine", "native", new Object[]{"native", "web"}, new String[]{"Codio (new)", "Stremio web (old)"}, false).extra());
         l.add(new Setting(PLAYBACK, DEVICE, "New episode alerts", phone
                 ? "Marks shows you're watching when a new episode is out, and sends a notification."
                 : "Marks shows you're watching when a new episode is out, and puts them first in Continue Watching.",

@@ -76,6 +76,7 @@ final class Playback {
         }
         picking = jbool(autoPlay, "enabled") ?? false
         guard picking else {
+            active = false
             host.showList(m, videoId)
             return
         }

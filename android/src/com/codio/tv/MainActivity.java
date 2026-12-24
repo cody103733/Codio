@@ -98,17 +98,28 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         subLp.bottomMargin = getResources().getDisplayMetrics().heightPixels / 12;
         root.addView(dvSubs, subLp);
 
-        web = new WebView(this);
-        web.setBackgroundColor(Color.TRANSPARENT);
-        web.setFocusable(true);
-        web.setFocusableInTouchMode(true);
-        root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        // Native browse screens on top (Home, Discover, Search, movie pages); the web UI keeps the player and settings.
+        // Native screens (Home, Discover, Search, movie pages, the player's controls, settings) on Codio's own engine.
         android.content.SharedPreferences uiPrefs = getSharedPreferences("codio", MODE_PRIVATE);
         applyTestSwitches(uiPrefs);
-        com.codio.tv.ui.Engine.ON = "native".equals(uiPrefs.getString("engine", "web"));
-        if (com.codio.tv.ui.Engine.ON) Log.i(TAG, "running on Codio's own engine (test switch)");
         nativeUi = !"web".equals(uiPrefs.getString("ui", "native"));
+        // Settings > Playback > More options > Engine: "web" goes back to the hidden Stremio web page.
+        com.codio.tv.ui.Engine.ON = nativeUi && !"web".equals(uiPrefs.getString("engine", "native"));
+        Log.i(TAG, com.codio.tv.ui.Engine.ON ? "running on Codio's own engine" : "running on the web engine");
+        // With Codio's own engine the web page only opens once, to hand over the account and library it had saved.
+        if (!com.codio.tv.ui.Engine.ON || !com.codio.tv.ui.Engine.get(this).adopted()) {
+            try {
+                web = new WebView(this);
+                web.setBackgroundColor(Color.TRANSPARENT);
+                web.setFocusable(true);
+                web.setFocusableInTouchMode(true);
+                root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            } catch (RuntimeException e) {
+                // No Android System WebView on this device.
+                if (!com.codio.tv.ui.Engine.ON) throw e;
+                Log.w(TAG, "no web page to take the account from", e);
+                web = null;
+            }
+        }
         try {
             android.net.http.HttpResponseCache.install(new File(getCacheDir(), "http"), 150L * 1024 * 1024);
         } catch (IOException e) {
@@ -131,7 +142,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 });
             }
             root.addView(tvUi.view(), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            web.setVisibility(View.INVISIBLE);
+            if (web != null) web.setVisibility(View.INVISIBLE);
             // Send to TV: phones on the same Wi-Fi can send what to play (ui/SendReceiver, SEND.md).
             if (tvUi instanceof com.codio.tv.ui.TvView) com.codio.tv.ui.SendReceiver.start(this, sendTarget);
             store.ensureDefaults(new Runnable() {
@@ -144,6 +155,18 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         setContentView(root);
         if (!BuildConfig.PHONE) hideSystemUi();
 
+        mpv = createPlayer();
+        Log.i(TAG, "player " + (mpv != null ? mpv.engine() + " ready" : "unavailable, using the built-in HTML5 player"));
+
+        if (web != null) setUpPage();
+        startServerAndLoad();
+        if (tvUi != null) tvUi.view().requestFocus();
+        else web.requestFocus();
+        if (web != null) checkWebViewVersion();
+    }
+
+    /** The hidden web page's settings, its bridge to the app and the script it starts with. */
+    private void setUpPage() {
         WebView.setWebContentsDebuggingEnabled(true);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -180,9 +203,6 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         s.setTextZoom(100);
         s.setUserAgentString(tvUserAgent(s.getUserAgentString()));
 
-        mpv = createPlayer();
-        Log.i(TAG, "player " + (mpv != null ? mpv.engine() + " ready" : "unavailable, using the built-in HTML5 player"));
-
         shim = buildShim();
         web.addJavascriptInterface(new Bridge(), "CodioNative");
         web.setWebViewClient(new Client());
@@ -197,10 +217,20 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 return true;
             }
         });
-        startServerAndLoad();
-        if (tvUi != null) tvUi.view().requestFocus();
-        else web.requestFocus();
-        checkWebViewVersion();
+    }
+
+    /** The account has been handed over to Codio's own engine: the web page goes away for good. */
+    private void closePage() {
+        if (web == null) return;
+        Log.i(TAG, "the web page is closed, Codio's own engine has everything");
+        main.removeCallbacks(pauseWebIfHidden);
+        resumeWeb();
+        WebView page = web;
+        web = null;
+        shim = "";
+        if (page.getParent() instanceof ViewGroup) ((ViewGroup) page.getParent()).removeView(page);
+        page.stopLoading();
+        page.destroy();
     }
 
     /**
@@ -447,6 +477,15 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     protected void onResume() {
         super.onResume();
         activityResumed = true;
+        // The account may have changed on another device while Codio was in the background.
+        if (com.codio.tv.ui.Engine.ON && store != null && com.codio.tv.ui.Engine.get(this).adopted()) {
+            com.codio.tv.ui.Net.IO.execute(new Runnable() {
+                @Override
+                public void run() {
+                    com.codio.tv.ui.Engine.get(MainActivity.this).syncIfOld();
+                }
+            });
+        }
         if (!BuildConfig.PHONE && main != null) main.postDelayed(checkAccountSend, 3000);
         if (main != null) main.postDelayed(new Runnable() {
             @Override
@@ -739,6 +778,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                         public void run() {
                             if (playback != null) playback.shell(sig, arg);
                             if (tvUi != null) tvUi.playerEvent(sig, arg);
+                            if (com.codio.tv.ui.Engine.ON && "mpv-event-ended".equals(sig) && arg instanceof JSONObject) videoEnded((JSONObject) arg);
                         }
                     });
                 }
@@ -1003,7 +1043,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             main.post(new Runnable() {
                 @Override
                 public void run() {
-                    if (tvUi != null && name != null) tvUi.coreEvent(name, message);
+                    if (tvUi != null && name != null && !com.codio.tv.ui.Engine.ON) tvUi.coreEvent(name, message);
                     if (name != null && !name.startsWith("Error:")) {
                         main.removeCallbacks(readStorage);
                         main.postDelayed(readStorage, 800);
@@ -1085,7 +1125,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                             "<meta name=\"viewport\" content=\"width=" + LAYOUT_WIDTH + ",user-scalable=no,viewport-fit=cover\">");
                 }
                 String extra = halfRaster ? "<style>html{zoom:2}</style>" : "";
-                return html.replaceFirst("<head>", "<head>" + Matcher.quoteReplacement(extra + shim));
+                return html.replaceFirst("<head>", "<head>" + Matcher.quoteReplacement(extra + (shim != null ? shim : "")));
             }
         });
         new Thread(new Runnable() {
@@ -1215,6 +1255,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         @Override
         public void play(com.codio.tv.ui.Store.Meta m, String videoId) {
             if (com.codio.tv.ui.Engine.ON && playback() != null) {
+                leaveDownload();
                 tvUi.showLoading(m, videoId != null ? videoId : m.id);
                 playOverlay = true;
                 playMeta = m;
@@ -1325,6 +1366,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         @Override
         public void playSource(com.codio.tv.ui.Store.Meta m, String videoId, com.codio.tv.ui.Store.Source source) {
             if (com.codio.tv.ui.Engine.ON && playback() != null) {
+                leaveDownload();
                 tvUi.showLoading(m, videoId != null ? videoId : m.id);
                 playOverlay = true;
                 playMeta = m;
@@ -1359,7 +1401,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 return;
             }
             Log.i(TAG, "playing a download" + (startSec > 0 ? " from " + Math.round(startSec) + "s" : ""));
-            // Nothing from the web page may play meanwhile.
+            // Nothing else may play meanwhile.
+            if (playback != null) playback.stopPlayer(true);
             prefetchRoute = null;
             js("window.__codioNativePark && window.__codioNativePark()");
             offlinePlaying = true;
@@ -1383,7 +1426,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
         @Override
         public boolean webBusy() {
-            return webShown || playOverlay || offlinePlaying;
+            return webShown || playOverlay || offlinePlaying || (playback != null && playback.active());
         }
 
         @Override
@@ -1407,12 +1450,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 return;
             }
             Log.i(TAG, "leaving the player");
-            if (com.codio.tv.ui.Engine.ON && playback != null && playback.active()) {
-                playback.stopPlayer(true);
-                com.codio.tv.ui.SleepTimer.videoClosed();
-                playOverlay = false;
-                tvUi.hidePlayer();
-                tvUi.resumed();
+            if (com.codio.tv.ui.Engine.ON) {
+                closeVideo();
                 return;
             }
             if (mpv instanceof HybridShell) ((HybridShell) mpv).leftPlayer();
@@ -1475,7 +1514,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     private final com.codio.tv.ui.SendReceiver.Target sendTarget = new com.codio.tv.ui.SendReceiver.Target() {
         @Override
         public String sendPlay(JSONObject req) {
-            if (!(tvUi instanceof com.codio.tv.ui.TvView) || store == null || web == null) return "Codio isn't ready on the TV yet";
+            if (!(tvUi instanceof com.codio.tv.ui.TvView) || store == null || (web == null && !com.codio.tv.ui.Engine.ON)) return "Codio isn't ready on the TV yet";
             String id = req.optString("id", "");
             if (id.isEmpty()) return "Nothing to play";
             Log.i(TAG, "sent from " + req.optString("from") + ": " + id);
@@ -1674,6 +1713,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             if (mpv != null) mpv.handle("mpv-command", new JSONArray().put("stop"));
             tvUi.hidePlayer();
             tvUi.resumed();
+        } else if (com.codio.tv.ui.Engine.ON) {
+            closeVideo();
         } else {
             if (mpv instanceof HybridShell) ((HybridShell) mpv).leftPlayer();
             if (mpv != null) mpv.handle("mpv-command", new JSONArray().put("stop"));
@@ -1716,6 +1757,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 tvUi.hidePlayer();
                 tvUi.resumed();
             }
+        } else if (com.codio.tv.ui.Engine.ON) {
+            if (playOverlay || (playback != null && playback.active())) closeVideo();
         } else if (webShown || playOverlay) {
             if (mpv instanceof HybridShell) ((HybridShell) mpv).leftPlayer();
             if (mpv != null) mpv.handle("mpv-command", new JSONArray().put("stop"));
@@ -1724,9 +1767,50 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         com.codio.tv.ui.SleepTimer.videoClosed();
     }
 
+    /** Codio's own engine: the video (or its loading screen) closes, with its spot saved. */
+    private void closeVideo() {
+        if (playback != null) playback.stopPlayer(true);
+        if (mpv instanceof HybridShell) ((HybridShell) mpv).leftPlayer();
+        com.codio.tv.ui.SleepTimer.videoClosed();
+        playOverlay = false;
+        if (tvUi == null) return;
+        tvUi.hideLoading();
+        tvUi.hidePlayer();
+        tvUi.resumed();
+    }
+
+    /** Something else is played while a download plays. */
+    private void leaveDownload() {
+        if (!offlinePlaying) return;
+        offlinePlaying = false;
+        if (mpv != null) mpv.handle("mpv-command", new JSONArray().put("stop"));
+    }
+
+    /** The video ran to its end: on to the next episode, or back to the title's page. The web player did this itself. */
+    private void videoEnded(JSONObject o) {
+        if (tvUi == null || playback == null || !playback.active() || playOverlay || playMeta == null) return;
+        JSONObject err = o.optJSONObject("error");
+        if (err != null) {
+            if (err.optBoolean("critical")) return; // the next source is tried, or the message stays up
+            Toast.makeText(this, err.optString("message", "Playback stopped unexpectedly."), Toast.LENGTH_LONG).show();
+            closeVideo();
+            return;
+        }
+        if (!"eof".equals(o.optString("reason"))) return;
+        com.codio.tv.ui.Store.Meta m = playback.meta();
+        String next = playback.nextVideoId();
+        JSONObject settings = store.profileJson != null ? store.profileJson.optJSONObject("settings") : null;
+        boolean byItself = settings == null || settings.optBoolean("bingeWatching", true);
+        if (com.codio.tv.ui.SleepTimer.stopsAtEndOf(com.codio.tv.ui.SleepTimer.VIDEO)) sleepNow();
+        else if (next == null || !byItself) closeVideo();
+        else if (!com.codio.tv.ui.StillWatching.mayContinue(getSharedPreferences("codio", MODE_PRIVATE))) askStillWatching(m, next);
+        else if (tvUi instanceof com.codio.tv.ui.PhoneUi) ((com.codio.tv.ui.PhoneUi) tvUi).play(m, next);
+        else new NativeHost().play(m, next);
+    }
+
     /** Back to the native screens; hash says which page the web UI was going to (Home, a movie, ...), or null. */
     private void showNative(String hash) {
-        if (tvUi == null) return;
+        if (tvUi == null || web == null) return;
         com.codio.tv.ui.SleepTimer.videoClosed();
         webShown = false;
         playOverlay = false;
@@ -1766,7 +1850,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
     /** Where the web UI went: once playback has ended, or it reaches a page the native screens show, take over. */
     private void onWebRoute(String hash) {
-        if (tvUi == null || hash == null) return;
+        if (tvUi == null || hash == null || com.codio.tv.ui.Engine.ON) return;
         if (!webShown) {
             // Nothing may play behind the native screens (e.g. an auto-play the viewer backed out of).
             if (hash.startsWith("#/player") || (hash.startsWith("#/detail/") && prefetchRoute == null)) {
@@ -1932,7 +2016,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     }
 
     private void onPlayStatus(String kind, String text) {
-        if (!playOverlay || tvUi == null) return;
+        if (!playOverlay || tvUi == null || com.codio.tv.ui.Engine.ON) return;
         if ("manual".equals(kind) || "list".equals(kind)) {
             // Auto-play is off (or the list is wanted): the viewer picks from Codio's own source list.
             final com.codio.tv.ui.Store.Meta m = playMeta;
@@ -1958,6 +2042,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         if (com.codio.tv.ui.Engine.ON) {
             final com.codio.tv.ui.Engine engine = com.codio.tv.ui.Engine.get(this);
             if (engine.adopted() || web == null) {
+                closePage();
                 com.codio.tv.ui.Net.IO.execute(new Runnable() {
                     @Override
                     public void run() {
@@ -1972,7 +2057,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         web.evaluateJavascript("window.__codioNativeStorage ? window.__codioNativeStorage() : null", new android.webkit.ValueCallback<String>() {
             @Override
             public void onReceiveValue(final String value) {
-                if (value == null || value.equals("null") || tvUi == null) return;
+                if (value == null || value.equals("null") || tvUi == null) {
+                    if (com.codio.tv.ui.Engine.ON && web != null) main.postDelayed(readStorage, 2000); // the page isn't up yet
+                    return;
+                }
                 com.codio.tv.ui.Net.IO.execute(new Runnable() {
                     @Override
                     public void run() {
@@ -2030,6 +2118,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             @Override
             public void sourcesChanged(com.codio.tv.ui.Store.Sources s) {
                 if (tvUi != null) tvUi.dataChanged(false);
+                if (s != null && !s.loading) warmTopSource(s);
             }
 
             @Override
@@ -2118,7 +2207,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     private final Runnable pauseWebIfHidden = new Runnable() {
         @Override
         public void run() {
-            if (web == null || webShown || webPaused || prefetchRoute != null) return;
+            if (web == null || com.codio.tv.ui.Engine.ON || webShown || webPaused || prefetchRoute != null) return;
             web.onPause();
             web.pauseTimers();
             webPaused = true;

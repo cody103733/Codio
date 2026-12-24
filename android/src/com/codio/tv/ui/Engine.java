@@ -456,9 +456,17 @@ public final class Engine {
 
     // ------------------------------------------------------------------ sync with the account
 
+    private volatile long syncedAt;
+
+    /** Coming back to the app: it can stay open for days, so the start alone isn't enough. Blocking. */
+    public void syncIfOld() {
+        if (System.currentTimeMillis() - syncedAt > 300000) sync();
+    }
+
     /** At start and now and then: the user, the addon list and the library, both ways. Blocking. */
     public void sync() {
         if (authKey() == null) return;
+        syncedAt = System.currentTimeMillis();
         try {
             JSONObject user = (JSONObject) api("getUser", null);
             synchronized (this) {
