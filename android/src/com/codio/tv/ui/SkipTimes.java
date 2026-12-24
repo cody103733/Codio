@@ -4,6 +4,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
+import org.json.JSONArray;
 
 import org.json.JSONObject;
 
@@ -32,16 +34,35 @@ final class SkipTimes {
     static final int INTRO = 1, RECAP = 2, NEXT = 4;
 
     /**
+     * The rule is in Codio's shared core (core/src/player.rs).
      * Settings, Playback, Skip automatically (pref auto_skip: 0 off, 1 intros and recaps, 2 credits too, straight to the
      * next episode). What to skip right now at time t: INTRO, RECAP, NEXT or 0. done holds what this play already skipped,
      * so going back into an intro on purpose plays it.
      */
     static int auto(Times s, int mode, double t, boolean hasNext, int done) {
         if (s == null || mode <= 0) return 0;
-        if (s.intro != null && s.intro.contains(t) && t < s.intro.end - 1.5 && (done & INTRO) == 0) return INTRO;
-        if (s.recap != null && s.recap.contains(t) && t < s.recap.end - 1.5 && (done & RECAP) == 0) return RECAP;
-        if (mode >= 2 && hasNext && s.outro != null && s.outro.contains(t) && (done & NEXT) == 0) return NEXT;
-        return 0;
+        try {
+            JSONArray d = new JSONArray();
+            if ((done & INTRO) != 0) d.put("intro");
+            if ((done & RECAP) != 0) d.put("recap");
+            if ((done & NEXT) != 0) d.put("credits");
+            JSONObject m = (JSONObject) SharedCore.call("playerMoment", new JSONObject().put("skip", json(s)).put("t", t)
+                    .put("hasNext", hasNext).put("autoSkip", mode).put("done", d).put("startedAt", 0));
+            String a = m.optString("auto", "");
+            return "intro".equals(a) ? INTRO : "recap".equals(a) ? RECAP : "credits".equals(a) ? NEXT : 0;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    /** The times as the shared core reads them. */
+    static JSONObject json(Times s) throws Exception {
+        JSONObject o = new JSONObject();
+        if (s == null) return o;
+        if (s.intro != null) o.put("intro", new JSONObject().put("start", s.intro.start).put("end", s.intro.end));
+        if (s.recap != null) o.put("recap", new JSONObject().put("start", s.recap.start).put("end", s.recap.end));
+        if (s.outro != null) o.put("outro", new JSONObject().put("start", s.outro.start).put("end", s.outro.end));
+        return o;
     }
 
     /**

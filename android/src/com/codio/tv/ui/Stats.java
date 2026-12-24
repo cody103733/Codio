@@ -6,6 +6,8 @@ import com.codio.tv.BuildConfig;
 import com.codio.tv.music.Model;
 import com.codio.tv.music.MusicNet;
 
+import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -39,8 +41,6 @@ public final class Stats {
     static final String ITEM_ID = "codio:stats";
     private static final String API = "https://api.strem.io/api/";
     public static final int MAX_SONGS = 2000;
-    /** How much of each year one device puts in the account. */
-    private static final int SYNC_SONGS = 150, SYNC_ARTISTS = 100, SYNC_TITLES = 400;
 
     private Stats() {
     }
@@ -198,56 +198,11 @@ public final class Stats {
 
     // ---- This device's slot in the account, and everyone's together
 
-    /** This device's counts for the profile, in the account's format. */
+    /** This device's counts for the profile, in the account's format (the shared core picks what goes in). */
     private static JSONObject mySlot(String profile) throws Exception {
-        JSONObject slot = new JSONObject().put("kind", BuildConfig.PHONE ? "android" : "tv").put("at", System.currentTimeMillis());
-        JSONObject w = read(WATCH).optJSONObject(profile);
-        if (w != null && w.has("since")) slot.put("since", w.optLong("since"));
-        JSONObject years = w != null ? w.optJSONObject("years") : null;
-        JSONObject watch = new JSONObject();
-        if (years != null) for (Iterator<String> it = years.keys(); it.hasNext(); ) {
-            String y = it.next();
-            final JSONObject titles = years.optJSONObject(y);
-            if (titles == null) continue;
-            List<String> ids = new ArrayList<>();
-            for (Iterator<String> i = titles.keys(); i.hasNext(); ) ids.add(i.next());
-            Collections.sort(ids, new Comparator<String>() {
-                @Override
-                public int compare(String a, String b) {
-                    return Long.compare(titles.optJSONArray(b).optLong(0), titles.optJSONArray(a).optLong(0));
-                }
-            });
-            JSONObject keep = new JSONObject();
-            for (int i = 0; i < Math.min(SYNC_TITLES, ids.size()); i++) keep.put(ids.get(i), titles.optJSONArray(ids.get(i)));
-            watch.put(y, keep);
-        }
-        slot.put("watch", watch);
-        JSONObject l = read(LISTEN).optJSONObject(profile);
-        JSONObject listen = new JSONObject();
-        if (l != null) for (Iterator<String> it = l.keys(); it.hasNext(); ) {
-            String y = it.next();
-            JSONObject v = l.optJSONObject(y);
-            if (v == null) continue;
-            JSONObject out = new JSONObject().put("s", Math.round(v.optDouble("seconds", 0))).put("p", v.optInt("plays"));
-            JSONObject songs = v.optJSONObject("songs"), s2 = new JSONObject();
-            if (songs != null) {
-                List<String> keys = sortedKeys(songs, "count");
-                for (int i = 0; i < Math.min(SYNC_SONGS, keys.size()); i++) {
-                    JSONObject s = songs.optJSONObject(keys.get(i));
-                    s2.put(keys.get(i), new JSONArray().put(s.optInt("count")).put(s.optJSONObject("track")));
-                }
-            }
-            JSONObject artists = v.optJSONObject("artists"), a2 = new JSONObject();
-            if (artists != null) {
-                List<String> keys = sortedKeys(artists, "count");
-                for (int i = 0; i < Math.min(SYNC_ARTISTS, keys.size()); i++) {
-                    JSONObject a = artists.optJSONObject(keys.get(i));
-                    a2.put(keys.get(i), new JSONArray().put(a.optInt("count")).put(a.optString("name")));
-                }
-            }
-            listen.put(y, out.put("songs", s2).put("artists", a2));
-        }
-        return slot.put("listen", listen);
+        JSONObject w = read(WATCH).optJSONObject(profile), l = read(LISTEN).optJSONObject(profile);
+        return (JSONObject) SharedCore.call("statsSlot", new JSONObject().put("watch", w != null ? w : new JSONObject())
+                .put("listen", l != null ? l : new JSONObject()).put("kind", BuildConfig.PHONE ? "android" : "tv").put("at", System.currentTimeMillis()));
     }
 
     /** Every device's slot for the profile: the other devices' as last read from the account, and this one's as it is now. */
@@ -382,74 +337,46 @@ public final class Stats {
     /** year 0 = all time. lib is the profile's library (names, posters, and the older totals for "before Codio"). */
     public static Watch watch(List<Store.LibraryEntry> lib, String profile, int year) {
         Watch out = new Watch();
-        Map<String, double[]> ms = new HashMap<>();
-        Map<String, JSONArray> info = new HashMap<>();
-        for (JSONObject slot : slots(profile)) {
-            long since = slot.optLong("since", 0);
-            if (since > 0 && (out.since == 0 || since < out.since)) out.since = since;
-            JSONObject watch = slot.optJSONObject("watch");
-            if (watch == null) continue;
-            for (Iterator<String> it = watch.keys(); it.hasNext(); ) {
-                String y = it.next();
-                if (year > 0 && !y.equals(String.valueOf(year))) continue;
-                JSONObject titles = watch.optJSONObject(y);
-                if (titles == null) continue;
-                for (Iterator<String> i = titles.keys(); i.hasNext(); ) {
-                    String id = i.next();
-                    JSONArray e = titles.optJSONArray(id);
-                    if (e == null) continue;
-                    double[] v = ms.get(id);
-                    if (v == null) ms.put(id, v = new double[1]);
-                    v[0] += e.optDouble(0, 0);
-                    info.put(id, e);
-                }
+        try {
+            Map<String, Store.LibraryEntry> byId = new HashMap<>();
+            JSONArray library = new JSONArray();
+            for (Store.LibraryEntry e : lib) {
+                if (e.id == null) continue;
+                byId.put(e.id, e);
+                library.put(new JSONObject().put("id", e.id).put("type", e.type == null ? "" : e.type).put("overall", e.overall));
             }
+            JSONArray slots = new JSONArray();
+            for (JSONObject slot : slots(profile)) slots.put(slot);
+            JSONObject w = (JSONObject) SharedCore.call("statsWatch", new JSONObject().put("slots", slots).put("library", library).put("year", year));
+            out.ms = w.optDouble("ms", 0);
+            out.before = w.optDouble("before", 0);
+            out.since = w.optLong("since", 0);
+            titles(w.optJSONArray("shows"), byId, out.shows);
+            titles(w.optJSONArray("movies"), byId, out.movies);
+        } catch (Exception e) {
+            Log.w("CodioStats", "stats not worked out: " + e);
         }
-        Map<String, Store.LibraryEntry> byId = new HashMap<>();
-        for (Store.LibraryEntry e : lib) byId.put(e.id, e);
-        for (Map.Entry<String, double[]> x : ms.entrySet()) {
-            double t = x.getValue()[0];
-            if (t < 60000) continue;
-            JSONArray e = info.get(x.getKey());
-            Store.LibraryEntry le = byId.get(x.getKey());
+        return out;
+    }
+
+    private static void titles(JSONArray list, Map<String, Store.LibraryEntry> byId, List<Title> out) throws Exception {
+        for (int i = 0; list != null && i < list.length(); i++) {
+            JSONObject t = list.getJSONObject(i);
+            Store.LibraryEntry le = byId.get(t.optString("id"));
             if (le == null || le.meta == null) {
                 le = new Store.LibraryEntry();
-                le.id = x.getKey();
-                le.type = e.optString(1, "movie");
-                try {
-                    JSONObject m = new JSONObject().put("id", le.id).put("type", le.type).put("name", e.optString(2, ""));
-                    if (!e.isNull(3)) m.put("poster", e.optString(3));
-                    le.meta = Store.Meta.parse(m);
-                    le.meta.id = le.id;
-                } catch (Exception ex) {
-                    continue;
-                }
+                le.id = t.optString("id");
+                le.type = t.optString("type", "movie");
+                JSONObject m = new JSONObject().put("id", le.id).put("type", le.type).put("name", t.optString("name", ""));
+                if (!t.isNull("poster")) m.put("poster", t.optString("poster"));
+                le.meta = Store.Meta.parse(m);
+                le.meta.id = le.id;
             }
-            String type = le.type != null && !le.type.isEmpty() ? le.type : e.optString(1, "movie");
-            if (!"movie".equals(type) && !"series".equals(type)) continue;
-            out.ms += t;
             Title ti = new Title();
             ti.entry = le;
-            ti.ms = t;
-            ("series".equals(type) ? out.shows : out.movies).add(ti);
+            ti.ms = t.optDouble("ms", 0);
+            out.add(ti);
         }
-        if (year == 0) {
-            // Older viewing: the library's own running total for each title, less what Codio counted for it.
-            for (Store.LibraryEntry e : lib) {
-                if (!("movie".equals(e.type) || "series".equals(e.type)) || e.overall <= 0) continue;
-                double[] v = ms.get(e.id);
-                out.before += Math.max(0, e.overall - (v != null ? v[0] : 0));
-            }
-        }
-        Comparator<Title> byTime = new Comparator<Title>() {
-            @Override
-            public int compare(Title a, Title b) {
-                return Double.compare(b.ms, a.ms);
-            }
-        };
-        Collections.sort(out.shows, byTime);
-        Collections.sort(out.movies, byTime);
-        return out;
     }
 
     /** Hours with one decimal under 10 ("2.5", "14"). */
@@ -489,62 +416,30 @@ public final class Stats {
     /** year 0 = all years added together; every device of the profile. */
     public static Listen listen(int year) {
         Listen out = new Listen();
-        Map<String, Song> songs = new HashMap<>();
-        Map<String, Artist> artists = new HashMap<>();
-        for (JSONObject slot : slots(Store.profileId())) {
-            JSONObject listen = slot.optJSONObject("listen");
-            if (listen == null) continue;
-            for (Iterator<String> it = listen.keys(); it.hasNext(); ) {
-                String k = it.next();
-                if (year > 0 && !k.equals(String.valueOf(year))) continue;
-                JSONObject y = listen.optJSONObject(k);
-                if (y == null) continue;
-                out.plays += y.optInt("p");
-                out.seconds += y.optDouble("s", 0);
-                JSONObject ss = y.optJSONObject("songs");
-                if (ss != null) for (Iterator<String> i = ss.keys(); i.hasNext(); ) {
-                    String sk = i.next();
-                    JSONArray v = ss.optJSONArray(sk);
-                    if (v == null) continue;
-                    Song s = songs.get(sk);
-                    if (s == null) {
-                        Model.Track t = Model.Track.fromJson(v.optJSONObject(1));
-                        if (t == null) continue;
-                        s = new Song();
-                        s.track = t;
-                        songs.put(sk, s);
-                    }
-                    s.count += v.optInt(0);
-                }
-                JSONObject as = y.optJSONObject("artists");
-                if (as != null) for (Iterator<String> i = as.keys(); i.hasNext(); ) {
-                    String ak = i.next();
-                    JSONArray v = as.optJSONArray(ak);
-                    if (v == null) continue;
-                    Artist a = artists.get(ak);
-                    if (a == null) {
-                        a = new Artist();
-                        a.name = v.optString(1, ak);
-                        artists.put(ak, a);
-                    }
-                    a.count += v.optInt(0);
-                }
+        try {
+            JSONArray slots = new JSONArray();
+            for (JSONObject slot : slots(Store.profileId())) slots.put(slot);
+            JSONObject l = (JSONObject) SharedCore.call("statsListen", new JSONObject().put("slots", slots).put("year", year));
+            out.seconds = l.optDouble("seconds", 0);
+            out.plays = l.optInt("plays");
+            JSONArray songs = l.optJSONArray("songs"), artists = l.optJSONArray("artists");
+            for (int i = 0; songs != null && i < songs.length(); i++) {
+                Model.Track t = Model.Track.fromJson(songs.getJSONObject(i).optJSONObject("track"));
+                if (t == null) continue;
+                Song s = new Song();
+                s.track = t;
+                s.count = songs.getJSONObject(i).optInt("count");
+                out.songs.add(s);
             }
+            for (int i = 0; artists != null && i < artists.length(); i++) {
+                Artist a = new Artist();
+                a.name = artists.getJSONObject(i).optString("name");
+                a.count = artists.getJSONObject(i).optInt("count");
+                out.artists.add(a);
+            }
+        } catch (Exception e) {
+            Log.w("CodioStats", "listening stats not worked out: " + e);
         }
-        out.songs.addAll(songs.values());
-        out.artists.addAll(artists.values());
-        Collections.sort(out.songs, new Comparator<Song>() {
-            @Override
-            public int compare(Song a, Song b) {
-                return b.count - a.count;
-            }
-        });
-        Collections.sort(out.artists, new Comparator<Artist>() {
-            @Override
-            public int compare(Artist a, Artist b) {
-                return b.count - a.count;
-            }
-        });
         return out;
     }
 }

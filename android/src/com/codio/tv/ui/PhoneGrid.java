@@ -70,8 +70,9 @@ final class PhoneGrid extends ScrollView {
 
     private void nearEnd() {
         if (onNearEnd == null || items.isEmpty()) return;
-        // Within about three rows of the bottom.
-        if (getScrollY() + getHeight() >= column.getHeight() - (cellH + rowGap) * 3) onNearEnd.run();
+        // About ten rows (or two screens) before the bottom, so the next page is there before scrolling gets to it.
+        int early = Math.max((cellH + rowGap) * 10, getHeight() * 2);
+        if (getScrollY() + getHeight() >= column.getHeight() - early) onNearEnd.run();
     }
 
     private PhonePoster poster(int i) {

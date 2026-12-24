@@ -6,8 +6,9 @@ import UserNotifications
 /// Library when an episode came out after you last watched them, and the phone gets a notification.
 ///
 /// The shows come from the library (watched in the last six months, or added to the Library); the episode dates
-/// come from the catalog addons that answer "lastVideosIds" (Cinemeta does). The same rules as
-/// android/src/com/codio/tv/ui/NewEpisodes.java.
+/// come from the catalog addons that answer "lastVideosIds" (Cinemeta does). The rules are in Codio's shared core
+/// (core/src/newep.rs), the same on every app; this class fetches, keeps the state and notifies. Times in the saved
+/// state are milliseconds, like the core's.
 @MainActor
 final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     static let shared = NewEpisodes()
@@ -38,10 +39,6 @@ final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDel
 
     private static let hour = 3600.0, day = 86400.0
     private static let checkEvery = 3 * hour
-    /// An episode counts as new for this long after it came out.
-    private static let fresh = 30 * day
-    private static let watching = 180 * day
-    private static let maxShows = 50
     private static let stateKey = "new_episodes_state"
 
     private var state: JSON
@@ -52,6 +49,11 @@ final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDel
 
     private override init() {
         state = (parseJSON(UserDefaults.standard.string(forKey: NewEpisodes.stateKey)) as? JSON) ?? [:]
+        // Saved before the shared core (seconds): keep what was told and seen, look again for the rest.
+        if state["ms"] == nil {
+            func toMs(_ o: Any?) -> JSON { ((o as? JSON) ?? [:]).mapValues { (($0 as? NSNumber)?.doubleValue ?? 0) * 1000 } }
+            state = ["ms": true, "told": toMs(state["told"]), "seen": toMs(state["seen"])]
+        }
         super.init()
         rebuild()
     }
@@ -81,7 +83,7 @@ final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDel
     func seen(_ showId: String) {
         guard alerts[showId] != nil else { return }
         var seen = (state["seen"] as? JSON) ?? [:]
-        seen[showId] = Date().timeIntervalSince1970
+        seen[showId] = Date().timeIntervalSince1970 * 1000
         state["seen"] = seen
         save()
         rebuild()
@@ -103,30 +105,19 @@ final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDel
     /// when that changed or the last answer is old.
     func sync(_ store: Store) {
         guard store.profileLoaded else { return }
-        let now = Date().timeIntervalSince1970
-        var followed: [(String, JSON)] = []
-        for e in store.library.values where e.type == "series" && (!e.removed || e.temp) {
-            let watched = NewEpisodes.parseIso(e.lastWatched)
-            if watched > 0 ? watched < now - NewEpisodes.watching : e.temp { continue }
-            // New means: out after you last watched the show (or, never watched, after it went into the Library).
-            var o: JSON = ["id": e.id, "type": e.type, "name": e.meta.name,
-                           "since": watched > 0 ? watched : NewEpisodes.parseIso(e.mtime)]
+        let now = Date().timeIntervalSince1970 * 1000
+        let library: [JSON] = store.library.values.filter { $0.type == "series" }.map { e in
+            var o: JSON = ["id": e.id, "type": e.type, "name": e.meta.name, "removed": e.removed, "temp": e.temp, "mtime": e.mtime]
             if let p = e.meta.poster { o["poster"] = p }
-            followed.append((e.lastWatched ?? e.mtime, o))
+            if let l = e.lastWatched { o["lastWatched"] = l }
+            return o
         }
-        let watch = followed.sorted { $0.0 > $1.0 }.prefix(NewEpisodes.maxShows).map { $0.1 }
-        var sources: [JSON] = []
-        for a in store.addons {
-            for c in (a.manifest["catalogs"] as? [JSON]) ?? [] {
-                let limit = NewEpisodes.lastVideosLimit(c)
-                guard limit > 0, let type = jstr(c, "type"), let id = jstr(c, "id") else { continue }
-                var o: JSON = ["base": a.base, "type": type, "id": id, "limit": limit]
-                if let p = a.manifest["idPrefixes"] as? [String] { o["prefixes"] = p }
-                sources.append(o)
-            }
-        }
-        let sig = watch.compactMap { jstr($0, "id") }.joined(separator: ",") + "|" + sources.map { (jstr($0, "base") ?? "") + (jstr($0, "id") ?? "") }.joined(separator: ",")
-        let stale = sig != jstr(state, "sig") || now - (jdouble(state, "checked") ?? 0) > NewEpisodes.checkEvery
+        let addons: [JSON] = store.addons.map { ["base": $0.base, "manifest": $0.manifest] }
+        guard let f = Core.call("newEpisodesFollow", ["library": library, "addons": addons, "now": now]) as? JSON else { return }
+        let watch = (f["watch"] as? [JSON]) ?? []
+        let sources = (f["sources"] as? [JSON]) ?? []
+        let sig = jstr(f, "sig") ?? ""
+        let stale = sig != jstr(state, "sig") || now - (jdouble(state, "checked") ?? 0) > NewEpisodes.checkEvery * 1000
         state["watch"] = watch
         state["sources"] = sources
         state["sig"] = sig
@@ -135,15 +126,6 @@ final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDel
         guard NewEpisodes.enabled else { return }
         if !watch.isEmpty { askForNotifications() }
         if stale { Task { _ = await check() } }
-    }
-
-    /// How many ids one request may carry, when the catalog answers lastVideosIds; 0 when it doesn't.
-    private static func lastVideosLimit(_ cat: JSON) -> Int {
-        for e in (cat["extra"] as? [JSON]) ?? [] where jstr(e, "name") == "lastVideosIds" {
-            return max(1, min(100, jint(e, "optionsLimit") ?? 1))
-        }
-        if let sup = cat["extraSupported"] as? [String], sup.contains("lastVideosIds") { return 1 }
-        return 0
     }
 
     /// Asks the addons for the followed shows' latest episodes. Returns the alerts nobody was told about yet, and
@@ -156,57 +138,31 @@ final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDel
         guard !watch.isEmpty, !sources.isEmpty else { return [] }
         checking = true
         defer { checking = false }
+        let now = Date().timeIntervalSince1970
         var found: JSON = [:]
         var answered = false
-        let now = Date().timeIntervalSince1970
         for src in sources {
-            guard let base = jstr(src, "base"), let type = jstr(src, "type"), let cid = jstr(src, "id") else { continue }
-            let prefixes = (src["prefixes"] as? [String]) ?? []
-            var ids: [String] = []
-            for w in watch {
-                guard let id = jstr(w, "id"), found[id] == nil, jstr(w, "type") == type else { continue }
-                if !prefixes.isEmpty, !prefixes.contains(where: { id.hasPrefix($0) }) { continue }
-                ids.append(id)
-            }
-            let limit = max(1, jint(src, "limit") ?? 1)
-            // An addon that takes one id at a time is only asked about the ten most recent shows.
-            if limit < 5, ids.count > 10 { ids = Array(ids.prefix(10)) }
-            var from = 0
-            while from < ids.count {
-                let chunk = ids[from..<min(ids.count, from + limit)].joined(separator: ",")
-                from += limit
-                let url = base + "/catalog/" + urlEnc(type) + "/" + urlEnc(cid) + "/lastVideosIds=" + urlEnc(chunk) + ".json"
+            let urls = Core.call("newEpisodesRequests", ["watch": watch, "source": src, "found": Array(found.keys)]) as? [String] ?? []
+            for url in urls {
                 guard let r = try? await Net.json(url) as? JSON else { continue }
                 answered = true
-                let metas = (r["metasDetailed"] as? [JSON]) ?? (r["metas"] as? [JSON]) ?? []
-                for m in metas {
-                    guard let mid = jstr(m, "id") ?? jstr(m, "_id") else { continue }
-                    var keep: [JSON] = []
-                    for v in (m["videos"] as? [JSON]) ?? [] {
-                        let released = NewEpisodes.parseIso(jstr(v, "released"))
-                        let season = jint(v, "season") ?? 0
-                        // Only what could still be news: no specials, nothing older than a month, nothing unaired.
-                        if season <= 0 || released <= 0 || released > now || released < now - NewEpisodes.fresh { continue }
-                        keep.append(["id": jstr(v, "id") ?? "", "season": season,
-                                     "episode": jint(v, "episode") ?? jint(v, "number") ?? 0,
-                                     "title": jstr(v, "title") ?? jstr(v, "name") ?? "", "released": released])
-                    }
-                    found[mid] = keep
-                }
+                let kept = Core.call("newEpisodesKeep", ["answer": r, "now": now * 1000]) as? JSON ?? [:]
+                for (k, v) in kept { found[k] = v }
             }
         }
         guard answered else { return [] }
         state["found"] = found
-        state["checked"] = now
+        state["checked"] = now * 1000
         rebuild()
-        var told = (state["told"] as? JSON) ?? [:]
-        // Forget what was told long ago, so this stays small.
-        for (k, v) in told where now - ((v as? NSNumber)?.doubleValue ?? 0) > 3 * NewEpisodes.fresh { told[k] = nil }
-        var out: [Alert] = []
-        for a in alerts.values.sorted(by: { $0.released > $1.released }) where told[a.videoId] == nil {
-            told[a.videoId] = now
-            out.append(a)
+        let list: [JSON] = alerts.values.sorted { $0.released > $1.released }.map { a in
+            var o: JSON = ["showId": a.showId, "type": a.type, "name": a.name, "videoId": a.videoId, "title": a.title,
+                           "season": a.season, "episode": a.episode, "count": a.count, "released": a.released * 1000]
+            if let p = a.poster { o["poster"] = p }
+            return o
         }
+        let t = Core.call("newEpisodesTell", ["alerts": list, "told": (state["told"] as? JSON) ?? [:], "now": now * 1000]) as? JSON ?? [:]
+        let told = (t["told"] as? JSON) ?? (state["told"] as? JSON) ?? [:]
+        let out = ((t["fresh"] as? [JSON]) ?? []).map(NewEpisodes.alertOf)
         state["told"] = told
         save()
         return out
@@ -215,32 +171,24 @@ final class NewEpisodes: NSObject, ObservableObject, UNUserNotificationCenterDel
     /// Works the alerts out again from what was found, what was watched and what was seen.
     private func rebuild() {
         var out: [String: Alert] = [:]
-        let found = (state["found"] as? JSON) ?? [:]
-        let seen = (state["seen"] as? JSON) ?? [:]
-        let now = Date().timeIntervalSince1970
-        if NewEpisodes.enabled {
-            for w in (state["watch"] as? [JSON]) ?? [] {
-                guard let id = jstr(w, "id"), let videos = found[id] as? [JSON] else { continue }
-                let since = max(jdouble(w, "since") ?? 0, jdouble(seen, id) ?? 0)
-                if since <= 0 { continue }
-                var best: JSON?
-                var count = 0
-                for v in videos {
-                    let released = jdouble(v, "released") ?? 0
-                    if released <= since || released < now - NewEpisodes.fresh || released > now { continue }
-                    count += 1
-                    if let b = best, released < (jdouble(b, "released") ?? 0) { continue }
-                    best = v
-                }
-                guard let b = best else { continue }
-                out[id] = Alert(showId: id, type: jstr(w, "type") ?? "series", name: jstr(w, "name") ?? "", poster: jstr(w, "poster"),
-                                videoId: jstr(b, "id") ?? "", title: jstr(b, "title") ?? "", season: jint(b, "season") ?? 0,
-                                episode: jint(b, "episode") ?? 0, count: count, released: jdouble(b, "released") ?? 0)
+        if NewEpisodes.enabled, let watch = state["watch"] as? [JSON], let found = state["found"] as? JSON {
+            let list = Core.call("newEpisodesAlerts", ["watch": watch, "found": found, "seen": (state["seen"] as? JSON) ?? [:],
+                                                       "now": Date().timeIntervalSince1970 * 1000]) as? [JSON] ?? []
+            for o in list {
+                let a = NewEpisodes.alertOf(o)
+                out[a.showId] = a
             }
         }
         if out.keys.sorted() != alerts.keys.sorted() || out.contains(where: { alerts[$0.key]?.videoId != $0.value.videoId }) {
             alerts = out
         }
+    }
+
+    /// An alert from the core (its times are milliseconds).
+    private static func alertOf(_ o: JSON) -> Alert {
+        Alert(showId: jstr(o, "showId") ?? "", type: jstr(o, "type") ?? "series", name: jstr(o, "name") ?? "", poster: jstr(o, "poster"),
+              videoId: jstr(o, "videoId") ?? "", title: jstr(o, "title") ?? "", season: jint(o, "season") ?? 0,
+              episode: jint(o, "episode") ?? 0, count: jint(o, "count") ?? 0, released: (jdouble(o, "released") ?? 0) / 1000)
     }
 
     /// Seconds since 1970 for "2026-11-10T03:12:45.123Z" (also without the time), 0 when it isn't a date.

@@ -44,6 +44,7 @@ const { default: Indicator } = require('./Indicator/Indicator');
 const { default: useMediaSession } = require('./useMediaSession');
 const { default: useAutoPlayFallback } = require('./useAutoPlayFallback');
 const { default: AutoPlayIndicator } = require('./AutoPlayIndicator');
+const { codioCore } = require('stremio/common/AutoPlay/core');
 const { default: SkipButton, useSkipSegments, imdbIdOf, episodeOf, insideSegment } = require('./SkipButton');
 const { default: UpNext, upNextAt } = require('./UpNext');
 const { useAutoPlaySettings } = require('stremio/common/AutoPlay');
@@ -590,25 +591,24 @@ const Player = () => {
             autoSkipped.current.at = t;
         }
         if (skipTimes === null) return;
-        const done = { ...autoSkipped.current.done };
-        const at = autoSkipped.current.at;
-        if (at >= 10) {
-            if (insideSegment(skipTimes.intro, at, 2)) done.intro = true;
-            if (insideSegment(skipTimes.recap, at, 2)) done.recap = true;
-            if (skipTimes.outro && at >= skipTimes.outro.start - 2) done.credits = true;
+        // The rule is in Codio's shared core (core/src/player.rs).
+        const core = codioCore();
+        if (!core) return;
+        let m;
+        try {
+            m = core.call('playerMoment', {
+                skip: skipTimes, t, hasNext: player.nextVideo !== null, autoSkip: mode,
+                done: Object.keys(autoSkipped.current.done), startedAt: autoSkipped.current.at,
+            });
+        } catch (e) {
+            console.error('core playerMoment', e);
+            return;
         }
-        const skipPast = (name, seg) => {
-            if (done[name] || !insideSegment(seg, t, 2)) return false;
-            autoSkipped.current.done[name] = true;
-            commitSeek(seg.end * 1000);
-            toast.show({ type: 'success', title: `Skipped ${name}`, timeout: 3000 });
-            return true;
-        };
-        if (skipPast('intro', skipTimes.intro) || skipPast('recap', skipTimes.recap)) return;
-        if (mode >= 2 && !done.credits && player.nextVideo !== null && insideSegment(skipTimes.outro, t, 0.5)) {
-            autoSkipped.current.done.credits = true;
-            onNextVideoByItself();
-        }
+        if (!m.auto) return;
+        autoSkipped.current.done[m.auto] = true;
+        if (m.toast) toast.show({ type: 'success', title: m.toast, timeout: 3000 });
+        if (m.auto === 'credits') onNextVideoByItself();
+        else commitSeek(m.autoTo * 1000);
     }, [autoPlaySettings.autoSkip, skipTimes, video.state.time, video.state.paused, keyboardSeekTime, videoId, player.nextVideo, commitSeek, onNextVideoByItself]);
 
     const onVideoClick = React.useCallback(() => {

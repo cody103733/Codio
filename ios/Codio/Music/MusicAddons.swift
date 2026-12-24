@@ -140,7 +140,10 @@ enum MusicAddonClient {
         query["q"] = q
         let reply = await call(addon, "/search", query)
         notice(addon, reply.json)
-        guard reply.status == 200, let j = reply.json as? JSON else { return MusicResults() }
+        guard reply.status == 200, let j = reply.json as? JSON else {
+            clog("\(addon.name): search failed (answer \(reply.status))", "W", area: "music")
+            return MusicResults()
+        }
         return MusicResults(
             artists: marr(j["artists"]).compactMap { toArtist(addon, $0) },
             albums: marr(j["albums"]).compactMap { toAlbum(addon, $0) },
@@ -198,7 +201,11 @@ enum MusicAddonClient {
                 if Task.isCancelled { return nil }
                 continue
             }
-            guard reply.status == 200, let j = reply.json as? JSON, let url = mstr(j["url"]) else { return nil }
+            guard reply.status == 200, let j = reply.json as? JSON, let url = mstr(j["url"]) else {
+                let said = mstr(((reply.json as? JSON)?["notice"] as? JSON)?["message"])
+                clog("\(addon.name): no link (answer \(reply.status))" + (said.map { ": " + String($0.prefix(120)) } ?? ""), "W", area: "music")
+                return nil
+            }
             return MusicStream(url: url, quality: mstr(j["quality"]), format: mstr(j["format"]))
         }
     }
@@ -316,35 +323,28 @@ enum MusicAddonClient {
 enum MusicMatch {
     static let toleranceMs = 3000
 
-    /// Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation.
+    /// Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation (core/src/music.rs).
     static func normalise(_ text: String) -> String {
-        var t = text.folding(options: .diacriticInsensitive, locale: nil).lowercased()
-        t = t.replacingOccurrences(of: "\\s*[(\\[][^)\\]]*(remaster|version|edit|mix|mono|stereo|deluxe|bonus|feat|ft\\.|with)[^)\\]]*[)\\]]", with: "", options: .regularExpression)
-        t = t.replacingOccurrences(of: "\\s+-\\s+(remaster(ed)?( \\d{4})?|\\d{4} remaster(ed)?|mono|stereo|single version|radio edit)$", with: "", options: .regularExpression)
-        t = t.replacingOccurrences(of: "&", with: " and ")
-        t = t.replacingOccurrences(of: "[^a-z0-9]+", with: " ", options: .regularExpression)
-        return t.trimmingCharacters(in: .whitespaces)
-    }
-
-    private static func artistMatches(_ wanted: String, _ got: String) -> Bool {
-        func bare(_ s: String) -> String {
-            let n = normalise(s)
-            return n.hasPrefix("the ") ? String(n.dropFirst(4)) : n
-        }
-        let a = bare(wanted), b = bare(got)
-        if a.isEmpty || b.isEmpty { return false }
-        return a == b || a.hasPrefix(b + " ") || b.hasPrefix(a + " ") || a.contains(" " + b + " ") || b.contains(" " + a + " ")
+        (Core.call("musicNormalise", ["text": text]) as? String) ?? text.lowercased()
     }
 
     /// Is `candidate` the recording `wanted`? An equal ISRC says yes outright; otherwise title and artist must agree and
-    /// the length must be within a few seconds (when both are known).
+    /// the length must be within a few seconds (when both are known; two different ISRCs need both). The rule is in Codio's shared core.
     static func isSameRecording(_ wanted: MusicTrack, _ candidate: MusicTrack) -> Bool {
-        if let a = wanted.isrc, let b = candidate.isrc { return a.uppercased() == b.uppercased() }
-        let title = normalise(wanted.title)
-        if title.isEmpty || title != normalise(candidate.title) { return false }
-        if !artistMatches(wanted.artist, candidate.artist) { return false }
-        if let x = wanted.durationMs, let y = candidate.durationMs, abs(x - y) > toleranceMs { return false }
-        return true
+        func json(_ t: MusicTrack) -> Any { (try? JSONEncoder().encode(t)).flatMap { try? JSONSerialization.jsonObject(with: $0) } ?? [String: Any]() }
+        return (Core.call("musicMatch", ["wanted": json(wanted), "candidates": [json(candidate)]]) as? NSNumber)?.intValue == 0
+    }
+
+    /// The results that are the song, surest first (at most three), by the same rule.
+    private static func pick(_ wanted: MusicTrack, _ found: [MusicTrack]) -> [MusicTrack] {
+        guard !found.isEmpty else { return [] }
+        let places = Core.call("musicPick", ["wanted": DailyMix.json([wanted]).first ?? [String: Any](), "candidates": DailyMix.json(found)]) as? [Int]
+        return (places ?? []).filter { found.indices.contains($0) }.map { found[$0] }
+    }
+
+    /// "Title / Artist / 158 s", for the error log.
+    private static func line(_ t: MusicTrack) -> String {
+        "\(t.title) / \(t.artist) / " + (t.durationMs.map { "\($0 / 1000) s" } ?? "length unknown")
     }
 
     struct Playable {
@@ -372,18 +372,30 @@ enum MusicMatch {
                 isrcTried = true
                 if let code = await lookup() { wanted.isrc = code }
             }
+            // Each way the addon offers, in turn: an addon that doesn't know the ISRC may still find the song by name.
             if let isrc = wanted.isrc, addon.has("isrc") {
-                if let id = await MusicAddonClient.resolveIsrc(addon, isrc), let hit = await via(addon, id: id, direct: nil, onPreparing) { return hit }
-                continue
+                let id = await MusicAddonClient.resolveIsrc(addon, isrc)
+                if let id = id, let hit = await via(addon, id: id, direct: nil, onPreparing) { return hit }
+                if Task.isCancelled { return nil }
+                clog("\(addon.name): " + (id == nil ? "doesn't know this ISRC" : "knows the ISRC but gave no link"), "W", area: "music")
             }
             if addon.has("resolve") {
-                if let item = await MusicAddonClient.resolve(addon, wanted), let hit = await via(addon, id: item.id, direct: item.streamURL, onPreparing) { return hit }
-                continue
+                let item = await MusicAddonClient.resolve(addon, wanted)
+                if let item = item, let hit = await via(addon, id: item.id, direct: item.streamURL, onPreparing) { return hit }
+                if Task.isCancelled { return nil }
+                clog("\(addon.name): " + (item == nil ? "couldn't resolve the song" : "resolved the song but gave no link"), "W", area: "music")
             }
             if addon.has("search") {
                 let found = await MusicAddonClient.search(addon, "\(wanted.artist) \(wanted.title)".trimmingCharacters(in: .whitespaces))
-                if let best = found.tracks.first(where: { isSameRecording(wanted, $0) }),
-                   let hit = await via(addon, id: best.id, direct: best.streamURL, onPreparing) { return hit }
+                // The same song is often listed more than once, and not every copy has a link: try the first three.
+                let same = pick(wanted, found.tracks)
+                for t in same {
+                    if let hit = await via(addon, id: t.id, direct: t.streamURL, onPreparing) { return hit }
+                    if Task.isCancelled { return nil }
+                }
+                if Task.isCancelled { return nil }
+                clog("\(addon.name): \(found.tracks.count) search results, \(same.count) the same song" + (same.isEmpty ? "" : " but no link")
+                    + ". Wanted: \(line(wanted)). First results: " + found.tracks.prefix(3).map(line).joined(separator: "; "), "W", area: "music")
             }
         }
         return nil

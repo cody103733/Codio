@@ -3,13 +3,13 @@
     "version": "1.25.0",
     "versionCode": 101,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "For You picks now come from Codio's shared core, the same code on every device, and download quality picking moved there too."
+    "notes": "Codio now runs on its own engine instead of a hidden Stremio web page, so it uses less memory. Your account, library and settings carry over the first time it opens. Search sorts by best match and forgives typos, lists load ahead as you scroll, and more songs find a source. If something is wrong, Settings > Playback > More options > Engine goes back to the old one."
   },
   "phone": {
     "version": "1.19.0",
     "versionCode": 59,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "For You picks now come from Codio's shared core, the same code on every device, and download quality picking moved there too."
+    "notes": "Codio now runs on its own engine instead of a hidden Stremio web page, so it uses less memory. Your account, library and settings carry over the first time it opens. Search sorts by best match and forgives typos, lists load ahead as you scroll, and more songs find a source. If something is wrong, Settings > Playback > More options > Engine goes back to the old one."
   },
   "windows": {
     "version": "1.27.0",

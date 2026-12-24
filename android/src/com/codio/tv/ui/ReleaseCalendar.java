@@ -2,6 +2,8 @@ package com.codio.tv.ui;
 
 import android.os.Handler;
 import android.os.Looper;
+import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -26,8 +28,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * Follows the movies and shows in the Library plus the shows watched in the last six months (at most 60, the most
  * recent first). Dates come from each title's page at the catalog addon (Cinemeta lists every episode, also the ones
- * still to come). Shared by the TV (CalendarScreen) and the phone (PhoneCalendar); the iPhone's
- * ios/Codio/Store/ReleaseCalendar.swift follows the same rules. See DESIGN.md "Calendar".
+ * still to come). Shared by the TV (CalendarScreen) and the phone (PhoneCalendar). The rules (which titles, which
+ * dates, the days and their headings) are in Codio's shared core (core/src/calendar.rs), the same on every app; this
+ * class fetches the pages. See DESIGN.md "Calendar".
  */
 public final class ReleaseCalendar {
     private ReleaseCalendar() {}
@@ -38,8 +41,8 @@ public final class ReleaseCalendar {
         public int season, episode, lastEpisode;
         /** Episodes of the show out that day (1 for a movie). */
         public int count = 1;
-        /** The local day it comes out, "yyyy-MM-dd". */
-        public String day;
+        /** The local day it comes out, "yyyy-MM-dd", and "Today", "Friday" or "13 Dec". */
+        public String day, shortDay;
         public long released;
 
         /** "S2 E5 · Title", "S2 E1–E8 · 8 episodes" or "Movie". */
@@ -67,16 +70,12 @@ public final class ReleaseCalendar {
         public final List<Item> items = new ArrayList<>();
     }
 
-    private static final long DAY = 86400_000L;
-    /** How far back ("Out this past week") and ahead the page looks. */
-    private static final long BACK = 7 * DAY, AHEAD = 365 * DAY;
-    private static final long WATCHING = 180 * DAY;
-    private static final int MAX_TITLES = 60;
     private static final long REFRESH_EVERY = 6 * 3600_000L;
 
     private static final Handler main = new Handler(Looper.getMainLooper());
     private static final ExecutorService POOL = Executors.newFixedThreadPool(4, Net.named("codio-calendar", Thread.NORM_PRIORITY - 1));
-    private static volatile List<Item> items = new ArrayList<>();
+    private static volatile List<Section> sections = new ArrayList<>();
+    private static volatile String next;
     private static volatile boolean loading, loaded;
     private static String sig = "";
     private static long checked;
@@ -105,10 +104,25 @@ public final class ReleaseCalendar {
      */
     public static void refresh(Store store, boolean force) {
         if (!store.profileLoaded || loading) return;
-        final List<Store.LibraryEntry> titles = store.calendarTitles(System.currentTimeMillis() - WATCHING, MAX_TITLES);
+        final List<JSONObject> titles = new ArrayList<>();
+        try {
+            JSONArray library = new JSONArray();
+            for (Store.LibraryEntry e : store.libraryEntries()) {
+                JSONObject o = new JSONObject().put("id", e.id).put("type", e.type).put("removed", e.removed).put("temp", e.temp);
+                if (e.meta != null) o.put("name", e.meta.name).put("poster", e.meta.poster);
+                if (e.lastWatched != null) o.put("lastWatched", e.lastWatched);
+                if (e.mtime != null) o.put("mtime", e.mtime);
+                library.put(o);
+            }
+            JSONArray t = (JSONArray) SharedCore.call("calendarTitles", new JSONObject().put("library", library).put("now", System.currentTimeMillis()));
+            for (int i = 0; i < t.length(); i++) titles.add(t.getJSONObject(i));
+        } catch (Exception e) {
+            Log.w("CodioCalendar", "titles not read: " + e);
+            return;
+        }
         final List<Store.Addon> addons = store.addons();
         StringBuilder sb = new StringBuilder();
-        for (Store.LibraryEntry e : titles) sb.append(e.type).append('/').append(e.id).append(',');
+        for (JSONObject e : titles) sb.append(e.optString("type")).append('/').append(e.optString("id")).append(',');
         sb.append('|');
         for (Store.Addon a : addons) sb.append(a.base).append(',');
         String s = sb.toString();
@@ -116,32 +130,24 @@ public final class ReleaseCalendar {
         sig = s;
         loading = true;
         if (titles.isEmpty()) {
-            finish(new ArrayList<Item>());
+            finish(new JSONArray());
             return;
         }
-        final List<Item> found = Collections.synchronizedList(new ArrayList<Item>());
+        final List<JSONObject> found = Collections.synchronizedList(new ArrayList<JSONObject>());
         final AtomicInteger left = new AtomicInteger(titles.size());
-        for (final Store.LibraryEntry e : titles) {
-            final String name = e.meta != null ? e.meta.name : "", poster = e.meta != null ? e.meta.poster : null;
+        for (final JSONObject t : titles) {
             POOL.execute(new Runnable() {
                 @Override
                 public void run() {
                     try {
-                        found.addAll(itemsFor(e.id, e.type, name, poster, addons));
+                        found.addAll(itemsFor(t, addons));
                     } catch (Throwable ignored) {
                     }
                     if (left.decrementAndGet() == 0) {
-                        final List<Item> all;
+                        final JSONArray all = new JSONArray();
                         synchronized (found) {
-                            all = new ArrayList<>(found);
+                            for (JSONObject o : found) all.put(o);
                         }
-                        Collections.sort(all, new Comparator<Item>() {
-                            @Override
-                            public int compare(Item a, Item b) {
-                                if (a.released != b.released) return Long.compare(a.released, b.released);
-                                return String.valueOf(a.name).compareTo(String.valueOf(b.name));
-                            }
-                        });
                         main.post(new Runnable() {
                             @Override
                             public void run() {
@@ -154,178 +160,102 @@ public final class ReleaseCalendar {
         }
     }
 
-    private static void finish(List<Item> all) {
-        items = all;
+    private static void finish(JSONArray all) {
+        page(all);
         checked = System.currentTimeMillis();
         loading = false;
         loaded = true;
         for (Runnable r : new ArrayList<>(listeners)) r.run();
     }
 
-    /** The days to show: today and later first, then what came out in the past week (newest first). */
-    public static List<Section> sections() {
-        String today = dayKey(System.currentTimeMillis());
-        Map<String, Section> ahead = new LinkedHashMap<>();
-        Section past = null;
-        List<Item> list = items;
-        for (Item i : list) {
-            if (i.day.compareTo(today) >= 0) {
-                Section s = ahead.get(i.day);
-                if (s == null) {
-                    s = new Section();
-                    s.day = i.day;
-                    s.heading = heading(i.day, today);
-                    ahead.put(i.day, s);
-                }
-                s.items.add(i);
+    private static JSONArray lastItems = new JSONArray();
+
+    /** Lays the rows out in days (again at midnight: "Tomorrow" becomes "Today"). */
+    private static void page(JSONArray all) {
+        lastItems = all;
+        lastDay = dayKey(System.currentTimeMillis());
+        List<Section> out = new ArrayList<>();
+        String n = null;
+        try {
+            JSONObject p = (JSONObject) SharedCore.call("calendarPage", new JSONObject().put("items", all).put("now", System.currentTimeMillis()).put("tz", tz()));
+            JSONArray secs = p.getJSONArray("sections");
+            for (int i = 0; i < secs.length(); i++) {
+                JSONObject so = secs.getJSONObject(i);
+                Section s = new Section();
+                s.day = so.optString("day");
+                s.heading = so.optString("heading");
+                JSONArray its = so.getJSONArray("items");
+                for (int k = 0; k < its.length(); k++) s.items.add(item(its.getJSONObject(k)));
+                out.add(s);
             }
+            n = p.isNull("next") ? null : p.optString("next", null);
+        } catch (Exception e) {
+            Log.w("CodioCalendar", "page not laid out: " + e);
         }
-        for (int k = list.size() - 1; k >= 0; k--) {
-            Item i = list.get(k);
-            if (i.day.compareTo(today) >= 0) continue;
-            if (past == null) {
-                past = new Section();
-                past.day = "past";
-                past.heading = "Out this past week";
-            }
-            past.items.add(i);
-        }
-        List<Section> out = new ArrayList<>(ahead.values());
-        if (past != null) out.add(past);
-        return out;
+        sections = out;
+        next = n;
     }
 
-    /** The first thing still to come, for the Calendar row in the Library; null when there is none. */
-    public static Item next() {
-        String today = dayKey(System.currentTimeMillis());
-        for (Item i : items) if (i.day.compareTo(today) >= 0) return i;
-        return null;
+    private static String lastDay = "";
+
+    private static Item item(JSONObject o) {
+        Item i = new Item();
+        i.showId = o.optString("showId");
+        i.type = o.optString("type");
+        i.name = o.optString("name");
+        i.poster = o.has("poster") ? o.optString("poster") : null;
+        i.videoId = o.optString("videoId");
+        i.title = o.optString("title");
+        i.season = o.optInt("season");
+        i.episode = o.optInt("episode");
+        i.lastEpisode = o.optInt("lastEpisode");
+        i.count = o.optInt("count", 1);
+        i.day = o.optString("day");
+        i.shortDay = o.optString("shortDay");
+        i.released = o.optLong("released");
+        return i;
+    }
+
+    /** This device's offset from UTC now, in minutes. */
+    private static int tz() {
+        return TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60000;
+    }
+
+    /** The days to show: today and later first, then what came out in the past week (newest first). */
+    public static List<Section> sections() {
+        if (!lastDay.equals(dayKey(System.currentTimeMillis()))) page(lastItems);
+        return sections;
     }
 
     /** "Next: Show S2 E5 · Friday", or what the row says while there is nothing yet. */
     public static String nextLine() {
-        Item n = next();
-        if (n != null) return "Next: " + n.name + ("movie".equals(n.type) ? "" : " S" + n.season + " E" + n.episode) + " · " + shortDay(n.day);
+        if (!lastDay.equals(dayKey(System.currentTimeMillis()))) page(lastItems);
+        if (next != null) return next;
         return loaded ? "Upcoming episodes and movies" : "Looking for release dates…";
     }
 
     // ------------------------------------------------------------------ reading
 
-    private static List<Item> itemsFor(String id, String type, String name, String poster, List<Store.Addon> addons) {
+    private static List<JSONObject> itemsFor(JSONObject t, List<Store.Addon> addons) {
+        List<JSONObject> out = new ArrayList<>();
+        String id = t.optString("id"), type = t.optString("type");
         for (Store.Addon a : addons) {
             if (!a.supports("meta", type, id)) continue;
             try {
                 JSONObject r = new JSONObject(Net.get(a.base + "/meta/" + Store.enc(type) + "/" + Store.enc(id) + ".json"));
                 JSONObject m = r.optJSONObject("meta");
-                if (m != null) return parse(m, id, type, name, poster);
+                if (m == null) continue;
+                JSONArray items = (JSONArray) SharedCore.call("calendarItems",
+                        new JSONObject().put("meta", m).put("title", t).put("now", System.currentTimeMillis()).put("tz", tz()));
+                for (int i = 0; i < items.length(); i++) out.add(items.getJSONObject(i));
+                return out;
             } catch (Exception ignored) {
             }
         }
-        return new ArrayList<>();
-    }
-
-    private static List<Item> parse(JSONObject m, String id, String type, String name, String poster) {
-        long now = System.currentTimeMillis();
-        String n = Store.str(m, "name");
-        if (n != null) name = n;
-        String p = Store.str(m, "poster");
-        if (p != null) poster = p;
-        List<Item> out = new ArrayList<>();
-        if ("movie".equals(type)) {
-            String rel = Store.str(m, "released");
-            long r = NewEpisodes.parseIso(rel);
-            if (r <= 0 || r < now - BACK || r > now + AHEAD) return out;
-            Item i = new Item();
-            i.showId = id;
-            i.type = "movie";
-            i.name = name;
-            i.poster = poster;
-            i.videoId = id;
-            i.title = "";
-            i.day = localDay(rel);
-            i.released = r;
-            out.add(i);
-            return out;
-        }
-        Map<String, Item> byDay = new HashMap<>();
-        JSONArray videos = m.optJSONArray("videos");
-        for (int k = 0; videos != null && k < videos.length(); k++) {
-            JSONObject v = videos.optJSONObject(k);
-            if (v == null) continue;
-            int season = v.optInt("season", 0);
-            String rel = Store.str(v, "released");
-            long r = NewEpisodes.parseIso(rel);
-            if (season <= 0 || r <= 0 || r < now - BACK || r > now + AHEAD) continue;
-            int ep = v.has("episode") ? v.optInt("episode", 0) : v.optInt("number", 0);
-            String title = Store.str(v, "title");
-            if (title == null) title = Store.str(v, "name");
-            String day = localDay(rel);
-            Item have = byDay.get(day);
-            if (have != null) {
-                have.count++;
-                if (season * 10000 + ep < have.season * 10000 + have.episode) {
-                    have.season = season;
-                    have.episode = ep;
-                    have.videoId = v.optString("id", have.videoId);
-                    have.title = title == null ? "" : title;
-                }
-                if (season == have.season) have.lastEpisode = Math.max(have.lastEpisode, ep);
-                continue;
-            }
-            Item i = new Item();
-            i.showId = id;
-            i.type = "series";
-            i.name = name;
-            i.poster = poster;
-            i.videoId = v.optString("id", "");
-            i.title = title == null ? "" : title;
-            i.season = season;
-            i.episode = ep;
-            i.lastEpisode = ep;
-            i.day = day;
-            i.released = r;
-            byDay.put(day, i);
-        }
-        out.addAll(byDay.values());
         return out;
     }
 
-    // ------------------------------------------------------------------ days
-
-    /** The local day of an addon date: a date with a time is moved into this device's time zone, a bare date stays. */
-    static String localDay(String s) {
-        if (s == null || s.length() < 10) return "";
-        if (s.length() >= 19 && s.charAt(10) == 'T') return dayKey(NewEpisodes.parseIso(s));
-        return s.substring(0, 10);
-    }
-
     static String dayKey(long ms) {
-        SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        return f.format(new Date(ms));
-    }
-
-    /** "Today", "Tomorrow", "Friday" (this week), else "Sat 13 Dec" ("Sat 13 Dec 2027" in another year). */
-    public static String heading(String day, String today) {
-        try {
-            SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-            f.setTimeZone(TimeZone.getTimeZone("UTC"));
-            long d = f.parse(day).getTime(), t = f.parse(today).getTime();
-            int days = Math.round((d - t) / (float) DAY);
-            if (days == 0) return "Today";
-            if (days == 1) return "Tomorrow";
-            SimpleDateFormat out = new SimpleDateFormat(days > 1 && days < 7 ? "EEEE"
-                    : day.startsWith(today.substring(0, 4)) ? "EEE d MMM" : "EEE d MMM yyyy", Locale.US);
-            out.setTimeZone(TimeZone.getTimeZone("UTC"));
-            return out.format(new Date(d));
-        } catch (Exception e) {
-            return day;
-        }
-    }
-
-    /** "Today", "Tomorrow", "Friday" or "13 Dec": short, for the Library row and the past week. */
-    public static String shortDay(String day) {
-        String h = heading(day, dayKey(System.currentTimeMillis()));
-        String[] parts = h.split(" ");
-        return parts.length >= 3 ? parts[1] + " " + parts[2] : h;
+        return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date(ms));
     }
 }

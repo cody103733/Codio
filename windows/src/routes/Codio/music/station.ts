@@ -12,7 +12,8 @@ import type { MusicArtist, MusicTrack } from './types';
 import { norm } from './dailymix';
 import { similarArtists, similarSongs } from './discovery';
 import { artistIdByName, getTopTracks, lookupSong } from './musicbrainz';
-import { getTaste, isHiddenArtist, isHiddenTrack } from './taste';
+import { getTaste, isHiddenArtist } from './taste';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 
 // How many songs of an artist play before similar music, how many songs are added at a time, and how many the first time.
 const ARTIST_SONGS = 50;
@@ -69,25 +70,24 @@ const draw = <T,>(list: T[], count: number): T[] => {
     return picked;
 };
 
-const artistKey = (t: MusicTrack) => t.artistMbid || norm(t.artist);
-// The same song can come with another id, or with a guest in the artist's name.
-const keys = (t: MusicTrack): string[] => {
-    const title = norm(t.title) || t.title.toLowerCase();
-    return [`${norm(t.artist)}|${title}`, `${artistKey(t)}|${title}`].concat(t.mbid ? [t.mbid] : []);
-};
-
-// The songs that may still play, each once; they count as used from here on.
+// The songs that may still play, each once; they count as used from here on. The rule is in Codio's shared core
+// (core/src/station.rs).
 const claim = (s: Station, list: MusicTrack[], max: number): MusicTrack[] => {
+    const core = codioCore();
+    if (!core || list.length === 0) return [];
     const taste = getTaste();
-    const hidden = Object.keys(taste.hiddenArtists).map((id) => norm(taste.hiddenArtists[id]));
-    const out: MusicTrack[] = [];
-    list.forEach((x) => {
-        const t = x.artistMbid ? x : { ...x, artistMbid: s.ids.get(norm(x.artist)) ?? null };
-        if (out.length >= max || !t.title || isHiddenTrack(taste, t) || hidden.indexOf(norm(t.artist)) >= 0 || keys(t).some((k) => s.used.has(k))) return;
-        keys(t).forEach((k) => s.used.add(k));
-        out.push(t);
-    });
-    return out;
+    try {
+        const r = core.call('stationClaim', {
+            tracks: list, max, used: Array.from(s.used), ids: Object.fromEntries(s.ids),
+            hidden: { tracks: Object.keys(taste.hiddenTracks), artists: Object.keys(taste.hiddenArtists) },
+            names: Object.keys(taste.hiddenArtists).map((id) => taste.hiddenArtists[id]),
+        });
+        r.used.forEach((k: string) => s.used.add(k));
+        return r.picked.map((i: number, n: number) => (list[i].artistMbid || !r.artistMbids[n] ? list[i] : { ...list[i], artistMbid: r.artistMbids[n] }));
+    } catch (e) {
+        console.error('core stationClaim', e);
+        return [];
+    }
 };
 
 // Artists like this one; their names are remembered.
@@ -135,7 +135,13 @@ const widen = async (s: Station) => {
 
 // The next songs of the line; empty when nothing (more) could be found. queue = what is in the queue already.
 export const nextSongs = async (s: Station, queue: MusicTrack[]): Promise<MusicTrack[]> => {
-    queue.forEach((t) => keys(t).forEach((k) => s.used.add(k)));
+    if (queue.length > 0) {
+        try {
+            (codioCore()?.call('stationKeys', queue) ?? []).forEach((k: string) => s.used.add(k));
+        } catch (e) {
+            console.error('core stationKeys', e);
+        }
+    }
     if (s.own) {
         if (!s.artistId) s.artistId = await artistIdByName(s.artistName).catch(() => null);
         const all = await quiet(getTopTracks(s.artistId, s.artistName, ARTIST_SONGS * 3));
@@ -163,19 +169,13 @@ export const nextSongs = async (s: Station, queue: MusicTrack[]): Promise<MusicT
     const byArtist = lists.map((l) => claim(s, shuffled(l), 2));
     const others = byArtist.map((l) => l[0]).concat(byArtist.map((l) => l[1])).filter(Boolean);
     const more = claim(s, shuffled(own), 2);
-    // A similar song, a song by a similar artist, and so on; the same artist again halfway and at the end.
-    const out: MusicTrack[] = [];
-    while (out.length < BATCH && (songs.length > 0 || others.length > 0)) {
-        if (songs.length > 0) out.push(songs.shift() as MusicTrack);
-        if (others.length > 0) out.push(others.shift() as MusicTrack);
-        if (out.length >= 8 && more.length === 2) out.push(more.shift() as MusicTrack);
+    // A similar song, a song by a similar artist, and so on: the order is in the shared core (core/src/station.rs).
+    const three = [songs, others, more];
+    try {
+        const order: [number, number][] = codioCore()?.call('stationWeave', { similar: songs, others, more, batch: BATCH }) ?? [];
+        return order.map(([l, i]) => three[l][i]).filter(Boolean);
+    } catch (e) {
+        console.error('core stationWeave', e);
+        return [];
     }
-    out.push(...more);
-    // Spread out the same artist.
-    for (let i = 1; i < out.length; i++) {
-        if (norm(out[i].artist) !== norm(out[i - 1].artist)) continue;
-        const j = out.findIndex((t, k) => k > i && norm(t.artist) !== norm(out[i].artist));
-        if (j > i) [out[i], out[j]] = [out[j], out[i]];
-    }
-    return out;
 };

@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -29,7 +30,8 @@ import java.util.TimeZone;
  *
  * The shows come from the library (watched in the last six months, or added to the Library); the episode dates come
  * from the catalog addons that answer "lastVideosIds" (Cinemeta does). What was found is kept in a small file, so the
- * background check on phones works without the rest of the app.
+ * background check on phones works without the rest of the app. The rules (which shows, which catalogs, what counts
+ * as new) are in Codio's shared core (core/src/newep.rs), the same on every app; this class fetches and keeps.
  */
 public final class NewEpisodes {
     private NewEpisodes() {}
@@ -40,10 +42,6 @@ public final class NewEpisodes {
     private static final long HOUR = 3600_000L, DAY = 24 * HOUR;
     /** Ask the addons again after this long. */
     private static final long CHECK_EVERY = 3 * HOUR;
-    /** An episode counts as new for this long after it came out. */
-    private static final long FRESH = 30 * DAY;
-    private static final long WATCHING = 180 * DAY;
-    private static final int MAX_SHOWS = 50;
 
     /** The newest new episode of one show. */
     public static final class Alert {
@@ -123,36 +121,25 @@ public final class NewEpisodes {
      */
     public static void sync(final Context ctx, Store store, final Runnable changed) {
         final Context c = ctx.getApplicationContext();
-        final JSONArray watch = new JSONArray(), sources = new JSONArray();
+        final JSONArray watch, sources;
+        final String sig;
         try {
-            for (Store.LibraryEntry e : store.followedShows(System.currentTimeMillis() - WATCHING, MAX_SHOWS)) {
-                JSONObject o = new JSONObject();
-                o.put("id", e.id);
-                o.put("type", e.type);
-                o.put("name", e.meta != null ? e.meta.name : "");
-                if (e.meta != null && e.meta.poster != null) o.put("poster", e.meta.poster);
-                // New means: out after you last watched the show (or, never watched, after it went into the Library).
-                long watched = parseIso(e.lastWatched);
-                o.put("since", watched > 0 ? watched : e.temp ? 0 : parseIso(e.mtime));
-                watch.put(o);
+            long now = System.currentTimeMillis();
+            JSONArray library = new JSONArray();
+            for (Store.LibraryEntry e : store.libraryEntries()) {
+                if (!"series".equals(e.type)) continue;
+                JSONObject o = new JSONObject().put("id", e.id).put("type", e.type).put("removed", e.removed).put("temp", e.temp);
+                if (e.meta != null) o.put("name", e.meta.name).put("poster", e.meta.poster);
+                if (e.lastWatched != null) o.put("lastWatched", e.lastWatched);
+                if (e.mtime != null) o.put("mtime", e.mtime);
+                library.put(o);
             }
-            for (Store.Addon a : store.addons()) {
-                JSONArray cats = a.manifest.optJSONArray("catalogs");
-                if (cats == null) continue;
-                for (int i = 0; i < cats.length(); i++) {
-                    JSONObject cat = cats.optJSONObject(i);
-                    int limit = cat == null ? 0 : lastVideosLimit(cat);
-                    if (limit <= 0) continue;
-                    JSONObject o = new JSONObject();
-                    o.put("base", a.base);
-                    o.put("type", cat.optString("type"));
-                    o.put("id", cat.optString("id"));
-                    o.put("limit", limit);
-                    JSONArray prefixes = a.manifest.optJSONArray("idPrefixes");
-                    if (prefixes != null) o.put("prefixes", prefixes);
-                    sources.put(o);
-                }
-            }
+            JSONArray addons = new JSONArray();
+            for (Store.Addon a : store.addons()) addons.put(new JSONObject().put("base", a.base).put("manifest", a.manifest));
+            JSONObject f = (JSONObject) SharedCore.call("newEpisodesFollow", new JSONObject().put("library", library).put("addons", addons).put("now", now));
+            watch = f.getJSONArray("watch");
+            sources = f.getJSONArray("sources");
+            sig = f.getString("sig");
         } catch (Exception e) {
             Log.w(TAG, "library not read: " + e);
             return;
@@ -165,7 +152,6 @@ public final class NewEpisodes {
                 synchronized (LOCK) {
                     try {
                         JSONObject st = state(c);
-                        String sig = ids(watch) + "|" + sources;
                         stale = !sig.equals(st.optString("sig")) || System.currentTimeMillis() - st.optLong("checked", 0) > CHECK_EVERY;
                         st.put("watch", watch);
                         st.put("sources", sources);
@@ -188,28 +174,6 @@ public final class NewEpisodes {
         return sb.toString();
     }
 
-    private static String ids(JSONArray watch) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < watch.length(); i++) sb.append(watch.optJSONObject(i).optString("id")).append(',');
-        return sb.toString();
-    }
-
-    /** How many ids one request may carry, when the catalog answers lastVideosIds; 0 when it doesn't. */
-    private static int lastVideosLimit(JSONObject cat) {
-        JSONArray extra = cat.optJSONArray("extra");
-        if (extra != null) {
-            for (int i = 0; i < extra.length(); i++) {
-                JSONObject e = extra.optJSONObject(i);
-                if (e != null && "lastVideosIds".equals(e.optString("name"))) return Math.max(1, Math.min(100, e.optInt("optionsLimit", 1)));
-            }
-        }
-        JSONArray supported = cat.optJSONArray("extraSupported");
-        if (supported != null) {
-            for (int i = 0; i < supported.length(); i++) if ("lastVideosIds".equals(supported.optString(i))) return 1;
-        }
-        return 0;
-    }
-
     /**
      * Asks the addons for the followed shows' latest episodes (blocking: call off the main thread). Returns the
      * alerts nobody was told about yet, and remembers them as told.
@@ -230,50 +194,16 @@ public final class NewEpisodes {
             JSONObject found = new JSONObject();
             boolean answered = false;
             for (int s = 0; s < sources.length(); s++) {
-                JSONObject src = sources.optJSONObject(s);
-                List<String> ids = new ArrayList<>();
-                for (int i = 0; i < watch.length(); i++) {
-                    JSONObject w = watch.optJSONObject(i);
-                    String id = w.optString("id");
-                    if (found.has(id) || !src.optString("type").equals(w.optString("type")) || !fits(id, src.optJSONArray("prefixes"))) continue;
-                    ids.add(id);
-                }
-                int limit = Math.max(1, src.optInt("limit", 1));
-                // An addon that takes one id at a time is only asked about the ten most recent shows.
-                if (limit < 5 && ids.size() > 10) ids = ids.subList(0, 10);
-                for (int from = 0; from < ids.size(); from += limit) {
-                    StringBuilder list = new StringBuilder();
-                    for (String id : ids.subList(from, Math.min(ids.size(), from + limit))) list.append(list.length() > 0 ? "," : "").append(id);
-                    String url = src.optString("base") + "/catalog/" + Store.enc(src.optString("type")) + "/" + Store.enc(src.optString("id"))
-                            + "/lastVideosIds=" + Store.enc(list.toString()) + ".json";
+                JSONArray urls = (JSONArray) SharedCore.call("newEpisodesRequests",
+                        new JSONObject().put("watch", watch).put("source", sources.optJSONObject(s)).put("found", found.names() != null ? found.names() : new JSONArray()));
+                for (int u = 0; u < urls.length(); u++) {
+                    String url = urls.getString(u);
                     try {
                         JSONObject r = new JSONObject(Net.get(url));
-                        JSONArray metas = r.optJSONArray("metasDetailed");
-                        if (metas == null) metas = r.optJSONArray("metas");
                         answered = true;
-                        for (int i = 0; metas != null && i < metas.length(); i++) {
-                            JSONObject m = metas.optJSONObject(i);
-                            if (m == null) continue;
-                            JSONArray keep = new JSONArray();
-                            JSONArray videos = m.optJSONArray("videos");
-                            long now = System.currentTimeMillis();
-                            for (int v = 0; videos != null && v < videos.length(); v++) {
-                                JSONObject video = videos.optJSONObject(v);
-                                if (video == null) continue;
-                                long released = parseIso(video.optString("released", null));
-                                int season = video.optInt("season", 0);
-                                // Only what could still be news: no specials, nothing older than a month, nothing unaired.
-                                if (season <= 0 || released <= 0 || released > now || released < now - FRESH) continue;
-                                JSONObject k = new JSONObject();
-                                k.put("id", video.optString("id"));
-                                k.put("season", season);
-                                k.put("episode", video.optInt("episode", video.optInt("number", 0)));
-                                k.put("title", video.optString("title", video.optString("name", "")));
-                                k.put("released", released);
-                                keep.put(k);
-                            }
-                            found.put(m.optString("id", m.optString("_id")), keep);
-                        }
+                        JSONObject kept = (JSONObject) SharedCore.call("newEpisodesKeep", new JSONObject().put("answer", r).put("now", System.currentTimeMillis()));
+                        JSONArray names = kept.names();
+                        for (int i = 0; names != null && i < names.length(); i++) found.put(names.getString(i), kept.get(names.getString(i)));
                     } catch (Exception e) {
                         Log.w(TAG, "no answer from " + Net.shortUrl(url) + ": " + e);
                     }
@@ -286,18 +216,13 @@ public final class NewEpisodes {
                 st.put("checked", System.currentTimeMillis());
                 rebuild(c);
                 JSONObject told = st.optJSONObject("told");
-                if (told == null) st.put("told", told = new JSONObject());
-                long now = System.currentTimeMillis();
-                // Forget what was told long ago, so the file stays small.
-                JSONArray names = told.names();
-                for (int i = 0; names != null && i < names.length(); i++) {
-                    if (now - told.optLong(names.optString(i)) > 3 * FRESH) told.remove(names.optString(i));
-                }
-                for (Alert a : all()) {
-                    if (told.has(a.videoId)) continue;
-                    told.put(a.videoId, now);
-                    fresh.add(a);
-                }
+                JSONArray list = new JSONArray();
+                for (Alert a : all()) list.put(toJson(a));
+                JSONObject t = (JSONObject) SharedCore.call("newEpisodesTell",
+                        new JSONObject().put("alerts", list).put("told", told != null ? told : new JSONObject()).put("now", System.currentTimeMillis()));
+                st.put("told", t.getJSONObject("told"));
+                JSONArray news = t.getJSONArray("fresh");
+                for (int i = 0; i < news.length(); i++) fresh.add(alertOf(news.getJSONObject(i)));
                 save(c);
             }
             Log.i(TAG, "checked " + watch.length() + " shows: " + alerts.size() + " with a new episode, " + fresh.size() + " not told yet");
@@ -311,14 +236,6 @@ public final class NewEpisodes {
         return fresh;
     }
 
-    private static boolean fits(String id, JSONArray prefixes) {
-        if (prefixes == null || prefixes.length() == 0) return true;
-        for (int i = 0; i < prefixes.length(); i++) if (id.startsWith(prefixes.optString(i))) return true;
-        return false;
-    }
-
-    // ------------------------------------------------------------------ state
-
     /** Works the alerts out again from what was found, what was watched and what was seen. Hold LOCK. */
     private static void rebuild(Context c) {
         Map<String, Alert> out = new HashMap<>();
@@ -326,39 +243,39 @@ public final class NewEpisodes {
         JSONArray watch = st.optJSONArray("watch");
         JSONObject found = st.optJSONObject("found"), seen = st.optJSONObject("seen");
         if (enabled(c) && watch != null && found != null) {
-            long now = System.currentTimeMillis();
-            for (int i = 0; i < watch.length(); i++) {
-                JSONObject w = watch.optJSONObject(i);
-                String id = w.optString("id");
-                JSONArray videos = found.optJSONArray(id);
-                if (videos == null) continue;
-                long since = Math.max(w.optLong("since", 0), seen != null ? seen.optLong(id, 0) : 0);
-                if (since <= 0) continue;
-                Alert a = null;
-                int count = 0;
-                for (int v = 0; v < videos.length(); v++) {
-                    JSONObject video = videos.optJSONObject(v);
-                    long released = video.optLong("released", 0);
-                    if (released <= since || released < now - FRESH || released > now) continue;
-                    count++;
-                    if (a != null && released < a.released) continue;
-                    if (a == null) a = new Alert();
-                    a.videoId = video.optString("id");
-                    a.season = video.optInt("season");
-                    a.episode = video.optInt("episode");
-                    a.title = video.optString("title");
-                    a.released = released;
+            try {
+                JSONArray list = (JSONArray) SharedCore.call("newEpisodesAlerts", new JSONObject().put("watch", watch).put("found", found)
+                        .put("seen", seen != null ? seen : new JSONObject()).put("now", System.currentTimeMillis()));
+                for (int i = 0; i < list.length(); i++) {
+                    Alert a = alertOf(list.getJSONObject(i));
+                    out.put(a.showId, a);
                 }
-                if (a == null) continue;
-                a.showId = id;
-                a.type = w.optString("type", "series");
-                a.name = w.optString("name");
-                a.poster = w.has("poster") ? w.optString("poster") : null;
-                a.count = count;
-                out.put(id, a);
+            } catch (Exception e) {
+                Log.w(TAG, "alerts not worked out: " + e);
             }
         }
         alerts = out;
+    }
+
+    private static Alert alertOf(JSONObject o) {
+        Alert a = new Alert();
+        a.showId = o.optString("showId");
+        a.type = o.optString("type", "series");
+        a.name = o.optString("name");
+        a.poster = o.has("poster") ? o.optString("poster") : null;
+        a.videoId = o.optString("videoId");
+        a.title = o.optString("title");
+        a.season = o.optInt("season");
+        a.episode = o.optInt("episode");
+        a.count = o.optInt("count");
+        a.released = o.optLong("released");
+        return a;
+    }
+
+    private static JSONObject toJson(Alert a) throws Exception {
+        return new JSONObject().put("showId", a.showId).put("type", a.type).put("name", a.name).put("poster", a.poster)
+                .put("videoId", a.videoId).put("title", a.title).put("season", a.season).put("episode", a.episode)
+                .put("count", a.count).put("released", a.released);
     }
 
     private static JSONObject state(Context c) {

@@ -111,6 +111,9 @@ final class MusicPlayer: ObservableObject {
         MusicAccount.shared.listened(t, startedAt: startedAt)
     }
 
+    /// When the song now loading was asked for (the error log notes how long finding and starting took).
+    private var loadStartedAt: Date?
+
     private func startListening(_ t: MusicTrack) {
         heard = 0
         lastPosition = 0
@@ -205,6 +208,7 @@ final class MusicPlayer: ObservableObject {
         let t = queue[i]
         token += 1
         let mine = token
+        loadStartedAt = Date()
         waiting = false
         unheard += 1
         loadTask?.cancel()
@@ -243,12 +247,14 @@ final class MusicPlayer: ObservableObject {
             return
         }
         let lookup: (() async -> String?)? = t.mbid.map { m in { await MB.recordingIsrc(m) } }
+        let askedAt = Date()
         loadTask = Task { [weak self] in
             let found = await MusicMatch.findAudio(t, addons: addons, isrcLookup: lookup, onPreparing: { [weak self] text in
                 guard let self = self, mine == self.token else { return }
                 self.preparing = text
             })
             guard let self = self, mine == self.token else { return }
+            clog(String(format: "found the song in %.1f s", Date().timeIntervalSince(askedAt)) + (found.map { " (\($0.addon.name))" } ?? " (none)"), area: "music")
             self.preparing = nil
             self.started(t, found, mine)
         }
@@ -277,7 +283,12 @@ final class MusicPlayer: ObservableObject {
         item.publisher(for: \.status)
             .receive(on: RunLoop.main)
             .sink { [weak self] status in
-                guard let self = self, mine == self.token, status == .failed else { return }
+                guard let self = self, mine == self.token else { return }
+                if status == .readyToPlay, let at = self.loadStartedAt {
+                    self.loadStartedAt = nil
+                    clog(String(format: "song ready %.1f s after the tap", Date().timeIntervalSince(at)), area: "music")
+                }
+                guard status == .failed else { return }
                 clog("iPhone player couldn't open \u{201C}\(t.title)\u{201D}: \(item.error?.localizedDescription ?? "no reason"), trying VLC", "W", area: "music")
                 self.playWithVLC(url, t, mine)
             }

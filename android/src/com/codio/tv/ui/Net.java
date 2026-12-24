@@ -68,6 +68,36 @@ public final class Net {
         }
     }
 
+    /** POST a JSON body, the answer as text (the Stremio account). Not cached. */
+    public static String postJson(String url, String body) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(12000);
+        c.setReadTimeout(30000);
+        c.setRequestMethod("POST");
+        c.setDoOutput(true);
+        c.setUseCaches(false);
+        c.setRequestProperty("Content-Type", "application/json");
+        c.setRequestProperty("User-Agent", "CodioTV");
+        try {
+            byte[] b = body.getBytes(StandardCharsets.UTF_8);
+            c.setFixedLengthStreamingMode(b.length);
+            c.getOutputStream().write(b);
+            c.getOutputStream().close();
+            int code = c.getResponseCode();
+            InputStream in = code / 100 == 2 ? c.getInputStream() : c.getErrorStream();
+            if (in == null) throw new IOException("HTTP " + code + " for " + shortUrl(url));
+            ByteArrayOutputStream out = new ByteArrayOutputStream(8192);
+            byte[] buf = new byte[16384];
+            int r;
+            while ((r = in.read(buf)) > 0) out.write(buf, 0, r);
+            in.close();
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            com.codio.tv.ErrorLog.add('W', "net", shortUrl(url) + ": " + e);
+            throw e;
+        }
+    }
+
     public static String get(String url) throws IOException {
         return new String(getBytes(url), StandardCharsets.UTF_8);
     }

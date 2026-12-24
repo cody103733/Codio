@@ -142,6 +142,261 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: A = serde_json::from_value(req.args).map_err(err)?;
             serde_json::to_value(crate::foryou::rows(&a.seeds, &a.trending, &a.day, &a.seen, &a.details)).map_err(err)
         }
+        "newEpisodesFollow" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                library: Vec<crate::newep::Entry>,
+                #[serde(default)]
+                addons: Vec<crate::newep::Addon>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::newep::follow(&a.library, &a.addons, a.now)).map_err(err)
+        }
+        "newEpisodesRequests" => {
+            #[derive(Deserialize)]
+            struct A {
+                watch: Vec<crate::newep::Watch>,
+                source: crate::newep::Source,
+                #[serde(default)]
+                found: Vec<String>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::newep::requests(&a.watch, &a.source, &a.found)))
+        }
+        "newEpisodesKeep" => {
+            #[derive(Deserialize)]
+            struct A {
+                answer: Value,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(Value::Object(crate::newep::keep(&a.answer, a.now)))
+        }
+        "newEpisodesAlerts" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                watch: Vec<crate::newep::Watch>,
+                #[serde(default)]
+                found: serde_json::Map<String, Value>,
+                #[serde(default)]
+                seen: serde_json::Map<String, Value>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::newep::alerts(&a.watch, &a.found, &a.seen, a.now)).map_err(err)
+        }
+        "newEpisodesTell" => {
+            #[derive(Deserialize)]
+            struct A {
+                alerts: Vec<crate::newep::Alert>,
+                #[serde(default)]
+                told: serde_json::Map<String, Value>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::newep::tell(&a.alerts, &a.told, a.now)).map_err(err)
+        }
+        "calendarTitles" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                library: Vec<crate::calendar::Entry>,
+                now: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::calendar::titles(&a.library, a.now)).map_err(err)
+        }
+        "calendarItems" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                meta: Value,
+                title: crate::calendar::Title,
+                now: f64,
+                #[serde(default)]
+                tz: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::calendar::items(&a.meta, &a.title, a.now, a.tz)).map_err(err)
+        }
+        "calendarPage" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                items: Vec<crate::calendar::Item>,
+                now: f64,
+                #[serde(default)]
+                tz: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::calendar::page(a.items, a.now, a.tz)).map_err(err)
+        }
+        "musicNormalise" => {
+            let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::music::normalise(&a.text)))
+        }
+        "musicPick" => {
+            // The candidates that are the recording `wanted`, surest first, at most three.
+            #[derive(Deserialize)]
+            struct A {
+                wanted: crate::music::Track,
+                candidates: Vec<crate::music::Track>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::music::pick(&a.wanted, &a.candidates, 3)))
+        }
+        "musicMatch" => {
+            // The first of `candidates` that is the recording `wanted`, or -1.
+            #[derive(Deserialize)]
+            struct A {
+                wanted: crate::music::Track,
+                candidates: Vec<crate::music::Track>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            let i = a.candidates.iter().position(|c| crate::music::same_recording(&a.wanted, c));
+            Ok(json!(i.map(|i| i as i64).unwrap_or(-1)))
+        }
+        "musicShuffle" => {
+            #[derive(Deserialize)]
+            struct A {
+                items: Vec<Value>,
+                day: String,
+                #[serde(default)]
+                salt: String,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::dailymix::shuffle(&a.items, &a.day, &a.salt)))
+        }
+        "dailyMixLikeArtists" => {
+            #[derive(Deserialize)]
+            struct A {
+                similar: Vec<Value>,
+                day: String,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::dailymix::like_artists(&a.similar, &a.day)))
+        }
+        "dailyMixMadeForYou" => Ok(crate::dailymix::made_for_you(&req.args)),
+        "dailyMixPlaylist" => Ok(json!(crate::dailymix::playlist_tracks(&req.args))),
+        // Playing without the web page (core/src/autoplay.rs)
+        "autoplaySettings" => Ok(crate::autoplay::settings(&req.args["saved"], req.args["tv"].as_bool().unwrap_or(false), req.args["tv4k"].as_bool().unwrap_or(false))),
+        "addonRequests" => {
+            let addons = req.args["addons"].as_array().cloned().unwrap_or_default();
+            let s = |k: &str| req.args[k].as_str().unwrap_or("").to_string();
+            Ok(json!(crate::autoplay::requests(&addons, &s("resource"), &s("type"), &s("id"))))
+        }
+        "addonStreams" => Ok(json!(crate::autoplay::streams(&req.args["answer"], req.args["addon"].as_str().unwrap_or("Addon")))),
+        "autoplayReady" => Ok(json!(crate::autoplay::ready(&req.args))),
+        "autoplayTooSmall" => Ok(crate::autoplay::too_small(&req.args)),
+        "autoplayNext" => Ok(crate::autoplay::next(&req.args)),
+        // The library (core/src/library.rs)
+        "libraryFromMeta" => Ok(crate::library::with_meta(req.args.get("item"), &req.args["meta"], req.args["now"].as_f64().unwrap_or(0.0))),
+        "libraryProgress" => Ok(crate::library::progress(&req.args)),
+        "librarySeek" => Ok(crate::library::seek(&req.args)),
+        "libraryStopped" => Ok(crate::library::stopped(&req.args)),
+        "libraryAdd" => Ok(crate::library::add(&req.args)),
+        "libraryRemove" => Ok(crate::library::remove(&req.args)),
+        "libraryRewind" => Ok(crate::library::rewind(&req.args)),
+        "libraryMark" => Ok(crate::library::mark(&req.args)),
+        "libraryMarkVideos" => Ok(crate::library::mark_videos(&req.args)),
+        "libraryWatchedIds" => {
+            let videos = req.args["videos"].as_array().cloned().unwrap_or_default();
+            Ok(json!(crate::library::watched_ids(&req.args["item"], &videos)))
+        }
+        "libraryTouch" => Ok(crate::library::touch(&req.args)),
+        "libraryContinueWatching" => {
+            let items = req.args.as_array().cloned().unwrap_or_default();
+            Ok(json!(crate::library::continue_watching(&items)))
+        }
+        "libraryMerge" => {
+            let mine = req.args["mine"].as_array().cloned().unwrap_or_default();
+            let incoming = req.args["incoming"].as_array().cloned().unwrap_or_default();
+            Ok(json!(crate::library::merge(&mine, &incoming)))
+        }
+        "librarySyncPlan" => {
+            let local = req.args["local"].as_array().cloned().unwrap_or_default();
+            Ok(crate::library::sync_plan(&local, &req.args["remote"], req.args["now"].as_f64().unwrap_or(0.0)))
+        }
+        "isoTime" => Ok(json!(crate::library::iso(req.args.as_f64().unwrap_or(0.0)))),
+        // The Stremio account (core/src/account.rs)
+        "accountRequest" => crate::account::request(&req.args),
+        "accountResult" => crate::account::result(&req.args),
+        "accountSignedOut" => Ok(crate::account::signed_out(&req.args["settings"])),
+        "accountSignedIn" => Ok(crate::account::signed_in(&req.args["profile"], &req.args["auth"])),
+        "accountWithUser" => Ok(crate::account::with_user(&req.args["profile"], req.args["authKey"].as_str().unwrap_or(""), &req.args["user"])),
+        "accountWithAddons" => Ok(crate::account::with_addons(&req.args["profile"], &req.args["answer"])),
+        "accountInstall" => Ok(crate::account::install(&req.args["profile"], &req.args["addon"])),
+        "accountUninstall" => Ok(crate::account::uninstall(&req.args["profile"], &req.args["addon"])),
+        "accountSettings" => Ok(crate::account::settings(&req.args["profile"], &req.args["settings"])),
+        "searchMerge" => {
+            let a: crate::search::MergeArgs = serde_json::from_value(req.args).map_err(err)?;
+            let (items, best) = crate::search::merged(&a);
+            Ok(json!({ "items": items, "best": best }))
+        }
+        "searchSuggest" => {
+            let a: crate::search::SuggestArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::search::suggest(&a)))
+        }
+        "stationKeys" => {
+            let t: Vec<Value> = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::station::keys_of(&t)))
+        }
+        "stationClaim" => {
+            let a: crate::station::ClaimArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(crate::station::claim(&a))
+        }
+        "stationWeave" => {
+            let a: crate::station::WeaveArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(crate::station::weave(&a))
+        }
+        "dailyMix" => {
+            let a: crate::dailymix::MixArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::dailymix::mix(&a)))
+        }
+        "playerMoment" => {
+            let a: crate::player::Args = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::player::moment(&a)).map_err(err)
+        }
+        "statsSlot" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                watch: Value,
+                #[serde(default)]
+                listen: Value,
+                kind: String,
+                at: f64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(crate::stats::slot(&a.watch, &a.listen, &a.kind, a.at))
+        }
+        "statsWatch" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                slots: Vec<Value>,
+                #[serde(default)]
+                library: Vec<crate::stats::Title>,
+                #[serde(default)]
+                year: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::stats::watch(&a.slots, &a.library, a.year)).map_err(err)
+        }
+        "statsListen" => {
+            #[derive(Deserialize)]
+            struct A {
+                #[serde(default)]
+                slots: Vec<Value>,
+                #[serde(default)]
+                year: i64,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::stats::listen(&a.slots, a.year)).map_err(err)
+        }
         "sourceFit" => {
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(source_fit(&a.text, a.want.as_ref())))
@@ -162,12 +417,21 @@ fn dispatch(req: Request) -> Result<Value, String> {
 }
 
 /// Handles one JSON request and returns the JSON reply.
+/// A mistake in the core (a Rust panic) comes back as an error reply on the native apps instead of closing the app
+/// (WebAssembly is built with panic = abort, where the page's call fails instead).
 pub fn call(request: &str) -> String {
     let reply = match serde_json::from_str::<Request>(request) {
-        Ok(req) => match dispatch(req) {
-            Ok(v) => json!({ "ok": v }),
-            Err(e) => json!({ "error": e }),
-        },
+        Ok(req) => {
+            let name = req.name.clone();
+            match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| dispatch(req))) {
+                Ok(Ok(v)) => json!({ "ok": v }),
+                Ok(Err(e)) => json!({ "error": e }),
+                Err(p) => {
+                    let why = p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()));
+                    json!({ "error": format!("{name} failed inside the core: {}", why.unwrap_or_default()) })
+                }
+            }
+        }
         Err(e) => json!({ "error": format!("bad request: {e}") }),
     };
     reply.to_string()

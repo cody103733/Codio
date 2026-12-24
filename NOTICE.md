@@ -11,8 +11,8 @@ Changes by Cody, November 2026. The per-file history is in this repository's com
 
 - `web/`: the Stremio Web source, forked at upstream commit `55d8b33` (2026-11-03). Added Smart auto-play (preferred quality, next source on failure), the Codio look and logo, hooks that let Codio's native screens drive the engine, a patch to `@stremio/stremio-video` (see `web/patches/`), and a filter so only http(s) sources are used, never torrents. Stremio's artwork (logo, mascot and placeholder pictures, splash screens) was replaced with plain images. The original copyright headers in the source files are unchanged.
 - `web/codio-build/`: the script that turns `web/` into the engine that ships in the iPhone app (`ios/web`), including two small patches applied to the built `main.js`.
-- `ios/`: Codio's own iPhone app (SwiftUI), which runs the engine hidden in a WKWebView. Same license as the rest (GPL-2.0).
-- `android/`: Codio's own Android TV and phone app, which runs the same engine hidden in a WebView. Same license (GPL-2.0). `android/vlc-src/` holds libVLC's Java sources with Codio's changes (see its README).
+- `ios/`: Codio's own iPhone app (SwiftUI), which runs on Codio's own engine (`core/`) and contains the web engine for the hand-over. Same license as the rest (GPL-2.0).
+- `android/`: Codio's own Android TV and phone app, which runs on the same engine and contains the web engine for the hand-over. Same license (GPL-2.0). `android/vlc-src/` holds libVLC's Java sources with Codio's changes (see its README).
 - `windows/`: the Windows interface, a separate copy of the Stremio Web source with Codio's own screens, the same auto-play and artwork changes, and no streaming server; plus `windows/desktop/`: Codio's own desktop window (`desktop/shell`, written for Codio, not based on Stremio's shell), the local interface server and the installer script. Same license (GPL-2.0).
 
 ## Third-party parts in the builds

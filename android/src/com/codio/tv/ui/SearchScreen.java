@@ -187,6 +187,11 @@ final class SearchScreen extends Screen {
             c.save();
             c.clipRect(RX - 30, 0, TvView.W, TvView.H);
             grid.draw(this, c, RX, RY - sy, zone == RESULTS, dt);
+            if (search.fixed != null && !grid.items.isEmpty()) {
+                tv.tBody.setColor(Theme.TEXT_DIM);
+                c.drawText(tv.fit("Showing results for “" + search.fixed + "”", tv.tBody, 1100), RX, RY - 30 - sy, tv.tBody);
+                tv.tBody.setColor(Theme.TEXT_BODY);
+            }
             c.restore();
         }
         if (query.length() > 0 && grid.items.isEmpty()) {

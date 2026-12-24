@@ -56,7 +56,7 @@ struct CalendarRow: View {
             }
             Spacer(minLength: 8)
             if showDay {
-                Text(ReleaseCalendar.shortDay(item.day)).font(.system(size: 13)).foregroundColor(Theme.faint)
+                Text(item.shortDay).font(.system(size: 13)).foregroundColor(Theme.faint)
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 6)
@@ -89,9 +89,7 @@ struct CalendarLink: View {
     }
 
     private var subtitle: String {
-        if let n = calendar.next {
-            return "Next: " + n.name + (n.type == "movie" ? "" : " S\(n.season) E\(n.episode)") + " · " + ReleaseCalendar.shortDay(n.day)
-        }
+        if let n = calendar.nextLine { return n }
         return calendar.loaded ? "Upcoming episodes and movies" : "Looking for release dates…"
     }
 }

@@ -11,6 +11,7 @@
 import React from 'react';
 import classnames from 'classnames';
 import styles from './UpNext.less';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 
 export type UpNextState = {
     // A countdown is running: `left` seconds to go, `fraction` 0..1 of it done.
@@ -21,31 +22,18 @@ export type UpNextState = {
     fire: boolean,
 };
 
-const COUNTDOWN = 10;
-
-const clamp = (v: number) => Math.max(0, Math.min(1, v));
-
-// The card for position t (seconds), or null when it isn't time yet (or never is).
+// The card for position t (seconds), or null when it isn't time yet (or never is). The timing is in Codio's shared
+// core (core/src/player.rs).
 export const upNextAt = (outro: { start: number, end: number } | null, t: number, duration: number, beforeEndMs: number, playsByItself: boolean): UpNextState | null => {
-    if (!(beforeEndMs > 0)) return null;
-    if (duration > 0 && t >= duration - 1) return null;
-    if (outro) {
-        if (t < outro.start) return null;
-        const end = duration > 0 ? Math.min(outro.start + COUNTDOWN, duration - 1) : outro.start + COUNTDOWN;
-        const left = end - t;
-        return {
-            counting: playsByItself && left > 0,
-            left,
-            fraction: end > outro.start ? clamp((t - outro.start) / (end - outro.start)) : 1,
-            fire: playsByItself && left <= 0,
-        };
+    const core = codioCore();
+    if (!core) return null;
+    try {
+        const m = core.call('playerMoment', { skip: outro ? { outro } : {}, t, duration, hasNext: true, beforeEndMs: beforeEndMs || 0, playsByItself });
+        return m.upNext ?? null;
+    } catch (e) {
+        console.error('core playerMoment', e);
+        return null;
     }
-    if (!(duration > 0)) return null;
-    const left = duration - t;
-    const window = beforeEndMs / 1000;
-    if (left <= 0 || left > window) return null;
-    // The end of the video starts the next episode (the player does that itself), so nothing fires here.
-    return { counting: playsByItself, left, fraction: clamp(1 - left / window), fire: false };
 };
 
 type Props = {

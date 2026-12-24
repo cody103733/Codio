@@ -6,34 +6,43 @@
 // A wrong song is worse than none, so a doubtful match counts as a miss and the next addon is tried.
 
 import type { MusicAddon, MusicTrack } from './types';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 import { has, resolveIsrc, resolveTrack, searchAddon, streamFor, type Stream, type Waiting } from './addons';
 
 export const DURATION_TOLERANCE_MS = 3000;
 
-// Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation.
-export const normalise = (text: string) => text
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/\s*[([][^)\]]*(remaster|version|edit|mix|mono|stereo|deluxe|bonus|feat|ft\.|with)[^)\]]*[)\]]/g, '')
-    .replace(/\s+-\s+(remaster(ed)?( \d{4})?|\d{4} remaster(ed)?|mono|stereo|single version|radio edit)$/g, '')
-    .replace(/&/g, ' and ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim();
-
-const artistMatches = (wanted: string, got: string) => {
-    const a = normalise(wanted).replace(/^the /, ''), b = normalise(got).replace(/^the /, '');
-    if (a.length === 0 || b.length === 0) return false;
-    return a === b || a.startsWith(`${b} `) || b.startsWith(`${a} `) || a.includes(` ${b} `) || b.includes(` ${a} `);
+// Lower case, no accents, no "(Remastered 2011)" / "- Live" style tails, no punctuation (core/src/music.rs).
+export const normalise = (text: string): string => {
+    try {
+        const core = codioCore();
+        if (core) return core.call('musicNormalise', { text: text ?? '' });
+    } catch (e) {
+        console.error('core musicNormalise', e);
+    }
+    return (text ?? '').trim().toLowerCase();
 };
 
 // Is `candidate` the recording `wanted`? An equal ISRC says yes outright; otherwise title and artist must agree and the
-// length must be within a few seconds (when both are known).
-export const isSameRecording = (wanted: MusicTrack, candidate: MusicTrack) => {
-    if (wanted.isrc && candidate.isrc) return wanted.isrc.toUpperCase() === candidate.isrc.toUpperCase();
-    if (normalise(wanted.title) !== normalise(candidate.title) || normalise(wanted.title).length === 0) return false;
-    if (!artistMatches(wanted.artist, candidate.artist)) return false;
-    if (wanted.durationMs && candidate.durationMs && Math.abs(wanted.durationMs - candidate.durationMs) > DURATION_TOLERANCE_MS) return false;
-    return true;
+// length must be within a few seconds (when both are known). The rule is in Codio's shared core.
+export const isSameRecording = (wanted: MusicTrack, candidate: MusicTrack): boolean => {
+    try {
+        const core = codioCore();
+        return !!core && core.call('musicMatch', { wanted, candidates: [candidate] }) === 0;
+    } catch (e) {
+        console.error('core musicMatch', e);
+        return false;
+    }
+};
+
+// The results that are the song, surest first (at most three), by the same rule.
+const pick = (wanted: MusicTrack, found: MusicTrack[]): MusicTrack[] => {
+    try {
+        const places: number[] = codioCore()?.call('musicPick', { wanted, candidates: found }) ?? [];
+        return places.map((i) => found[i]).filter(Boolean);
+    } catch (e) {
+        console.error('core musicPick', e);
+        return [];
+    }
 };
 
 export type Playable = { url: string, addon: MusicAddon, quality: string | null, format: string | null };
@@ -65,7 +74,6 @@ export const findAudio = async (track: MusicTrack, addons: MusicAddon[], isrcLoo
                     const hit = await viaId(addon, id, null, waiting);
                     if (hit) return hit;
                 }
-                continue;
             }
             if (has(addon, 'resolve')) {
                 const item = await resolveTrack(addon, wanted);
@@ -73,13 +81,13 @@ export const findAudio = async (track: MusicTrack, addons: MusicAddon[], isrcLoo
                     const hit = await viaId(addon, item.id, item.streamURL, waiting);
                     if (hit) return hit;
                 }
-                continue;
             }
             if (has(addon, 'search')) {
                 const found = await searchAddon(addon, `${wanted.artist} ${wanted.title}`.trim());
-                const best = found.tracks.find((t) => isSameRecording(wanted, t));
-                if (best) {
-                    const hit = await viaId(addon, best.id, best.streamURL, waiting);
+                // The same song is often listed more than once, and not every copy has a link: try the first three.
+                for (const t of pick(wanted, found.tracks)) {
+                    if (waiting?.cancelled?.()) return null;
+                    const hit = await viaId(addon, t.id, t.streamURL, waiting);
                     if (hit) return hit;
                 }
             }
