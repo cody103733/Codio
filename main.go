@@ -1,11 +1,11 @@
 // Lantern is a Bible study program. It serves its own window from this
-// computer only: nothing it stores leaves the machine, and the only outside
-// server it talks to is the ESV API, with the reader's own key.
+// computer only, and nothing it stores leaves the machine. It asks the internet
+// for the ESV, with the reader's own key, for recordings and packs that the
+// reader wants, and for new versions of itself (update.go).
 package main
 
 import (
 	"archive/zip"
-	"context"
 	"crypto/rand"
 	"embed"
 	"encoding/hex"
@@ -17,10 +17,8 @@ import (
 	"io/fs"
 	"log"
 	"mime"
-	"net"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -41,6 +39,7 @@ type app struct {
 	token       string
 	host        string
 	root        string // the program's folder
+	over        string // newer files that are used in place of the ones there, or "" (update_phone.go)
 	dir         string // the reader's own files
 	files       map[string]*zip.File
 	books       []bookInfo
@@ -58,6 +57,10 @@ type app struct {
 	meaning     meaningIndex
 	openLibrary string // where printed books are looked up
 	words       wordIndex
+	extras      []extra  // packs that can be added
+	up          *updater // nil in a copy that does not update itself
+	opened      func()   // called when the page is up
+	open        []io.Closer
 }
 
 type pack struct {
@@ -75,49 +78,6 @@ func init() {
 	for ext, t := range map[string]string{".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2"} {
 		mime.AddExtensionType(ext, t)
 	}
-}
-
-func main() {
-	exe, _ := os.Executable()
-	root := env("LANTERN_ROOT", filepath.Dir(exe))
-	conf, err := os.UserConfigDir()
-	if err != nil {
-		conf = root
-	}
-	dir := env("LANTERN_HOME", filepath.Join(conf, "Lantern"))
-	if err := os.MkdirAll(filepath.Join(dir, "library"), 0o700); err != nil {
-		fatal("Lantern could not create its folder: " + err.Error())
-	}
-	if f, err := os.Create(filepath.Join(dir, "log.txt")); err == nil {
-		log.SetOutput(io.MultiWriter(f, os.Stderr))
-	}
-	inst := filepath.Join(dir, "running.txt")
-	if b, err := os.ReadFile(inst); err == nil && alive(string(b)) {
-		openWindow(string(b), dir)
-		return
-	}
-	a, err := newApp(root, dir)
-	if err != nil {
-		fatal(err.Error())
-	}
-	ln, err := net.Listen("tcp", "127.0.0.1:"+env("LANTERN_PORT", "0"))
-	if err != nil {
-		fatal("Lantern could not start: " + err.Error())
-	}
-	a.host = ln.Addr().String()
-	url := "http://" + a.host + "/?t=" + a.token
-	os.WriteFile(inst, []byte(url), 0o600)
-	srv := &http.Server{Handler: a.handler(), ReadHeaderTimeout: 10 * time.Second}
-	if os.Getenv("LANTERN_NO_WINDOW") == "" {
-		openWindow(url, dir)
-		go a.quitWhenClosed(srv)
-	} else {
-		fmt.Println(url)
-	}
-	if err := srv.Serve(ln); !errors.Is(err, http.ErrServerClosed) {
-		log.Print(err)
-	}
-	os.Remove(inst)
 }
 
 func env(k, d string) string {
@@ -138,83 +98,48 @@ func alive(u string) bool {
 	return r.StatusCode == 200 && string(b) == "lantern"
 }
 
-// openWindow shows the program in an app window of Edge or Chrome, or else in
-// the default browser.
-func openWindow(url, dir string) {
-	var names []string
-	if runtime.GOOS == "windows" {
-		for _, r := range []string{os.Getenv("ProgramFiles(x86)"), os.Getenv("ProgramFiles"), os.Getenv("LocalAppData")} {
-			if r != "" {
-				names = append(names, r+`\Microsoft\Edge\Application\msedge.exe`, r+`\Google\Chrome\Application\chrome.exe`)
-			}
-		}
-	}
-	for _, n := range names {
-		if _, err := os.Stat(n); err != nil {
-			continue
-		}
-		c := exec.Command(n, "--app="+url, "--user-data-dir="+filepath.Join(dir, "window"), "--no-first-run", "--no-default-browser-check", "--window-size=1440,920")
-		if c.Start() == nil {
-			go c.Wait()
-			return
-		}
-	}
-	switch runtime.GOOS {
-	case "windows":
-		exec.Command("rundll32", "url.dll,FileProtocolHandler", url).Start()
-	case "darwin":
-		exec.Command("open", url).Start()
-	default:
-		exec.Command("xdg-open", url).Start()
-	}
-}
+func newApp(root, dir string) (*app, error) { return openApp(root, dir, "") }
 
-// quitWhenClosed ends the program shortly after its last window closes.
-func (a *app) quitWhenClosed(srv *http.Server) {
-	idle := 0
-	for range time.Tick(time.Second) {
-		if a.windows.Load() > 0 {
-			idle = 0
-			continue
-		}
-		idle++
-		if a.seen.Load() && idle > 12 || idle > 180 {
-			ctx, stop := context.WithTimeout(context.Background(), 3*time.Second)
-			srv.Shutdown(ctx)
-			stop()
-			return
-		}
-	}
-}
-
-func newApp(root, dir string) (*app, error) {
+// openApp opens the files in root, or newer ones from over where it has them.
+func openApp(root, dir, over string) (_ *app, err error) {
 	t := make([]byte, 24)
 	rand.Read(t)
-	a := &app{token: hex.EncodeToString(t), root: root, dir: dir, openLibrary: "https://openlibrary.org", files: map[string]*zip.File{}, packs: map[string]*pack{}}
-	for _, n := range []string{"bibles", "original", "reference"} {
-		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
+	a := &app{token: hex.EncodeToString(t), root: root, over: over, dir: dir, openLibrary: "https://openlibrary.org", files: map[string]*zip.File{}, packs: map[string]*pack{}}
+	defer func() {
 		if err != nil {
-			return nil, fmt.Errorf("Lantern is missing its file data\\%s.zip.\n\nIf you opened the program from inside the zip, extract the whole folder first, then open Lantern again", n)
+			a.close()
 		}
-		for _, f := range z.File {
-			a.files[f.Name] = f
-		}
-	}
+	}()
+	// bibles, original and reference hold the texts, and nothing works without them.
 	// study: the guide, the atlas and the word index. deeper: speakers, quotations, manuscripts, the Gospels
 	// side by side and the Greek Old Testament. more: the subject pages and search by meaning.
 	// confessions: creeds, confessions and catechisms.
 	// fathers: the early church writers. ancient: the Greek Old Testament and the Vulgate. grammar: the parts
 	// of every sentence. spurgeon: his sermons. The iPhone app adds these four later (extra.go).
-	// Without these files the rest still works.
-	for _, n := range []string{"study", "deeper", "more", "confessions", "fathers", "ancient", "grammar", "spurgeon"} {
-		z, err := zip.OpenReader(filepath.Join(root, "data", n+".zip"))
+	// Every other zip in the folder is opened too, so a new one needs no change here. No two may have a
+	// file of the same name.
+	data := a.zips("data", "data")
+	for _, n := range []string{"bibles", "original", "reference"} {
+		if data[n+".zip"] == "" {
+			return nil, fmt.Errorf("Lantern is missing its file data\\%s.zip.\n\nIf you opened the program from inside the zip, extract the whole folder first, then open Lantern again", n)
+		}
+	}
+	for _, n := range sorted(data) {
+		z, err := zip.OpenReader(data[n])
 		if err != nil {
-			log.Print(n+".zip: ", err)
+			if n == "bibles.zip" || n == "original.zip" || n == "reference.zip" {
+				return nil, fmt.Errorf("Lantern could not read its file data\\%s", n)
+			}
+			log.Print(n+": ", err)
 			continue
 		}
+		a.open = append(a.open, z)
 		for _, f := range z.File {
 			a.files[f.Name] = f
 		}
+	}
+	if err := a.readExtras(); err != nil {
+		return nil, err
 	}
 	if err := a.read("books.json", &a.books); err != nil {
 		return nil, err
@@ -222,15 +147,18 @@ func newApp(root, dir string) (*app, error) {
 	if err := a.read("kjv-verses.json", &a.kjv); err != nil {
 		return nil, err
 	}
-	for _, d := range []string{filepath.Join(root, "library"), filepath.Join(dir, "library")} {
-		names, _ := filepath.Glob(filepath.Join(d, "*.zip"))
-		for _, n := range names {
-			if err := a.addPack(n, d != filepath.Join(root, "library")); err != nil {
-				log.Printf("%s: %v", n, err)
-			}
+	works := a.zips("library", "library-packs")
+	for _, n := range sorted(works) {
+		if err := a.addPack(works[n], false); err != nil {
+			log.Printf("%s: %v", n, err)
 		}
 	}
-	var err error
+	mine, _ := filepath.Glob(filepath.Join(dir, "library", "*.zip"))
+	for _, n := range mine {
+		if err := a.addPack(n, true); err != nil {
+			log.Printf("%s: %v", n, err)
+		}
+	}
 	if a.st, err = openStore(filepath.Join(dir, "userdata.json")); err != nil {
 		return nil, err
 	}
@@ -239,6 +167,58 @@ func newApp(root, dir string) (*app, error) {
 	a.openExtras()
 	a.dailyCopy()
 	return a, nil
+}
+
+// zips finds the zips of one of the program's folders by name. The newer files have the folder's name
+// in the repository, which is another one for the library.
+func (a *app) zips(folder, repo string) map[string]string {
+	out := map[string]string{}
+	names, _ := filepath.Glob(filepath.Join(a.root, folder, "*.zip"))
+	if a.over != "" {
+		more, _ := filepath.Glob(filepath.Join(a.over, repo, "*.zip"))
+		names = append(names, more...)
+	}
+	for _, n := range names {
+		out[filepath.Base(n)] = n
+	}
+	return out
+}
+
+func (a *app) close() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	for _, z := range a.open {
+		z.Close()
+	}
+	for _, p := range a.packs {
+		p.z.Close()
+	}
+}
+
+// web is the interface. A web folder beside the program wins over the built-in copy, so the
+// interface can be edited in place: save a file, then press F5.
+func (a *app) web() fs.FS {
+	web, _ := fs.Sub(webFS, "web")
+	if _, err := os.Stat(filepath.Join(a.root, "web", "index.html")); err == nil {
+		web = os.DirFS(filepath.Join(a.root, "web"))
+	}
+	if a.over != "" {
+		web = layers{os.DirFS(filepath.Join(a.over, "web")), web}
+	}
+	return web
+}
+
+// layers looks for a file in the first folder, then in the second.
+type layers [2]fs.FS
+
+func (l layers) Open(name string) (fs.File, error) {
+	if f, err := l[0].Open(name); err == nil {
+		if s, err := f.Stat(); err == nil && !s.IsDir() {
+			return f, nil
+		}
+		f.Close()
+	}
+	return l[1].Open(name)
 }
 
 func unzip(f *zip.File, v any) error {
@@ -284,13 +264,8 @@ func (a *app) addPack(path string, user bool) error {
 
 func (a *app) handler() http.Handler {
 	m := http.NewServeMux()
-	// A web folder beside the program wins over the built-in copy, so the
-	// interface can be edited in place: save a file, then press F5.
-	web, _ := fs.Sub(webFS, "web")
-	if _, err := os.Stat(filepath.Join(a.root, "web", "index.html")); err == nil {
-		web = os.DirFS(filepath.Join(a.root, "web"))
-	}
-	m.Handle("GET /", http.FileServerFS(web))
+	m.Handle("GET /", http.FileServerFS(a.web()))
+	a.updates(m)
 	m.HandleFunc("GET /ping", func(w http.ResponseWriter, r *http.Request) { io.WriteString(w, "lantern") })
 	m.HandleFunc("GET /data/{path...}", a.serveData)
 	m.HandleFunc("GET /api/start", a.start)

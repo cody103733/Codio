@@ -41,6 +41,12 @@ func (s *store) all() []byte {
 	return b
 }
 
+func (s *store) get(key string) json.RawMessage {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.data[key]
+}
+
 func (s *store) set(key string, v json.RawMessage) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

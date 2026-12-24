@@ -6,6 +6,8 @@ import "C"
 
 import "time"
 
+func main() {} // a library still needs one
+
 var onPhone phone
 
 // LanternStart starts the local server and returns its address, or "!" and what went wrong.

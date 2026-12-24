@@ -22,6 +22,7 @@ func testApp(t *testing.T) *app {
 	st, _ := openStore(filepath.Join(d, "userdata.json"))
 	a := &app{dir: d, books: testBooks(), st: st, packs: map[string]*pack{}, files: map[string]*zip.File{}}
 	a.esv = newESV(d, a.books)
+	t.Cleanup(a.close) // Windows cannot delete files that are open
 	return a
 }
 

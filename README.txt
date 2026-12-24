@@ -6,6 +6,12 @@ Start
      If Windows shows "Windows protected your PC", choose More info, then Run anyway.
      It appears because the program is new and not signed by a company.
 
+New versions
+  Lantern updates itself. While it is open it looks for a new version, now and then, and fetches what changed.
+  The new version opens the next time you start Lantern, or at once with "Restart now". Your notes, highlights
+  and settings are not touched. If a new version does not open, the one before it comes back.
+  Settings shows the version and has a switch for this.
+
 Turn on the ESV
   Lantern opens with the Berean Standard Bible. To read the ESV, choose
   "Turn on the ESV" and paste your own free key from https://api.esv.org/
@@ -100,7 +106,8 @@ To remove Lantern, delete this folder and that one.
 
 Sources and licenses are listed in Settings.
 
-The web folder is the app's interface. Edit a file there, then press F5 in Lantern.
+The web folder is the app's interface. Edit a file there, then press F5 in Lantern. When you have changed
+a file, Lantern asks before a new version replaces it, and keeps yours in %AppData%\Lantern\edited.
 
 To add any other Bible, open Library and choose Add a Bible. Most Bible file types
 work; the Library window lists them. The file stays on this computer.
