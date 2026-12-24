@@ -26,7 +26,7 @@ def sha(path):
 
 def program():
     """What the iPhone app's program is built from: Go for iOS, Swift, and what goes with them."""
-    names = ['go.mod', 'go.sum', 'ios/App.swift', 'ios/Reader.swift', 'ios/Info.plist', 'ios/icon/icon.png', 'tools/shrink.py']
+    names = ['go.mod', 'go.sum', 'ios/App.swift', 'ios/Reader.swift', 'ios/Info.plist', 'ios/icon/icon.png']
     for d in ('.', 'library'):
         for n in sorted(os.listdir(os.path.join(HERE, d))):
             if not n.endswith('.go') or n.endswith(('_test.go', '_windows.go')):
