@@ -4,10 +4,12 @@ import com.codio.tv.music.Model.Addon;
 import com.codio.tv.music.Model.Results;
 import com.codio.tv.music.Model.Track;
 
+import com.codio.tv.Log;
 import com.codio.tv.SharedCore;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -43,6 +45,21 @@ public final class Matcher {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /** The results that are the song, surest first (at most three), by the same rule. */
+    private static List<Track> pick(Track wanted, List<Track> found) {
+        List<Track> out = new ArrayList<>();
+        if (found.isEmpty()) return out;
+        try {
+            JSONArray list = new JSONArray();
+            for (Track t : found) list.put(t.toJson());
+            JSONArray places = (JSONArray) SharedCore.call("musicPick", new JSONObject().put("wanted", wanted.toJson()).put("candidates", list));
+            for (int i = 0; i < places.length(); i++) out.add(found.get(places.getInt(i)));
+        } catch (Exception e) {
+            Log.w("music", "picking the song failed: " + e.getMessage());
+        }
+        return out;
     }
 
     public static final class Playable {
@@ -115,13 +132,10 @@ public final class Matcher {
                 if (addon.has("search")) {
                     Results found = Addons.search(addon, (wanted.artist + " " + wanted.title).trim());
                     // The same song is often listed more than once, and not every copy has a link: try the first three.
-                    int tried = 0;
-                    for (Track t : found.tracks) {
+                    for (Track t : pick(wanted, found.tracks)) {
                         if (waiting != null && waiting.cancelled()) return null;
-                        if (!isSameRecording(wanted, t)) continue;
                         Playable hit = via(addon, t.id, t.streamURL, waiting);
                         if (hit != null) return hit;
-                        if (++tried == 3) break;
                     }
                 }
             } catch (Exception ignored) {

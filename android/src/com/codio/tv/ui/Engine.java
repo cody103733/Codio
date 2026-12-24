@@ -350,8 +350,7 @@ public final class Engine {
     }
 
     private void loginWithToken(String token) throws Exception {
-        JSONObject user = (JSONObject) api("getUser", new JSONObject().put("authKey", token));
-        signedIn(new JSONObject().put("authKey", token).put("user", user));
+        signedIn((JSONObject) api("loginWithToken", new JSONObject().put("token", token)));
     }
 
     /** A new account: its addons and library replace the ones here. */

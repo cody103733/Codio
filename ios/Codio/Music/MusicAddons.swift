@@ -335,6 +335,18 @@ enum MusicMatch {
         return (Core.call("musicMatch", ["wanted": json(wanted), "candidates": [json(candidate)]]) as? NSNumber)?.intValue == 0
     }
 
+    /// The results that are the song, surest first (at most three), by the same rule.
+    private static func pick(_ wanted: MusicTrack, _ found: [MusicTrack]) -> [MusicTrack] {
+        guard !found.isEmpty else { return [] }
+        let places = Core.call("musicPick", ["wanted": DailyMix.json([wanted]).first ?? [String: Any](), "candidates": DailyMix.json(found)]) as? [Int]
+        return (places ?? []).filter { found.indices.contains($0) }.map { found[$0] }
+    }
+
+    /// "Title / Artist / 158 s", for the error log.
+    private static func line(_ t: MusicTrack) -> String {
+        "\(t.title) / \(t.artist) / " + (t.durationMs.map { "\($0 / 1000) s" } ?? "length unknown")
+    }
+
     struct Playable {
         var url: String
         var addon: MusicAddon
@@ -376,13 +388,14 @@ enum MusicMatch {
             if addon.has("search") {
                 let found = await MusicAddonClient.search(addon, "\(wanted.artist) \(wanted.title)".trimmingCharacters(in: .whitespaces))
                 // The same song is often listed more than once, and not every copy has a link: try the first three.
-                let same = Array(found.tracks.filter { isSameRecording(wanted, $0) }.prefix(3))
+                let same = pick(wanted, found.tracks)
                 for t in same {
                     if let hit = await via(addon, id: t.id, direct: t.streamURL, onPreparing) { return hit }
                     if Task.isCancelled { return nil }
                 }
-                clog("\(addon.name): \(found.tracks.count) search results, \(same.count) the same song"
-                    + (same.isEmpty ? "" : " but no link") + " (\u{201C}\(wanted.title)\u{201D})", "W", area: "music")
+                if Task.isCancelled { return nil }
+                clog("\(addon.name): \(found.tracks.count) search results, \(same.count) the same song" + (same.isEmpty ? "" : " but no link")
+                    + ". Wanted: \(line(wanted)). First results: " + found.tracks.prefix(3).map(line).joined(separator: "; "), "W", area: "music")
             }
         }
         return nil

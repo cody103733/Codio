@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 pub const API: &str = "https://api.strem.io/api/";
 pub const CINEMETA: &str = "https://v3-cinemeta.strem.io/manifest.json";
 
-/// A request to the account: {method, authKey, ...fields} -> {url, body}. Methods: login, loginWithToken (= getUser),
+/// A request to the account: {method, authKey, ...fields} -> {url, body}. Methods: login, loginWithToken {token},
 /// logout, getUser, addonCollectionGet, addonCollectionSet {addons}, datastoreMeta, datastoreGet {ids, all},
 /// datastorePut {changes}, saveUser {user}.
 pub fn request(a: &Value) -> Result<Value, String> {
@@ -17,7 +17,8 @@ pub fn request(a: &Value) -> Result<Value, String> {
         "login" => ("login", json!({"type": "Login", "email": a["email"], "password": a["password"], "facebook": false})),
         "register" => ("register", json!({"type": "Register", "email": a["email"], "password": a["password"], "gdpr_consent": a["gdprConsent"]})),
         "logout" => ("logout", json!({"type": "Logout", "authKey": key})),
-        "getUser" | "loginWithToken" => ("getUser", json!({"type": "GetUser", "authKey": key})),
+        "loginWithToken" => ("loginWithToken", json!({"type": "LoginWithToken", "token": a["token"]})),
+        "getUser" => ("getUser", json!({"type": "GetUser", "authKey": key})),
         "saveUser" => {
             let mut b = a["user"].clone();
             if !b.is_object() {

@@ -160,8 +160,8 @@ final class NativeEngine {
         case "Authenticate":
             guard let a = args as? JSON else { return }
             if jstr(a, "type") == "LoginWithToken", let token = jstr(a, "token") {
-                let user = try await api("getUser", ["authKey": token])
-                try await signedIn(["authKey": token, "user": user])
+                let auth = try await api("loginWithToken", ["token": token])
+                try await signedIn((auth as? JSON) ?? [:])
             } else {
                 let auth = try await api("login", ["email": a["email"] ?? "", "password": a["password"] ?? ""])
                 try await signedIn((auth as? JSON) ?? [:])

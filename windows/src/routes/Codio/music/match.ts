@@ -34,6 +34,17 @@ export const isSameRecording = (wanted: MusicTrack, candidate: MusicTrack): bool
     }
 };
 
+// The results that are the song, surest first (at most three), by the same rule.
+const pick = (wanted: MusicTrack, found: MusicTrack[]): MusicTrack[] => {
+    try {
+        const places: number[] = codioCore()?.call('musicPick', { wanted, candidates: found }) ?? [];
+        return places.map((i) => found[i]).filter(Boolean);
+    } catch (e) {
+        console.error('core musicPick', e);
+        return [];
+    }
+};
+
 export type Playable = { url: string, addon: MusicAddon, quality: string | null, format: string | null };
 
 const viaId = async (addon: MusicAddon, id: string, direct?: string | null, waiting?: Waiting): Promise<Playable | null> => {
@@ -74,7 +85,7 @@ export const findAudio = async (track: MusicTrack, addons: MusicAddon[], isrcLoo
             if (has(addon, 'search')) {
                 const found = await searchAddon(addon, `${wanted.artist} ${wanted.title}`.trim());
                 // The same song is often listed more than once, and not every copy has a link: try the first three.
-                for (const t of found.tracks.filter((x) => isSameRecording(wanted, x)).slice(0, 3)) {
+                for (const t of pick(wanted, found.tracks)) {
                     if (waiting?.cancelled?.()) return null;
                     const hit = await viaId(addon, t.id, t.streamURL, waiting);
                     if (hit) return hit;

@@ -238,6 +238,16 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(crate::music::normalise(&a.text)))
         }
+        "musicPick" => {
+            // The candidates that are the recording `wanted`, surest first, at most three.
+            #[derive(Deserialize)]
+            struct A {
+                wanted: crate::music::Track,
+                candidates: Vec<crate::music::Track>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::music::pick(&a.wanted, &a.candidates, 3)))
+        }
         "musicMatch" => {
             // The first of `candidates` that is the recording `wanted`, or -1.
             #[derive(Deserialize)]

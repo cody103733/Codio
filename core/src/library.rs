@@ -9,6 +9,7 @@ use crate::calendar::civil;
 use crate::foryou::parse_iso_ms;
 use crate::watched::{WatchedBitField, WatchedField};
 use serde_json::{json, Map, Value};
+use std::collections::HashMap;
 use std::str::FromStr;
 
 /// An episode or movie counts as watched past 70 % watched time; past 90 % of the video the next one is up.
@@ -363,30 +364,39 @@ pub fn merge(mine: &[Value], incoming: &[Value]) -> Vec<Value> {
 }
 
 /// What to pull and push, from the account's [[id, mtime]] list: {pull: [id], push: [id]} (whole seconds compared).
+/// The account gives mtime in milliseconds since 1970. When the list or a time in it can't be read, nothing of ours is
+/// sent over it: an old copy must never replace a newer one.
 pub fn sync_plan(local: &[Value], remote: &Value, now: f64) -> Value {
-    let secs = |s: Option<&str>| s.and_then(parse_iso_ms).map(|m| (m / 1000.0).floor() as i64);
-    let remote: Vec<(String, Option<i64>)> = remote
-        .as_array()
-        .map(|l| l.iter().filter_map(|p| Some((p[0].as_str()?.to_string(), secs(p[1].as_str())))).collect())
-        .unwrap_or_default();
-    let local_mtime = |id: &str| local.iter().find(|i| i["_id"] == id).map(|i| secs(i["_mtime"].as_str()));
-    let pull: Vec<&String> = remote
+    let Some(list) = remote.as_array() else { return json!({ "pull": [], "push": [] }) };
+    let secs = |ms: f64| (ms / 1000.0).floor() as i64;
+    let time = |v: &Value| v.as_f64().or_else(|| v.as_str().and_then(parse_iso_ms)).map(secs);
+    let remote: HashMap<&str, Option<i64>> = list.iter().filter_map(|p| Some((p[0].as_str()?, time(&p[1])))).collect();
+    let mine: HashMap<&str, (Option<i64>, bool)> =
+        local.iter().filter_map(|i| Some((i["_id"].as_str()?, (time(&i["_mtime"]), should_sync(i, now))))).collect();
+    let mut pull: Vec<&str> = remote
         .iter()
-        .filter(|(id, r)| match local_mtime(id) {
-            None => true,
-            Some(l) => l.unwrap_or(i64::MIN) < r.unwrap_or(i64::MIN),
+        .filter(|(id, r)| match (mine.get(*id), r) {
+            (None, _) => true,
+            (Some((None, _)), _) => true,
+            (Some((Some(l), _)), Some(r)) => l < r,
+            (Some(_), None) => false,
         })
-        .map(|(id, _)| id)
+        .map(|(id, _)| *id)
         .collect();
-    let mut push: Vec<String> = vec![];
-    for i in local.iter().filter(|i| should_sync(i, now)) {
-        let Some(id) = i["_id"].as_str() else { continue };
-        let l = secs(i["_mtime"].as_str()).unwrap_or(i64::MIN);
-        let newer = remote.iter().find(|(r, _)| r == id).map(|(_, r)| r.unwrap_or(i64::MIN) < l).unwrap_or(true);
-        if newer && !push.iter().any(|p| p == id) {
-            push.push(id.to_string());
-        }
-    }
+    let mut push: Vec<&str> = mine
+        .iter()
+        .filter(|(id, (l, sync))| {
+            *sync
+                && match (remote.get(*id), l) {
+                    (None, _) => true,
+                    (Some(Some(r)), Some(l)) => r < l,
+                    _ => false,
+                }
+        })
+        .map(|(id, _)| *id)
+        .collect();
+    pull.sort_unstable();
+    push.sort_unstable();
     json!({ "pull": pull, "push": push })
 }
 
@@ -459,12 +469,22 @@ mod tests {
             json!({"_id": "b", "type": "movie", "removed": false, "_mtime": iso(NOW - 5000.0)}),
             json!({"_id": "c", "type": "movie", "removed": true, "_mtime": iso(NOW - 400.0 * 86_400_000.0)}),
         ];
-        let remote = json!([["a", iso(NOW + 400.0)], ["b", iso(NOW)], ["d", iso(NOW)]]);
+        // The account's own shape: milliseconds, not text.
+        let remote = json!([["a", NOW as i64 + 400], ["b", NOW as i64], ["d", NOW as i64]]);
         let p = sync_plan(&local, &remote, NOW);
         assert_eq!(p["pull"], json!(["b", "d"]));
         assert_eq!(p["push"], json!([]));
         let p = sync_plan(&local, &json!([]), NOW);
         assert_eq!(p["push"], json!(["a", "b"]));
+        // In step: nothing moves. Ours newer: only that one goes out.
+        let p = sync_plan(&local, &json!([["a", NOW as i64], ["b", NOW as i64 - 5000]]), NOW);
+        assert_eq!(p, json!({"pull": [], "push": []}));
+        let p = sync_plan(&local, &json!([["a", NOW as i64 - 60_000], ["b", NOW as i64 - 5000]]), NOW);
+        assert_eq!(p, json!({"pull": [], "push": ["a"]}));
+        // Can't be read: never overwrite the account.
+        let p = sync_plan(&local, &json!([["a", null], ["b", {"x": 1}]]), NOW);
+        assert_eq!(p, json!({"pull": [], "push": []}));
+        assert_eq!(sync_plan(&local, &Value::Null, NOW), json!({"pull": [], "push": []}));
     }
 
     #[test]
