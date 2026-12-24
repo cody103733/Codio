@@ -130,7 +130,8 @@ pub fn progress(a: &Value) -> Value {
     if !live && item["type"] == "series" && item["_id"].as_str() == Some(video_id.as_str()) {
         if let Some(videos) = a["videos"].as_array().filter(|v| !v.is_empty()) {
             if !videos.iter().any(|v| v["id"].as_str() == Some(video_id.as_str())) {
-                return json!({ "item": item, "watched": false, "refused": true });
+                // No item: every app saves nothing then (and nothing reaches libraryStopped).
+                return json!({ "item": null, "watched": false, "refused": true });
             }
         }
     }
@@ -470,7 +471,7 @@ mod tests {
         let first = at(Value::Null, "tt1:1:3", eps())["item"].clone();
         let r = at(first.clone(), "tt1", eps());
         assert_eq!(r["refused"], json!(true));
-        assert_eq!(r["item"]["state"]["video_id"], json!("tt1:1:3"));
+        assert_eq!(r["item"], Value::Null);
         // A show whose only video has the show's id, and calls without the episode list, still save.
         assert_eq!(at(first.clone(), "tt1", vec![json!({"id": "tt1"})])["item"]["state"]["video_id"], json!("tt1"));
         assert_eq!(at(first, "tt1", vec![])["item"]["state"]["video_id"], json!("tt1"));
