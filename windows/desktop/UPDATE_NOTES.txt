@@ -1,1 +1,1 @@
-Codio now sorts sources faster, most of all for episodes. Which episode Play starts, and which source it picks, follow the same shared rules as the TV, phone and iPhone apps.
+New: while a video plays, Codio looks for a source that fits your settings better and switches to it at the same spot. If a source stops working it goes on with another one, and if your internet can't keep up it moves to a lighter file. A source you picked yourself is never swapped. To turn it off: Settings, Playback, More options, Switch sources while watching.

@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.28.0",
-    "versionCode": 105,
+    "version": "1.29.0",
+    "versionCode": 106,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Faster: title pages no longer freeze while thousands of sources arrive, covers and posters are kept so they don't download again, and title details start loading while you hover a poster. Fixed: pressing Play on a show before its episode list loaded could save another video over your place in that show."
+    "notes": "New: while a video plays, Codio looks for a source that fits your settings better and switches to it at the same spot. If a source stops working it goes on with another one, and if your internet can't keep up it moves to a lighter file. A source you picked yourself is never swapped. To turn it off: Settings, Playback, More options, Switch sources while watching. Fixed: a show whose episode list hasn't loaded can no longer save over your place in it."
   },
   "phone": {
-    "version": "1.22.0",
-    "versionCode": 62,
+    "version": "1.23.0",
+    "versionCode": 63,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Faster: title pages no longer freeze while thousands of sources arrive, covers and posters are kept so they don't download again, and title details start loading while you hover a poster. Fixed: pressing Play on a show before its episode list loaded could save another video over your place in that show."
+    "notes": "New: while a video plays, Codio looks for a source that fits your settings better and switches to it at the same spot. If a source stops working it goes on with another one, and if your internet can't keep up it moves to a lighter file. A source you picked yourself is never swapped. To turn it off: Settings, Playback, More options, Switch sources while watching. Fixed: a show whose episode list hasn't loaded can no longer save over your place in it."
   },
   "windows": {
     "version": "1.30.8",
