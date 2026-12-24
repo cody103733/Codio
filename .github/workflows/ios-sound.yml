@@ -1,0 +1,51 @@
+name: Check sound formats with the iPhone player
+
+# Plays TrueHD, DTS, AC-3, E-AC-3, FLAC and AAC with the VLCKit build Codio ships, in the iOS simulator.
+on:
+  push:
+    branches: [claude/project-thread-no2zwh]
+    paths: ['.github/workflows/ios-sound.yml', 'test/ios/**']
+  workflow_dispatch:
+
+jobs:
+  sound:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: VLCKit
+        run: |
+          V=$(sed -n "s/.*pod 'VLCKit', '\(.*\)'.*/\1/p" ios/Podfile)
+          curl -fsSL --retry 5 -o spec.json "https://raw.githubusercontent.com/CocoaPods/Specs/master/Specs/5/f/4/VLCKit/$V/VLCKit.podspec.json"
+          URL=$(python3 -c 'import json;print(json.load(open("spec.json"))["source"]["http"])')
+          SUM=$(python3 -c 'import json;print(json.load(open("spec.json"))["source"]["sha256"])')
+          curl -fsSL --retry 3 -o vlc.zip "$URL" && echo "$SUM  vlc.zip" | shasum -a 256 -c
+          mkdir vlc && unzip -q vlc.zip -d vlc && find vlc -name "*.framework" -maxdepth 5
+      - name: Decoders in the iPhone build
+        run: |
+          F=$(find vlc -path "*ios-arm64/VLCKit.framework/VLCKit" | head -1); echo "$F"
+          strings -a "$F" > s.txt; wc -l s.txt
+          grep -nE "MLP decoder|TrueHD|Request a specific channel layout|DCA decoder|--(en|dis)able-(decoder|parser|demuxer)" s.txt | cut -c1-3000 | head -30 || true
+          nm "$F" 2>/dev/null | grep -iE "ff_(mlp|truehd|dca|ac3|eac3)_(decoder|parser)" || echo "no symbols"
+      - name: Samples
+        run: |
+          python3 -m venv v && v/bin/pip -q install imageio-ffmpeg
+          FF=$(v/bin/python -c 'import imageio_ffmpeg as i;print(i.get_ffmpeg_exe())'); mkdir s
+          mk() { "$FF" -v error -y -f lavfi -i "sine=440:r=48000:d=12" -af "pan=$2|c0=c0$3" -strict -2 "${@:4}" "s/$1.mkv" || echo "no $1"; }
+          S51="|c1=c0|c2=c0|c3=c0|c4=c0|c5=c0"
+          mk truehd51 5.1 "$S51" -c:a truehd
+          mk truehd20 stereo "|c1=c0" -c:a truehd
+          mk mlp51 5.1 "$S51" -c:a mlp
+          mk dts51 5.1 "$S51" -c:a dca
+          mk ac351 5.1 "$S51" -c:a ac3
+          mk eac351 5.1 "$S51" -c:a eac3
+          mk flac51 5.1 "$S51" -c:a flac
+          mk aac20 stereo "|c1=c0" -c:a aac
+          ls -l s
+      - name: Play them
+        run: |
+          FD=$(dirname "$(find "$PWD/vlc" -path "*ios-*simulator/VLCKit.framework" -maxdepth 6 | head -1)/x"); FD=$(dirname "$FD")
+          xcrun -sdk iphonesimulator swiftc -target x86_64-apple-ios16.0-simulator -F "$FD" -framework VLCKit -Xlinker -rpath -Xlinker "$FD" -o sound test/ios/sound.swift
+          DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null
+          xcrun simctl spawn "$DEV" "$PWD/sound" "$PWD"/s/*.mkv 2>&1 | cut -c1-300
