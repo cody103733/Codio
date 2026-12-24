@@ -120,10 +120,13 @@ const SendReceiver = () => {
 
     // What the player shows, for the phone's remote; and the phone's spot once the sent video plays.
     useEffect(() => {
+        let idleSaid = false;
         const timer = setInterval(() => {
             const st = (window as any).__codioRemoteState;
             const fresh = st && Date.now() - st.at < 4000 ? st : null;
-            call('/api/send/state', 'POST', fresh ?? { state: 'idle' }).catch(() => {});
+            // Nothing playing is said once, not every second.
+            if (fresh || !idleSaid) call('/api/send/state', 'POST', fresh ?? { state: 'idle' }).catch(() => {});
+            idleSaid = !fresh;
             const seek = pendingSeek.current;
             if (!seek) return;
             if (Date.now() > seek.until) {

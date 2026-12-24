@@ -477,6 +477,7 @@ const Detail = () => {
     // ---- Labels
     const playWord = labelOf(menus().titleButtons, 'play') ?? 'Play'; // the core's word; Resume is this app's
     const playLabel = useMemo(() => {
+        if (type !== 'movie' && !metaKnown) return playWord;
         if (!isSeries) {
             const offset = library?.state?.timeOffset ?? 0;
             const duration = library?.state?.duration ?? 0;
@@ -485,13 +486,24 @@ const Detail = () => {
         if (!resumeVideo) return playWord;
         const resuming = library?.state?.video_id === resumeVideo.id && (library?.state?.timeOffset ?? 0) > 0;
         return `${resuming ? 'Resume' : playWord}  S${resumeVideo.season} E${resumeVideo.episode}`;
-    }, [isSeries, resumeVideo, library]);
+    }, [isSeries, resumeVideo, library, type, metaKnown]);
 
-    const statusText = !sourcesReady ? (target ? 'Finding sources…' : '') :
+    // Play or Sources pressed on a show before its episodes are in waits for them. Until then the page can't tell which
+    // episode is meant, and the show's own id was played as if it were a film: some other video, saved over your spot.
+    const [pressed, setPressed] = useState<{ button: 'play' | 'sources', at: string } | null>(null);
+    const here = `${type}/${id}`;
+    const waitingForEpisodes = type !== 'movie' && !metaKnown;
+
+    const statusText = pressed && pressed.at === here && waitingForEpisodes ? 'Loading episodes…' : !sourcesReady ? (target ? 'Finding sources…' : '') :
         best ? `${qualityLabel(best.quality) ?? 'Ready'}${best.cached ? '  ·  instant' : ''}` :
             loadingAddons > 0 ? 'Finding sources…' : allStreams.length === 0 ? 'No sources found' : '';
 
     const onPlayMain = () => {
+        if (waitingForEpisodes) {
+            setPressed({ button: 'play', at: here });
+            return;
+        }
+        if (type === 'series' && metaFailed) return;
         if (isSeries) {
             if (resumeVideo) startPlay(resumeVideo.id);
         } else {
@@ -499,12 +511,25 @@ const Detail = () => {
         }
     };
     const onChooseSource = () => {
+        if (waitingForEpisodes) {
+            setPressed({ button: 'sources', at: here });
+            return;
+        }
+        if (type === 'series' && metaFailed) return;
         const videoId = isSeries ? (lifted && episodeFocus ? episodeFocus.id : resumeVideo?.id ?? null) : (urlVideoId ?? id);
         if (videoId) {
             setTarget(videoId);
             setShowSources(videoId);
         }
     };
+
+    useEffect(() => {
+        if (!pressed || waitingForEpisodes) return;
+        setPressed(null);
+        if (pressed.at !== here || !routeActive) return;
+        if (pressed.button === 'play') onPlayMain();
+        else onChooseSource();
+    }, [pressed, waitingForEpisodes, here, routeActive]);
 
     const episodeLabel = (videoId: string) => {
         const v = meta.videos.find((x) => x.id === videoId);
