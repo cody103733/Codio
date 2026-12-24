@@ -131,7 +131,7 @@ Settings are kept short:
   the help beside them.
 
 0. **You**: Your stats, Addons; on phones also Account, Sync passcode and Cast photos, each a row that opens its own page
-1. **Playback**: Smart auto-play, Preferred quality, If that quality isn't available, Skip sources above, Prefer instant
+1. **Playback**: Smart auto-play, Switch sources while watching (More options), Preferred quality, If that quality isn't available, Skip sources above, Prefer instant
    sources, Source list (TV, Windows), Next episode, Skip Intro button, Skip automatically, Up Next, Still watching?, New episode alerts,
    Who's watching? and Mini player (phones), Skip forward and back (TV)
 2. **Picture & sound**: what the device's player offers (Dolby Vision, Start-up buffer, Audio format, Audio sync on TV;
@@ -190,6 +190,16 @@ buttons Play now and Watch credits (on TV: OK plays, Back keeps watching). The r
 - Auto-play never starts a file that names another episode or season (S02E04 when S02E05 is wanted, a season 3 pack for
   season 2), and tries files that seem to be another show (right episode, no word of the show's name) only after all
   others. The rules are in `web/src/common/AutoPlay/episode.ts` (the Android/iPhone shim has the same, `__codioSourceFit`).
+
+## Switching sources while watching
+
+- Switch sources while watching (on by default, under Smart auto-play) looks for a source that fits the settings better:
+  first after 20 seconds, then after 5, 10 and 15 minutes. Nothing changes in the last 5 minutes of a video.
+- The new source has to answer before the old one is let go. It goes on at the same spot with the same sound and
+  subtitles, and a short message says why.
+- A source the viewer picked from the Sources list is never swapped.
+- A picture that stands still for 30 seconds, or a source the player gives up on, moves to the next source. Repeated
+  waits for the internet move to a lighter file, and the lower limit is kept for the next hour.
 
 ## Still watching?
 

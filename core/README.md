@@ -9,6 +9,7 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 |---|---|---|
 | Source ranking for auto-play (quality order, instant first, bitrate limit, Dolby Vision, language, episode check) | `src/rank.rs` | all 4 apps |
 | Does a source fit the episode / show it was found for | `src/episode.rs` | all 4 apps |
+| Watching the source while it plays: stopped, too slow, a better match | `src/watch.rs` | all 4 apps |
 | Audio language of a source | `src/language.rs` | all 4 apps |
 | Quality, size and debrid cache state from a source's text | `src/quality.rs` | all 4 apps |
 | Picking what to download | `src/download.rs` | Windows (phones and iPhone: next) |
@@ -59,6 +60,15 @@ sources that can still make the list.
 
 Release builds use `opt-level = "s"`: `opt-level = 3` was about 10 % faster at ranking but made the WebAssembly 22 %
 bigger (1.66 MB instead of 1.37 MB), which every app loads at start.
+
+### Calls while a video plays
+
+- `sourceWatch` {state, dtMs, time, duration, paused, picked, ideal, settings} -> {state, do, message}: send it every two
+  seconds. `do` is "have" (look through the sources you have for a better one), "ask" (ask the addons again first),
+  "slow" (go to a lighter file) or "lost" (the picture stands still, go on with the next one).
+- `sourceSwitch` {mode: better/lighter/next, streams, playing, ...} -> {ideal, pick, rest, capMbps}: where to go.
+- `sourceProbe` {status, type, total}: does the address really give a video (checked before switching to it).
+- `matchTracks` {before, after, aid, sid}: the same sound and subtitles in the new file.
 
 ### Ranking calls
 
