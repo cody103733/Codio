@@ -5,17 +5,18 @@ import { STEPS, answer, setAnswer, flip, lay, again } from '../web/guided.js'; i
 const DIR = process.env.DIR || '/tmp/dd', read = p => JSON.parse(fs.readFileSync(`${DIR}/${p}`, 'utf8'));
 
 test('with the switch on, no file gives out a text that an AI wrote', () => {
-  const texts = aiTexts(DIR), find = finder(texts, [...read('gospels.json').flatMap(([, l]) => l.map(e => e[0])), ...Object.values(read('people.json')).map(x => x.b)]); // the names of the Gospel events and STEPBible's short lines stay
+  const texts = aiTexts(DIR), find = finder(texts, [...read('gospels.json').flatMap(([, l]) => l.map(e => e[0])), ...read('places.json').flatMap(x => [x.n, ...x.at.map(s => s[3])])]); // the names of the Gospel events and of places stay
   assert.ok(texts.length > 25000, `${texts.length} texts`); let files = 0;
   const flat = x => typeof x === 'string' ? x : x && typeof x === 'object' ? Object.values(x).map(flat).join(' | ') : '';
-  const go = (p, note) => { const x = read(p), before = find(flat(x)).length, left = find(flat(strip(p, x))); assert.deepEqual(left, [], p); if (note) assert.ok(before, `${p} had texts to hide`); files++; };
+  const go = (p, note) => { const x = read(p), before = find(flat(x)).length, left = find(flat(strip(p, x))).filter(([at]) => !(p.startsWith('defs/') && at.startsWith('person'))); // the old Hebrew lexicon also says “father of one of David’s warriors”
+    assert.deepEqual(left, [], p); if (note) assert.ok(before, `${p} had texts to hide`); files++; };
   for (const p of ['guide', 'courses', 'questions', 'illustrations', 'manuscripts', 'quotes', 'gospels', 'subjects', 'confessions', 'people', 'places']) go(p + '.json', true);
   if (fs.existsSync(`${DIR}/fathers.json`)) go('fathers.json', true);
   for (const d of ['defs', 'origins', 'hard']) if (fs.existsSync(`${DIR}/${d}`)) for (const f of fs.readdirSync(`${DIR}/${d}`)) go(`${d}/${f}`);
   assert.ok(files > 150, String(files));
 });
 test('what people wrote is still there', () => {
-  const g = strip('defs/G0.json', read('defs/G0.json')); assert.ok(g.G1.s.length); assert.equal(g.G1.d, undefined); const names = fs.readdirSync(`${DIR}/defs`).flatMap(f => Object.values(strip('defs/' + f, read('defs/' + f)))).filter(e => e.n); assert.ok(names.length > 1000 && names.every(e => e.d), 'names keep their records');
+  const g = strip('defs/G0.json', read('defs/G0.json')); assert.ok(g.G1.s.length); assert.equal(g.G1.d, undefined); assert.ok(Object.values(strip('people.json', read('people.json'))).every(p => p.n && !p.b && !p.d));
   assert.equal(strip('gospels.json', read('gospels.json')).length, read('gospels.json').length); assert.equal(strip('quotes.json', read('quotes.json')).length, read('quotes.json').length);
   assert.ok(strip('subjects.json', read('subjects.json')).every(t => t.v.length)); assert.deepEqual(strip('bsb/43/3.json', { 16: 1 }), { 16: 1 }); assert.ok(strip('origins/G0.json', read('origins/G0.json')).G13.t);
   const c = strip('confessions.json', read('confessions.json')); assert.ok(c.docs.every(d => d.cite && d.year) && c.at);

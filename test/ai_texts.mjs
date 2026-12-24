@@ -14,9 +14,9 @@ export function aiTexts(DIR) {
   for (const t of read('subjects.json')) add(`subject ${t.n}`, t.t);
   for (const d of read('confessions.json').docs) add(`confession ${d.id}`, d.about);
   for (const w of read('fathers.json')?.writers || []) add(`writer ${w.name}`, w.who);
-  for (const [f, x] of all('defs')) for (const [s, e] of Object.entries(x)) { if (!e.n) add(`definition ${s}`, e.d); add(`reason ${s}`, (e.w || []).map(w => w[1])); }
+  for (const [f, x] of all('defs')) for (const [s, e] of Object.entries(x)) { add(`definition ${s}`, e.d); add(`reason ${s}`, (e.w || []).map(w => w[1])); }
   for (const [f, x] of all('origins')) for (const [s, e] of Object.entries(x)) if (e.n) add(`origin ${s}`, e.t);
-  for (const [i, p] of Object.entries(read('people.json'))) add(`person ${i}`, p.d); for (const p of read('places.json')) add(`place ${p.n}`, p.d);
+  for (const [i, p] of Object.entries(read('people.json'))) add(`person ${i}`, p.b, p.d); for (const p of read('places.json')) add(`place ${p.n}`, p.d);
   for (const [f, x] of all('hard')) for (const [i, e] of Object.entries(x)) add(`hard passage ${i}`, e.o);
   // Texts that stand in the code: where a writer stands, the timeline, and notes on words that are not from the ESV's preface.
   for (const [k, x] of Object.entries(STANDS)) add(`stand ${k}`, x[1]); for (const t of TIMELINE) add(`timeline ${t.name}`, t.note); for (const [k, l] of Object.entries(NOTES)) for (const n of l) if (n.source === 'study') add(`word note ${k}`, n.text);

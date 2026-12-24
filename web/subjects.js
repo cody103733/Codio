@@ -76,7 +76,7 @@ export default function subjects(app) {
     out.push(part('In your notes', mine(names)));
     if (!theme && !man && !place && !art.read.length && !art.lists.length) out.push(empty(`Lantern has no page or article on “${p.name}.”`));
     out.push(h('div.row', chip(`Search the Bible for “${p.name.toLowerCase() === flat(p.name) || theme ? p.name.toLowerCase() : p.name}”`, () => app.search(p.name))));
-    out.push(app.source({ ai: theme ? 'The introduction and the choice of passages were written for Lantern by Claude and have not been checked by a scholar.' : '', sorted: theme ? 'Claude, an AI, chose the passages for this subject.' : '', text: art.read.length ? 'The Open Bible Dictionary is from 2023. The other dictionaries are more than a hundred years old, so some of their history and archaeology is out of date.' : '' }));
+    out.push(app.source({ ai: !theme && text ? 'STEPBible’s descriptions of people and places were written by Claude, an AI.' : theme ? 'The introduction and the choice of passages were written for Lantern by Claude and have not been checked by a scholar.' : '', sorted: theme ? 'Claude, an AI, chose the passages for this subject.' : '', text: art.read.length ? 'The Open Bible Dictionary is from 2023. The other dictionaries are more than a hundred years old, so some of their history and archaeology is out of date.' : '' }));
     return out;
   }
   function finder(all) {

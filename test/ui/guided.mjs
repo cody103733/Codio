@@ -1,6 +1,6 @@
 // Guided study, hard passages and the switch that hides what an AI wrote, in Chromium or WebKit (Playwright).
 //   ENGINE=webkit SIZE=phone DIR=<unzipped data> RUN=<folder with lantern, data, library> OUT=<pictures> node test/ui/guided.mjs
-import { chromium, webkit } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs'; import { aiTexts, finder } from '../ai_texts.mjs';
+import { chromium, webkit } from 'playwright'; import { spawn } from 'node:child_process'; import fs from 'node:fs'; import { aiTexts, finder } from '../ai_texts.mjs'; import { strip } from '../../web/noai.js';
 const { DIR = '/tmp/dd', RUN = '/tmp/run', OUT = '/tmp/npm', ENGINE = 'chromium', SIZE = 'pc', PORT = '8860' } = process.env, phone = SIZE === 'phone', home = fs.mkdtempSync('/tmp/lanternhome');
 fs.writeFileSync(home + '/userdata.json', JSON.stringify({ settings: { version: 'BSB', theme: phone ? 'dark' : 'light', place: [43, 3, 0], split: false }, notes: [{ id: 'n1', title: 'My own note', text: 'Stays', tags: [], updated: 5 }] }));
 const srv = spawn(RUN + '/lantern', [], { env: { ...process.env, ...phone && { LANTERN_PLATFORM: 'ios' }, LANTERN_ROOT: RUN, LANTERN_HOME: home, LANTERN_PORT: PORT, LANTERN_NO_WINDOW: '1', LANTERN_ESV_BASE: 'http://127.0.0.1:1', LANTERN_LISTEN_BASE: 'http://127.0.0.1:1/' } });
@@ -51,7 +51,8 @@ if (hard) await step('hard passages', async () => {
 });
 // ---------- the switch
 const people = []; for (const f of ['bsb', 'KJV']) for (const [b, c] of [[43, 3], [23, 7], [1, 1], [45, 5], [40, 27], [42, 18]]) people.push(...Object.values(JSON.parse(fs.readFileSync(`${DIR}/${f}/${b}/${c}.json`, 'utf8'))).map(v => Array.isArray(v) ? v.map(k => k[0] + (k[1] || '')).join(' ') : v));
-const find = finder(aiTexts(DIR), [...people, ...JSON.parse(fs.readFileSync(`${DIR}/gospels.json`, 'utf8')).flatMap(([, l]) => l.map(e => e[0])), ...Object.values(JSON.parse(fs.readFileSync(`${DIR}/people.json`, 'utf8'))).map(x => x.b)]), all = () => p.evaluate(() => { for (const d of document.querySelectorAll('#panel-a details:not([open])')) d.open = true; });
+const flat = x => typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(flat) : []; for (const f of fs.readdirSync(`${DIR}/defs`)) people.push(...flat(strip('defs/' + f, JSON.parse(fs.readFileSync(`${DIR}/defs/${f}`, 'utf8')))));
+const find = finder(aiTexts(DIR), [...people, ...JSON.parse(fs.readFileSync(`${DIR}/gospels.json`, 'utf8')).flatMap(([, l]) => l.map(e => e[0])), ...JSON.parse(fs.readFileSync(`${DIR}/places.json`, 'utf8')).flatMap(x => [x.n, ...x.at.map(s => s[3])])]), all = () => p.evaluate(() => { for (const d of document.querySelectorAll('#panel-a details:not([open])')) d.open = true; });
 /** Goes through every tab and tool at a passage and returns where a text by an AI shows: [[tool, what], ...]. */
 async function look(ref, word) {
   await go(ref); const out = [], tools = await p.$$eval('#panel-a .tools select option', l => l.map(o => o.value).filter(Boolean)), seen = async n => { const t = await body(); for (const [at, run] of find(t)) out.push([n, at, run]); const badges = await p.locator('#panel-a .badge:not(.plain)').count(); if (badges) out.push([n, 'badge', badges]); if (t.trim().length < 30) out.push([n, 'empty', t]); };

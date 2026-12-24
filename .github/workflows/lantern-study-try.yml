@@ -30,7 +30,7 @@ jobs:
           mkdir -p /tmp/run /tmp/dd /tmp/npm /tmp/t && go build -o /tmp/run/lantern . && ln -s $PWD/data /tmp/run/data && ln -s $PWD/library-packs /tmp/run/library && ln -s $PWD/web /tmp/run/web
           for z in data/*.zip; do case $z in *spurgeon*|*fathers*) unzip -qo $z '*.json' -x 'fathers/*' 'spurgeon/*' -d /tmp/dd;; *) unzip -qo $z -d /tmp/dd;; esac; done
           sudo mkdir -p /home/user && sudo ln -s $PWD /home/user/codio
-          cp -r test /tmp/t/ && cp -r web /tmp/t/ && cd /tmp/t && npm init -y >/dev/null && npm i playwright puppeteer-core >/dev/null
+          cp -r test /tmp/t/ && cp -r web /tmp/t/ && cd /tmp/t && npm init -y >/dev/null && npm pkg set type=module && npm i playwright puppeteer-core >/dev/null
       - if: matrix.engine
         run: cd /tmp/t && npx playwright install --with-deps ${{ matrix.engine }} >/tmp/pw.log 2>&1 || (tail -20 /tmp/pw.log; exit 1)
       - run: |

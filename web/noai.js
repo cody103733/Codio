@@ -13,15 +13,15 @@ const RULES = [
   [/^quotes\.json$/, l => l?.map(([a, z, src, q, , marks]) => [a, z, src, q, '', marks])],
   [/^gospels\.json$/, l => l?.map(([part, list]) => [part, list.map(([title, refs]) => [title, refs, ''])])],
   [/^subjects\.json$/, l => l?.map(t => ({ ...t, t: '' }))],
-  // STEPBible drafted these longer descriptions with an AI. The short ones (b) stay.
-  [/^people\.json$/, x => each(x, ({ d, ...p }) => p)],
+  // STEPBible had Claude write its descriptions of people and places, the short ones too (see the page of STEPBible-Data).
+  [/^people\.json$/, x => each(x, ({ b, d, ...p }) => p)],
   [/^places\.json$/, l => l?.map(({ d, ...p }) => p)],
   [/^confessions\.json$/, x => x && ({ ...x, docs: x.docs.map(d => ({ ...d, about: '' })) })],
   [/^fathers\.json$/, x => x && ({ ...x, writers: x.writers.map(w => ({ ...w, who: '' })) })],
   [/^hard\.json$/, x => x && ({ ...x, list: x.list.map(({ o, ...e }) => e) })],
   [/^hard\/\d+\.json$/, x => each(x, ({ o, ...e }) => e)],
-  // definitions and reasons for each word; names (n) come from STEPBible's records
-  [/^defs\//, x => each(x, ({ w, d, ...e }) => e.n && d ? { ...e, d } : e)],
+  // definitions and reasons for each word. Those of rare names (n) are made from STEPBible's descriptions
+  [/^defs\//, x => each(x, ({ w, d, ...e }) => e)],
   // origins; those marked n were written by Claude, the others come from Strong
   [/^origins\//, x => each(x, e => e.n ? { k: e.k } : e)],
 ];
