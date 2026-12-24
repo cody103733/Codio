@@ -443,7 +443,9 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         if pendingStartMs > 0 {
             if !started { onPlaying() }
             // Keep the spinner up and the clock hidden until the jump to the resume point lands.
-            if ms >= pendingStartMs - 3000 || Date().timeIntervalSince(loadAt) > 20 {
+            // A jump lands on the keyframe before the spot, which can be several seconds early in some files:
+            // asking again then makes the picture jump back every second with the sound held. Close enough is landed.
+            if ms >= pendingStartMs - 15000 || Date().timeIntervalSince(loadAt) > 20 {
                 clearPendingStart()
             } else {
                 // VLC can drop a jump made before the stream is ready: ask again each second.
