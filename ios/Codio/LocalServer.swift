@@ -25,17 +25,33 @@ final class LocalServer {
         "webmanifest": "application/manifest+json",
     ]
 
-    func start() {
-        queue.async { self.startListener() }
-    }
+    /// Only while the web page is in use (Engine.openPage / closePage).
+    private var wanted = false
 
-    func ensureRunning() {
+    func start() {
         queue.async {
+            self.wanted = true
             if self.listener == nil { self.startListener() }
         }
     }
 
+    /// iOS may have closed the listening socket while Codio was in the background.
+    func ensureRunning() {
+        queue.async {
+            if self.wanted, self.listener == nil { self.startListener() }
+        }
+    }
+
+    func stop() {
+        queue.async {
+            self.wanted = false
+            self.listener?.cancel()
+            self.listener = nil
+        }
+    }
+
     private func startListener() {
+        guard wanted else { return }
         do {
             let params = NWParameters.tcp
             params.allowLocalEndpointReuse = true

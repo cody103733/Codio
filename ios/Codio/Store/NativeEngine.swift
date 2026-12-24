@@ -7,9 +7,13 @@ import Foundation
 /// The same as android/src/com/codio/tv/ui/Engine.java.
 @MainActor
 final class NativeEngine {
-    /// Does the app run on this engine (true) or on the hidden web page (false)? Off until it has been tried; five
-    /// taps on the version line in Settings switch it (read once per launch).
-    static let on = UserDefaults.standard.bool(forKey: "native_engine")
+    /// Does the app run on this engine (true, since iPhone 0.27.0) or on the hidden web page (false)? Five taps on the
+    /// version line in Settings switch back, in case something is wrong with it (read once per launch).
+    static let on = switchedOn
+    static var switchedOn: Bool {
+        get { UserDefaults.standard.object(forKey: "native_engine") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "native_engine") }
+    }
 
     static let shared = NativeEngine()
 
@@ -19,7 +23,9 @@ final class NativeEngine {
 
     private(set) var profile: JSON = [:]
     private var items: [String: JSON] = [:]
-    private(set) var autoPlay: JSON?
+    private(set) var autoPlay: JSON
+    /// First run: Smart auto-play on with sources hidden, bitrate cap 70 Mbit/s (changeable in Settings).
+    private static let firstAutoPlay: JSON = ["enabled": true, "hideSources": true, "maxBitrateMbps": 70]
     private(set) var adopted = false
 
     private let dir: URL = {
@@ -33,7 +39,7 @@ final class NativeEngine {
         adopted = p != nil
         profile = (parseJSON(p) as? JSON) ?? NativeEngine.signedOut(nil)
         items = NativeEngine.readItems(read("library.json"))
-        autoPlay = parseJSON(read("autoplay.json")) as? JSON
+        autoPlay = (parseJSON(read("autoplay.json")) as? JSON) ?? NativeEngine.firstAutoPlay
     }
 
     // MARK: - what the screens read
@@ -45,9 +51,7 @@ final class NativeEngine {
 
     /// For Store.update(storage:): the same strings the web page saved.
     var storage: JSON {
-        var s: JSON = ["profile": toJSONString(profile), "library": libraryText]
-        if let a = autoPlay { s["autoplay"] = toJSONString(a) }
-        return s
+        ["profile": toJSONString(profile), "library": libraryText, "autoplay": toJSONString(autoPlay)]
     }
 
     private var libraryText: String {
@@ -248,6 +252,7 @@ final class NativeEngine {
     /// At start and now and then: the user, the addon list and the library, both ways.
     func sync() async {
         guard let key = authKey else { return }
+        syncedAt = Date()
         if let user = try? await api("getUser"), let p = Core.call("accountWithUser", ["profile": profile, "authKey": key, "user": user]) as? JSON {
             profile = p
             saveProfile()
@@ -255,6 +260,12 @@ final class NativeEngine {
         do { try await pullAddons() } catch { event("Error:PullAddonsFromAPI", error.localizedDescription) }
         do { try await syncLibrary() } catch { clog("engine: library not synced (\(error.localizedDescription))", "W", area: "engine") }
     }
+
+    /// Coming back to the app: a phone keeps apps open for days, so the start alone isn't enough.
+    func syncIfOld() async {
+        if Date().timeIntervalSince(syncedAt) > 300 { await sync() }
+    }
+    private var syncedAt = Date.distantPast
 
     private func pullAddons() async throws {
         let answer: Any

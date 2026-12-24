@@ -17,7 +17,6 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
         try? AVAudioSession.sharedInstance().setActive(true)
 
-        LocalServer.shared.start()
         // New episode alerts: the background check and the notification taps.
         NewEpisodes.registerBackground()
 
@@ -35,16 +34,15 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationWillEnterForeground(_ application: UIApplication) {
-        // iOS may have closed the listening socket while Codio was in the background.
-        LocalServer.shared.ensureRunning()
+        (window?.rootViewController as? RootViewController)?.engine.foreground()
     }
 }
 
-/// VLC's picture at the back, the hidden engine page, and the native SwiftUI screens on top.
+/// VLC's picture at the back and the native SwiftUI screens on top.
 /// Browsing works in any orientation; the player turns the phone to landscape.
 @MainActor
 final class RootViewController: UIViewController {
-    private let engine = Engine()
+    let engine = Engine()
     private var host: UIHostingController<AnyView>!
     private var bag = Set<AnyCancellable>()
     private var landscape = false
@@ -59,11 +57,9 @@ final class RootViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .black
 
-        for v in [engine.videoView, engine.webView!] as [UIView] {
-            v.frame = view.bounds
-            v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            view.addSubview(v)
-        }
+        engine.videoView.frame = view.bounds
+        engine.videoView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(engine.videoView)
 
         host = UIHostingController(rootView: AnyView(AccessGate { RootView() }.environmentObject(engine).environmentObject(engine.store)))
         host.view.backgroundColor = .clear

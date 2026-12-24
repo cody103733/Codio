@@ -39,6 +39,8 @@ final class Playback {
     private var started = false, progressed = false, failed = false
     private var time = 0.0, duration = 0.0
     private var savedAt = Date.distantPast
+    /// The video ended and its last spot is saved.
+    private var finished = false
     private(set) var active = false
 
     init(store: Store, engine: NativeEngine, host: Host) {
@@ -47,14 +49,13 @@ final class Playback {
         self.host = host
     }
 
-    private var key: String { (meta.map { $0.type + "/" + $0.id } ?? "") + "/" + videoId }
-
     // MARK: - starting
 
     /// Play: auto-play picks (chosen == nil), or this source.
     func play(_ m: Meta, _ vid: String?, chosen: Source? = nil) {
-        stop(save: false)
         let want = vid ?? m.id
+        // On to another video while this one plays (Up Next): this one's last spot is saved first.
+        stop(save: want != videoId)
         // The sources may be loading already (the title's page asked for them early).
         let same = meta?.id == m.id && want == videoId && (pending > 0 || !streams.isEmpty)
         if same {
@@ -106,7 +107,7 @@ final class Playback {
     }
 
     func settings() -> JSON {
-        (Core.call("autoplaySettings", ["saved": engine.autoPlay.map { $0 as Any } ?? NSNull(), "tv": false, "tv4k": false]) as? JSON) ?? [:]
+        (Core.call("autoplaySettings", ["saved": engine.autoPlay, "tv": false, "tv4k": false]) as? JSON) ?? [:]
     }
 
     private var addons: [Any] { (store.profile["addons"] as? [Any]) ?? [] }
@@ -115,7 +116,7 @@ final class Playback {
 
     private func fetch(_ s: Int) {
         guard let m = meta else { return }
-        let reqs = (Core.call("addonRequests", ["addons": addons, "resource": "stream", "type": m.type, "id": videoId]) as? [JSON]) ?? []
+        let reqs = requests(m, videoId)
         pending = reqs.count
         publish()
         if reqs.isEmpty {
@@ -124,13 +125,7 @@ final class Playback {
         }
         for r in reqs {
             Task {
-                var got: [JSON] = []
-                do {
-                    let answer = try await Net.json(jstr(r, "url") ?? "")
-                    got = (Core.call("addonStreams", ["answer": answer, "addon": jstr(r, "addon") ?? "Addon"]) as? [JSON]) ?? []
-                } catch {
-                    clog("\(jstr(r, "addon") ?? "addon"): no sources (\(error.localizedDescription))", "W", area: "play")
-                }
+                let got = await ask(r)
                 guard s == session else { return }
                 pending -= 1
                 streams += got
@@ -147,6 +142,55 @@ final class Playback {
         }
     }
 
+    private func requests(_ m: Meta, _ videoId: String) -> [JSON] {
+        (Core.call("addonRequests", ["addons": addons, "resource": "stream", "type": m.type, "id": videoId]) as? [JSON]) ?? []
+    }
+
+    /// One addon's sources (none when it doesn't answer).
+    private func ask(_ r: JSON) async -> [JSON] {
+        do {
+            let answer = try await Net.json(jstr(r, "url") ?? "")
+            return (Core.call("addonStreams", ["answer": answer, "addon": jstr(r, "addon") ?? "Addon"]) as? [JSON]) ?? []
+        } catch {
+            clog("\(jstr(r, "addon") ?? "addon"): no sources (\(error.localizedDescription))", "W", area: "play")
+            return []
+        }
+    }
+
+    /// A movie/episode's sources for a download, apart from what plays now. Waits for all addons, up to 45 s, or
+    /// 25 s after the first one that can be downloaded.
+    func find(_ m: Meta, _ vid: String) async -> Sources? {
+        final class Found {
+            var streams: [JSON] = []
+            var pending = 0
+        }
+        let found = Found()
+        let reqs = requests(m, vid)
+        found.pending = reqs.count
+        for r in reqs {
+            Task {
+                let got = await ask(r)
+                found.streams += got
+                found.pending -= 1
+            }
+        }
+        let auto = settings(), began = Date()
+        var firstAt: Date?
+        var count = -1
+        var s: Sources?
+        while true {
+            let loading = found.pending > 0
+            if found.streams.count != count || !loading {
+                count = found.streams.count
+                s = parsed(m, vid, found.streams, rank(found.streams, m, vid, auto), loading: loading)
+                if firstAt == nil, let s = s, !DownloadPick.options(s).isEmpty { firstAt = Date() }
+            }
+            if !loading || Date().timeIntervalSince(began) > 45 { return s }
+            if let f = firstAt, Date().timeIntervalSince(f) > 25 { return s }
+            try? await Task.sleep(nanoseconds: 300_000_000)
+        }
+    }
+
     /// Slow addons: auto-play doesn't wait for them forever.
     private func waitTick(_ s: Int) {
         Task {
@@ -158,10 +202,14 @@ final class Playback {
 
     private func rank() {
         guard let m = meta else { return }
+        ranked = rank(streams, m, videoId, autoPlay)
+    }
+
+    private func rank(_ streams: [JSON], _ m: Meta, _ videoId: String, _ autoPlay: JSON) -> [JSON] {
         let want = Core.call("wantFromVideoId", ["videoId": videoId, "name": m.name]) ?? NSNull()
         let options: JSON = ["runtime": m.runtime.map { $0 as Any } ?? NSNull(), "audioLanguage": store.settings["audioLanguage"] ?? NSNull(),
                              "want": want, "dolbyVision": false, "httpOnly": true]
-        ranked = (Core.call("rank", ["streams": streams, "settings": autoPlay, "options": options]) as? [JSON]) ?? []
+        return (Core.call("rank", ["streams": streams, "settings": autoPlay, "options": options]) as? [JSON]) ?? []
     }
 
     private func ready() -> Bool {
@@ -171,13 +219,18 @@ final class Playback {
         return (Core.call("autoplayReady", args) as? Bool) ?? (pending == 0 && !ranked.isEmpty)
     }
 
-    /// The list as the source screens read it (Sources).
     private func publish() {
+        guard let m = meta else { return }
+        store.sources = parsed(m, videoId, streams, ranked, loading: pending > 0)
+    }
+
+    /// The list as the source screens read it (Sources).
+    private func parsed(_ m: Meta, _ videoId: String, _ streams: [JSON], _ ranked: [JSON], loading: Bool) -> Sources {
         let list: [JSON] = streams.map { x in
             ["addon": x["addonName"] ?? NSNull(), "name": x["name"] ?? NSNull(), "description": x["description"] ?? x["title"] ?? NSNull(),
              "href": x["url"] ?? "", "url": x["url"] ?? ""]
         }
-        store.sources = Sources.parse(["key": key, "loading": pending > 0, "streams": list, "ranked": ranked])
+        return Sources.parse(["key": m.type + "/" + m.id + "/" + videoId, "loading": loading, "streams": list, "ranked": ranked])
     }
 
     private func decide() {
@@ -199,6 +252,7 @@ final class Playback {
         index = i
         attempt += 1
         started = false
+        finished = false
         let c = list[i]
         let url = jstr(c, "link") ?? ""
         let q = jstr(c, "quality")
@@ -281,9 +335,11 @@ final class Playback {
                 skip(jstr(e, "message") ?? "This source failed to play.")
             } else if jstr(a, "reason") == "eof" {
                 save(stopping: true)
+                finished = true
             } else if err != nil {
                 failed = !started
                 save(stopping: true)
+                finished = true
             }
         }
     }
@@ -316,7 +372,7 @@ final class Playback {
     /// Leaving the player or the loading screen: the spot is saved and the player stops.
     func stop(save keep: Bool) {
         guard active else { return }
-        if keep, started { save(stopping: true) }
+        if keep, started, !finished { save(stopping: true) }
         active = false
         attempt += 1
         host.shell()?.handle(method: "mpv-command", params: ["stop"])

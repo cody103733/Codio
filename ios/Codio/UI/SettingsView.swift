@@ -121,14 +121,14 @@ struct SettingsView: View {
             } header: {
                 Text("About")
             } footer: {
-                Text("Codio \(Engine.version) for iPhone" + (NativeEngine.on ? " · new engine" : ""))
+                Text("Codio \(Engine.version) for iPhone" + (NativeEngine.on ? "" : " · old engine"))
                     .frame(maxWidth: .infinity).padding(.top, 20)
-                    // Hidden test switch: five taps turn Codio's own engine on or off (after a restart).
+                    // Hidden way back: five taps switch between Codio's own engine and the old web page (after a restart).
                     .onTapGesture(count: 5) {
-                        let next = !UserDefaults.standard.bool(forKey: "native_engine")
-                        UserDefaults.standard.set(next, forKey: "native_engine")
-                        clog("test switch: new engine \(next ? "on" : "off") after a restart", area: "engine")
-                        engine.show(toast: "New engine \(next ? "on" : "off"). Close and reopen Codio.")
+                        let next = !NativeEngine.switchedOn
+                        NativeEngine.switchedOn = next
+                        clog("\(next ? "new" : "old") engine after a restart", area: "engine")
+                        engine.show(toast: "\(next ? "New" : "Old") engine. Close and reopen Codio.")
                     }
             }
         }
