@@ -43,9 +43,6 @@ export const useSendSettings = () => {
     return { settings: s, toggle };
 };
 
-export const SEND_HELP = 'Phones and iPhones with Codio on the same Wi-Fi can send a movie or episode to this PC and work as a remote. '
-    + 'If a phone doesn\'t find this PC, type the address shown here into it. The first time, Windows may ask whether Codio may use your network: allow it on private networks.';
-
 export const sendValue = (s: SendSettings | null) => !s ? '…' : !s.enabled ? 'Off' : s.address ? `On · ${s.address}` : 'On';
 
 // ---------------------------------------------------------------- the receiver

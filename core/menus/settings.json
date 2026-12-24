@@ -87,7 +87,8 @@
           "labels": [
             "On",
             "Off"
-          ]
+          ],
+          "default@windows": false
         },
         {
           "kind": "choice",
@@ -702,7 +703,7 @@
             900000,
             1800000
           ],
-          "default@windows": 2,
+          "default@windows": 5,
           "values@windows": [
             1,
             2,
@@ -942,7 +943,8 @@
             "tv"
           ],
           "label": "Change sync passcode",
-          "help": "Change: locks your synced settings with a new passcode, and your other devices ask for it. Start over: forgot the passcode? Replaces the synced settings with this TV's, under a new passcode. Turn off: this TV stops syncing and keeps what it has. Left and Right pick, OK does it."
+          "help": "Change: locks your synced settings with a new passcode, and your other devices ask for it. Start over: forgot the passcode? Replaces the synced settings with this TV's, under a new passcode. Turn off: this TV stops syncing and keeps what it has. Left and Right pick, OK does it.",
+          "extra@tv": true
         },
         {
           "kind": "action",
@@ -973,7 +975,7 @@
           "label": "Error log",
           "help": "Codio notes problems as they happen (sources that fail, player errors, crashes), with links, keys and account details taken out. Press OK to get an address: open it in a browser on a phone or computer on the same Wi-Fi to read the log, then copy or share it.",
           "help@windows": "Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys, e-mail addresses and other account details are taken out before anything is written, so the log is safe to send. Press Enter to copy it.",
-          "help@phones": "Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys and account details are taken out, so the log is safe to share."
+          "help@phones": "Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys, e-mail addresses and other account details are taken out before anything is written, so the log is safe to send."
         },
         {
           "kind": "action",

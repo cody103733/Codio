@@ -33,9 +33,10 @@ import java.util.Set;
  */
 final class PhoneSettings extends PhoneUi.Page {
     private static final int MAIN = 0, ACCOUNT = 1, ADDONS = 2, CAST = 3, SYNC = 4, LEGAL = 5, LOG = 6;
-    private static final String[] TITLES = {"Settings", "Account", "Addons", "Cast photos", "Sync passcode", "Legal", "Error log"};
 
     private final int page;
+    /** The page's title and, on some pages, the words under it: the label and help of the row that opened it. */
+    private final String title, help;
     /** Sections whose rarely changed settings are showing. */
     private final Set<String> opened = new HashSet<>();
     private LinearLayout list;
@@ -47,12 +48,14 @@ final class PhoneSettings extends PhoneUi.Page {
     private int keyCheck = 0;
 
     PhoneSettings(PhoneUi ui) {
-        this(ui, MAIN);
+        this(ui, MAIN, Menus.label("tabs", "settings"), "");
     }
 
-    private PhoneSettings(PhoneUi ui, int page) {
+    private PhoneSettings(PhoneUi ui, int page, String title, String help) {
         super(ui);
         this.page = page;
+        this.title = title;
+        this.help = help;
     }
 
     @Override
@@ -102,7 +105,7 @@ final class PhoneSettings extends PhoneUi.Page {
         if (list == null) return;
         sig = signature();
         list.removeAllViews();
-        list.addView(ui.largeTitle(TITLES[page], page != MAIN));
+        list.addView(ui.largeTitle(title, page != MAIN));
         switch (page) {
             case ACCOUNT:
                 account();
@@ -129,58 +132,74 @@ final class PhoneSettings extends PhoneUi.Page {
     }
 
     private void main() {
-        header("You", true);
-        LinearLayout you = group();
-        int y = Stats.thisYear();
-        add(you, link("Your stats", Stats.hours(Stats.watch(ui.store.libraryEntries(), Store.profileId(), y).ms) + " h in " + y, new Runnable() {
-            @Override
-            public void run() {
-                ui.push(new PhoneStats(ui));
-            }
-        }));
-        String email = Profiles.email(ui.store);
-        add(you, pageRow(ACCOUNT, "Account", email != null ? email : "Sign in"));
-        add(you, pageRow(ADDONS, "Addons", String.valueOf(ui.store.addonDescriptors().length())));
-        add(you, pageRow(SYNC, "Sync passcode", !Vault.on() ? "Off" : Vault.problem() == Vault.LOCKED ? "Locked" : "On"));
-        add(you, pageRow(CAST, "Cast photos", CastInfo.key() != null ? "On" : "Off"));
-
+        // The sections and rows come from the shared core; each action row keeps what it opens here, found by id.
         String section = null;
         LinearLayout group = null;
         List<Setting> extras = new ArrayList<>();
-        for (Setting s : Setting.all(true)) {
+        for (Setting s : Setting.all()) {
+            if (s.kind == Setting.ACTION && !ACTIONS.contains(s.id)) continue;
             if (!s.section.equals(section)) {
                 addExtras(group, section, extras);
-                header(section = s.section, false);
+                header(s.section, section == null);
+                section = s.section;
                 group = group();
             }
-            if (!s.applies(ui.store, ui.host.prefs())) continue;
+            if (s.kind != Setting.ACTION && !s.applies(ui.store, ui.host.prefs())) continue;
             if (s.extra) extras.add(s);
-            else add(group, choiceRow(s));
+            else add(group, row(s));
         }
         addExtras(group, section, extras);
-
-        header(Setting.ABOUT, false);
-        LinearLayout about = group();
-        add(about, button("Check for updates", Theme.RED, new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                ui.host.checkUpdates();
-            }
-        }));
-        add(about, pageRow(LOG, "Error log", ""));
-        add(about, pageRow(LEGAL, "Legal", ""));
-        TextView ver = PhoneKit.text(ctx(), "Codio " + ui.host.version() + " for Android", 13, PhoneKit.SECONDARY, PhoneKit.REGULAR);
+        if (section == null) footer("Codio's core didn't list the settings: " + Menus.error);
+        TextView ver = PhoneKit.text(ctx(), Menus.text("version").replace("{version}", ui.host.version()), 13, PhoneKit.SECONDARY, PhoneKit.REGULAR);
         ver.setGravity(Gravity.CENTER);
         ver.setPadding(0, dp(20), 0, 0);
         list.addView(ver, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** The action rows this app has (any other id from the core is left out). */
+    private static final java.util.List<String> ACTIONS = java.util.Arrays.asList("stats", "account", "addons", "sync", "cast", "updates", "errorLog", "legal");
+
+    /** A row of the main page: a choice, or an action with its live value. */
+    private View row(final Setting s) {
+        if (s.kind != Setting.ACTION) return choiceRow(s);
+        switch (s.id) {
+            case "stats":
+                int y = Stats.thisYear();
+                return link(s.label, Stats.hours(Stats.watch(ui.store.libraryEntries(), Store.profileId(), y).ms) + " h in " + y, new Runnable() {
+                    @Override
+                    public void run() {
+                        ui.push(new PhoneStats(ui));
+                    }
+                });
+            case "account":
+                String email = Profiles.email(ui.store);
+                return pageRow(ACCOUNT, s, email != null ? email : "Sign in");
+            case "addons":
+                return pageRow(ADDONS, s, String.valueOf(ui.store.addonDescriptors().length()));
+            case "sync":
+                return pageRow(SYNC, s, !Vault.on() ? "Off" : Vault.problem() == Vault.LOCKED ? "Locked" : "On");
+            case "cast":
+                return pageRow(CAST, s, CastInfo.key() != null ? "On" : "Off");
+            case "updates":
+                return button(s.label, Theme.RED, new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        ui.host.checkUpdates();
+                    }
+                });
+            case "errorLog":
+                return pageRow(LOG, s, "");
+            default:
+                return pageRow(LEGAL, s, "");
+        }
     }
 
     /** The end of a section: "More options", and the rarely changed settings above it once it was tapped. */
     private void addExtras(LinearLayout group, final String section, List<Setting> extras) {
         if (extras.isEmpty()) return;
         final boolean open = opened.contains(section);
-        if (open) for (Setting s : extras) add(group, choiceRow(s));
-        add(group, button(open ? "Fewer options" : "More options", PhoneKit.SECONDARY, new View.OnClickListener() {
+        if (open) for (Setting s : extras) add(group, row(s));
+        add(group, button(Menus.text(open ? "fewer" : "more"), PhoneKit.SECONDARY, new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if (open) opened.remove(section);
@@ -202,7 +221,7 @@ final class PhoneSettings extends PhoneUi.Page {
                     signIn();
                 }
             }));
-            footer("Signed in, your library, addons and settings are kept in your account and synced to your other devices.");
+            footer(help);
             return;
         }
         add(acct, plain(e, Color.WHITE));
@@ -302,8 +321,7 @@ final class PhoneSettings extends PhoneUi.Page {
                 fill();
             }
         }));
-        footer("Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys, e-mail addresses "
-                + "and other account details are taken out before anything is written, so the log is safe to send.");
+        footer(help);
         final TextView view = PhoneKit.text(ctx(), "Loading…", 11, PhoneKit.SECONDARY, PhoneKit.REGULAR);
         view.setTypeface(android.graphics.Typeface.MONOSPACE);
         view.setTextIsSelectable(true);
@@ -388,11 +406,11 @@ final class PhoneSettings extends PhoneUi.Page {
         return r;
     }
 
-    private View pageRow(final int to, String label, String value) {
-        return link(label, value, new Runnable() {
+    private View pageRow(final int to, final Setting s, String value) {
+        return link(s.label, value, new Runnable() {
             @Override
             public void run() {
-                ui.push(new PhoneSettings(ui, to));
+                ui.push(new PhoneSettings(ui, to, s.label, s.help));
             }
         });
     }
@@ -429,7 +447,7 @@ final class PhoneSettings extends PhoneUi.Page {
                     @Override
                     public void onClick(DialogInterface d, int which) {
                         d.dismiss();
-                        if (!s.set(which, ui.store, ui.host)) ui.toast(Setting.LOADING);
+                        if (!s.set(which, ui.store, ui.host)) ui.toast(Menus.text("loading"));
                         fill();
                     }
                 }).setNegativeButton("Cancel", null).show();
@@ -636,7 +654,7 @@ final class PhoneSettings extends PhoneUi.Page {
                 }));
             }
         }
-        footer(Vault.HELP);
+        footer(help);
     }
 
     /** kind 0 = turn on / unlock, 1 = change, 2 = start over. */

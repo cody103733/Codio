@@ -17,10 +17,23 @@ import java.util.Set;
 
 /** Searching every addon that can search, shared by the TV and phone Search screens. */
 final class Search {
-    /** The Movies / Shows / Both filter; remembered while the app runs, starts on Both. */
-    static final String[] KIND_LABEL = {"Both", "Movies", "Shows"};
-    private static final String[] KIND_TYPE = {null, "movie", "series"};
+    /**
+     * The Movies / Shows / Both filter, its labels and order from the shared core (see Menus); remembered while the app
+     * runs, starts on the first (Both). KIND_TYPE is the type each one keeps, null for both.
+     */
+    static final String[] KIND_LABEL, KIND_TYPE;
     static int kind = 0;
+
+    static {
+        List<String> labels = new ArrayList<>(), types = new ArrayList<>();
+        for (Menus.Item it : Menus.list("searchKinds")) {
+            if (!it.id.equals("both") && !it.id.equals("movie") && !it.id.equals("series")) continue;
+            labels.add(it.label);
+            types.add(it.id.equals("both") ? null : it.id);
+        }
+        KIND_LABEL = labels.toArray(new String[0]);
+        KIND_TYPE = types.toArray(new String[0]);
+    }
 
     interface Results {
         /** The results so far, in catalog order without repeats. */
@@ -31,8 +44,13 @@ final class Search {
     /** Catalogs that haven't answered the running search yet. */
     int pending = 0;
 
+    /** The filter is on Both (or there is none). */
+    static boolean both() {
+        return kind >= KIND_TYPE.length || KIND_TYPE[kind] == null;
+    }
+
     static boolean wanted(String type) {
-        String t = KIND_TYPE[kind];
+        String t = kind < KIND_TYPE.length ? KIND_TYPE[kind] : null;
         return t == null || t.equals(type);
     }
 

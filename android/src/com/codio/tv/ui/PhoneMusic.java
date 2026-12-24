@@ -124,7 +124,7 @@ final class PhoneMusic extends PhoneUi.Page {
     View build() {
         LinearLayout col = new LinearLayout(ctx());
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(ui.largeTitle("Music", false));
+        col.addView(ui.largeTitle(Menus.label("tabs", "music"), false));
 
         LinearLayout bar = new LinearLayout(ctx());
         bar.setGravity(Gravity.CENTER_VERTICAL);
@@ -162,11 +162,11 @@ final class PhoneMusic extends PhoneUi.Page {
         bl.setMargins(dp(16), 0, dp(16), dp(10));
         col.addView(bar, bl);
 
-        parts = new PhoneKit.Segmented(ctx(), MusicSections.LABELS, MusicSections.current());
+        parts = new PhoneKit.Segmented(ctx(), MusicSections.LABELS, MusicSections.position(MusicSections.current()));
         parts.setListener(new PhoneKit.Segmented.Listener() {
             @Override
             public void picked(int index) {
-                openPart(index);
+                if (index < MusicSections.ORDER.length) openPart(MusicSections.ORDER[index]);
             }
         });
         LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
@@ -226,9 +226,9 @@ final class PhoneMusic extends PhoneUi.Page {
         return col;
     }
 
-    /** Another part of Music: its rows from the top. */
-    private void openPart(int index) {
-        MusicSections.set(index);
+    /** Another part of Music (a MusicSections number): its rows from the top. */
+    private void openPart(int section) {
+        MusicSections.set(section);
         scroll.scrollTo(0, 0);
         search("");
     }
@@ -639,7 +639,7 @@ final class PhoneMusic extends PhoneUi.Page {
             go.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    parts.select(MusicSections.BROWSE);
+                    parts.select(MusicSections.position(MusicSections.BROWSE));
                     openPart(MusicSections.BROWSE);
                 }
             });

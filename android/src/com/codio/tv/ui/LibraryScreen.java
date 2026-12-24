@@ -6,10 +6,8 @@ import android.view.KeyEvent;
 /** Library: what the viewer saved or watched, by type. */
 final class LibraryScreen extends Screen {
     private static final int NAV = 0, TYPES = 1, GRID = 2;
-    private static final String[] TYPE_IDS = {null, "movie", "series"};
-    private static final String[] TYPE_LABELS = {"All", "Movies", "Shows", "Calendar"};
-    /** The last chip opens the Calendar instead of filtering. */
-    private static final int CALENDAR = 3;
+    /** The chips, from the shared core (see Menus): All, Movies, Shows filter; Calendar opens the Calendar. */
+    private static final java.util.List<Menus.Item> CHIPS = new java.util.ArrayList<>();
     private static final float CHIPS_Y = 160, GRID_Y = 260;
 
     private final NavBar nav;
@@ -20,6 +18,11 @@ final class LibraryScreen extends Screen {
     LibraryScreen(TvView tv) {
         super(tv);
         nav = new NavBar(tv, NavBar.LIBRARY);
+        if (CHIPS.isEmpty()) {
+            for (Menus.Item it : Menus.list("libraryFilters")) {
+                if (java.util.Arrays.asList("all", "movie", "series", "calendar").contains(it.id)) CHIPS.add(it);
+            }
+        }
         fill();
         grid.focusIn();
     }
@@ -27,7 +30,8 @@ final class LibraryScreen extends Screen {
     private void fill() {
         String keep = grid.focused() != null ? grid.focused().id : null;
         grid.items.clear();
-        grid.items.addAll(tv.store.libraryItems(TYPE_IDS[type]));
+        String id = type < CHIPS.size() ? CHIPS.get(type).id : "all";
+        grid.items.addAll(tv.store.libraryItems(id.equals("all") ? null : id));
         grid.focus = 0;
         if (keep != null) for (int i = 0; i < grid.items.size(); i++) if (grid.items.get(i).id.equals(keep)) grid.focus = i;
         if (grid.items.isEmpty() && zone == GRID) zone = TYPES;
@@ -65,9 +69,10 @@ final class LibraryScreen extends Screen {
         scroll.to(zone == GRID && grid.row() > 0 ? grid.row() * Grid.STEP_Y - 150 : 0);
         float sy = step(scroll, dt);
         float x = TvView.MARGIN;
-        for (int i = 0; i < TYPE_LABELS.length; i++) {
-            if (CHIPS_Y - sy > -80) tv.drawChip(c, x, CHIPS_Y - sy, TYPE_LABELS[i], zone == TYPES && i == typeFocus, i == type);
-            x += tv.chipWidth(TYPE_LABELS[i]) + 14;
+        for (int i = 0; i < CHIPS.size(); i++) {
+            String label = CHIPS.get(i).label;
+            if (CHIPS_Y - sy > -80) tv.drawChip(c, x, CHIPS_Y - sy, label, zone == TYPES && i == typeFocus, i == type);
+            x += tv.chipWidth(label) + 14;
         }
         if (CHIPS_Y - sy > -80) c.drawText(tv.fit(ReleaseCalendar.nextLine(), tv.tSmall, TvView.W - TvView.MARGIN - x - 10), x + 10, CHIPS_Y - sy + 37, tv.tSmall);
         grid.draw(this, c, TvView.MARGIN, GRID_Y - sy, zone == GRID, dt);
@@ -90,7 +95,7 @@ final class LibraryScreen extends Screen {
                 return nav.key(k);
             case TYPES:
                 if (k == TvView.LEFT && typeFocus > 0) typeFocus--;
-                else if (k == TvView.RIGHT && typeFocus < TYPE_LABELS.length - 1) typeFocus++;
+                else if (k == TvView.RIGHT && typeFocus < CHIPS.size() - 1) typeFocus++;
                 else if (k == TvView.UP) {
                     zone = NAV;
                     nav.focus = nav.current;
@@ -98,11 +103,12 @@ final class LibraryScreen extends Screen {
                     zone = GRID;
                     grid.focusIn();
                 }
-                if (k == TvView.OK && typeFocus == CALENDAR) {
+                boolean calendar = typeFocus < CHIPS.size() && CHIPS.get(typeFocus).id.equals("calendar");
+                if (k == TvView.OK && calendar) {
                     tv.push(new CalendarScreen(tv));
                     return true;
                 }
-                if ((k == TvView.LEFT || k == TvView.RIGHT || k == TvView.OK) && typeFocus != type && typeFocus != CALENDAR) {
+                if ((k == TvView.LEFT || k == TvView.RIGHT || k == TvView.OK) && typeFocus != type && !calendar) {
                     type = typeFocus;
                     grid.focus = 0;
                     fill();

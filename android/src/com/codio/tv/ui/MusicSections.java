@@ -14,7 +14,28 @@ final class MusicSections {
     private MusicSections() {}
 
     static final int FOR_YOU = 0, BROWSE = 1, YOURS = 2, PODCASTS = 3;
-    static final String[] LABELS = {"For you", "Browse", "Your music", "Podcasts"};
+    /** The core's ids, by section number. */
+    private static final String[] IDS = {"forYou", "browse", "yours", "podcasts"};
+    /** The sections as shown, left to right, and their labels: from the shared core (see Menus). */
+    static final int[] ORDER;
+    static final String[] LABELS;
+
+    static {
+        java.util.List<Menus.Item> l = new java.util.ArrayList<>();
+        for (Menus.Item it : Menus.list("musicSections")) if (java.util.Arrays.asList(IDS).contains(it.id)) l.add(it);
+        ORDER = new int[l.size()];
+        LABELS = new String[l.size()];
+        for (int i = 0; i < ORDER.length; i++) {
+            ORDER[i] = java.util.Arrays.asList(IDS).indexOf(l.get(i).id);
+            LABELS[i] = l.get(i).label;
+        }
+    }
+
+    /** Where a section sits left to right, or -1 when it isn't shown. */
+    static int position(int section) {
+        for (int i = 0; i < ORDER.length; i++) if (ORDER[i] == section) return i;
+        return -1;
+    }
 
     private static int current = -1;
 

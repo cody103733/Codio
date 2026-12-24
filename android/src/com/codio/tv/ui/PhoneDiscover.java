@@ -36,7 +36,7 @@ final class PhoneDiscover extends PhoneUi.Page {
     View build() {
         LinearLayout col = new LinearLayout(ctx());
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(ui.largeTitle("movie".equals(type) ? "Movies" : "Shows", true));
+        col.addView(ui.largeTitle(Menus.label("homePills", "movie".equals(type) ? "movies" : "shows"), true));
         chips = new LinearLayout(ctx());
         chips.setPadding(dp(16), 0, dp(16), dp(12));
         col.addView(chips, new LinearLayout.LayoutParams(-1, -2));

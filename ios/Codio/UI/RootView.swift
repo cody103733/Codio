@@ -16,16 +16,9 @@ struct RootView: View {
         ZStack {
             if engine.overlay == .none {
                 TabView(selection: $tab) {
-                    NavigationStack(path: $homePath) { HomeView().withDetail() }
-                        .tabItem { Label("Home", systemImage: "house.fill") }.tag(0)
-                    NavigationStack { SearchView().withDetail() }
-                        .tabItem { Label("Search", systemImage: "magnifyingglass") }.tag(1)
-                    NavigationStack(path: $musicNav.path) { MusicView().musicDestinations().blackTabBar() }
-                        .tabItem { Label("Music", systemImage: "music.note") }.tag(4)
-                    NavigationStack { LibraryView().withDetail() }
-                        .tabItem { Label("Library", systemImage: "rectangle.stack.fill") }.tag(2)
-                    NavigationStack { SettingsView().withDetail() }
-                        .tabItem { Label("Settings", systemImage: "gearshape.fill") }.tag(3)
+                    ForEach(Self.tabs) { t in
+                        page(t.id).tabItem { Label(t.label, systemImage: Self.icons[t.id] ?? "circle") }.tag(Self.tags[t.id] ?? 0)
+                    }
                 }
                 .tint(Theme.red)
                 .transition(.opacity)
@@ -89,6 +82,27 @@ struct RootView: View {
 }
 
 private extension RootView {
+    /// Each tab's number (kept from before: "-start_tab" and Music's "show the tab" use them) and icon, by the core's id.
+    static let tags = ["home": 0, "search": 1, "library": 2, "settings": 3, "music": 4]
+    static let icons = ["home": "house.fill", "search": "magnifyingglass", "music": "music.note", "library": "rectangle.stack.fill", "settings": "gearshape.fill"]
+
+    /// The tabs in the core's order and wording.
+    static let tabs: [Menus.Item] = {
+        let known = Menus.tabs.filter { RootView.tags[$0.id] != nil }
+        // Without the core's list the tabs still open, named after their ids.
+        return !known.isEmpty ? known : ["home", "search", "music", "library", "settings"].map { Menus.Item(id: $0, label: $0.capitalized) }
+    }()
+
+    @ViewBuilder func page(_ id: String) -> some View {
+        switch id {
+        case "home": NavigationStack(path: $homePath) { HomeView().withDetail() }
+        case "search": NavigationStack { SearchView().withDetail() }
+        case "music": NavigationStack(path: $musicNav.path) { MusicView().musicDestinations().blackTabBar() }
+        case "library": NavigationStack { LibraryView().withDetail() }
+        default: NavigationStack { SettingsView().withDetail() }
+        }
+    }
+
     /// Opens the show a notification was tapped for, once the library (its name and poster) has been read.
     func openNotifiedShow() {
         guard let id = newEpisodes.openShow, store.profileLoaded, engine.overlay == .none else { return }

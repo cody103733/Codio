@@ -1,6 +1,6 @@
 package com.codio.tv.ui;
 
-/** The short legal note in Settings, About (TV and phone). The full texts are in the repository (NOTICE_URL). */
+/** The legal note on the phone's Legal page. The full texts are in the repository (NOTICE_URL). */
 final class Legal {
     private Legal() {}
 
@@ -13,9 +13,4 @@ final class Legal {
             + "and for following the law where you live. Provided as is, with no warranty.\n\n"
             + "This product uses the TMDB API but is not endorsed or certified by TMDB.\n\n"
             + "Source, licenses, notices and privacy: github.com/cody103733/Codio";
-
-    /** The TV's help panel shows about 8 short lines, so the TV gets the short version. */
-    static final String TV_TEXT = "Free software (GNU GPL v2) based on Stremio Web. Not affiliated with Stremio, TMDB or "
-            + "any addon. Codio hosts no content: you are responsible for the addons you use. No warranty. "
-            + "Notices and privacy: github.com/cody103733/Codio. Press OK to open.";
 }

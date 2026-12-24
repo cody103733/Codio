@@ -8,42 +8,41 @@ import type { Meta } from './api';
 import { useProfiles, profileColor } from './profiles';
 import { useVaultSync } from './vault';
 import type { CodioProfile } from './profiles';
+import { menus } from './menus';
 import styles from './Codio.less';
 
 export { styles };
 
 // ---- Top navigation: the logo's C is the C of "Codio" (one wordmark, never an icon beside the word).
-// The places you browse are words; Search and Settings are icons on the right, next to the avatar. The numbers are what
-// each page passes as `current`.
-const NAV_ITEMS: { index: number, label: string, path: string }[] = [
-    { index: 0, label: 'Home', path: '/' },
-    { index: 1, label: 'For You', path: '/foryou' },
-    { index: 2, label: 'Movies', path: '/movies' },
-    { index: 3, label: 'Shows', path: '/series' },
-    { index: 4, label: 'Music', path: '/music' },
-    { index: 6, label: 'Library', path: '/library' },
-];
-const NAV_ICONS: { index: number, label: string, path: string, icon: React.ReactNode }[] = [
-    { index: 5, label: 'Search', path: '/search', icon: <><circle cx={10.5} cy={10.5} r={6.5} /><path d={'M15.5 15.5L21 21'} /></> },
-    {
-        index: 8, label: 'Settings', path: '/preferences',
-        icon: <path d={'M3 7h8M17 7h4M3 17h4M13 17h8M14 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'} />,
-    },
-];
+// The order and names come from the core (menus.ts). The places you browse are words; the ones the core marks as
+// icons (Search, Settings) sit on the right, next to the avatar. The numbers are what each page passes as `current`.
+const NAV_PLACES: Record<string, { index: number, path: string, icon?: React.ReactNode }> = {
+    home: { index: 0, path: '/' },
+    forYou: { index: 1, path: '/foryou' },
+    movies: { index: 2, path: '/movies' },
+    shows: { index: 3, path: '/series' },
+    music: { index: 4, path: '/music' },
+    library: { index: 6, path: '/library' },
+    search: { index: 5, path: '/search', icon: <><circle cx={10.5} cy={10.5} r={6.5} /><path d={'M15.5 15.5L21 21'} /></> },
+    settings: { index: 8, path: '/preferences', icon: <path d={'M3 7h8M17 7h4M3 17h4M13 17h8M14 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM10 14a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'} /> },
+};
+const navItems = () => menus().tabs.filter((t) => NAV_PLACES[t.id]).map((t) => ({ ...NAV_PLACES[t.id], label: t.label, asIcon: !!t.icon && !!NAV_PLACES[t.id].icon }));
 const ADDONS = 7; // opened from Settings, so Settings is the one lit
 
 export const NavBar = ({ current, solid = false }: { current: number, solid?: boolean }) => {
     const navigate = useNavigate();
+    const items = navItems();
+    const lit = current === ADDONS ? 8 : current;
     return (
         <div className={classnames(styles['nav'], { [styles['solid']]: solid })}>
             <button className={styles['nav-logo']} tabIndex={-1} onClick={() => navigate('/')} aria-label={'Codio home'}>
                 <BrandLogo className={styles['logo']} />
             </button>
             {
-                NAV_ITEMS.map((item) => (
+                items.filter((item) => !item.asIcon).map((item) => (
                     <button
                         key={item.path}
-                        className={classnames(styles['nav-item'], { [styles['current']]: item.index === current })}
+                        className={classnames(styles['nav-item'], { [styles['current']]: item.index === lit })}
                         onClick={() => { if (item.index !== current) navigate(item.path); }}
                     >
                         {item.label}
@@ -52,10 +51,10 @@ export const NavBar = ({ current, solid = false }: { current: number, solid?: bo
             }
             <div className={styles['nav-side']}>
                 {
-                    NAV_ICONS.map((item) => (
+                    items.filter((item) => item.asIcon).map((item) => (
                         <button
                             key={item.path}
-                            className={classnames(styles['nav-item'], styles['nav-icon'], { [styles['current']]: item.index === (current === ADDONS ? 8 : current) })}
+                            className={classnames(styles['nav-item'], styles['nav-icon'], { [styles['current']]: item.index === lit })}
                             onClick={() => { if (item.index !== current) navigate(item.path); }}
                             title={item.label}
                             aria-label={item.label}

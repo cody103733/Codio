@@ -129,10 +129,6 @@ public final class Vault {
         return "On. Last synced " + (m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60.0) + " h ago") + ".";
     }
 
-    public static final String HELP = "One passcode unlocks your private settings on every device: the TMDB key, music addon links, "
-            + "your ListenBrainz sign-in and the MusicBrainz server. They're locked with the passcode before they go to your "
-            + "Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device.";
-
     private static void changed() {
         MAIN.post(new Runnable() {
             @Override

@@ -18,6 +18,7 @@ import {
     type DlOption, type Download,
 } from './downloads';
 import { useTrailer, TrailerPlayer } from './Trailer';
+import { labelOf, menus, type MenuItem } from './menus';
 
 type Source = {
     key: string,
@@ -437,15 +438,16 @@ const Detail = () => {
     const canDownload = downloads.available && (ready || (!isSeries && movieDownload));
 
     // ---- Labels
+    const playWord = labelOf(menus().titleButtons, 'play') ?? 'Play'; // the core's word; Resume is this app's
     const playLabel = useMemo(() => {
         if (!isSeries) {
             const offset = library?.state?.timeOffset ?? 0;
             const duration = library?.state?.duration ?? 0;
-            return offset > 60000 && duration > 0 && offset / duration < 0.92 ? 'Resume' : 'Play';
+            return offset > 60000 && duration > 0 && offset / duration < 0.92 ? 'Resume' : playWord;
         }
-        if (!resumeVideo) return 'Play';
+        if (!resumeVideo) return playWord;
         const resuming = library?.state?.video_id === resumeVideo.id && (library?.state?.timeOffset ?? 0) > 0;
-        return `${resuming ? 'Resume' : 'Play'}  S${resumeVideo.season} E${resumeVideo.episode}`;
+        return `${resuming ? 'Resume' : playWord}  S${resumeVideo.season} E${resumeVideo.episode}`;
     }, [isSeries, resumeVideo, library]);
 
     const statusText = !sourcesReady ? (target ? 'Finding sources…' : '') :
@@ -475,6 +477,19 @@ const Detail = () => {
     const lift = lifted && isSeries ? -150 : 0;
     const shownEpisode = lifted && episodeFocus ? episodeFocus : null;
 
+    // The buttons in the core's order and words (menus.ts). Download is Windows' own: it goes just before Sources.
+    const titleButtons = menus().titleButtons;
+    const buttonOf = (b: MenuItem) => {
+        if (b.id === 'play') return <CodioButton key={b.id} label={playLabel} play primary autoFocus onClick={onPlayMain} />;
+        if (b.id === 'library') return ready ? <CodioButton key={b.id} label={inList ? b.labelOn ?? b.label : b.label} onClick={toggleList} /> : null;
+        if (b.id === 'trailer') return ready && trailer ? <CodioButton key={b.id} label={b.label} onClick={() => setShowTrailer(true)} /> : null;
+        if (b.id === 'sources') return offline ? null : <CodioButton key={b.id} label={b.label} onClick={onChooseSource} />;
+        return null;
+    };
+    const download = canDownload ? <CodioButton key={'download'} label={isSeries ? seasonLabel() : downloadLabel(movieDownload)} onClick={onDownloadMain} /> : null;
+    const buttons = titleButtons.flatMap((b) => b.id === 'sources' ? [download, buttonOf(b)] : [buttonOf(b)]);
+    if (!titleButtons.some((b) => b.id === 'sources')) buttons.push(download);
+
     return (
         <div className={classnames(styles['codio'], styles['detail'])} onWheel={(e) => {
             if (!isSeries || play || showSources || e.shiftKey) return;
@@ -501,11 +516,7 @@ const Detail = () => {
                     }
                 </div>
                 <div className={styles['detail-buttons']} onFocus={() => setLifted(false)}>
-                    <CodioButton label={playLabel} play primary autoFocus onClick={onPlayMain} />
-                    {ready ? <CodioButton label={inList ? '✓ Library' : '+ Library'} onClick={toggleList} /> : null}
-                    {ready && trailer ? <CodioButton label={'Trailer'} onClick={() => setShowTrailer(true)} /> : null}
-                    {canDownload ? <CodioButton label={isSeries ? seasonLabel() : downloadLabel(movieDownload)} onClick={onDownloadMain} /> : null}
-                    {offline ? null : <CodioButton label={'Sources'} onClick={onChooseSource} />}
+                    {buttons}
                     <span className={styles['source-status']}>{movieDownload?.state === 'done' ? `Downloaded${movieDownload.quality ? `  ·  ${qualityLabel(movieDownload.quality)}` : ''}  ·  plays without internet` : movieDownload?.state === 'failed' ? `Download failed: ${movieDownload.error ?? ''}` : offline ? 'Offline  ·  showing your downloads' : statusText}</span>
                 </div>
                 {!ready && !metaFailed ? <div className={styles['detail-spinner']}><Spinner size={22} /></div> : null}

@@ -6,15 +6,15 @@ import { savedMix } from './dailymix';
 import { getAccount } from './listenbrainz';
 import { recentTracks } from './player';
 import { getTaste, topSeeds } from './taste';
+import { menus } from '../menus';
 
 export type MusicSection = 'foryou' | 'browse' | 'yours' | 'podcasts';
 
-export const SECTIONS: { id: MusicSection, label: string }[] = [
-    { id: 'foryou', label: 'For you' },
-    { id: 'browse', label: 'Browse' },
-    { id: 'yours', label: 'Your music' },
-    { id: 'podcasts', label: 'Podcasts' },
-];
+// The chips, in the core's order and words (menus.ts). The core's ids are camelCase ("forYou"); a part it names that
+// this app doesn't have is skipped.
+const IDS: Record<string, MusicSection> = { forYou: 'foryou', browse: 'browse', yours: 'yours', podcasts: 'podcasts' };
+export const sectionChips = (): { id: MusicSection, label: string }[] =>
+    menus().musicSections.filter((s) => IDS[s.id]).map((s) => ({ id: IDS[s.id], label: s.label }));
 
 let section: MusicSection | null = null;
 const listeners = new Set<() => void>();
