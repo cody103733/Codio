@@ -125,6 +125,15 @@ pub fn progress(a: &Value) -> Value {
     let mut item = with_meta(a.get("item"), &a["meta"], now);
     let live = is_live(&item);
     let video_id = if live { item["_id"].as_str().unwrap_or("").to_string() } else { a["videoId"].as_str().unwrap_or("").to_string() };
+    // A show's own id is not an episode: Play pressed before the episodes had loaded once saved some other video over
+    // the show's spot. Shows whose episode list has a video with the show's id (some addons do that) still count.
+    if !live && item["type"] == "series" && item["_id"].as_str() == Some(video_id.as_str()) {
+        if let Some(videos) = a["videos"].as_array().filter(|v| !v.is_empty()) {
+            if !videos.iter().any(|v| v["id"].as_str() == Some(video_id.as_str())) {
+                return json!({ "item": item, "watched": false, "refused": true });
+            }
+        }
+    }
     let (time, duration) = (num(&a["time"]).max(0.0).round(), num(&a["duration"]).max(0.0).round());
     let mut s = state_of(&item);
     s.insert("lastWatched".into(), json!(iso(now)));
@@ -453,6 +462,18 @@ mod tests {
         let second = at(first, "tt1:1:3", 20_000.0);
         assert_eq!(second["state"]["video_id"], json!("tt1:1:3"));
         assert_eq!(second["state"]["timeOffset"], json!(20_000));
+    }
+
+    #[test]
+    fn the_show_id_never_takes_an_episodes_spot() {
+        let at = |item: Value, vid: &str, videos: Vec<Value>| progress(&json!({"item": item, "meta": meta(), "videos": videos, "videoId": vid, "time": 5000.0, "duration": 600_000.0, "now": NOW}));
+        let first = at(Value::Null, "tt1:1:3", eps())["item"].clone();
+        let r = at(first.clone(), "tt1", eps());
+        assert_eq!(r["refused"], json!(true));
+        assert_eq!(r["item"]["state"]["video_id"], json!("tt1:1:3"));
+        // A show whose only video has the show's id, and calls without the episode list, still save.
+        assert_eq!(at(first.clone(), "tt1", vec![json!({"id": "tt1"})])["item"]["state"]["video_id"], json!("tt1"));
+        assert_eq!(at(first, "tt1", vec![])["item"]["state"]["video_id"], json!("tt1"));
     }
 
     #[test]

@@ -3,7 +3,9 @@
 //! Sources that only name another language ("KOREAN", 🇰🇷) are tried after all others, so a Korean-only release isn't
 //! picked when an English, dubbed or dual-audio one exists. Releases that don't say are assumed to be fine.
 
+use crate::scan::{at, run};
 use crate::util::{has_any, replace_with_tail, Lazy};
+use std::collections::HashSet;
 
 const LANGS: &[(&str, &[&str])] = &[
     ("eng", &["english", "eng", "🇬🇧", "🇺🇸"]),
@@ -57,9 +59,122 @@ fn mentions(t: &str, words: &[&str]) -> bool {
     })
 }
 
-static SUBS_AFTER: Lazy = Lazy::new(r"[a-z]+[ .\-]*(?:hard[ .\-]?)?(?:sub|subs|subbed|subtitles?)(?P<tail>[^a-z]|$)");
-static SUBS_BEFORE: Lazy = Lazy::new(r"(?:sub|subs|subtitles?)[ .:\-]*[a-z]+");
-static SUB_WORD: Lazy = Lazy::new(r"(?:^|[^a-z])e?subs?(?:[^a-z]|$)");
+// Subtitle names come out of the text before languages are read. Hand-written: the regexes they replace (kept in
+// src/oracle for the tests) were most of the time ranking took.
+
+fn lower(b: Option<&u8>) -> bool {
+    b.is_some_and(u8::is_ascii_lowercase)
+}
+
+fn sep(b: Option<&u8>, seps: &[u8]) -> bool {
+    b.is_some_and(|b| seps.contains(b))
+}
+
+/// Puts " " in place of each range (sorted, not overlapping).
+fn blank(t: &str, ranges: &[(usize, usize)]) -> String {
+    let mut out = String::with_capacity(t.len());
+    let mut last = 0;
+    for &(a, b) in ranges {
+        out.push_str(&t[last..a]);
+        out.push(' ');
+        last = b;
+    }
+    out.push_str(&t[last..]);
+    out
+}
+
+/// "eng subs", "English hardsub", "eng.subtitles": `[a-z]+[ .\-]*(?:hard[ .\-]?)?(?:sub|subs|subbed|subtitles?)(?=[^a-z]|$)`.
+fn drop_subs_after(t: &str) -> String {
+    let s = t.as_bytes();
+    // The "sub…" word at `i` and its end, when no letter follows it.
+    let sub_word = |i: usize| {
+        ["sub", "subs", "subbed", "subtitle", "subtitles"].iter().find_map(|w| (at(s, i, w) && !lower(s.get(i + w.len()))).then_some(i + w.len()))
+    };
+    // "hard " and the "sub…" word at `i`.
+    let rest = |i: usize| {
+        if at(s, i, "hard") {
+            if sep(s.get(i + 4), b" .-") {
+                if let Some(end) = sub_word(i + 5) {
+                    return Some(end);
+                }
+            }
+            if let Some(end) = sub_word(i + 4) {
+                return Some(end);
+            }
+        }
+        sub_word(i)
+    };
+    let mut ranges = Vec::new();
+    let mut p = 0;
+    while p < s.len() {
+        if !lower(s.get(p)) {
+            p += 1;
+            continue;
+        }
+        let r = p + run(s, p, u8::is_ascii_lowercase);
+        // The longest first word that works.
+        let found = (p + 1..=r).rev().find_map(|e| if e == r { rest(e + run(s, e, |b| b" .-".contains(b))) } else { rest(e) });
+        match found {
+            Some(end) => {
+                ranges.push((p, end));
+                p = end;
+            }
+            None => p = r,
+        }
+    }
+    blank(t, &ranges)
+}
+
+/// "subs: english", "subtitles eng": `(?:sub|subs|subtitles?)[ .:\-]*[a-z]+`.
+fn drop_subs_before(t: &str) -> String {
+    let s = t.as_bytes();
+    let mut ranges = Vec::new();
+    let mut from = 0;
+    while let Some(i) = t[from..].find("sub").map(|i| i + from) {
+        let y = i + 3 + run(s, i + 3, |b| b" .:-".contains(b));
+        let z = y + run(s, y, u8::is_ascii_lowercase);
+        if z > y {
+            ranges.push((i, z));
+            from = z;
+        } else {
+            from = i + 1;
+        }
+    }
+    blank(t, &ranges)
+}
+
+/// "sub", "subs", "esub" as words, with the character on each side: `(?:^|[^a-z])e?subs?(?:[^a-z]|$)`.
+fn drop_sub_words(t: &str) -> String {
+    let s = t.as_bytes();
+    // "e?subs?" at `i` with no letter after: the end, with the next character.
+    let body = |i: usize| {
+        let i = if s.get(i) == Some(&b'e') && at(s, i + 1, "sub") { i + 1 } else { i };
+        if !at(s, i, "sub") {
+            return None;
+        }
+        let e = if s.get(i + 3) == Some(&b's') && !lower(s.get(i + 4)) { i + 4 } else { i + 3 };
+        if lower(s.get(e)) {
+            return None;
+        }
+        Some(e + t[e..].chars().next().map_or(0, char::len_utf8))
+    };
+    let mut ranges = Vec::new();
+    let mut from = 0;
+    let mut chars = t.char_indices().peekable();
+    while let Some((p, c)) = chars.next() {
+        if p < from {
+            continue;
+        }
+        let hit = if p == 0 { body(0) } else { None }
+            .map(|end| (0, end))
+            .or_else(|| (!c.is_ascii_lowercase()).then(|| body(p + c.len_utf8()).map(|end| (p, end))).flatten());
+        if let Some((a, end)) = hit {
+            ranges.push((a, end));
+            from = end;
+        }
+    }
+    blank(t, &ranges)
+}
 static DUBBED: Lazy = Lazy::new(r"[ .\-]*dub(?:bed)?(?P<tail>[^a-z]|$)");
 static MULTI_OTHER: Lazy = Lazy::new(r"(?:^|[^a-z])(?:multi[ .\-]?audio|dual(?:[ .\-]?audio)?|dubbed|dub)(?:[^a-z]|$)");
 
@@ -84,17 +199,22 @@ pub fn language_rank(text: &str, audio_language: Option<&str>) -> u8 {
     // Subtitle languages say nothing about the audio: "ENG subs", "Subs: English", "ESub".
     let mut t = text.to_lowercase().replace('_', " ");
     if t.contains("sub") {
-        t = replace_with_tail(SUBS_AFTER.get(), &t, " ");
-        t = SUBS_BEFORE.get().replace_all(&t, " ").into_owned();
-        t = SUB_WORD.get().replace_all(&t, " ").into_owned();
+        t = drop_subs_after(&t);
+        t = drop_subs_before(&t);
+        t = drop_sub_words(&t);
     }
-    if mentions(&t, words_of(preferred)) {
+    // The text's words (runs of a-z), looked up instead of searching the text once per language word.
+    let plain: HashSet<&str> = t.split(|c: char| !c.is_ascii_lowercase()).filter(|w| !w.is_empty()).collect();
+    let says = |words: &[&str]| {
+        words.iter().any(|w| if w.bytes().all(|b| b.is_ascii_lowercase()) { plain.contains(w) } else { t.contains(w) })
+    };
+    if says(words_of(preferred)) {
         return 0;
     }
     let mut other = false;
     let mut dubs: Option<String> = None;
     for (code, words) in LANGS {
-        if *code == preferred || !mentions(&t, words) {
+        if *code == preferred || !says(words) {
             continue;
         }
         other = true;
@@ -144,5 +264,27 @@ mod tests {
         assert_eq!(preferred_code(None), "eng");
         assert_eq!(preferred_code(Some("FRA")), "fre");
         assert_eq!(preferred_code(Some("xx")), "eng");
+    }
+}
+
+#[cfg(test)]
+mod same_as_regex {
+    use crate::oracle::{language as old, texts};
+
+    #[test]
+    fn every_text() {
+        for t in texts(30_000) {
+            let l = t.to_lowercase();
+            if l.contains("sub") {
+                let after = super::drop_subs_after(&l);
+                assert_eq!(after, crate::util::replace_with_tail(old::SUBS_AFTER_TEST.get(), &l, " "), "after {l:?}");
+                let before = super::drop_subs_before(&after);
+                assert_eq!(before, old::SUBS_BEFORE_TEST.get().replace_all(&after, " "), "before {after:?}");
+                assert_eq!(super::drop_sub_words(&before), old::SUB_WORD_TEST.get().replace_all(&before, " "), "word {before:?}");
+            }
+            for l in [Some("eng"), Some("kor"), Some("fr"), None] {
+                assert_eq!(super::language_rank(&t, l), old::language_rank(&t, l), "{t:?} {l:?}");
+            }
+        }
     }
 }

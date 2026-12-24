@@ -19,6 +19,19 @@ pub fn limits() -> Value {
     json!({ "addonMs": ADDON_MS, "accountMs": ACCOUNT_MS, "playWaitMaxMs": PLAY_WAIT_MAX_MS, "listPage": LIST_PAGE })
 }
 
+/// The qualities, best first, with the words every app shows for them: `short` on badges ("4K"), `choice` in the
+/// download-quality lists ("4K (2160p)", "480p (smallest)"), `hint` under a choice.
+pub fn qualities() -> Value {
+    let row = |q: &str, short: &str, choice: &str, hint: &str| json!({ "quality": q, "short": short, "choice": choice, "hint": hint });
+    json!([
+        row("2160p", "4K", "4K (2160p)", "Best picture, biggest files"),
+        row("1440p", "1440p", "1440p", "Good picture"),
+        row("1080p", "1080p", "1080p", "Good picture"),
+        row("720p", "720p", "720p", "Small files"),
+        row("480p", "480p", "480p (smallest)", "Smallest files"),
+    ])
+}
+
 fn text(v: &Value, k: &str) -> String {
     v[k].as_str().unwrap_or("").to_string()
 }

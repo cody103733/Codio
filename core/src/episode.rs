@@ -4,7 +4,7 @@
 //! similar name. With the source list hidden nobody sees the file name, so auto-play would start the wrong thing (and,
 //! binge watching overnight, carry on from there).
 
-use crate::util::{captures_with_tail, has_any, int, Lazy};
+use crate::scan::{alnum, at, digit, digits, number, run, space};
 use serde::Deserialize;
 
 #[derive(Clone, Debug, Default, Deserialize)]
@@ -37,20 +37,10 @@ fn big_words(text: &str) -> Vec<String> {
     words(text).into_iter().filter(|w| !SMALL_WORDS.contains(&w.as_str())).collect()
 }
 
-// "S02E05", "s2e5", "S02E05-E06", "S02E05E06", "2x05", "S02 E05"
-static EPISODE: Lazy = Lazy::new(concat!(
-    r"(?i)(?P<b1>^|[^a-zA-Z0-9])s(?P<s>[0-9]{1,2})[ ._\-]?e(?P<e>[0-9]{1,3})(?:(?:[ ._]?-[ ._]?e?|[ ._]?e)(?P<e2>[0-9]{1,3}))?(?P<tail>[^0-9]|$)",
-    r"|(?P<b2>^|[^a-zA-Z0-9])(?P<xs>[0-9]{1,2})x(?P<xe>[0-9]{2,3})(?P<tail2>[^0-9]|$)"
-));
-// Season packs: "S02", "S01-S05", "S01-05", "Season 2", "Seasons 1-3"
-static SEASON: Lazy = Lazy::new(concat!(
-    r"(?i)(?:^|[^a-zA-Z0-9])(?:s(?P<a>[0-9]{1,2})(?:[ ._\-]*-[ ._\-]*s?(?P<b>[0-9]{1,2}))?",
-    r"|seasons?[ ._\-]*(?P<c>[0-9]{1,2})(?:[ ._\-]*(?:-|to|&)[ ._\-]*(?P<d>[0-9]{1,2}))?)(?P<tail>[^a-zA-Z0-9]|$)"
-));
-static COMPLETE: Lazy = Lazy::new(r"(?i)complete|integrale|all[ ._\-]seasons");
-static VIDEO_FILE: Lazy = Lazy::new(r"(?i)\.(?:mkv|mp4|avi|m4v|webm|ts)$");
-// "[SubsPlease] Psycho-Pass - 05 (1080p).mkv", "Psycho-Pass - 05v2 [1080p]"
-static ABSOLUTE: Lazy = Lazy::new(r"^\s*(?:\[[^\]]*\]\s*)?(.+?)\s+-\s+[0-9]{1,4}(?:v[0-9])?(?P<tail>[\s.\[(]|$)");
+// Episode tags: "S02E05", "s2e5", "S02E05-E06", "S02E05E06", "2x05", "S02 E05". The regex these scanners replaced
+// (kept in src/oracle for the tests):
+//   (^|[^a-zA-Z0-9])s([0-9]{1,2})[ ._\-]?e([0-9]{1,3})(?:(?:[ ._]?-[ ._]?e?|[ ._]?e)([0-9]{1,3}))?(?=[^0-9]|$)
+//   | (^|[^a-zA-Z0-9])([0-9]{1,2})x([0-9]{2,3})(?=[^0-9]|$)
 
 struct Found {
     season: i64,
@@ -59,36 +49,151 @@ struct Found {
     at: usize,
 }
 
-/// Episode tags in the text. The two look-aheads of the original pattern are its `tail` groups.
+/// A run of `min..=max` digits at `i` that is not followed by another digit: its end.
+fn digits_between(s: &[u8], i: usize, min: usize, max: usize) -> Option<usize> {
+    let n = digits(s, i);
+    (n >= min && n <= max).then_some(i + n)
+}
+
+fn is_sep(b: Option<&u8>, seps: &[u8]) -> bool {
+    b.is_some_and(|b| seps.contains(b))
+}
+
+/// "S02E05…" at `q` (an "s"): (season, first episode, last episode, end).
+fn sxxexx(s: &[u8], q: usize) -> Option<(i64, i64, i64, usize)> {
+    let season_end = digits_between(s, q + 1, 1, 2)?;
+    let e = season_end + usize::from(is_sep(s.get(season_end), b" ._-"));
+    if !matches!(s.get(e), Some(b'e' | b'E')) {
+        return None;
+    }
+    let ep_end = digits_between(s, e + 1, 1, 3)?;
+    let season = number(&s[q + 1..season_end]);
+    let from = number(&s[e + 1..ep_end]);
+    // A second episode: "-E06", " - 06", "E06", ".e06".
+    let second = |i: usize| digits_between(s, i, 1, 3).map(|end| (i, end));
+    let dash = || {
+        let i = ep_end + usize::from(is_sep(s.get(ep_end), b" ._"));
+        if s.get(i) != Some(&b'-') {
+            return None;
+        }
+        let i = i + 1 + usize::from(is_sep(s.get(i + 1), b" ._"));
+        let i = i + usize::from(matches!(s.get(i), Some(b'e' | b'E')));
+        second(i)
+    };
+    let e_only = || {
+        let i = ep_end + usize::from(is_sep(s.get(ep_end), b" ._"));
+        matches!(s.get(i), Some(b'e' | b'E')).then(|| second(i + 1)).flatten()
+    };
+    match dash().or_else(e_only) {
+        Some((i, end)) => Some((season, from, number(&s[i..end]).max(from), end)),
+        None => Some((season, from, from, ep_end)),
+    }
+}
+
+/// "2x05" at `q` (a digit): (season, episode, end).
+fn nxnn(s: &[u8], q: usize) -> Option<(i64, i64, usize)> {
+    let season_end = digits_between(s, q, 1, 2)?;
+    if !matches!(s.get(season_end), Some(b'x' | b'X')) {
+        return None;
+    }
+    let end = digits_between(s, season_end + 1, 2, 3)?;
+    Some((number(&s[q..season_end]), number(&s[season_end + 1..end]), end))
+}
+
+/// Where a tag that needs `^|[^a-zA-Z0-9]` before it can start, searching from `from`: `q` itself at the very
+/// start, else after a character that is not a letter or digit and that the search has not passed yet.
+fn tag_can_start(s: &[u8], from: usize, q: usize) -> bool {
+    if q == 0 {
+        return from == 0;
+    }
+    if alnum(s.get(q - 1)) {
+        return false;
+    }
+    // The character before q starts at or after `from` (a multi-byte character ends in bytes >= 0x80).
+    let mut p = q - 1;
+    while p > 0 && (0x80..0xC0).contains(&s[p]) {
+        p -= 1;
+    }
+    p >= from
+}
+
+/// Episode tags in the text, left to right.
 fn episodes_in(text: &str) -> Vec<Found> {
     let mut found = Vec::new();
-    // Every tag has an "e" or an "x" followed by digits.
-    let lower = text.to_ascii_lowercase();
-    let b = lower.as_bytes();
-    let tagged = b.windows(2).any(|w| (w[0] == b'e' || w[0] == b'x') && w[1].is_ascii_digit());
-    if !tagged {
-        return found;
-    }
-    let re = EPISODE.get();
-    let mut at = 0;
-    while at <= text.len() {
-        let Some(c) = re.captures_at(text, at) else { break };
-        let whole = c.get(0).unwrap();
-        let tail = c.name("tail").or(c.name("tail2")).map(|t| t.start()).unwrap_or(whole.end());
-        if let Some(s) = c.name("s") {
-            let from = int(&c["e"]);
-            let to = c.name("e2").map(|e| int(e.as_str()).max(from)).unwrap_or(from);
-            found.push(Found { season: int(s.as_str()), from, to, at: c.name("b1").unwrap().end() });
-        } else {
-            let e = int(&c["xe"]);
-            found.push(Found { season: int(&c["xs"]), from: e, to: e, at: c.name("b2").unwrap().end() });
+    let s = text.as_bytes();
+    let mut from = 0;
+    let mut q = 0;
+    while q < s.len() {
+        if !tag_can_start(s, from, q) {
+            q += 1;
+            continue;
         }
-        at = if tail > whole.start() { tail } else { whole.end().max(whole.start() + 1) };
-        while at < text.len() && !text.is_char_boundary(at) {
-            at += 1;
+        let hit = match s[q] {
+            b's' | b'S' => sxxexx(s, q),
+            b'0'..=b'9' => nxnn(s, q).map(|(season, e, end)| (season, e, e, end)),
+            _ => None,
+        };
+        match hit {
+            Some((season, from_ep, to, end)) => {
+                found.push(Found { season, from: from_ep, to, at: q });
+                // The character after a tag may be the one before the next tag.
+                from = end;
+                q = end;
+            }
+            None => q += 1,
         }
     }
     found
+}
+
+// Season packs: "S02", "S01-S05", "S01-05", "Season 2", "Seasons 1-3". The regex this replaced:
+//   (?:^|[^a-zA-Z0-9])(?:s([0-9]{1,2})(?:[ ._\-]*-[ ._\-]*s?([0-9]{1,2}))?
+//   |seasons?[ ._\-]*([0-9]{1,2})(?:[ ._\-]*(?:-|to|&)[ ._\-]*([0-9]{1,2}))?)(?=[^a-zA-Z0-9]|$)
+
+/// `[0-9]{1,2}` ending the tag (no letter or digit after): its end.
+fn last_number(s: &[u8], i: usize) -> Option<usize> {
+    digits_between(s, i, 1, 2).filter(|end| !alnum(s.get(*end)))
+}
+
+fn sep_run(s: &[u8], i: usize) -> usize {
+    i + run(s, i, |b| matches!(b, b' ' | b'.' | b'_' | b'-'))
+}
+
+/// "S01" / "S01-S03" at `q`: (from, to, end).
+fn season_tag(s: &[u8], q: usize) -> Option<(i64, i64, usize)> {
+    let a_end = digits_between(s, q + 1, 1, 2)?;
+    let a = number(&s[q + 1..a_end]);
+    let r = sep_run(s, a_end);
+    if s[a_end..r].contains(&b'-') {
+        let b = r + usize::from(matches!(s.get(r), Some(b's' | b'S')));
+        if let Some(end) = last_number(s, b) {
+            return Some((a, number(&s[b..end]).max(a), end));
+        }
+    }
+    (!alnum(s.get(a_end))).then_some((a, a, a_end))
+}
+
+/// "Season 2" / "Seasons 1-3" / "Season 1 to 3" at `q`: (from, to, end).
+fn season_words(s: &[u8], q: usize) -> Option<(i64, i64, usize)> {
+    if !s.get(q..q + 6).is_some_and(|t| t.eq_ignore_ascii_case(b"season")) {
+        return None;
+    }
+    let i = q + 6 + usize::from(matches!(s.get(q + 6), Some(b's' | b'S')));
+    let c = sep_run(s, i);
+    let c_end = digits_between(s, c, 1, 2)?;
+    let from = number(&s[c..c_end]);
+    let r = sep_run(s, c_end);
+    let to = |d: usize| last_number(s, d).map(|end| (from, number(&s[d..end]).max(from), end));
+    let joined = if s[c_end..r].contains(&b'-') && digit(s.get(r)) {
+        to(r)
+    } else if s.get(r..r + 2).is_some_and(|t| t.eq_ignore_ascii_case(b"to")) {
+        to(sep_run(s, r + 2))
+    } else if s.get(r) == Some(&b'&') {
+        to(sep_run(s, r + 1))
+    } else {
+        None
+    };
+    joined.or_else(|| (!alnum(s.get(c_end))).then_some((from, from, c_end)))
 }
 
 fn seasons_in(text: &str) -> Vec<(i64, i64)> {
@@ -96,14 +201,85 @@ fn seasons_in(text: &str) -> Vec<(i64, i64)> {
     if !lower.as_bytes().windows(2).any(|w| w[0] == b's' && w[1].is_ascii_digit()) && !lower.contains("season") {
         return Vec::new();
     }
-    captures_with_tail(SEASON.get(), text)
-        .into_iter()
-        .map(|c| {
-            let from = int(c.name("a").or(c.name("c")).unwrap().as_str());
-            let to = c.name("b").or(c.name("d")).map(|b| int(b.as_str()).max(from)).unwrap_or(from);
-            (from, to)
-        })
-        .collect()
+    let s = text.as_bytes();
+    let mut out = Vec::new();
+    let (mut from, mut q) = (0, 0);
+    while q < s.len() {
+        let hit = if matches!(s[q], b's' | b'S') && tag_can_start(s, from, q) {
+            season_tag(s, q).or_else(|| season_words(s, q))
+        } else {
+            None
+        };
+        match hit {
+            Some((a, b, end)) => {
+                out.push((a, b));
+                from = end;
+                q = end;
+            }
+            None => q += 1,
+        }
+    }
+    out
+}
+
+/// "complete", "integrale", "all seasons" anywhere.
+fn says_complete(lower: &str) -> bool {
+    let s = lower.as_bytes();
+    lower.contains("complete")
+        || lower.contains("integrale")
+        || lower.match_indices("all").any(|(i, _)| is_sep(s.get(i + 3), b" ._-") && at(s, i + 4, "seasons"))
+}
+
+/// A line that ends in a video file's extension.
+fn is_video_file(line: &str) -> bool {
+    let l = line.as_bytes();
+    [".mkv", ".mp4", ".avi", ".m4v", ".webm", ".ts"]
+        .iter()
+        .any(|x| l.len() >= x.len() && l[l.len() - x.len()..].eq_ignore_ascii_case(x.as_bytes()))
+}
+
+/// Anime numbering, "[SubsPlease] Psycho-Pass - 05 (1080p).mkv": the title before " - 05". The regex this replaced:
+///   ^\s*(?:\[[^\]]*\]\s*)?(.+?)\s+-\s+[0-9]{1,4}(?:v[0-9])?(?=[\s.\[(]|$)
+fn absolute_title(line: &str) -> Option<&str> {
+    let s = line.as_bytes();
+    // " - 05" at `k` (the first space).
+    let numbered = |k: usize| {
+        let dash = k + run(s, k, |b| space(Some(b)));
+        if dash == k || s.get(dash) != Some(&b'-') {
+            return false;
+        }
+        let n = dash + 1 + run(s, dash + 1, |b| space(Some(b)));
+        if n == dash + 1 {
+            return false;
+        }
+        let Some(mut end) = digits_between(s, n, 1, 4) else { return false };
+        if s.get(end) == Some(&b'v') && digit(s.get(end + 1)) {
+            end += 2;
+        }
+        s.get(end).map_or(true, |b| space(Some(b)) || matches!(b, b'.' | b'[' | b'('))
+    };
+    // The shortest title (at least one character, no line break) from `start`.
+    let title = |start: usize| -> Option<&str> {
+        let first = line[start..].chars().next().filter(|c| *c != '\n')?;
+        let mut k = start + first.len_utf8();
+        while k < s.len() && s[k] != b'\n' {
+            if numbered(k) {
+                return Some(&line[start..k]);
+            }
+            k += 1;
+        }
+        None
+    };
+    let lead = run(s, 0, |b| space(Some(b)));
+    if s.get(lead) == Some(&b'[') {
+        if let Some(close) = line[lead + 1..].find(']') {
+            let after = lead + 1 + close + 1;
+            if let Some(t) = title(after + run(s, after, |b| space(Some(b)))) {
+                return Some(t);
+            }
+        }
+    }
+    title(lead)
 }
 
 /// The show's name as the file gives it: the words before the episode tag on that line.
@@ -135,11 +311,11 @@ fn other_show(text: &str, name: Option<&str>) -> Fit {
             continue;
         }
         // Only on a file name or a "[Group] …" release line: "Size - 2.1 GB" is not an episode.
-        let is_file = line.contains('.') && VIDEO_FILE.get().is_match(line);
+        let is_file = line.contains('.') && is_video_file(line);
         if is_file || line.starts_with('[') {
-            if let Some(c) = captures_with_tail(ABSOLUTE.get(), line).into_iter().next() {
+            if let Some(t) = absolute_title(line) {
                 let title: Vec<String> =
-                    big_words(&c[1]).into_iter().filter(|w| !w.bytes().all(|b| b.is_ascii_digit())).collect();
+                    big_words(t).into_iter().filter(|w| !w.bytes().all(|b| b.is_ascii_digit())).collect();
                 if !title.is_empty() {
                     return if shares(&title) { 0 } else { 2 };
                 }
@@ -172,7 +348,7 @@ pub fn source_fit(text: &str, want: Option<&Want>) -> Fit {
     if other > 0 {
         return other;
     }
-    if has_any(&text.to_ascii_lowercase(), &["complete", "integrale", "all"]) && COMPLETE.get().is_match(text) {
+    if says_complete(&text.to_ascii_lowercase()) {
         return 0;
     }
     let packs = seasons_in(text);
@@ -252,5 +428,44 @@ mod tests {
         assert!(want_from_video_id("tt0111161", None).is_none());
         assert!(want_from_video_id("kitsu:1:5", None).is_none());
         assert!(want_from_video_id("tt1:0:1", None).is_none());
+    }
+}
+
+#[cfg(test)]
+mod same_as_regex {
+    use crate::oracle::{episode as old, texts};
+
+    #[test]
+    fn every_text() {
+        let wants = [(Some("The Office"), 2, 5), (Some("Psycho-Pass"), 1, 5), (None, 1, 1), (Some("Show"), 3, 12)];
+        let mut hits = [0usize; 3];
+        for t in texts(30_000) {
+            hits[0] += !super::episodes_in(&t).is_empty() as usize;
+            hits[1] += !super::seasons_in(&t).is_empty() as usize;
+            hits[2] += t.split('\n').any(|l| super::absolute_title(l.trim()).is_some()) as usize;
+            let a: Vec<_> = super::episodes_in(&t).iter().map(|f| (f.season, f.from, f.to, f.at)).collect();
+            let b: Vec<_> = old::episodes_in(&t).iter().map(|f| (f.season, f.from, f.to, f.at)).collect();
+            assert_eq!(a, b, "episodes {t:?}");
+            assert_eq!(super::seasons_in(&t), old::seasons_in(&t), "seasons {t:?}");
+            for line in t.split('\n').map(str::trim) {
+                let want = old_absolute(line);
+                assert_eq!(super::absolute_title(line), want.as_deref(), "absolute {line:?}");
+                if line.contains('.') {
+                    assert_eq!(super::is_video_file(line), old::VIDEO_FILE_TEST.get().is_match(line), "file {line:?}");
+                }
+            }
+            assert_eq!(super::says_complete(&t.to_ascii_lowercase()), old::COMPLETE_TEST.get().is_match(&t), "complete {t:?}");
+            for (name, season, episode) in wants {
+                let new = super::Want { name: name.map(String::from), season: Some(season), episode: Some(episode) };
+                let was = old::Want { name: name.map(String::from), season: Some(season), episode: Some(episode) };
+                assert_eq!(super::source_fit(&t, Some(&new)), old::source_fit(&t, Some(&was)), "fit {t:?} {name:?}");
+            }
+        }
+        eprintln!("texts with episode tags {}, season packs {}, anime numbering {}", hits[0], hits[1], hits[2]);
+        assert!(hits[0] > 300 && hits[1] > 300 && hits[2] > 30);
+    }
+
+    fn old_absolute(line: &str) -> Option<String> {
+        crate::util::captures_with_tail(old::ABSOLUTE_TEST.get(), line).into_iter().next().map(|c| c[1].to_string())
     }
 }

@@ -31,6 +31,9 @@ pub mod stats;
 pub mod trailer;
 pub mod vault;
 pub mod watched;
+mod scan;
 mod util;
+#[cfg(test)]
+mod oracle;
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

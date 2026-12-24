@@ -49,8 +49,31 @@ bash build.sh              # rebuilds android/assets/codio-core.js (needs: rustu
 
 Commit the regenerated `android/assets/codio-core.js` with the change. The Windows CI runs `cargo test`.
 
-Keep regexes behind a cheap `has_any(...)` check: `regex-lite` keeps the file small (about 340 KB) but is slow, and
-the Fire TV is the slowest device. Ranking 100 sources takes about 4 ms in WebAssembly on a PC.
+`regex-lite` keeps the file small but is slow, and the Fire TV is the slowest device. The checks that run on every
+source (quality, size, cache state, Dolby Vision, episode tags, subtitle words) are hand-written byte scanners in
+`src/scan.rs`, `quality.rs`, `episode.rs` and `language.rs`; the regexes they replaced are kept in `src/oracle` and the
+`same_as_regex` tests check that both answer the same on tens of thousands of real and random texts. Elsewhere keep
+regexes behind a cheap `has_any(...)` check. On a PC in WebAssembly, ranking 3,500 sources for an episode takes about
+50 ms (it was about 300 ms before the scanners) and 100 sources about 2 ms. The language check only runs on the
+sources that can still make the list.
+
+Release builds use `opt-level = "s"`: `opt-level = 3` was about 10 % faster at ranking but made the WebAssembly 22 %
+bigger (1.66 MB instead of 1.37 MB), which every app loads at start.
+
+### Ranking calls
+
+- `rank` {streams, settings, options}: auto-play's list, best first.
+- `rankLists` {lists, settings, options} -> {ranked, keep}: the same ranking for several addons' lists as they arrive.
+  `keep[n]` are the places in `lists[n]` worth keeping; send just those next time and only the new addon's list in
+  full. Same result as `rank` on all the sources (one exception, a link two addons both give, is explained in
+  `rank.rs`).
+- `sourceRows` {streams, ranked}: the Sources list, auto-play's picks first.
+- `describe` {text}: quality, sizeGB, cached, uncached, `video` (the picture badge: Dolby Vision, HDR10+, HDR10, HLG,
+  HDR) and `videoBase` (what a Dolby Vision source shows as without its Dolby Vision layer).
+- `qualities`: the qualities best first with the words the apps show (`short` "4K", `choice` "4K (2160p)", `hint`).
+
+From JavaScript, `CodioCore.rank`, `.rankLists` and `.sourceRows` send short numbers in place of the long links (and
+only the first 8 characters of each address) and put the links back in the answer, so a big list costs little to send.
 
 ## The engine
 

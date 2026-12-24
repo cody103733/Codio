@@ -17,7 +17,7 @@ use crate::quality::{
     parse_size_gb, Quality, QUALITIES,
 };
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -170,12 +170,55 @@ struct Item {
     candidate: Candidate,
     uncached: bool,
     dv: bool,
-    lang: u8,
     fit: u8,
+    /// The source's text, for the language check, which runs only on the sources that can still make the list.
+    text: String,
 }
 
 /// The ordered list of sources auto-play should try.
 pub fn rank_streams(streams: &[Stream], settings: &Settings, options: &Options) -> Vec<Candidate> {
+    ranked(streams, settings, options).into_iter().map(|(_, c)| c).collect()
+}
+
+/// Ranking several addons' lists as their answers come in. `lists` are the addons' lists in order; a list can be the
+/// whole answer or the sources a previous call kept from it. Returns the ranking of all of them together and, for each
+/// list, the places of the sources worth keeping (in order): the next call can send just those, and the ranking stays
+/// the same as ranking every source at once (a source's place depends only on itself and its order).
+///
+/// One exception: a link that two addons both give. Ranking keeps its first copy in quality order, and that copy can
+/// come from a list that was cut down earlier. Within one call this is exact (every copy of a link found in two of the
+/// lists is kept); across calls the link is judged by the copies that are still there.
+pub fn rank_lists(lists: &[Vec<Stream>], settings: &Settings, options: &Options) -> (Vec<Candidate>, Vec<Vec<usize>>) {
+    let link = |s: &Stream| s.deep_links.as_ref().and_then(|d| d.player.as_deref()).map(str::to_string);
+    // Links in more than one list.
+    let mut owner: HashMap<String, usize> = HashMap::new();
+    let mut shared: HashSet<String> = HashSet::new();
+    for (n, list) in lists.iter().enumerate() {
+        for l in list.iter().filter_map(link) {
+            if *owner.entry(l.clone()).or_insert(n) != n {
+                shared.insert(l);
+            }
+        }
+    }
+    let is_shared = |s: &Stream| link(s).is_some_and(|l| shared.contains(&l));
+    let mut keep = Vec::with_capacity(lists.len());
+    let mut best: Vec<Stream> = Vec::new();
+    for list in lists {
+        // A list's best sources among its own links (a shared link's copies can push each other out anywhere), and
+        // every copy of a shared link.
+        let own: Vec<usize> = (0..list.len()).filter(|&i| !is_shared(&list[i])).collect();
+        let picked: Vec<Stream> = own.iter().map(|&i| list[i].clone()).collect();
+        let mut places: Vec<usize> = ranked(&picked, settings, options).into_iter().map(|(i, _)| own[i]).collect();
+        places.extend((0..list.len()).filter(|&i| is_shared(&list[i])));
+        places.sort_unstable();
+        best.extend(places.iter().map(|&i| list[i].clone()));
+        keep.push(places);
+    }
+    (rank_streams(&best, settings, options), keep)
+}
+
+/// rank_streams, with each source's place in `streams`.
+fn ranked(streams: &[Stream], settings: &Settings, options: &Options) -> Vec<(usize, Candidate)> {
     let keywords = parse_keywords(&settings.exclude_keywords);
     let minutes = options.runtime.as_deref().and_then(parse_runtime_minutes);
     let max_mbps = if settings.max_bitrate_mbps > 0.0 { settings.max_bitrate_mbps } else { 0.0 };
@@ -183,16 +226,17 @@ pub fn rank_streams(streams: &[Stream], settings: &Settings, options: &Options) 
     let order = quality_order(preferred, settings.fallback_mode);
     let want = options.want.as_ref();
 
+    // `index` is the place in `streams`: the addon's own order, and what rank_lists keeps.
     let items: Vec<Item> = streams
         .iter()
-        .filter(|s| s.deep_links.as_ref().and_then(|d| d.player.as_ref()).is_some())
-        .filter(|s| {
+        .enumerate()
+        .filter(|(_, s)| s.deep_links.as_ref().and_then(|d| d.player.as_ref()).is_some())
+        .filter(|(_, s)| {
             !options.http_only || s.url.as_deref().is_some_and(|u| {
                 let u = u.get(..8).unwrap_or(u).to_ascii_lowercase();
                 u.starts_with("http://") || u.starts_with("https://")
             })
         })
-        .enumerate()
         .filter_map(|(index, s)| {
             let text = stream_text(s);
             let fit = source_fit(&text, want);
@@ -214,8 +258,8 @@ pub fn rank_streams(streams: &[Stream], settings: &Settings, options: &Options) 
                 },
                 uncached: is_uncached(&text),
                 dv: options.dolby_vision && is_playable_dolby_vision(&text),
-                lang: language_rank(&text, options.audio_language.as_deref()),
                 fit,
+                text,
             })
         })
         .collect();
@@ -242,11 +286,18 @@ pub fn rank_streams(streams: &[Stream], settings: &Settings, options: &Options) 
             }
         }
     }
-    let mut result: Vec<&Item> = ready.into_iter().chain(over).chain(waiting).collect();
-    // Stable: another show last, then audio only in another language, otherwise as above.
-    result.sort_by_key(|i| (i.fit, i.lang));
+    // Then, keeping that order: another show last, audio only in another language before it. Once enough sources
+    // fit with the right audio, the rest can't make the list, so their language is never read.
     let keep = if settings.max_attempts.is_finite() { settings.max_attempts.max(1.0) as usize } else { 1 };
-    result.into_iter().take(keep).map(|i| i.candidate.clone()).collect()
+    let mut groups: [Vec<&Item>; 4] = Default::default();
+    for item in ready.into_iter().chain(over).chain(waiting) {
+        let lang = language_rank(&item.text, options.audio_language.as_deref());
+        groups[usize::from(item.fit.min(1)) * 2 + usize::from(lang.min(1))].push(item);
+        if groups[0].len() >= keep {
+            break;
+        }
+    }
+    groups.into_iter().flatten().take(keep).map(|i| (i.index, i.candidate.clone())).collect()
 }
 
 #[cfg(test)]
@@ -335,6 +386,29 @@ mod tests {
         assert_eq!(links(&rank_streams(&streams, &settings, &opts())), ["hdr", "dv", "remux"]);
         let options = Options { dolby_vision: true, ..opts() };
         assert_eq!(links(&rank_streams(&streams, &settings, &options)), ["dv", "hdr", "remux"]);
+    }
+
+    #[test]
+    fn lists_rank_the_same_as_all_at_once() {
+        let texts = ["4K", "720p", "1080p", "no tag", "⚡ 1080p", "[TB download] 1080p", "1080p KOREAN", "4K 💾 80 GB", "480p", "1080p DV"];
+        let mut seed = 99u64;
+        let mut next = |n: usize| {
+            seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            ((seed >> 33) % n as u64) as usize
+        };
+        for case in 0..400 {
+            let lists: Vec<Vec<Stream>> = (0..1 + next(4))
+                .map(|_| (0..next(30)).map(|_| s(texts[next(texts.len())], &format!("l{}", next(40)))).collect())
+                .collect();
+            let settings = Settings { max_attempts: (1 + next(10)) as f64, preferred_quality: ["1080p", "2160p"][case % 2].into(), max_bitrate_mbps: 70.0, ..Default::default() };
+            let options = Options { runtime: Some("2h".into()), dolby_vision: case % 3 == 0, ..opts() };
+            let all: Vec<Stream> = lists.concat();
+            let (r, keep) = rank_lists(&lists, &settings, &options);
+            assert_eq!(r, rank_streams(&all, &settings, &options), "case {case}");
+            // Sending only what was kept gives the same again.
+            let kept: Vec<Vec<Stream>> = lists.iter().zip(&keep).map(|(l, k)| k.iter().map(|&i| l[i].clone()).collect()).collect();
+            assert_eq!(rank_lists(&kept, &settings, &options).0, r, "case {case} kept");
+        }
     }
 
     #[test]

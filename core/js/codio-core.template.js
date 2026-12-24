@@ -44,10 +44,58 @@
         };
     }
 
+    // Ranking needs a source's link only to tell sources apart and its address only to see that it is http(s). Both
+    // are long and a film can have thousands of sources, so the core gets a number and the address's first 8
+    // characters, and the numbers are turned back into links after.
+    function Links() { this.list = []; this.numbers = new Map(); }
+    Links.prototype.slim = function (s) {
+        var out = slim(s);
+        var link = out.deepLinks.player;
+        if (typeof link === 'string') {
+            var n = this.numbers.get(link);
+            if (n === undefined) { n = String(this.list.length); this.numbers.set(link, n); this.list.push(link); }
+            out.deepLinks.player = n;
+        }
+        if (typeof out.url === 'string') out.url = out.url.slice(0, 8);
+        return out;
+    };
+    Links.prototype.back = function (ranked) {
+        var list = this.list;
+        return ranked.map(function (c) { c.link = list[Number(c.link)]; return c; });
+    };
+
     // The ordered list of sources auto-play should try: [{ link, label, quality, cached, mbps }].
     // options: { runtime, audioLanguage, want: { name, season, episode }, dolbyVision, httpOnly }
     api.rank = function (streams, settings, options) {
-        return api.call('rank', { streams: (streams || []).map(slim), settings: settings || {}, options: options || {} });
+        var links = new Links();
+        var short = (streams || []).map(function (s) { return links.slim(s); });
+        return links.back(api.call('rank', { streams: short, settings: settings || {}, options: options || {} }));
+    };
+    // Several addons' lists as they come in: { ranked (as rank), keep: [[places in that list]] }. Send only the kept
+    // sources of a list next time (core/src/rank.rs rank_lists): the ranking stays the same as ranking them all.
+    api.rankLists = function (lists, settings, options) {
+        var links = new Links();
+        var short = (lists || []).map(function (l) { return (l || []).map(function (s) { return links.slim(s); }); });
+        var r = api.call('rankLists', { lists: short, settings: settings || {}, options: options || {} });
+        r.ranked = links.back(r.ranked);
+        return r;
+    };
+    // The Sources list in order (core/src/sources.rs rows): streams [{ href, url, name, description }], ranked: rank()'s
+    // list -> [{ href, rank, quality, cached, mbps }]. Sent with short numbers in place of the links, like rank().
+    api.sourceRows = function (streams, ranked) {
+        var list = [], numbers = new Map();
+        var short = (streams || []).map(function (s) {
+            s = s || {};
+            var href = typeof s.href === 'string' ? s.href : '';
+            var n = numbers.get(href);
+            if (n === undefined) { n = String(list.length); numbers.set(href, n); list.push(href); }
+            return { href: href ? n : '', url: typeof s.url === 'string' ? s.url.slice(0, 8) : '', name: s.name, description: s.description };
+        });
+        var picks = (ranked || []).map(function (c) {
+            var n = c && numbers.get(c.link);
+            return { link: n === undefined ? '' : n, quality: c && c.quality, cached: c && c.cached, mbps: c && c.mbps };
+        });
+        return api.call('sourceRows', { streams: short, ranked: picks }).map(function (r) { r.href = list[Number(r.href)]; return r; });
     };
     // 0 = fits, 1 = probably another show, 2 = another episode or season.
     api.sourceFit = function (text, want) { return api.call('sourceFit', { text: String(text || ''), want: want || null }); };

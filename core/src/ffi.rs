@@ -102,6 +102,23 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let ranked = rank_streams(&streams, &settings_from(a.settings), &a.options.unwrap_or_default());
             serde_json::to_value(ranked).map_err(err)
         }
+        "rankLists" => {
+            // {lists: [[stream]], settings, options} -> {ranked, keep: [[place in that list]]}: see rank::rank_lists.
+            #[derive(Deserialize)]
+            struct A {
+                lists: Vec<Vec<Value>>,
+                #[serde(default)]
+                settings: Value,
+                #[serde(default)]
+                options: Option<Options>,
+            }
+            let a: A = serde_json::from_value(req.args).map_err(err)?;
+            // A source the core can't read is never picked (it keeps its place, so the places stay right).
+            let lists: Vec<Vec<Stream>> =
+                a.lists.into_iter().map(|l| l.into_iter().map(|s| serde_json::from_value(s).unwrap_or_default()).collect()).collect();
+            let (ranked, keep) = crate::rank::rank_lists(&lists, &settings_from(a.settings), &a.options.unwrap_or_default());
+            Ok(json!({ "ranked": serde_json::to_value(ranked).map_err(err)?, "keep": keep }))
+        }
         "describe" => {
             // What a source's text says: quality, size, debrid cache state.
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
@@ -110,6 +127,10 @@ fn dispatch(req: Request) -> Result<Value, String> {
                 "sizeGB": crate::quality::parse_size_gb(&a.text),
                 "cached": crate::quality::is_cached(&a.text),
                 "uncached": crate::quality::is_uncached(&a.text),
+                // The picture badge: "Dolby Vision", "HDR10+", "HDR10", "HLG", "HDR" or null; and what a Dolby Vision
+                // source shows as without its Dolby Vision layer.
+                "video": crate::quality::video_tag(&a.text),
+                "videoBase": crate::quality::base_video_tag(&a.text),
             }))
         }
         "downloadOptions" => {
@@ -314,6 +335,7 @@ fn dispatch(req: Request) -> Result<Value, String> {
         "addonStreams" => Ok(json!(crate::autoplay::streams(&req.args["answer"], req.args["addon"].as_str().unwrap_or("Addon")))),
         "autoplayReady" => Ok(json!(crate::autoplay::ready(&req.args))),
         "netLimits" => Ok(crate::sources::limits()),
+        "qualities" => Ok(crate::sources::qualities()),
         "sourceRows" => Ok(crate::sources::rows(&req.args)),
         "autoplayTooSmall" => Ok(crate::autoplay::too_small(&req.args)),
         "autoplayNext" => Ok(crate::autoplay::next(&req.args)),
