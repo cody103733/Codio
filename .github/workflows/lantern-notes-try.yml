@@ -20,6 +20,9 @@ jobs:
           - { name: phone-merged, engine: webkit, size: phone, with: lantern-self-update }
           - { name: old-a, old: "notes home" }
           - { name: old-b, old: "phone study backup" }
+          - { name: old-c, old: "dark esvstudy deeper listen" }
+          - { name: old-d, old: "atlas fathers confessions spurgeon" }
+          - { name: old-e, old: "lexicon more scholar stands" }
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: "${{ matrix.with && 40 || 1 }}" }
