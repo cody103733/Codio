@@ -47,6 +47,10 @@ struct PlayerView: View {
     /// The Up Next card was sent away with "Watch credits" (for this episode), or its countdown already ran out.
     @State private var upNextDismissed = false
     @State private var upNextFired = false
+    /// Where quick taps of ±10 s are heading: they add up and VLC gets one jump when the taps stop, instead of
+    /// loading the stream again for each tap.
+    @State private var seekGoal: Double?
+    @State private var seekTask: Task<Void, Never>?
 
     private var meta: Meta? { engine.playMeta }
     private var title: String {
@@ -59,7 +63,7 @@ struct PlayerView: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.5)) { _ in
-            let pos = dragging ? dragValue : st.position
+            let pos = dragging ? dragValue : seekGoal ?? st.position
             ZStack {
                 // UIKit gestures: SwiftUI's taps on a see-through layer didn't fire on device.
                 ZStack {
@@ -377,10 +381,21 @@ struct PlayerView: View {
 
     private func seek(by s: Double) {
         engine.touched()
-        seek(to: max(0, st.position + s))
+        var goal = max(0, (seekGoal ?? st.position) + s)
+        if st.duration > 0 { goal = min(goal, max(0, st.duration - 1)) }
+        seekGoal = goal
+        seekTask?.cancel()
+        seekTask = Task {
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            guard !Task.isCancelled else { return }
+            seek(to: goal)
+        }
+        scheduleHide()
     }
 
     private func seek(to t: Double) {
+        seekTask?.cancel()
+        seekGoal = nil
         engine.player("mpv-set-prop", ["time-pos", t])
         st.time = t
         scheduleHide()
@@ -434,13 +449,14 @@ struct PlayerView: View {
 struct SourcesView: View {
     @EnvironmentObject var engine: Engine
     @EnvironmentObject var store: Store
+    @ObservedObject private var hub = SourcesHub.shared
     @Environment(\.dismiss) private var dismiss
     let meta: Meta
     let videoId: String
 
     var body: some View {
         NavigationStack {
-            let s = store.sourcesFor(meta, videoId)
+            let s = hub.current.flatMap { $0.key == meta.type + "/" + meta.id + "/" + videoId ? $0 : nil }
             List {
                 if let s = s {
                     ForEach(s.list) { src in

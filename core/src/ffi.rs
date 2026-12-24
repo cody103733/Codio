@@ -334,6 +334,7 @@ fn dispatch(req: Request) -> Result<Value, String> {
         }
         "addonStreams" => Ok(json!(crate::autoplay::streams(&req.args["answer"], req.args["addon"].as_str().unwrap_or("Addon")))),
         "autoplayReady" => Ok(json!(crate::autoplay::ready(&req.args))),
+        "playTarget" => Ok(crate::episode::play_target(&req.args)),
         "netLimits" => Ok(crate::sources::limits()),
         "qualities" => Ok(crate::sources::qualities()),
         "sourceRows" => Ok(crate::sources::rows(&req.args)),

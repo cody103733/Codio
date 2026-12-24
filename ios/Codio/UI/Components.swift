@@ -69,7 +69,10 @@ final class Pictures {
     private let ready = NSCache<NSString, UIImage>()
     private var loading: [String: Task<UIImage?, Never>] = [:]
 
-    private init() { ready.totalCostLimit = 96 << 20 }
+    private init() {
+        ready.totalCostLimit = 96 << 20
+        Pictures.tidyFolder()
+    }
 
     private static func key(_ url: String, _ pixels: Int) -> String { "\(pixels)|\(url)" }
 
@@ -92,8 +95,21 @@ final class Pictures {
     func clear() { ready.removeAllObjects() }
 
     private nonisolated static func fetch(_ url: URL, _ pixels: Int) async -> UIImage? {
+        // Pictures seen before come from Codio's own picture folder, already small: no download, and no waiting on
+        // servers (Cover Art Archive, some posters) whose answers the system's web cache doesn't keep.
+        let file = Pictures.file(url, pixels)
+        if let data = try? Data(contentsOf: file), let picture = decode(data, pixels) {
+            try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: file.path)
+            return picture
+        }
         guard let (data, response) = try? await URLSession.shared.data(from: url) else { return nil }
         if let h = response as? HTTPURLResponse, h.statusCode / 100 != 2 { return nil }
+        guard let picture = decode(data, pixels) else { return nil }
+        save(picture, to: file)
+        return picture
+    }
+
+    private nonisolated static func decode(_ data: Data, _ pixels: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary) else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,
@@ -102,6 +118,56 @@ final class Pictures {
             kCGImageSourceThumbnailMaxPixelSize: pixels,
         ]
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
+    }
+
+    // MARK: The picture folder (Caches/pictures)
+
+    private nonisolated static let folder: URL = {
+        let dir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("pictures", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        return dir
+    }()
+
+    /// Kept up to this size; the pictures used least recently go first.
+    private nonisolated static let folderCap = 250 << 20
+
+    private nonisolated static func file(_ url: URL, _ pixels: Int) -> URL {
+        // FNV-1a, 64 bit: a stable name from the address and size (Swift's own hash changes every launch).
+        var h: UInt64 = 0xcbf29ce484222325
+        for b in "\(pixels)|\(url.absoluteString)".utf8 {
+            h ^= UInt64(b)
+            h = h &* 0x100000001b3
+        }
+        return folder.appendingPathComponent(String(h, radix: 16))
+    }
+
+    /// Logos keep their see-through parts (PNG); everything else is a JPEG.
+    private nonisolated static func save(_ picture: UIImage, to file: URL) {
+        guard let c = picture.cgImage else { return }
+        let alpha = c.alphaInfo
+        let clear = !(alpha == .none || alpha == .noneSkipFirst || alpha == .noneSkipLast)
+        guard let data = clear ? picture.pngData() : picture.jpegData(compressionQuality: 0.85) else { return }
+        try? data.write(to: file, options: .atomic)
+    }
+
+    /// Once per launch, in the background: the folder back under its cap.
+    nonisolated static func tidyFolder() {
+        DispatchQueue.global(qos: .utility).async {
+            let fm = FileManager.default
+            let keys: [URLResourceKey] = [.contentModificationDateKey, .fileSizeKey]
+            guard let files = try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: keys) else { return }
+            var list = files.compactMap { f -> (URL, Date, Int)? in
+                guard let v = try? f.resourceValues(forKeys: Set(keys)) else { return nil }
+                return (f, v.contentModificationDate ?? .distantPast, v.fileSize ?? 0)
+            }
+            var total = list.reduce(0) { $0 + $1.2 }
+            guard total > folderCap else { return }
+            list.sort { $0.1 < $1.1 }
+            for (f, _, size) in list where total > folderCap * 3 / 4 {
+                try? fm.removeItem(at: f)
+                total -= size
+            }
+        }
     }
 }
 

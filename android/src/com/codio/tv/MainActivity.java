@@ -121,10 +121,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             }
         }
         try {
-            android.net.http.HttpResponseCache.install(new File(getCacheDir(), "http"), 150L * 1024 * 1024);
+            // Addon/meta answers only: pictures have their own store (ui/Pictures), so this no longer needs to be big.
+            android.net.http.HttpResponseCache.install(new File(getCacheDir(), "http"), 60L * 1024 * 1024);
         } catch (IOException e) {
             Log.w(TAG, "no http cache", e);
         }
+        com.codio.tv.ui.Pictures.init(getCacheDir());
         if (nativeUi) {
             store = new com.codio.tv.ui.Store(getFilesDir());
             if (com.codio.tv.ui.Engine.ON) startEngine();
@@ -1058,7 +1060,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 public void done(com.codio.tv.ui.Store.Sources s, Exception error) {
                     if (tvUi == null) return;
                     Log.i(TAG, "sources " + s.key + ": " + s.list.size() + (s.loading ? " (loading)" : "") + (s.best() != null ? ", best " + s.best().quality : ""));
-                    tvUi.dataChanged(false);
+                    tvUi.sourcesChanged();
                     if (!s.loading) warmTopSource(s);
                 }
             });
@@ -2133,6 +2135,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 if (tvUi == null) return;
                 playOverlay = false;
                 tvUi.hideLoading();
+                // Low-memory TVs: the posters behind the video give their memory to the player (they come back from disk).
+                if (!BuildConfig.PHONE && com.codio.tv.ui.Images.lowRam) tvUi.trimImages();
                 tvUi.showPlayer(m, videoId);
                 tvUi.view().setVisibility(View.VISIBLE);
                 tvUi.view().requestFocus();
@@ -2148,7 +2152,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
             @Override
             public void sourcesChanged(com.codio.tv.ui.Store.Sources s) {
-                if (tvUi != null) tvUi.dataChanged(false);
+                if (tvUi != null) tvUi.sourcesChanged();
                 if (s != null && !s.loading) warmTopSource(s);
             }
 

@@ -7,6 +7,7 @@ import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.RectF;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
@@ -151,5 +152,28 @@ final class PhonePoster extends FrameLayout {
                 c.drawArc(r, -90, Math.max(12, 360 * fraction), false, p);
             }
         }
+    }
+
+    /** Where titles' details come from (set by PhoneUi): a finger resting on a poster starts fetching them. */
+    static Store store;
+
+    private final Runnable warm = new Runnable() {
+        @Override
+        public void run() {
+            if (store != null) store.warmMeta(meta);
+        }
+    };
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        // A tap (not a scroll, which cancels the touch) gets the title page's details on their way before the finger lifts.
+        int a = e.getActionMasked();
+        if (a == MotionEvent.ACTION_DOWN && meta != null) postDelayed(warm, 90);
+        else if (a == MotionEvent.ACTION_CANCEL) removeCallbacks(warm);
+        else if (a == MotionEvent.ACTION_UP && meta != null) {
+            removeCallbacks(warm);
+            warm.run();
+        }
+        return super.dispatchTouchEvent(e);
     }
 }

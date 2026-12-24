@@ -18,6 +18,8 @@ final class Playback {
         /// Auto-play is off: the viewer picks from the source list.
         var showList: (Meta, String) -> Void
         var toast: (String) -> Void
+        /// Play on a show picked this episode (the shared core's playTarget).
+        var video: (String) -> Void = { _ in }
     }
 
     private let store: Store
@@ -58,6 +60,23 @@ final class Playback {
 
     /// Play: auto-play picks (chosen == nil), or this source.
     func play(_ m: Meta, _ vid: String?, chosen: Source? = nil) {
+        var vid = vid
+        // Play/Resume on a show: the shared core picks the episode. A show's own id is never played (an addon answers
+        // it with some other video, whose progress would be saved over the show's place in the library), so before the
+        // episode list has loaded, Play waits for it.
+        if m.type != "movie", vid == nil || vid == m.id {
+            let t = playTarget(m)
+            if jbool(t, "wait") == true {
+                host.status("searching", "Loading episodes…")
+                Task { @MainActor in
+                    await store.loadMeta(m)
+                    if m.full { play(m, nil, chosen: chosen) } else { fail("Couldn't load this show's episodes.") }
+                }
+                return
+            }
+            vid = jstr(t, "videoId") ?? m.id
+            host.video(vid ?? m.id)
+        }
         let want = vid ?? m.id
         // On to another video while this one plays (Up Next): this one's last spot is saved first.
         stop(save: want != videoId)
@@ -116,6 +135,16 @@ final class Playback {
         (Core.call("autoplaySettings", ["saved": engine.autoPlay, "tv": false, "tv4k": false]) as? JSON) ?? [:]
     }
 
+    private func playTarget(_ m: Meta) -> JSON {
+        let videos: [JSON] = m.videos.map { ["id": $0.id, "season": $0.season, "episode": $0.episode] }
+        var entry: Any = NSNull()
+        if let e = store.entry(m.id) {
+            entry = ["videoId": e.videoId.map { $0 as Any } ?? NSNull(), "offset": e.offset, "duration": e.duration] as JSON
+        }
+        return (Core.call("playTarget", ["type": m.type, "id": m.id, "videos": videos, "full": m.full, "entry": entry]) as? JSON)
+            ?? ["wait": !m.full]
+    }
+
     private var addons: [Any] { (store.profile["addons"] as? [Any]) ?? [] }
 
     // MARK: - sources
@@ -139,11 +168,41 @@ final class Playback {
                     firstAt = Date()
                     waitTick(s)
                 }
-                rank()
-                publish()
-                if active, picking, trying == nil {
-                    if ready() { decide() } else if pending == 0, streams.isEmpty { fail("No sources found.") }
+                refresh(s)
+            }
+        }
+    }
+
+    /// Ranking and the source list are redone after addon answers, away from the screen's thread and at most one at
+    /// a time: with thousands of sources each pass takes a while, and answers that come in meanwhile share the next.
+    private var refreshing = false, refreshAgain = false
+
+    private func refresh(_ s: Int) {
+        guard let m = meta else { return }
+        if refreshing {
+            refreshAgain = true
+            return
+        }
+        refreshing = true
+        let streams = self.streams, vid = videoId, auto = autoPlay, loading = pending > 0
+        let options = rankOptions(m, vid)
+        let key = m.type + "/" + m.id + "/" + vid
+        Task {
+            let out = await Task.detached(priority: .userInitiated) { () -> ([JSON], Sources) in
+                let r = Playback.rank(streams, options, auto)
+                return (r, Playback.parsed(key, streams, r, loading: loading))
+            }.value
+            refreshing = false
+            if s == session {
+                ranked = out.0
+                store.sources = out.1
+                if !refreshAgain, active, picking, trying == nil {
+                    if ready() { decide() } else if pending == 0, self.streams.isEmpty { fail("No sources found.") }
                 }
+            }
+            if refreshAgain {
+                refreshAgain = false
+                refresh(session)
             }
         }
     }
@@ -156,7 +215,11 @@ final class Playback {
     private func ask(_ r: JSON) async -> [JSON] {
         do {
             let answer = try await Net.addon(jstr(r, "url") ?? "")
-            return (Core.call("addonStreams", ["answer": answer, "addon": jstr(r, "addon") ?? "Addon"]) as? [JSON]) ?? []
+            let name = jstr(r, "addon") ?? "Addon"
+            // A big answer takes a while to read: not on the screen's thread.
+            return await Task.detached(priority: .userInitiated) {
+                (Core.call("addonStreams", ["answer": answer, "addon": name]) as? [JSON]) ?? []
+            }.value
         } catch {
             clog("\(jstr(r, "addon") ?? "addon"): no sources (\(error.localizedDescription))", "W", area: "play")
             return []
@@ -184,11 +247,15 @@ final class Playback {
         var firstAt: Date?
         var count = -1
         var s: Sources?
+        let options = rankOptions(m, vid), key = m.type + "/" + m.id + "/" + vid
         while true {
             let loading = found.pending > 0
             if found.streams.count != count || !loading {
                 count = found.streams.count
-                s = parsed(m, vid, found.streams, rank(found.streams, m, vid, auto), loading: loading)
+                let streams = found.streams
+                s = await Task.detached(priority: .userInitiated) {
+                    Playback.parsed(key, streams, Playback.rank(streams, options, auto), loading: loading)
+                }.value
                 if firstAt == nil, let s = s, !DownloadPick.options(s).isEmpty { firstAt = Date() }
             }
             if !loading || Date().timeIntervalSince(began) > 45 { return s }
@@ -202,20 +269,21 @@ final class Playback {
         Task {
             try? await Task.sleep(nanoseconds: 500_000_000)
             guard s == session, active, picking, trying == nil else { return }
+            // A newer list is being made: decide on that one.
+            if refreshing || refreshAgain { waitTick(s); return }
             if ready() { decide() } else { waitTick(s) }
         }
     }
 
-    private func rank() {
-        guard let m = meta else { return }
-        ranked = rank(streams, m, videoId, autoPlay)
+    /// What the core's ranking needs besides the sources and the auto-play settings.
+    private func rankOptions(_ m: Meta, _ videoId: String) -> JSON {
+        let want = Core.call("wantFromVideoId", ["videoId": videoId, "name": m.name]) ?? NSNull()
+        return ["runtime": m.runtime.map { $0 as Any } ?? NSNull(), "audioLanguage": store.settings["audioLanguage"] ?? NSNull(),
+                "want": want, "dolbyVision": false, "httpOnly": true]
     }
 
-    private func rank(_ streams: [JSON], _ m: Meta, _ videoId: String, _ autoPlay: JSON) -> [JSON] {
-        let want = Core.call("wantFromVideoId", ["videoId": videoId, "name": m.name]) ?? NSNull()
-        let options: JSON = ["runtime": m.runtime.map { $0 as Any } ?? NSNull(), "audioLanguage": store.settings["audioLanguage"] ?? NSNull(),
-                             "want": want, "dolbyVision": false, "httpOnly": true]
-        return (Core.call("rank", ["streams": streams, "settings": autoPlay, "options": options]) as? [JSON]) ?? []
+    private nonisolated static func rank(_ streams: [JSON], _ options: JSON, _ autoPlay: JSON) -> [JSON] {
+        (Core.call("rank", ["streams": streams, "settings": autoPlay, "options": options]) as? [JSON]) ?? []
     }
 
     private func ready() -> Bool {
@@ -227,16 +295,16 @@ final class Playback {
 
     private func publish() {
         guard let m = meta else { return }
-        store.sources = parsed(m, videoId, streams, ranked, loading: pending > 0)
+        store.sources = Playback.parsed(m.type + "/" + m.id + "/" + videoId, streams, ranked, loading: pending > 0)
     }
 
     /// The list as the source screens read it (Sources).
-    private func parsed(_ m: Meta, _ videoId: String, _ streams: [JSON], _ ranked: [JSON], loading: Bool) -> Sources {
+    private nonisolated static func parsed(_ key: String, _ streams: [JSON], _ ranked: [JSON], loading: Bool) -> Sources {
         let list: [JSON] = streams.map { x in
             ["addon": x["addonName"] ?? NSNull(), "name": x["name"] ?? NSNull(), "description": x["description"] ?? x["title"] ?? NSNull(),
              "href": x["url"] ?? "", "url": x["url"] ?? ""]
         }
-        return Sources.parse(["key": m.type + "/" + m.id + "/" + videoId, "loading": loading, "streams": list, "ranked": ranked])
+        return Sources.parse(["key": key, "loading": loading, "streams": list, "ranked": ranked])
     }
 
     private func decide() {

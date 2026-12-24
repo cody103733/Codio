@@ -17,7 +17,7 @@ public final class Net {
     /** For catalog/meta JSON (images have their own pool in Images). */
     public static final ExecutorService IO = Executors.newFixedThreadPool(4, named("codio-io", Thread.NORM_PRIORITY - 1));
 
-    static ThreadFactory named(final String name, final int priority) {
+    public static ThreadFactory named(final String name, final int priority) {
         return new ThreadFactory() {
             int n = 0;
 
@@ -66,7 +66,13 @@ public final class Net {
 
     /** limitMs > 0: the whole request, body included, gives up after that long (a server can send headers and stall). */
     static byte[] getBytes(String url, int limitMs) throws IOException {
+        return getBytes(url, limitMs, true);
+    }
+
+    /** httpCache false: skip the app-wide HTTP cache (pictures keep their own, see Pictures). */
+    static byte[] getBytes(String url, int limitMs, boolean httpCache) throws IOException {
         final HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        if (!httpCache) c.setUseCaches(false);
         c.setConnectTimeout(limitMs > 0 ? limitMs : 12000);
         c.setReadTimeout(limitMs > 0 ? limitMs : 20000);
         java.util.concurrent.ScheduledFuture<?> cut = limitMs <= 0 ? null : CUT.schedule(new Runnable() {

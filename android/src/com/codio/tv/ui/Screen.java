@@ -34,6 +34,9 @@ abstract class Screen {
 
     void dataChanged(boolean addonsChanged) {}
 
+    /** The source list moved on (sources arrive several times a second while addons answer). */
+    void sourcesChanged() {}
+
     /** Codio's core reported something ("AddonInstalled", "UserAuthenticated", "Error:<event>"). */
     void coreEvent(String name, String message) {}
 

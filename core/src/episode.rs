@@ -469,3 +469,49 @@ mod same_as_regex {
         crate::util::captures_with_tail(old::ABSOLUTE_TEST.get(), line).into_iter().next().map(|c| c[1].to_string())
     }
 }
+
+/// What Play/Resume on a title plays: {type, id, videos: [{id, season, episode}], full (details loaded), entry:
+/// {videoId, offset, duration} | null}. Returns {"videoId": ...}, or {"wait": true} for a show whose episode list
+/// hasn't loaded yet: a show's own id is never a video to play (an addon answers it with some other video, and that
+/// progress would be saved over the show's place in the library).
+pub fn play_target(a: &serde_json::Value) -> serde_json::Value {
+    use serde_json::json;
+    let id = a["id"].as_str().unwrap_or("");
+    let empty = vec![];
+    let videos = a["videos"].as_array().unwrap_or(&empty);
+    if a["type"].as_str() == Some("movie") {
+        return json!({ "videoId": id });
+    }
+    if videos.is_empty() {
+        return if a["full"].as_bool().unwrap_or(false) { json!({ "videoId": id }) } else { json!({ "wait": true }) };
+    }
+    let vid = |v: &serde_json::Value| v["id"].as_str().unwrap_or("").to_string();
+    let e = &a["entry"];
+    if let Some(last) = e["videoId"].as_str() {
+        if let Some(i) = videos.iter().position(|v| v["id"].as_str() == Some(last)) {
+            let (off, dur) = (e["offset"].as_f64().unwrap_or(0.0), e["duration"].as_f64().unwrap_or(0.0));
+            if dur > 0.0 && off / dur > 0.92 && i + 1 < videos.len() {
+                return json!({ "videoId": vid(&videos[i + 1]) });
+            }
+            return json!({ "videoId": last });
+        }
+    }
+    let first = videos.iter().find(|v| v["season"].as_i64().unwrap_or(0) > 0).unwrap_or(&videos[0]);
+    json!({ "videoId": vid(first) })
+}
+
+#[cfg(test)]
+mod play_target_tests {
+    use super::play_target;
+    use serde_json::json;
+
+    #[test]
+    fn never_the_show_id() {
+        assert_eq!(play_target(&json!({"type": "series", "id": "tt1", "videos": []}))["wait"], true);
+        let vids = json!([{"id": "tt1:0:1", "season": 0}, {"id": "tt1:1:1", "season": 1}, {"id": "tt1:1:2", "season": 1}]);
+        assert_eq!(play_target(&json!({"type": "series", "id": "tt1", "videos": vids, "entry": null}))["videoId"], "tt1:1:1");
+        let e = json!({"videoId": "tt1:1:1", "offset": 95, "duration": 100});
+        assert_eq!(play_target(&json!({"type": "series", "id": "tt1", "videos": vids, "entry": e}))["videoId"], "tt1:1:2");
+        assert_eq!(play_target(&json!({"type": "movie", "id": "tt2"}))["videoId"], "tt2");
+    }
+}

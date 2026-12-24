@@ -17,7 +17,9 @@ import java.util.List;
  * Playing without the hidden web page: finds the sources (the viewer's addons), ranks them and tries them in turn
  * (Smart auto-play), starts the native player, adds the addons' subtitles and keeps the library's progress. The rules
  * are in the shared core (core/src/autoplay.rs, rank.rs, library.rs); this class asks the addons and drives the player.
- * Everything runs on the main thread except the requests.
+ * Everything runs on the main thread except the requests and the ranking: a popular title can have thousands of
+ * sources, so ranking and building the list happen on one background thread, at most once at a time (answers that
+ * arrive meanwhile are taken together in the next pass).
  */
 final class Playback {
     private static final String TAG = "CodioPlay";
@@ -58,6 +60,10 @@ final class Playback {
     private final List<JSONObject> streams = new ArrayList<>();
     private JSONArray ranked = new JSONArray();
     private int pending;
+    /** A ranking pass is running / more answers came in while it ran. */
+    private boolean refreshing, dirty;
+    private static final java.util.concurrent.ExecutorService RANKER =
+            java.util.concurrent.Executors.newSingleThreadExecutor(Net.named("codio-rank", Thread.NORM_PRIORITY - 1));
     private long firstAt;
     /** Auto-play is picking (vs. the viewer chose a source, or only the list is wanted). */
     private boolean picking;
@@ -92,7 +98,30 @@ final class Playback {
     // ------------------------------------------------------------------ starting
 
     /** Play: auto-play picks (chosen == null), or this source. */
-    void play(Store.Meta m, String vid, Store.Source chosen) {
+    void play(final Store.Meta m, String vid, final Store.Source chosen) {
+        // Play/Resume on a show: the shared core picks the episode. A show's own id is never played (an addon answers it
+        // with some other video, whose progress would be saved over the show's place in the library), so before the
+        // episode list has loaded, Play waits for it.
+        if (!"movie".equals(m.type) && (vid == null || vid.equals(m.id))) {
+            JSONObject t = playTarget(m);
+            if (t.optBoolean("wait")) {
+                host.status("searching", "Loading episodes…");
+                store.loadMeta(m, new Store.Callback<Store.Meta>() {
+                    @Override
+                    public void done(final Store.Meta full, Exception error) {
+                        main.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (full != null && full.full) play(full, null, chosen);
+                                else fail("Couldn't load this show's episodes.");
+                            }
+                        });
+                    }
+                });
+                return;
+            }
+            vid = t.optString("videoId", m.id);
+        }
         String want = vid != null ? vid : m.id;
         // On to another video while this one plays (Up Next): this one's last spot is saved first.
         stopPlayer(!want.equals(videoId));
@@ -160,6 +189,27 @@ final class Playback {
         }
     }
 
+    private JSONObject playTarget(Store.Meta m) {
+        try {
+            JSONArray videos = new JSONArray();
+            for (Store.Video v : m.videos) videos.put(new JSONObject().put("id", v.id).put("season", v.season).put("episode", v.episode));
+            Store.LibraryEntry e = store.libraryEntry(m.id);
+            Object entry = e == null ? JSONObject.NULL
+                    : new JSONObject().put("videoId", e.videoId != null ? e.videoId : JSONObject.NULL).put("offset", e.offset).put("duration", e.duration);
+            return (JSONObject) SharedCore.call("playTarget", new JSONObject().put("type", m.type).put("id", m.id)
+                    .put("videos", videos).put("full", m.full).put("entry", entry));
+        } catch (Exception e) {
+            Log.e(TAG, "play target", e);
+            JSONObject o = new JSONObject();
+            try {
+                o.put("wait", !m.full);
+            } catch (Exception ignored) {
+                // empty answer: plays the show id only if details loaded
+            }
+            return o;
+        }
+    }
+
     JSONObject autoPlaySettings() {
         try {
             JSONObject saved = engine.autoPlay();
@@ -183,7 +233,7 @@ final class Playback {
             reqs = new JSONArray();
         }
         pending = reqs.length();
-        publish();
+        refresh();
         if (pending == 0) {
             if (active) fail("None of your addons has sources for this.");
             return;
@@ -211,12 +261,11 @@ final class Playback {
                                 firstAt = System.currentTimeMillis();
                                 main.postDelayed(waitTick(s), 500);
                             }
-                            rank();
-                            publish();
-                            if (active && picking && trying == null) {
-                                if (ready()) decide();
-                                else if (pending == 0 && streams.isEmpty()) fail("No sources found.");
+                            if (active && picking && trying == null && pending == 0 && streams.isEmpty()) {
+                                fail("No sources found.");
+                                return;
                             }
+                            refresh();
                         }
                     });
                 }
@@ -236,23 +285,74 @@ final class Playback {
         };
     }
 
-    private void rank() {
+    /**
+     * Ranks the sources and rebuilds the list off the main thread, then (back on it) shows the list and lets auto-play
+     * decide. Several answers arriving during one pass are ranked together in the next.
+     */
+    private void refresh() {
+        if (refreshing) {
+            dirty = true;
+            return;
+        }
+        refreshing = true;
+        dirty = false;
+        final int s = session;
+        final List<JSONObject> snap = new ArrayList<>(streams);
+        final Store.Meta m = meta;
+        final String vid = videoId;
+        final JSONObject ap = autoPlay;
+        final JSONObject settings = store.settingsCopy();
+        final boolean dv = host.dvPreferred();
+        final boolean loading = pending > 0;
+        RANKER.execute(new Runnable() {
+            @Override
+            public void run() {
+                final JSONArray r = rank(snap, m, vid, ap, settings, dv);
+                final Store.Sources list = list(snap, r, m, vid, loading);
+                main.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        refreshing = false;
+                        if (s == session) {
+                            ranked = r;
+                            if (list != null) {
+                                store.setSources(list);
+                                host.sourcesChanged(list);
+                            }
+                        }
+                        if (dirty) {
+                            refresh();
+                            return;
+                        }
+                        if (s == session && active && picking && trying == null) {
+                            if (ready()) decide();
+                            else if (pending == 0 && streams.isEmpty()) fail("No sources found.");
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    /** Background thread. */
+    private static JSONArray rank(List<JSONObject> streams, Store.Meta meta, String videoId, JSONObject autoPlay, JSONObject settings, boolean dv) {
         try {
             JSONArray list = new JSONArray();
             for (JSONObject x : streams) list.put(x);
             Object want = SharedCore.call("wantFromVideoId", new JSONObject().put("videoId", videoId).put("name", meta.name != null ? meta.name : JSONObject.NULL));
-            JSONObject settings = store.settingsCopy();
             JSONObject options = new JSONObject().put("runtime", meta.runtime != null ? meta.runtime : JSONObject.NULL)
                     .put("audioLanguage", settings != null ? settings.opt("audioLanguage") : JSONObject.NULL)
-                    .put("want", want).put("dolbyVision", host.dvPreferred()).put("httpOnly", true);
-            ranked = (JSONArray) SharedCore.call("rank", new JSONObject().put("streams", list).put("settings", autoPlay).put("options", options));
+                    .put("want", want).put("dolbyVision", dv).put("httpOnly", true);
+            return (JSONArray) SharedCore.call("rank", new JSONObject().put("streams", list).put("settings", autoPlay).put("options", options));
         } catch (Exception e) {
             Log.e(TAG, "ranking failed", e);
-            ranked = new JSONArray();
+            return new JSONArray();
         }
     }
 
     private boolean ready() {
+        // Answers still being ranked: the ranking at hand is missing some of them.
+        if (refreshing || dirty) return false;
         try {
             JSONObject top = ranked.optJSONObject(0);
             return (Boolean) SharedCore.call("autoplayReady", new JSONObject().put("loading", pending > 0).put("count", ranked.length())
@@ -263,8 +363,8 @@ final class Playback {
         }
     }
 
-    /** The list as the source screens read it (Store.Sources). */
-    private void publish() {
+    /** The list as the source screens read it (Store.Sources). Background thread. */
+    private static Store.Sources list(List<JSONObject> streams, JSONArray ranked, Store.Meta meta, String videoId, boolean loading) {
         try {
             JSONArray list = new JSONArray();
             for (JSONObject x : streams) {
@@ -272,16 +372,11 @@ final class Playback {
                         .put("description", x.has("description") ? x.opt("description") : x.opt("title"))
                         .put("href", x.optString("url")).put("url", x.optString("url")));
             }
-            JSONObject o = new JSONObject().put("key", meta.type + "/" + meta.id + "/" + videoId).put("loading", pending > 0)
-                    .put("streams", list).put("ranked", ranked);
-            store.updateSources(o.toString(), new Store.Callback<Store.Sources>() {
-                @Override
-                public void done(Store.Sources s, Exception error) {
-                    host.sourcesChanged(s);
-                }
-            });
+            return Store.Sources.from(new JSONObject().put("key", meta.type + "/" + meta.id + "/" + videoId).put("loading", loading)
+                    .put("streams", list).put("ranked", ranked));
         } catch (Exception e) {
             Log.w(TAG, "source list not shown", e);
+            return null;
         }
     }
 

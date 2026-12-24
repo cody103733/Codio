@@ -388,7 +388,7 @@ final class PhoneKit {
     }
 
     private static Bitmap decode(String u, int widthPx) throws Exception {
-        byte[] data = u.startsWith("http") ? Net.getBytes(u) : readAll(new FileInputStream(new File(u.startsWith("file://") ? u.substring(7) : u)));
+        byte[] data = u.startsWith("http") ? Pictures.get(u) : readAll(new FileInputStream(new File(u.startsWith("file://") ? u.substring(7) : u)));
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         BitmapFactory.decodeByteArray(data, 0, data.length, o);

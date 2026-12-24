@@ -84,7 +84,8 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
             self.overlay = .none
             self.sourcesRequest = SourcesRequest(meta: m, videoId: vid)
         },
-        toast: { [weak self] text in self?.show(toast: text) }))
+        toast: { [weak self] text in self?.show(toast: text) },
+        video: { [weak self] vid in self?.playVideo = vid }))
 
     static let version = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "?"
 

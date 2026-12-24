@@ -71,6 +71,7 @@ final class Row {
 
     void draw(Screen s, Canvas c, float y, boolean focusedRow, float dt) {
         TvView tv = s.tv;
+        if (focusedRow) tv.dwell(focused());
         c.drawText(title, TvView.MARGIN, y + 38, tv.tTitle);
         float sx = s.step(scroll, dt);
         float g = s.step(grow, dt);

@@ -11,7 +11,7 @@ pub fn settings(saved: &Value, tv: bool, tv4k: bool) -> Value {
         "enabled": false, "hideSources": true, "preferredQuality": "1080p", "fallbackMode": "closest",
         "countdownSeconds": 3, "addonWaitSeconds": 5, "skipOnError": true, "startupTimeoutSeconds": 30,
         "verifyResolution": true, "preferCached": true, "excludeKeywords": "CAM, HDCAM, TS, TELESYNC, HDTS, TC, SCR",
-        "maxAttempts": 8, "maxBitrateMbps": 0,
+        "maxAttempts": 8, "maxBitrateMbps": 70,
     });
     let fresh = !saved.is_object();
     if fresh && tv {
@@ -27,10 +27,6 @@ pub fn settings(saved: &Value, tv: bool, tv4k: bool) -> Value {
     if tv {
         if tv4k && !saved["preferredQuality"].is_string() {
             s["preferredQuality"] = json!("2160p");
-        }
-        // Home internet rarely sustains the biggest 4K remuxes: prefer sources that play without stalls.
-        if !saved["maxBitrateMbps"].is_number() {
-            s["maxBitrateMbps"] = json!(70);
         }
         if !saved["fasterStartV1"].as_bool().unwrap_or(false) {
             if s["startupTimeoutSeconds"] == json!(30) {
