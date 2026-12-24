@@ -1,9 +1,9 @@
 {
   "androidtv": {
-    "version": "1.25.0",
-    "versionCode": 101,
+    "version": "1.25.1",
+    "versionCode": 102,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Codio now runs on its own engine instead of a hidden Stremio web page, so it uses less memory. Your account, library and settings carry over the first time it opens. Search sorts by best match and forgives typos, lists load ahead as you scroll, and more songs find a source. If something is wrong, Settings > Playback > More options > Engine goes back to the old one."
+    "notes": "Fixes odd green or purple colours on some 4K files on TVs without Dolby Vision (like Fire TV). Those files are Dolby Vision only, so auto-play now skips them for another source; if you pick one yourself, the player says \"Dolby Vision only\"."
   },
   "phone": {
     "version": "1.19.0",

@@ -266,6 +266,37 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                         Log.e("CodioDV", "VLC: this TV has no Dolby Vision");
                         return false;
                     }
+                    return taggedDv(url);
+                }
+
+                @Override
+                public boolean dvOnlyFound(final String url) {
+                    final boolean[] skipped = {false};
+                    final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                skipped[0] = playback != null && playback.skipDvOnly(url);
+                                if (!skipped[0] && tvUi instanceof com.codio.tv.ui.TvView) {
+                                    ((com.codio.tv.ui.TvView) tvUi).toast("This file is Dolby Vision only, so its colours look wrong on this TV. Pick another source for normal colours.");
+                                }
+                            } catch (Throwable t) {
+                                Log.e("CodioDV", "skip failed", t);
+                            } finally {
+                                done.countDown();
+                            }
+                        }
+                    });
+                    try {
+                        done.await(3, java.util.concurrent.TimeUnit.SECONDS);
+                    } catch (InterruptedException ignored) {
+                    }
+                    return skipped[0];
+                }
+
+                @Override
+                public boolean taggedDv(String url) {
                     com.codio.tv.ui.Store st = store;
                     com.codio.tv.ui.Store.Sources list = st != null ? st.sources : null;
                     if (url == null) return false;

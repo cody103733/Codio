@@ -18,6 +18,15 @@ final class HybridShell implements PlayerShell, DvShell.Listener {
     interface Policy {
         /** The viewer wants Dolby Vision, the TV can do it, and this address is a source tagged Dolby Vision. */
         boolean wantsDv(String url);
+
+        /** The source's name (or file name) says Dolby Vision, whatever the TV can do. */
+        boolean taggedDv(String url);
+
+        /**
+         * This Dolby Vision file has no HDR10 picture underneath and is about to play with VLC (wrong colours).
+         * True = auto-play moved on to another source, so don't open it. Called on the probe thread.
+         */
+        boolean dvOnlyFound(String url);
     }
 
     private final PlayerShell vlc;
@@ -82,18 +91,30 @@ final class HybridShell implements PlayerShell, DvShell.Listener {
     }
 
     private void load(final String[] cmd, final String method, final Object params) {
+        com.codio.tv.ui.PlayerState.dvOnlyInVlc = false;
         boolean wasDv;
         synchronized (this) {
             wasDv = dvActive;
             dvActive = false;
         }
         if (wasDv) dv.stop();
-        if (!policy.wantsDv(cmd[1])) {
+        final boolean wantsDv = policy.wantsDv(cmd[1]);
+        if (!wantsDv && !policy.taggedDv(cmd[1])) {
             vlc.handle(method, params);
             return;
         }
         synchronized (this) {
             deciding = true;
+        }
+        if (!wantsDv) {
+            // This TV can't show Dolby Vision: VLC plays the HDR10 picture underneath. Check there is one.
+            decider.post(new Runnable() {
+                @Override public void run() {
+                    vlcUnlessDvOnly(cmd, method, params);
+                    flush();
+                }
+            });
+            return;
         }
         Log.e(TAG, "Dolby Vision source: checking the file");
         decider.post(new Runnable() {
@@ -108,11 +129,23 @@ final class HybridShell implements PlayerShell, DvShell.Listener {
                     dv.load(cmd, p);
                 } else {
                     Log.e(TAG, "playing with VLC instead");
-                    vlc.handle(method, params);
+                    vlcUnlessDvOnly(cmd, method, params);
                 }
                 flush();
             }
         });
+    }
+
+    /** On the probe thread: a Dolby Vision-only file (Profile 5) shows green/purple in VLC, so let auto-play skip it. */
+    private void vlcUnlessDvOnly(String[] cmd, String method, Object params) {
+        DoviSniff.Config c = DoviSniff.read(DvShell.viaProxy(cmd[1], false));
+        boolean dvOnly = c != null && c.dvOnly();
+        com.codio.tv.ui.PlayerState.dvOnlyInVlc = dvOnly;
+        if (dvOnly && policy.dvOnlyFound(cmd[1])) {
+            Log.e(TAG, "Dolby Vision-only file: auto-play is trying another source");
+            return;
+        }
+        vlc.handle(method, params);
     }
 
     private void flush() {

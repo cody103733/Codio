@@ -353,6 +353,17 @@ final class Playback {
         return off / 1000.0;
     }
 
+    /**
+     * The player found that this source is Dolby Vision only (wrong colours on this TV). While auto-play is picking
+     * and another source is left, move on and say true; otherwise false (the viewer chose it: it plays).
+     */
+    boolean skipDvOnly(String url) {
+        if (!active || !picking || trying == null || started || url == null || !url.equals(playingUrl)) return false;
+        if (index + 1 >= trying.length()) return false;
+        skip("This source is Dolby Vision only and would show wrong colours on this TV.");
+        return true;
+    }
+
     private void skip(String reason) {
         if (trying == null) return;
         try {

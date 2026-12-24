@@ -233,7 +233,7 @@ final class DvShell {
     }
 
     /** Through Codio's local proxy: it remembers the debrid redirect, and (buffered) reads far ahead of the player. */
-    private static String viaProxy(String url, boolean buffered) {
+    static String viaProxy(String url, boolean buffered) {
         String origin = MpvShell.streamProxy;
         if (origin == null || url == null || !(url.startsWith("http://") || url.startsWith("https://"))) return url;
         return origin + (buffered ? LocalServer.bufferedStreamPath(url) : LocalServer.streamPath(url));

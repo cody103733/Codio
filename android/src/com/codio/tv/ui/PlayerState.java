@@ -26,6 +26,8 @@ public final class PlayerState {
     public static volatile String playingUrl;
     /** True while the TV's own Dolby Vision decoder is playing (DvShell); otherwise VLC shows DV files as HDR10. */
     public static volatile boolean playingDv;
+    /** VLC is playing a Dolby Vision file with no HDR10 picture underneath (Profile 5): its colours are wrong. */
+    public static volatile boolean dvOnlyInVlc;
     /** Set when playback ended with an error. */
     public String error;
 

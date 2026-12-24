@@ -401,7 +401,9 @@ final class PlayerScreen extends Screen {
         c.drawText(tv.fit(meta.name != null ? meta.name : "", tv.tTitle, 1500), TvView.MARGIN, 110, tv.tTitle);
         String vt = videoTag();
         // Say what the TV really gets: VLC drops the Dolby Vision layer and sends what's underneath (HDR10 or HDR10+).
-        if ("Dolby Vision".equals(vt) && !PlayerState.playingDv) vt = baseTag != null ? baseTag : "HDR10";
+        // A Profile 5 file has nothing underneath: say so instead of claiming HDR10.
+        if (PlayerState.dvOnlyInVlc && !PlayerState.playingDv) vt = "Dolby Vision only";
+        else if ("Dolby Vision".equals(vt) && !PlayerState.playingDv) vt = baseTag != null ? baseTag : "HDR10";
         if (vt != null) {
             float w = tv.tSmall.measureText(vt) + 28;
             tv.videoTag(c, vt, TvView.W - TvView.MARGIN - w, 100, false);
