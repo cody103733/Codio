@@ -170,7 +170,7 @@ stop()
 profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdt2"], resources=["stream"]),
                           "transportUrl": "http://10.0.2.2:8000/late/manifest.json", "flags": {}})
 put(DATA + "/files/engine/profile.json", json.dumps(profile))
-put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 120, "addonWaitSeconds": 1, "fasterStartV1": True}))
+put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 120, "fasterStartV1": True}))
 adb("logcat", "-c")
 start("--es open_show cdt2 --es open_type series --es open_name Long")
 time.sleep(10)
@@ -179,7 +179,7 @@ if KIND == "tv":
 else:
     check("Play is on the long show's page", tap("Play  ?S1 E1"))
 wait("the long video starts", r"starting source 1/1 720p.*", 60)
-wait("a better source takes over", r"better source: moving to 1080p", 150)
+wait("a better source takes over", r"better source: moving to 1080p", 480)
 wait("at the same spot", r"starting source 1/\d 1080p from \d+s", 10)
 time.sleep(12)
 shot("better")

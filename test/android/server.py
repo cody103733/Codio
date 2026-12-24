@@ -1,5 +1,5 @@
 """A tiny Stremio addon for the emulator check, played from this machine: one show of two short episodes, and a longer
-one (cdt2) whose 1080p source is only known to a second, slower addon (/late) and stops answering 90 seconds in."""
+one (cdt2) whose 1080p source turns up on a second addon (/late) while the 720p one plays, and stops sending half way."""
 import http.server
 import json
 import os
@@ -21,7 +21,8 @@ META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos":
     {"id": "cdt2:1:1", "season": 1, "episode": 1, "title": "Part 1", "released": "2020-01-01T00:00:00.000Z"}]}}
 STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": ROOT + "/long-720p.mp4"}]}
 STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": ROOT + "/long-1080p.mp4"}]}
-DEAD_FROM = 0.15  # the part of the 1080p file that still arrives
+DEAD_FROM = 0.55  # the part of the 1080p file that still arrives
+first_asked = []
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -34,16 +35,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/late/manifest.json":
             return self.json(LATE)
         if path.startswith("/late/stream/"):
-            time.sleep(4)
-            return self.json(STREAMS_LATE)
+            first_asked.append(time.time())
+            return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
         if path.startswith("/meta/"):
             return self.json(META2 if "cdt2" in path else META)
         if path.startswith("/stream/"):
             return self.json(STREAMS2 if "cdt2" in path else STREAMS)
         if path == "/long-720p.mp4":
-            return self.clip("long.mp4")
+            return self.clip("long-720p.mp4")
         if path == "/long-1080p.mp4":
-            return self.clip("long.mp4", DEAD_FROM)
+            return self.clip("long-1080p.mp4", DEAD_FROM)
         if path == "/clip-720p.mp4":
             return self.clip()
         self.send_response(404)
