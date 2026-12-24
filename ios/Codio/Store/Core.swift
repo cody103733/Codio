@@ -32,6 +32,12 @@ enum Core {
         if let error = obj["error"] as? String { return (nil, error) }
         return (obj["ok"], nil)
     }
+
+    /// Cleans an error-log line (core/src/logclean.rs). Logs nothing itself, so the error log can use it; nil when the
+    /// core couldn't answer.
+    static func logClean(_ text: String) -> String? {
+        attempt("logClean", ["text": text]).ok as? String
+    }
 }
 
 /// What is in Codio's menus (Settings, the tabs, the Home pills, the filters, the title page buttons and the Music
@@ -73,16 +79,5 @@ enum Menus {
             guard let id = i["id"] as? String, let label = i["label"] as? String else { return nil }
             return Item(id: id, label: label, labelOn: i["labelOn"] as? String)
         }
-    }
-
-    /// Cleans an error-log line (core/src/logclean.rs). Logs nothing itself, so the error log can use it; nil when the
-    /// core couldn't answer.
-    static func logClean(_ text: String) -> String? {
-        guard let data = try? JSONSerialization.data(withJSONObject: ["fn": "logClean", "args": ["text": text]]),
-              let request = String(data: data, encoding: .utf8),
-              let reply = request.withCString({ codio_core_call($0) }) else { return nil }
-        defer { codio_core_free(reply) }
-        let obj = (try? JSONSerialization.jsonObject(with: Data(String(cString: reply).utf8))) as? [String: Any]
-        return obj?["ok"] as? String
     }
 }
