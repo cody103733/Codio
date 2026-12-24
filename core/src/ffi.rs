@@ -94,6 +94,7 @@ fn dispatch(req: Request) -> Result<Value, String> {
                 _ => crate::menus::menus(&a.platform),
             }
         }
+        n if n.starts_with("podcast") => crate::podcast::call(n, &req.args).unwrap_or_else(|| Err(format!("unknown function {n}"))),
         "rank" => {
             let a: RankArgs = serde_json::from_value(req.args).map_err(err)?;
             // A source the core can't read is skipped, not fatal.

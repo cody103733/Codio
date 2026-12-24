@@ -17,6 +17,7 @@ pub mod menus;
 pub mod music;
 pub mod newep;
 pub mod player;
+pub mod podcast;
 pub mod quality;
 pub mod rank;
 pub mod search;

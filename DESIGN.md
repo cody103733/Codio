@@ -369,9 +369,12 @@ Podcasts live inside Music, on all four apps. They are free: nothing goes throug
   ListenBrainz. Now Playing swaps Shuffle and Repeat for back 15 s and ahead 30 s on iPhone and Windows.
 - Followed shows and progress stay on the device (Android prefs `podcast_follows` / `podcast_progress`, iOS
   `podcast_follows_v1` / `podcast_progress_v1`, Windows localStorage `codioPodcastFollows` / `codioPodcastProgress`).
+- Rules shared by all four apps (directory links, reading Apple's answers and the feeds in any text encoding, ids, labels,
+  New episodes, progress): Codio's core, `core/src/podcast.rs` (`podcast*` functions). The apps fetch (feeds: at most
+  16 MB) and keep what they found.
 - Code: Android `music/Podcasts.java`, `ui/PhonePodcasts.java`, `ui/PodcastRows.java`, `ui/PodcastSearchScreen.java`, `ui/PodcastShowScreen.java`
   (+ TvMusicKit, MusicPlayer, MusicDownloads); iOS `Music/Podcasts.swift`, `Music/PodcastViews.swift`; Windows
-  `desktop/codio-music.js` (`/api/music/podcasts/search|top|lookup|feed`, reads the RSS) + `music/podcastData.ts`,
+  `desktop/codio-music.js` (`/api/music/podcasts/directory|feed`, fetches and keeps copies) + `music/podcastData.ts`,
   `music/Podcasts.tsx`.
 
 ## Your stats
