@@ -1,0 +1,94 @@
+== phone
+ok   fits: home 
+ok   home first 
+ok   fits: first screen 
+ok   sheet starts shut 
+ok   word opens sheet 
+ok   fits: word 
+ok   word still in view 
+ok   fits: Verse 
+ok   Verse has content 
+ok   fits: Commentary 
+ok   Commentary has content 
+ok   fits: Guide 
+ok   Guide has content 
+ok   fits: Notes 
+ok   Notes has content 
+ok   fits: xref 
+ok   fits: search 
+ok   fits: atlas 
+ok   fits: study 
+ok   fits: subjects 
+ok   fits: senses 
+ok   fits: sermons 
+ok   fits: books 
+ok   fits: courses 
+ok   fits: plans 
+ok   fits: lexicon 
+ok   fits: fathers 
+ok   fits: confessions 
+ok   fits: spurgeon 
+ok   fits: sentence 
+ok   fits: ancient 
+ok   fits: speakers 
+ok   fits: quotes 
+ok   fits: manuscripts 
+ok   fits: gospels 
+ok   fits: diagram 
+ok   same tab shuts it 
+ok   fits: verse bar 
+ok   range by tapping 
+ok   range closes 
+ok   fits: #place 
+ok   fits: #library 
+ok   fits: #settings 
+ok   swipe to next chapter 
+ok   swipe back 
+ok   drag opens sheet 
+ok   drag to full 
+ok   ESV on 
+ok   fits: esv 
+ok   footnote by tap 
+ok   fits: small phone 
+ok   fits: smallest phone 
+ok   fits: landscape 
+ok   fits: ipad 
+ok   fits: ipad tall 
+no page errors
+== study
+ok   agape near God 
+ok   marks 
+47 verses, 61 uses
+[
+  'χάρις charisgrace (Greek)',
+  'חֵן chenfavor (Hebrew)',
+  'חָנַן cha.nanbe gracious (Hebrew)',
+  'חֶ֫סֶד che.sedkindness (Hebrew)',
+  'תְּחִנָּה te.chin.nahsupplication (Hebrew)'
+]
+ok   english to greek + case 
+ok   omnibox goes to english 
+ok   topic chip 
+ok   topic lists verse 
+ok   highlights 
+ok   blocks 
+ok   undo remove 
+ok   word file 
+ok   print 
+ok   only references kept 
+ok   day read 
+ok   learn 
+ok   review text 
+n b w, s t n o c b.
+ok   done 
+ok   scheduled 
+no page errors
+== backup
+ok   summary 
+ok   downloaded 
+ok   preview 
+ok   both texts kept 
+ok   told 
+ok   safety copy listed 
+ok   replaced 
+no page errors
