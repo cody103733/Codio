@@ -12,6 +12,7 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 | Audio language of a source | `src/language.rs` | all 4 apps |
 | Quality, size and debrid cache state from a source's text | `src/quality.rs` | all 4 apps |
 | Picking what to download | `src/download.rs` | Windows (phones and iPhone: next) |
+| Music lookups: what to ask the music services (charts, MusicBrainz, Deezer, ListenBrainz, music addons) and what their answers mean (`musicRequest`, `musicParse`) | `src/musicweb.rs` | all 4 apps |
 
 All functions are reached through one JSON call (`src/ffi.rs`): `{"fn": "rank", "args": {...}}` in,
 `{"ok": ...}` or `{"error": "..."}` out.

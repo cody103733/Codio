@@ -14,6 +14,7 @@ pub mod ffi;
 pub mod language;
 pub mod library;
 pub mod music;
+pub mod musicweb;
 pub mod newep;
 pub mod player;
 pub mod quality;
