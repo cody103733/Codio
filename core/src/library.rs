@@ -126,13 +126,17 @@ pub fn progress(a: &Value) -> Value {
     let live = is_live(&item);
     let video_id = if live { item["_id"].as_str().unwrap_or("").to_string() } else { a["videoId"].as_str().unwrap_or("").to_string() };
     // A show's own id is not an episode: Play pressed before the episodes had loaded once saved some other video over
-    // the show's spot. Shows whose episode list has a video with the show's id (some addons do that) still count.
+    // the show's spot. Refused when the episode list doesn't have that id, or, when there is no list (details that
+    // failed to load), when the saved spot is one of the show's episodes ("tt1:2:13"). Shows that really use their
+    // own id as the video (their list has it, or their spot already is it) still save.
     if !live && item["type"] == "series" && item["_id"].as_str() == Some(video_id.as_str()) {
-        if let Some(videos) = a["videos"].as_array().filter(|v| !v.is_empty()) {
-            if !videos.iter().any(|v| v["id"].as_str() == Some(video_id.as_str())) {
-                // No item: every app saves nothing then (and nothing reaches libraryStopped).
-                return json!({ "item": null, "watched": false, "refused": true });
-            }
+        let refused = match a["videos"].as_array().filter(|v| !v.is_empty()) {
+            Some(videos) => !videos.iter().any(|v| v["id"].as_str() == Some(video_id.as_str())),
+            None => item["state"]["video_id"].as_str().is_some_and(|spot| spot.starts_with(&format!("{video_id}:"))),
+        };
+        if refused {
+            // No item: every app saves nothing then (and nothing reaches libraryStopped).
+            return json!({ "item": null, "watched": false, "refused": true });
         }
     }
     let (time, duration) = (num(&a["time"]).max(0.0).round(), num(&a["duration"]).max(0.0).round());
@@ -474,7 +478,12 @@ mod tests {
         assert_eq!(r["item"], Value::Null);
         // A show whose only video has the show's id, and calls without the episode list, still save.
         assert_eq!(at(first.clone(), "tt1", vec![json!({"id": "tt1"})])["item"]["state"]["video_id"], json!("tt1"));
-        assert_eq!(at(first, "tt1", vec![])["item"]["state"]["video_id"], json!("tt1"));
+        // No episode list (details failed): the episode's spot is kept; a show with no spot yet, or whose spot is
+        // its own id, still saves.
+        assert_eq!(at(first, "tt1", vec![])["item"], Value::Null);
+        let fresh = at(Value::Null, "tt1", vec![])["item"].clone();
+        assert_eq!(fresh["state"]["video_id"], json!("tt1"));
+        assert_eq!(at(fresh, "tt1", vec![])["item"]["state"]["video_id"], json!("tt1"));
     }
 
     #[test]
