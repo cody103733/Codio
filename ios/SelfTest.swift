@@ -44,7 +44,7 @@ final class SelfTest {
         }
         await check("runs as the iOS app", "return document.documentElement.classList.contains('ios')")
         await check("nothing wider than the screen", "return document.documentElement.scrollWidth<=innerWidth")
-        await check("safe area", "return getComputedStyle(document.body).paddingTop!=='0px'||innerWidth>700")
+        await check("safe area", "return await until(()=>getComputedStyle(document.body).paddingTop!=='0px'||innerWidth>700)")
         await shot("1-first")
         await check("home page", "return await until(()=>$('.dayverse blockquote')&&$$('.toollist button').length>15)&&document.documentElement.scrollWidth<=innerWidth")
         await shot("0-home")
@@ -93,9 +93,9 @@ final class SelfTest {
 
         // the notes page
         await check("notes page opens from home", "$('#homebtn').click();await until(()=>$('.notescard .btn'));press('Open notes','.notescard');return await until(()=>!$('#notespace').hidden)&&document.documentElement.scrollWidth<=innerWidth")
-        await shot("6-notes-empty")
+        await wait(25); await shot("6-notes-empty"); await wait(15) // the pictures come late on a slow machine
         await check("writes a note", "$('.newnote .btn').click();await until(()=>$('.ns-note .titlefield'));const t=$('.ns-note .titlefield');t.value='Born again';t.dispatchEvent(new Event('input',{bubbles:true}));const e=$('.ns-note .ProseMirror');e.focus();document.execCommand('insertText',false,'Jesus explains it in John 3:16 to Nicodemus.');return await until(()=>$('.ns-note .ProseMirror .ref')&&$('.ns-note .notetags').textContent.includes('John 3:16'))&&document.documentElement.scrollWidth<=innerWidth")
-        await shot("6-notes-page")
+        await wait(3); await shot("6-notes-page"); await wait(15)
         await check("the note is kept", "await wait(900);const s=await(await fetch('/api/start')).json();return (s.state.notes||[]).some(n=>n.title==='Born again'&&n.text.includes('Nicodemus'))")
         await check("a picture is kept", "const b=await new Promise(ok=>{const c=document.createElement('canvas');c.width=c.height=8;c.getContext('2d').fillRect(0,0,8,8);c.toBlob(ok)});const r=await(await fetch('/api/files',{method:'POST',body:b})).json();const i=new Image();i.src=r.url;await i.decode();return i.naturalWidth===8")
         await check("back to the text", "$('#notesbtn').click();return await until(()=>$('#notespace').hidden)")
