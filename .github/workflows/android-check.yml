@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { kind: tv, apk: Codio-AndroidTV-armv7.apk, old: Codio-AndroidTV-armv7.apk }
+          - { kind: tv, apk: Codio-AndroidTV-armv7.apk, old: "" }
           - { kind: phone, apk: Codio-Phone.apk, old: "" }
     steps:
       - uses: actions/checkout@v4
