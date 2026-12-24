@@ -227,7 +227,7 @@ export default function notebook(app) {
   const aiming = () => !!N.link && !app.notesPage?.open;
   function drawAim() {
     const on = aiming(), L = N.link; desk.classList.toggle('picking', on); pill.hidden = !on; if (!on) { glow(0); return; }
-    pill.replaceChildren(icon('link'), h('b', L.range ? L.first ? `${TAP()} the last verse` : `${TAP()} the first verse` : `${TAP()} a verse to link it`), h('button.chip', { 'aria-pressed': String(!!L.range), title: 'Link a passage of several verses', onclick: () => { L.range = !L.range; L.first = 0; glow(0); drawAim(); } }, 'Several verses'), h('button.chip', { onclick: () => unlink(true) }, 'Cancel'));
+    pill.replaceChildren(icon('link'), h('b', L.range ? L.first ? `${TAP()} the last verse` : `${TAP()} the first verse` : `${TAP()} a verse to link`), h('button.chip', { 'aria-pressed': String(!!L.range), title: 'Link a passage of several verses', onclick: () => { L.range = !L.range; L.first = 0; glow(0); drawAim(); } }, 'Several verses'), h('button.chip', { onclick: () => unlink(true) }, 'Cancel'));
   }
   const glow = (v, from = v) => { const [a, z] = v < from ? [v, from] : [from, v]; for (const w of S.words) w.el.classList.toggle('aim', !!v && w.v >= a && w.v <= z); };
   const chosen = () => N.link?.first && N.link.first.b === S.b && N.link.first.c === S.c ? N.link.first.v : 0;

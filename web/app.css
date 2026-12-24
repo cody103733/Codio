@@ -411,7 +411,7 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .written blockquote{margin:.5em 0;padding:2px 0 2px 14px;border-left:3px solid var(--lamp)}.written ol{padding-left:1.5em;margin:.4em 0}.notewhere{gap:6px 12px}
 .folderpick{max-width:100%;padding:3px 6px}
 /* choosing a verse in the text */
-#picker{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;padding:9px 16px;background:var(--teal);color:var(--on-teal)}#picker b{flex:1;font-weight:600}#picker .chip{background:none;color:inherit;border-color:color-mix(in srgb,var(--on-teal) 55%,transparent)}#picker .chip[aria-pressed=true]{background:var(--on-teal);color:var(--teal)}
+#picker{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;padding:9px 16px;background:var(--teal);color:var(--on-teal)}#picker b{flex:1;font-weight:600;text-wrap:balance}#picker .chip{background:none;color:inherit;border-color:color-mix(in srgb,var(--on-teal) 55%,transparent)}#picker .chip[aria-pressed=true]{background:var(--on-teal);color:var(--teal)}
 .picking #text,.picking .w,.picking .vn{cursor:pointer}.picking .w:hover{background:none}.w.aim,.picking .w.aim:hover{background:var(--teal-soft);box-shadow:.15em 0 var(--teal-soft),-.15em 0 var(--teal-soft);border-radius:0}
 
 /* ---- Notes, the whole page. Three columns, or one after the other where there is less room */
