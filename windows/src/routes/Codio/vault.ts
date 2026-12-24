@@ -1,18 +1,18 @@
 // Sync passcode: your private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) follow
 // you to every device signed in to the same Stremio account, locked with a passcode only you know.
-// They are encrypted here (PBKDF2-SHA256 600,000 rounds -> AES-256-GCM) and kept in a hidden library entry,
+// They are encrypted (PBKDF2-SHA256 600,000 rounds -> AES-256-GCM) and kept in a hidden library entry,
 // "codio:vault". Stremio stores the locked box but can't open it, and nothing in Codio's public code can either.
-// Same format and rules on every Codio app: see SYNC.md at the repo root.
+// The locking, unlocking, merge rules and the hidden entry are Codio's shared core (core/src/vault.rs), the same code
+// on every app; this file keeps the requests, this PC's storage and the random bytes. See SYNC.md at the repo root.
 
 import { useEffect, useSyncExternalStore } from 'react';
 import { useProfile } from 'stremio/common';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 import { loadAddons, saveAddons } from './music/addons';
 import { loadMusicSettings, saveMusicSettings } from './music/musicbrainz';
 import { adoptAccount, signOut as lbSignOut, getAccount as lbAccount } from './music/listenbrainz';
 
 const API = 'https://api.strem.io/api/';
-const VAULT_ID = 'codio:vault';
-const LEGACY_TMDB_ID = 'codio:tmdb';
 const STATE_KEY = 'codio.sync';
 const TMDB_STORAGE = 'codio.tmdbKey';
 const ITERATIONS = 600000;
@@ -42,44 +42,40 @@ export type SyncStatus = {
     problem: 'locked' | 'offline' | null,
 };
 
-// ---- Bytes and crypto
+// ---- Bytes and crypto (core/src/vault.rs)
 
 const b64 = (bytes: Uint8Array) => {
     let s = '';
     bytes.forEach((b) => { s += String.fromCharCode(b); });
     return btoa(s);
 };
-const unb64 = (text: string) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-const utf8 = (text: string) => new TextEncoder().encode(text);
+const random = (n: number) => b64(crypto.getRandomValues(new Uint8Array(n)));
 
-export const normalisePasscode = (text: string) => text.trim().normalize('NFC');
+const core = (fn: string, args: unknown): any => {
+    const c = codioCore();
+    if (!c) throw new Error('Codio\'s core didn\'t load. Restart Codio and try again.');
+    return c.call(fn, args);
+};
+
 export const MIN_PASSCODE = 6;
+// Trimmed, NFC: the access lock (AccessLock.tsx) reads passcodes the same way.
+export const normalisePasscode = (text: string) => text.trim().normalize('NFC');
 
-const deriveKey = async (passcode: string, salt: Uint8Array, iter: number): Promise<Uint8Array> => {
-    const base = await crypto.subtle.importKey('raw', utf8(normalisePasscode(passcode)), 'PBKDF2', false, ['deriveBits']);
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, 256);
-    return new Uint8Array(bits);
+// The passcode's key (base64). Takes about a second (600,000 rounds), so the busy state is painted first.
+const deriveKey = async (passcode: string, salt: string, iter: number): Promise<string> => {
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    const r = core('vaultKey', { passcode, salt, iter });
+    if (r?.problem) throw new Error(r.problem);
+    return r.key;
 };
 
-const aesKey = (raw: Uint8Array) => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+// A passcode that's too short: the message to show, or null.
+const passcodeProblem = (passcode: string): string | null => core('vaultKey', { passcode, salt: 'AA==', iter: 1 })?.problem ?? null;
 
-const seal = async (raw: Uint8Array, salt: string, iter: number, items: Items): Promise<Box> => {
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const plain = utf8(JSON.stringify({ v: 1, items }));
-    const data = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await aesKey(raw), plain));
-    return { v: 1, kdf: 'pbkdf2-sha256', iter, salt, iv: b64(iv), data: b64(data) };
-};
+const seal = (key: string, salt: string, iter: number, items: Items): Box => core('vaultSeal', { key, salt, iter, items, iv: random(12) });
 
-// The items in the box, or null when this key doesn't open it.
-const open = async (raw: Uint8Array, box: Box): Promise<Items | null> => {
-    try {
-        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, await aesKey(raw), unb64(box.data));
-        const json = JSON.parse(new TextDecoder().decode(plain));
-        return json && typeof json.items === 'object' && json.items ? json.items : {};
-    } catch (_e) {
-        return null;
-    }
-};
+// The items in the box, or null when this key doesn't open it (or it was locked under another salt).
+const open = (key: string, box: Box, salt?: string): Items | null => core('vaultOpen', { key, box, salt });
 
 // ---- The hidden entry
 
@@ -92,35 +88,17 @@ const call = async (method: string, body: unknown): Promise<any> => {
 };
 
 // The box saved with the account: a Box, or null when there is none yet.
-const readBox = async (authKey: string): Promise<Box | null> => {
-    const json = await call('datastoreGet', { authKey, collection: 'libraryItem', ids: [VAULT_ID], all: false });
-    const item = Array.isArray(json?.result) ? json.result.find((i: any) => i && i._id === VAULT_ID) : null;
-    if (!item || typeof item.name !== 'string' || item.name.length === 0) return null;
-    try {
-        const box = JSON.parse(item.name);
-        return box && typeof box.salt === 'string' && typeof box.iv === 'string' && typeof box.data === 'string' ? box : null;
-    } catch (_e) {
-        return null;
-    }
-};
-
-const hiddenItem = (id: string, name: string) => {
-    const now = new Date().toISOString();
-    return {
-        _id: id, name, type: 'other', poster: null, posterShape: 'poster', removed: true, temp: true, _ctime: now, _mtime: now,
-        state: { lastWatched: null, timeWatched: 0, timeOffset: 0, overallTimeWatched: 0, timesWatched: 0, flaggedWatched: 0, duration: 0, video_id: null, watched: null, noNotif: true },
-        behaviorHints: { defaultVideoId: null, featuredVideoId: null, hasScheduledVideos: false },
-    };
-};
+const readBox = async (authKey: string): Promise<Box | null> => core('vaultFromAnswer', { answer: await call('datastoreGet', core('vaultReadRequest', { authKey })) });
 
 // Saves the box, and empties the old unlocked TMDB entry so the key isn't readable there any more.
 const writeBox = async (authKey: string, box: Box) => {
-    await call('datastorePut', { authKey, collection: 'libraryItem', changes: [hiddenItem(VAULT_ID, JSON.stringify(box)), hiddenItem(LEGACY_TMDB_ID, '')] });
+    await call('datastorePut', core('vaultWriteRequest', { authKey, box, now: Date.now() }));
 };
 
 // ---- What is synced, as it is on this PC
 
-type Kind = { read: () => any, write: (value: any) => void, empty: (value: any) => boolean, print: (value: any) => string, join?: (remote: any, local: any) => any };
+// How each item is read and written here. What counts as empty, the fingerprints and joining are in the core.
+type Kind = { read: () => any, write: (value: any) => void };
 
 const tmdbRead = () => { try { return (localStorage.getItem(TMDB_STORAGE) ?? '').trim(); } catch (_e) { return ''; } };
 const addonList = (value: any) => (Array.isArray(value) ? value : []).filter((a: any) => a && typeof a.url === 'string' && a.manifest && typeof a.manifest === 'object');
@@ -128,41 +106,27 @@ const addonList = (value: any) => (Array.isArray(value) ? value : []).filter((a:
 const KINDS: Record<string, Kind> = {
     tmdbKey: {
         read: tmdbRead,
-        write: (v) => { try { if (v) localStorage.setItem(TMDB_STORAGE, v); else localStorage.removeItem(TMDB_STORAGE); } catch (_e) { /* storage off */ } },
-        empty: (v) => typeof v !== 'string' || v.trim() === '',
-        print: (v) => typeof v === 'string' ? v.trim() : '',
+        write: (v) => { try { if (typeof v === 'string' && v.trim()) localStorage.setItem(TMDB_STORAGE, v.trim()); else localStorage.removeItem(TMDB_STORAGE); } catch (_e) { /* storage off */ } },
     },
     musicAddons: {
         read: () => loadAddons().map((a) => ({ url: a.url, manifest: a.manifest })),
         write: (v) => { saveAddons(addonList(v)); },
-        empty: (v) => addonList(v).length === 0,
-        print: (v) => addonList(v).map((a: any) => a.url).join('\n'),
-        // Joining: the account's addons, then the ones only this PC had.
-        join: (remote, local) => {
-            const list = addonList(remote);
-            addonList(local).forEach((a: any) => { if (!list.some((r: any) => r.url === a.url)) list.push(a); });
-            return list;
-        },
     },
     listenBrainz: {
         read: () => { const a = lbAccount(); return a ? { token: a.token, user: a.user } : null; },
         write: (v) => { if (v && typeof v.token === 'string' && typeof v.user === 'string') adoptAccount(v.token, v.user); else lbSignOut(); },
-        empty: (v) => !v || typeof v.token !== 'string' || v.token === '',
-        print: (v) => (v && typeof v.token === 'string' ? v.token : ''),
     },
     musicBrainzServer: {
         read: () => loadMusicSettings().mbBase.trim(),
         write: (v) => { saveMusicSettings({ ...loadMusicSettings(), mbBase: typeof v === 'string' ? v.trim() : '' }); },
-        empty: (v) => typeof v !== 'string' || v.trim() === '',
-        print: (v) => typeof v === 'string' ? v.trim() : '',
     },
     lastfmKey: {
         read: () => loadMusicSettings().lastfmKey,
         write: (v) => { saveMusicSettings({ lastfmKey: typeof v === 'string' ? v.trim() : '' }); },
-        empty: (v) => typeof v !== 'string' || v.trim() === '',
-        print: (v) => typeof v === 'string' ? v.trim() : '',
     },
 };
+
+const localValues = () => Object.fromEntries(Object.entries(KINDS).map(([name, k]) => [name, k.read() ?? null]));
 
 // ---- State
 
@@ -197,55 +161,23 @@ export const useSyncStatus = (): SyncStatus => useSyncExternalStore((l) => { lis
 let account: { authKey: string, id: string } | null = null;
 let running: Promise<void> | null = null;
 
-const localPrints = () => Object.fromEntries(Object.entries(KINDS).map(([name, k]) => [name, k.print(k.read())]));
-
 // Merges this PC's values with the account's box and saves both. `fresh` = start the box over from this PC.
-const syncWith = async (raw: Uint8Array, salt: string, iter: number, fresh = false) => {
+const syncWith = async (key: string, salt: string, iter: number, fresh = false) => {
     if (!account) throw new Error('Sign in first');
     const { authKey, id } = account;
     const box = fresh ? null : await readBox(authKey);
-    let remote: Items = {};
+    let remote: Items | null = null;
     if (box) {
-        if (box.salt !== salt) {
+        remote = open(key, box, salt);
+        if (!remote) {
             setState({ problem: 'locked' });
             return;
         }
-        const opened = await open(raw, box);
-        if (!opened) {
-            setState({ problem: 'locked' });
-            return;
-        }
-        remote = opened;
     }
-    const before = fresh ? {} : (state.synced[id] ?? {});
-    const now = Date.now();
-    const result: Items = { ...remote };
-    const prints: Record<string, string> = {};
-    let changedRemote = !box;
-    Object.entries(KINDS).forEach(([name, kind]) => {
-        const local = kind.read();
-        const r = remote[name];
-        let value: any;
-        let at: number;
-        if (!r) {
-            value = local; at = now;
-        } else if (before[name] === undefined) {
-            // First time with this account: keep both where we can.
-            if (kind.join) value = kind.join(r.value, local);
-            else value = kind.empty(r.value) ? local : r.value;
-            at = kind.print(value) === kind.print(r.value) ? r.at : now;
-        } else if (kind.print(local) !== before[name]) {
-            value = local; at = now;
-        } else {
-            value = r.value; at = r.at;
-        }
-        if (kind.print(value) !== kind.print(local)) kind.write(value);
-        if (!r || kind.print(value) !== kind.print(r.value)) changedRemote = true;
-        result[name] = { value, at };
-        prints[name] = kind.print(kind.read());
-    });
-    if (changedRemote) await writeBox(authKey, await seal(raw, salt, iter, result));
-    setState({ synced: { ...state.synced, [id]: prints }, lastSync: Date.now(), problem: null });
+    const merged = core('vaultMerge', { local: localValues(), remote, before: fresh ? null : (state.synced[id] ?? null), now: Date.now() });
+    Object.entries(merged.apply as Record<string, any>).forEach(([name, value]) => KINDS[name]?.write(value));
+    if (merged.write) await writeBox(authKey, seal(key, salt, iter, merged.items));
+    setState({ synced: { ...state.synced, [id]: merged.prints }, lastSync: Date.now(), problem: null });
 };
 
 const run = (job: () => Promise<void>): Promise<void> => {
@@ -266,7 +198,7 @@ const run = (job: () => Promise<void>): Promise<void> => {
 const syncNow = (): Promise<void> => run(async () => {
     if (!state.key || !state.salt || !account) return;
     try {
-        await syncWith(unb64(state.key), state.salt, state.iter);
+        await syncWith(state.key, state.salt, state.iter);
     } catch (_e) {
         setState({ problem: state.problem === 'locked' ? 'locked' : 'offline' });
     }
@@ -275,55 +207,57 @@ const syncNow = (): Promise<void> => run(async () => {
 // Cheap check, called often: syncs when something changed here, or now and then to pick up other devices' changes.
 export const maybeSync = (force = false) => {
     if (!state.key || !account || busy) return;
-    const before = state.synced[account.id];
-    const changed = !before || Object.entries(localPrints()).some(([name, p]) => before[name] !== p);
+    let changed = true;
+    try {
+        changed = core('vaultChanged', { local: localValues(), before: state.synced[account.id] ?? null });
+    } catch (_e) { /* the sync below reports it */ }
     const stale = !state.lastSync || Date.now() - state.lastSync > PULL_EVERY_MS || state.problem === 'offline';
     if (force || changed || stale) void syncNow();
 };
 
+const checkPasscode = (passcode: string) => {
+    const problem = passcodeProblem(passcode);
+    if (problem) throw new Error(problem);
+    if (!account) throw new Error('Sign in first');
+};
+
 /** Turns sync on with this passcode. With a box already saved, the passcode must open it. Throws a message to show. */
 export const setPasscode = (passcode: string): Promise<void> => run(async () => {
-    const p = normalisePasscode(passcode);
-    if (p.length < MIN_PASSCODE) throw new Error(`Use at least ${MIN_PASSCODE} characters`);
-    if (!account) throw new Error('Sign in first');
+    checkPasscode(passcode);
     let box: Box | null;
     try {
-        box = await readBox(account.authKey);
+        box = await readBox(account!.authKey);
     } catch (_e) {
         throw new Error('Couldn\'t reach your Stremio account. Check the connection and try again.');
     }
-    const salt = box ? unb64(box.salt) : crypto.getRandomValues(new Uint8Array(16));
+    const salt = box ? box.salt : random(16);
     const iter = box ? box.iter || ITERATIONS : ITERATIONS;
-    const raw = await deriveKey(p, salt, iter);
-    if (box && !(await open(raw, box))) throw new Error('That\'s not the sync passcode. Try again, or start over with a new one.');
-    setState({ key: b64(raw), salt: b64(salt), iter, problem: null });
-    await syncWith(raw, b64(salt), iter);
+    const key = await deriveKey(passcode, salt, iter);
+    if (box && !open(key, box)) throw new Error('That\'s not the sync passcode. Try again, or start over with a new one.');
+    setState({ key, salt, iter, problem: null });
+    await syncWith(key, salt, iter);
 });
 
 /** Locks the box with a new passcode (the other devices then ask for it). Throws a message to show. */
 export const changePasscode = (passcode: string): Promise<void> => run(async () => {
-    const p = normalisePasscode(passcode);
-    if (p.length < MIN_PASSCODE) throw new Error(`Use at least ${MIN_PASSCODE} characters`);
-    if (!account) throw new Error('Sign in first');
+    checkPasscode(passcode);
     if (!state.key || !state.salt) throw new Error('Turn sync on first');
-    await syncWith(unb64(state.key), state.salt, state.iter);
+    await syncWith(state.key, state.salt, state.iter);
     if (state.problem) throw new Error('Enter the current sync passcode first');
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const raw = await deriveKey(p, salt, ITERATIONS);
+    const salt = random(16);
+    const key = await deriveKey(passcode, salt, ITERATIONS);
     // Everything is in step now, so the box is simply written again with the new key.
-    setState({ key: b64(raw), salt: b64(salt), iter: ITERATIONS });
-    await syncWith(raw, b64(salt), ITERATIONS, true);
+    setState({ key, salt, iter: ITERATIONS });
+    await syncWith(key, salt, ITERATIONS, true);
 });
 
 /** Forgot the passcode: a new box with a new passcode, from what this PC has. */
 export const startOver = (passcode: string): Promise<void> => run(async () => {
-    const p = normalisePasscode(passcode);
-    if (p.length < MIN_PASSCODE) throw new Error(`Use at least ${MIN_PASSCODE} characters`);
-    if (!account) throw new Error('Sign in first');
-    const salt = crypto.getRandomValues(new Uint8Array(16));
-    const raw = await deriveKey(p, salt, ITERATIONS);
-    setState({ key: b64(raw), salt: b64(salt), iter: ITERATIONS, synced: {}, problem: null });
-    await syncWith(raw, b64(salt), ITERATIONS, true);
+    checkPasscode(passcode);
+    const salt = random(16);
+    const key = await deriveKey(passcode, salt, ITERATIONS);
+    setState({ key, salt, iter: ITERATIONS, synced: {}, problem: null });
+    await syncWith(key, salt, ITERATIONS, true);
 });
 
 /** Stops syncing on this PC. What's here stays here. */

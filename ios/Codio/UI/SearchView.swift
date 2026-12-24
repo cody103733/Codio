@@ -21,9 +21,7 @@ struct SearchView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Picker("", selection: $kind) {
-                    Text("Both").tag("both")
-                    Text("Movies").tag("movie")
-                    Text("Shows").tag("series")
+                    ForEach(Menus.searchKinds) { Text($0.label).tag($0.id) }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
@@ -52,7 +50,7 @@ struct SearchView: View {
         .background(Theme.bg.ignoresSafeArea())
         .navigationTitle("Search")
         .profileToolbar()
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Movies and shows")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Menus.label(Menus.searchHint, "field"))
         .onSubmit(of: .search) { remember() }
         .onDisappear { remember() }
         .onChange(of: query) { _ in exact = false; scheduleSearch() }
@@ -62,11 +60,11 @@ struct SearchView: View {
 
     private var recentList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Recent searches").font(.headline).padding(.horizontal, 16).padding(.bottom, 6)
+            Text(Menus.label(Menus.searchHint, "recent")).font(.headline).padding(.horizontal, 16).padding(.bottom, 6)
             ForEach(recent, id: \.self) { q in
                 Button { query = q } label: { recentRow(q, .white) }
             }
-            Button { saveRecent([]) } label: { recentRow("Clear recent searches", Theme.dim) }
+            Button { saveRecent([]) } label: { recentRow(Menus.label(Menus.searchHint, "clearRecent"), Theme.dim) }
         }
     }
 
@@ -171,10 +169,10 @@ struct LibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Picker("", selection: $type) {
-                    Text("All").tag(String?.none)
-                    Text("Movies").tag(String?.some("movie"))
-                    Text("Shows").tag(String?.some("series"))
-                    Text("Downloads").tag(String?.some("downloads"))
+                    // All is no type filter; an id this app can't filter by is skipped.
+                    ForEach(Menus.libraryFilters.filter { ["all", "movie", "series", "downloads"].contains($0.id) }) { f in
+                        Text(f.label).tag(f.id == "all" ? String?.none : f.id)
+                    }
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)

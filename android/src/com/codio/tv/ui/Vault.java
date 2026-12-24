@@ -4,8 +4,8 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.Base64;
 import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 
 import com.codio.tv.music.Addons;
 import com.codio.tv.music.ListenBrainz;
@@ -22,7 +22,6 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.SecureRandom;
-import java.text.Normalizer;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -34,16 +33,14 @@ import java.util.TimeZone;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import javax.crypto.Cipher;
-import javax.crypto.Mac;
-import javax.crypto.spec.GCMParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
 
 /**
  * Sync passcode: the private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) follow
  * you to every device signed in to the same Stremio account, locked with a passcode only you know. They are encrypted
- * here (PBKDF2-SHA256 600,000 rounds, then AES-256-GCM) and kept in a hidden library entry, "codio:vault", which
- * Stremio stores but can't open. Same format and rules as Windows (vault.ts) and iPhone (Vault.swift): see SYNC.md.
+ * (PBKDF2-SHA256 600,000 rounds, then AES-256-GCM) and kept in a hidden library entry, "codio:vault", which Stremio
+ * stores but can't open. The locking, unlocking, merge rules and the hidden entry are Codio's shared core
+ * (core/src/vault.rs), the same code on every app; this class keeps the requests, the device's values and the random
+ * bytes. See SYNC.md.
  */
 public final class Vault {
     private static final String TAG = "CodioVault";
@@ -129,10 +126,6 @@ public final class Vault {
         return "On. Last synced " + (m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60.0) + " h ago") + ".";
     }
 
-    public static final String HELP = "One passcode unlocks your private settings on every device: the TMDB key, music addon links, "
-            + "your ListenBrainz sign-in and the MusicBrainz server. They're locked with the passcode before they go to your "
-            + "Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device.";
-
     private static void changed() {
         MAIN.post(new Runnable() {
             @Override
@@ -142,30 +135,46 @@ public final class Vault {
         });
     }
 
-    // ------------------------------------------------------------------ crypto (VaultCrypto, checked against sync/vector.json)
+    // ------------------------------------------------------------------ crypto (core/src/vault.rs)
 
     public static String normalise(String passcode) {
         return VaultCrypto.normalise(passcode);
     }
 
-    static byte[] deriveKey(String passcode, byte[] salt, int iterations) throws Exception {
-        return VaultCrypto.deriveKey(passcode, salt, iterations);
+    private static String random(int n) {
+        byte[] b = new byte[n];
+        RANDOM.nextBytes(b);
+        return b64(b);
     }
 
-    static JSONObject seal(byte[] key, String salt, int iter, JSONObject items) throws Exception {
-        return VaultCrypto.seal(key, salt, iter, items);
+    /** A passcode that's too short: the message to show, or null. */
+    private static String problemWith(String passcode) throws Exception {
+        JSONObject r = (JSONObject) SharedCore.call("vaultKey", new JSONObject().put("passcode", passcode).put("salt", "AA==").put("iter", 1));
+        return r.has("problem") ? r.getString("problem") : null;
     }
 
-    static JSONObject open(byte[] key, JSONObject box) {
-        return VaultCrypto.open(key, box);
+    /** The passcode's key (base64): 600,000 rounds, about a second. */
+    static String deriveKey(String passcode, String salt, int iterations) throws Exception {
+        JSONObject r = (JSONObject) SharedCore.call("vaultKey", new JSONObject().put("passcode", passcode).put("salt", salt).put("iter", iterations));
+        if (r.has("problem")) throw new Message(r.getString("problem"));
+        return r.getString("key");
+    }
+
+    static JSONObject seal(String key, String salt, int iter, JSONObject items) throws Exception {
+        return (JSONObject) SharedCore.call("vaultSeal", new JSONObject().put("key", key).put("salt", salt).put("iter", iter)
+                .put("items", items).put("iv", random(12)));
+    }
+
+    /** The items in the box, or null when this key doesn't open it (or it was locked under another salt). */
+    static JSONObject open(String key, JSONObject box, String salt) throws Exception {
+        JSONObject a = new JSONObject().put("key", key).put("box", box);
+        if (salt != null) a.put("salt", salt);
+        Object r = SharedCore.call("vaultOpen", a);
+        return r instanceof JSONObject ? (JSONObject) r : null;
     }
 
     static String b64(byte[] b) {
         return VaultCrypto.b64(b);
-    }
-
-    static byte[] unb64(String s) {
-        return VaultCrypto.unb64(s);
     }
 
     // ------------------------------------------------------------------ the hidden entry
@@ -200,25 +209,12 @@ public final class Vault {
 
     /** The box saved with the account, or null when there is none yet. Throws when the account can't be reached. */
     private static JSONObject readBox(String auth) throws Exception {
-        JSONObject r = call("datastoreGet", new JSONObject().put("authKey", auth).put("collection", "libraryItem")
-                .put("ids", new JSONArray().put(VAULT_ID)).put("all", false));
-        JSONArray items = r.optJSONArray("result");
-        if (items == null) return null;
-        for (int i = 0; i < items.length(); i++) {
-            JSONObject it = items.optJSONObject(i);
-            if (it == null || !VAULT_ID.equals(it.optString("_id"))) continue;
-            String name = it.optString("name", "");
-            if (name.isEmpty()) return null;
-            try {
-                JSONObject box = new JSONObject(name);
-                return box.has("salt") && box.has("iv") && box.has("data") ? box : null;
-            } catch (Exception e) {
-                return null;
-            }
-        }
-        return null;
+        JSONObject r = call("datastoreGet", (JSONObject) SharedCore.call("vaultReadRequest", new JSONObject().put("authKey", auth)));
+        Object box = SharedCore.call("vaultFromAnswer", new JSONObject().put("answer", r));
+        return box instanceof JSONObject ? (JSONObject) box : null;
     }
 
+    /** A hidden library entry (also used by SendTv for its own entry). */
     static JSONObject hiddenItem(String id, String name) throws Exception {
         SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US);
         f.setTimeZone(TimeZone.getTimeZone("UTC"));
@@ -238,8 +234,8 @@ public final class Vault {
 
     /** Saves the box, and empties the old unlocked TMDB entry so the key can't be read there any more. */
     private static void writeBox(String auth, JSONObject box) throws Exception {
-        call("datastorePut", new JSONObject().put("authKey", auth).put("collection", "libraryItem")
-                .put("changes", new JSONArray().put(hiddenItem(VAULT_ID, box.toString())).put(hiddenItem(KeySync.ITEM_ID, ""))));
+        call("datastorePut", (JSONObject) SharedCore.call("vaultWriteRequest", new JSONObject().put("authKey", auth)
+                .put("box", box).put("now", System.currentTimeMillis())));
     }
 
     // ------------------------------------------------------------------ what is synced, as it is on this device
@@ -279,25 +275,6 @@ public final class Vault {
             if (o != null && o.optString("url", "").length() > 0 && o.optJSONObject("manifest") != null) out.put(o);
         }
         return out;
-    }
-
-    static String print(String name, Object v) {
-        switch (name) {
-            case "musicAddons": {
-                JSONArray a = addonList(v);
-                StringBuilder b = new StringBuilder();
-                for (int i = 0; i < a.length(); i++) b.append(i > 0 ? "\n" : "").append(a.optJSONObject(i).optString("url"));
-                return b.toString();
-            }
-            case "listenBrainz":
-                return v instanceof JSONObject ? ((JSONObject) v).optString("token", "") : "";
-            default:
-                return v instanceof String ? ((String) v).trim() : "";
-        }
-    }
-
-    static boolean empty(String name, Object v) {
-        return print(name, v).isEmpty();
     }
 
     static void write(String name, Object v) {
@@ -350,20 +327,11 @@ public final class Vault {
         MusicNet.prefs().edit().putString("codioMusicAddons", a.toString()).apply();
     }
 
-    /** Joining an account for the first time: keep both where we can. */
-    static Object join(String name, Object remote, Object local) {
-        if ("musicAddons".equals(name)) {
-            JSONArray out = addonList(remote);
-            JSONArray l = addonList(local);
-            for (int i = 0; i < l.length(); i++) {
-                JSONObject a = l.optJSONObject(i);
-                boolean have = false;
-                for (int j = 0; j < out.length(); j++) if (out.optJSONObject(j).optString("url").equals(a.optString("url"))) have = true;
-                if (!have) out.put(a);
-            }
-            return out;
-        }
-        return empty(name, remote) ? local : remote;
+    /** This device's values, by item name. */
+    static JSONObject locals() throws Exception {
+        JSONObject o = new JSONObject();
+        for (String n : NAMES) o.put(n, read(n));
+        return o;
     }
 
     // ------------------------------------------------------------------ sync
@@ -413,8 +381,13 @@ public final class Vault {
             @Override
             public void run() {
                 JSONObject before = synced();
-                boolean changedHere = before == null;
-                if (before != null) for (String n : NAMES) if (!print(n, read(n)).equals(before.optString(n, null))) changedHere = true;
+                boolean changedHere = true;
+                try {
+                    changedHere = Boolean.TRUE.equals(SharedCore.call("vaultChanged", new JSONObject().put("local", locals())
+                            .put("before", before == null ? JSONObject.NULL : before)));
+                } catch (Exception e) {
+                    Log.w(TAG, "sync check failed", e);
+                }
                 long last = lastSync();
                 boolean stale = last == 0 || System.currentTimeMillis() - last > PULL_EVERY_MS || problem() == OFFLINE;
                 if (!force && !changedHere && !stale) return;
@@ -422,7 +395,7 @@ public final class Vault {
                 if (key == null || salt == null) return;
                 setBusy(true);
                 try {
-                    syncWith(unb64(key), salt, state.getInt("iter", ITERATIONS), false);
+                    syncWith(key, salt, state.getInt("iter", ITERATIONS), false);
                 } catch (Exception e) {
                     Log.w(TAG, "sync failed", e);
                     if (problem() != LOCKED) state.edit().putInt("problem", OFFLINE).apply();
@@ -439,58 +412,33 @@ public final class Vault {
     }
 
     /** Merges this device's values with the account's box and saves both. fresh = start the box over from this device. Run on WORK. */
-    private static void syncWith(byte[] key, String salt, int iter, boolean fresh) throws Exception {
+    private static void syncWith(String key, String salt, int iter, boolean fresh) throws Exception {
         String auth = authKey, id = accountId;
         if (auth == null || id == null) throw new IOException("Sign in first");
         JSONObject box = fresh ? null : readBox(auth);
-        JSONObject remote = new JSONObject();
+        JSONObject remote = null;
         if (box != null) {
-            JSONObject opened = salt.equals(box.optString("salt")) ? open(key, box) : null;
-            if (opened == null) {
+            remote = open(key, box, salt);
+            if (remote == null) {
                 state.edit().putInt("problem", LOCKED).apply();
                 changed();
                 return;
             }
-            remote = opened;
         }
-        JSONObject before = fresh ? new JSONObject() : synced();
-        if (before == null) before = new JSONObject();
-        long now = System.currentTimeMillis();
-        JSONObject result = new JSONObject(remote.toString());
-        JSONObject prints = new JSONObject();
-        boolean changedRemote = box == null;
-        for (String n : NAMES) {
-            Object local = read(n);
-            JSONObject r = remote.optJSONObject(n);
-            Object value;
-            long at;
-            Object rv = r != null ? r.opt("value") : null;
-            if (r == null) {
-                value = local;
-                at = now;
-            } else if (!before.has(n)) {
-                value = join(n, rv, local);
-                at = print(n, value).equals(print(n, rv)) ? r.optLong("at", now) : now;
-            } else if (!print(n, local).equals(before.optString(n))) {
-                value = local;
-                at = now;
-            } else {
-                value = rv;
-                at = r.optLong("at", now);
-            }
-            if (!print(n, value).equals(print(n, local))) write(n, value);
-            if (r == null || !print(n, value).equals(print(n, rv))) changedRemote = true;
-            result.put(n, new JSONObject().put("value", value == null ? JSONObject.NULL : value).put("at", at));
-            prints.put(n, print(n, read(n)));
-        }
-        if (changedRemote) writeBox(auth, seal(key, salt, iter, result));
+        JSONObject before = fresh ? null : synced();
+        JSONObject merged = (JSONObject) SharedCore.call("vaultMerge", new JSONObject().put("local", locals())
+                .put("remote", remote == null ? JSONObject.NULL : remote).put("before", before == null ? JSONObject.NULL : before)
+                .put("now", System.currentTimeMillis()));
+        JSONObject apply = merged.getJSONObject("apply");
+        for (String n : NAMES) if (apply.has(n)) write(n, apply.get(n));
+        if (merged.optBoolean("write")) writeBox(auth, seal(key, salt, iter, merged.getJSONObject("items")));
         JSONObject all;
         try {
             all = new JSONObject(state.getString("synced", "{}"));
         } catch (Exception e) {
             all = new JSONObject();
         }
-        all.put(id, prints);
+        all.put(id, merged.getJSONObject("prints"));
         state.edit().putString("synced", all.toString()).putLong("lastSync", System.currentTimeMillis()).putInt("problem", OK).apply();
         changed();
     }
@@ -505,9 +453,16 @@ public final class Vault {
     }
 
     private static void runJob(final String passcode, final Done done, final Job job) {
-        final String p = normalise(passcode);
-        if (p.length() < MIN_PASSCODE) {
-            done.done("Use at least " + MIN_PASSCODE + " characters");
+        final String p = passcode == null ? "" : passcode;
+        String problem;
+        try {
+            problem = problemWith(p);
+        } catch (Exception e) {
+            Log.w(TAG, "passcode check failed", e);
+            problem = "Something went wrong. Try again.";
+        }
+        if (problem != null) {
+            done.done(problem);
             return;
         }
         if (authKey == null) {
@@ -548,8 +503,8 @@ public final class Vault {
         }
     }
 
-    private static void saveKey(byte[] key, String salt, int iter, boolean clearSynced) {
-        SharedPreferences.Editor e = state.edit().putString("key", b64(key)).putString("salt", salt).putInt("iter", iter).putInt("problem", OK);
+    private static void saveKey(String key, String salt, int iter, boolean clearSynced) {
+        SharedPreferences.Editor e = state.edit().putString("key", key).putString("salt", salt).putInt("iter", iter).putInt("problem", OK);
         if (clearSynced) e.putString("synced", "{}");
         e.commit();
     }
@@ -560,19 +515,13 @@ public final class Vault {
             @Override
             public void run(String p) throws Exception {
                 JSONObject box = readBox(authKey);
-                byte[] salt;
-                int iter = ITERATIONS;
-                if (box != null) {
-                    salt = unb64(box.getString("salt"));
-                    iter = box.optInt("iter", ITERATIONS);
-                } else {
-                    salt = new byte[16];
-                    RANDOM.nextBytes(salt);
-                }
-                byte[] key = deriveKey(p, salt, iter);
-                if (box != null && open(key, box) == null) throw new Message("That's not the sync passcode. Try again, or start over with a new one.");
-                saveKey(key, b64(salt), iter, false);
-                syncWith(key, b64(salt), iter, false);
+                String salt = box != null ? box.getString("salt") : random(16);
+                int iter = box != null ? box.optInt("iter", ITERATIONS) : ITERATIONS;
+                if (iter <= 0) iter = ITERATIONS;
+                String key = deriveKey(p, salt, iter);
+                if (box != null && open(key, box, null) == null) throw new Message("That's not the sync passcode. Try again, or start over with a new one.");
+                saveKey(key, salt, iter, false);
+                syncWith(key, salt, iter, false);
             }
         });
     }
@@ -584,13 +533,12 @@ public final class Vault {
             public void run(String p) throws Exception {
                 String k = state.getString("key", null), s = state.getString("salt", null);
                 if (k == null || s == null) throw new Message("Turn sync on first");
-                syncWith(unb64(k), s, state.getInt("iter", ITERATIONS), false);
+                syncWith(k, s, state.getInt("iter", ITERATIONS), false);
                 if (problem() != OK) throw new Message("Enter the current sync passcode first");
-                byte[] salt = new byte[16];
-                RANDOM.nextBytes(salt);
-                byte[] key = deriveKey(p, salt, ITERATIONS);
-                saveKey(key, b64(salt), ITERATIONS, false);
-                syncWith(key, b64(salt), ITERATIONS, true);
+                String salt = random(16);
+                String key = deriveKey(p, salt, ITERATIONS);
+                saveKey(key, salt, ITERATIONS, false);
+                syncWith(key, salt, ITERATIONS, true);
             }
         });
     }
@@ -600,11 +548,10 @@ public final class Vault {
         runJob(passcode, done, new Job() {
             @Override
             public void run(String p) throws Exception {
-                byte[] salt = new byte[16];
-                RANDOM.nextBytes(salt);
-                byte[] key = deriveKey(p, salt, ITERATIONS);
-                saveKey(key, b64(salt), ITERATIONS, true);
-                syncWith(key, b64(salt), ITERATIONS, true);
+                String salt = random(16);
+                String key = deriveKey(p, salt, ITERATIONS);
+                saveKey(key, salt, ITERATIONS, true);
+                syncWith(key, salt, ITERATIONS, true);
             }
         });
     }

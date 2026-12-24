@@ -40,7 +40,8 @@ const DAY = 24 * 3600 * 1000;
 const GAP_MS = 1000;
 
 // Gets url (following up to 3 redirects). Resolves { status, headers, body } and rejects on network errors.
-const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3, limit = 8 * 1024 * 1024 } = {}) => new Promise((resolve, reject) => {
+// cut: an answer longer than limit is cut there (instead of failing).
+const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3, limit = 8 * 1024 * 1024, cut = false } = {}) => new Promise((resolve, reject) => {
     let target;
     try {
         target = new URL(url);
@@ -56,7 +57,7 @@ const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3, limit = 8
     const req = lib.get(target, { headers: { 'User-Agent': USER_AGENT, 'Accept': 'application/json', ...headers }, timeout }, (res) => {
         if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirects > 0) {
             res.resume();
-            fetchUrl(new URL(res.headers.location, target).toString(), { headers, timeout, redirects: redirects - 1, limit }).then(resolve, reject);
+            fetchUrl(new URL(res.headers.location, target).toString(), { headers, timeout, redirects: redirects - 1, limit, cut }).then(resolve, reject);
             return;
         }
         const chunks = [];
@@ -64,6 +65,12 @@ const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3, limit = 8
         res.on('data', (c) => {
             size += c.length;
             if (size > limit) {
+                if (cut) {
+                    chunks.push(c.subarray(0, c.length - (size - limit)));
+                    resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(chunks) });
+                    req.destroy();
+                    return;
+                }
                 req.destroy(new Error('Answer too large'));
                 return;
             }
@@ -224,201 +231,140 @@ const image = async (response, target) => {
     }
 };
 
+// Codio's shared core (core/ in this repository, Rust as WebAssembly) knows what to ask the music services and what their
+// answers mean (core/src/musicweb.rs), the same on every Codio app. This file only fetches, spaces and caches.
+const core = (() => {
+    try {
+        return require('./codio-core.js');
+    } catch (_e) {
+        return require(path.join(__dirname, '..', '..', 'android', 'assets', 'codio-core.js'));
+    }
+})();
+const coreCall = async (fn, args) => {
+    await core.loaded;
+    return core.call(fn, args);
+};
+
+// Test stand-ins for the music services (no internet needed), by lookup.
+const DEEZER = process.env.CODIO_TEST_DEEZER || null;
+const CHART = process.env.CODIO_TEST_CHART || null;
+const TEST_MB = process.env.CODIO_TEST_MB || null;
+const baseFor = (what) => {
+    if (/^deezer/.test(what)) return DEEZER;
+    if (/^(apple|genre|lastfm)/.test(what)) return CHART;
+    if (/^lb/.test(what)) return process.env.CODIO_TEST_LB ? LB : null;
+    if (/^(similar|songLookup)/.test(what)) return process.env.CODIO_TEST_LB ? LABS : null;
+    if (/^mb/.test(what)) return TEST_MB;
+    return null;
+};
+const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+// One lookup: the core says what to ask, the answer is fetched (spaced as the service asks, kept on disk as long as the
+// core says), and the core reads it. An answer {retry} is a second step (another country's chart, a shorter name).
+const lookup = async (args) => {
+    let a = { ...args };
+    if (a.base === undefined) a.base = baseFor(a.what);
+    for (let step = 0; step < 4; step++) {
+        const r = await coreCall('musicRequest', a);
+        let status = 0, json = null;
+        const cached = r.ttlMs > 0 ? readCache(r.cacheKey, r.ttlMs) : null;
+        if (cached) {
+            status = 200;
+            try { json = JSON.parse(cached.toString('utf8')); } catch (_e) { json = null; }
+        } else {
+            const origin = new URL(r.url).origin;
+            const res = r.gapMs > 0 ? await (r.background ? spacedBg : spaced)(origin, () => fetchUrl(r.url), r.gapMs) : await fetchUrl(r.url);
+            status = res.status;
+            try { json = res.body.length ? JSON.parse(res.body.toString('utf8')) : null; } catch (_e) { json = null; }
+            // Deezer and Last.fm say "too many requests" or "bad key" with a 200: only real answers are kept.
+            if (status === 200 && json && r.ttlMs > 0 && !(json && !Array.isArray(json) && json.error)) writeCache(r.cacheKey, res.body);
+        }
+        const out = await coreCall('musicParse', { ...a, status, json });
+        if (out && typeof out === 'object' && !Array.isArray(out) && out.retry) {
+            a = { ...out.retry };
+            if (a.base === undefined || a.base === null) a.base = baseFor(a.what);
+            continue;
+        }
+        return out;
+    }
+    throw new Error('music lookup went round in circles');
+};
+
 // An artist's picture. MusicBrainz has none, so: Deezer's photo of the artist with exactly that name, else the cover of
 // their most played album (ListenBrainz). What was found is kept for a month (a miss for a day), so a row of artists
 // only costs a lookup the first time.
-const DEEZER = process.env.CODIO_TEST_DEEZER || 'https://api.deezer.com';
-const MBID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-const plain = (s) => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '');
 const findingPicture = new Map();
-
 const deezerPicture = async (name) => {
-    const res = await spaced(DEEZER, () => fetchUrl(`${DEEZER}/search/artist?q=${encodeURIComponent(name)}&limit=10`), 120);
-    if (res.status !== 200) return null;
-    const list = JSON.parse(res.body.toString('utf8')).data;
-    if (!Array.isArray(list)) return null;
-    const wanted = plain(name);
-    const match = list.filter((a) => a && plain(a.name) === wanted).sort((a, b) => (b.nb_fan || 0) - (a.nb_fan || 0))[0];
-    const url = match && (match.picture_big || match.picture_medium);
-    // Deezer's stand-in for "no photo" has an empty picture id (/images/artist//...).
-    return typeof url === 'string' && url.startsWith('https://') && !url.includes('/artist//') ? url : null;
+    const found = await lookup({ what: 'deezerArtist', name });
+    return found && found.picture ? found.picture : null;
 };
 
-// What a country is playing: Apple Music's public "most played" chart for that storefront (no account or key), each song
-// matched to MusicBrainz ids with ListenBrainz's name lookup. ListenBrainz's own sitewide charts only reflect its few
-// thousand listeners, which leans heavily towards a handful of very active fans (mostly J-pop and K-pop), so the
-// Popular rows looked nothing like what people actually play. The chart is kept 6 hours, each lookup a month.
-const CHART = process.env.CODIO_TEST_CHART || 'https://rss.applemarketingtools.com';
-const LASTFM = process.env.CODIO_TEST_CHART || 'https://ws.audioscrobbler.com';
+// The chart songs as the page reads them.
+const pageSong = (t) => ({
+    mbid: null, title: t.title, artist: t.artist, album: t.album || null, releaseMbid: null, artistMbid: null,
+    art: t.artworkURL || null, appleUrl: t.appleUrl || null,
+});
+
+// What a country is playing: Apple Music's public "most played" chart for that storefront (no account or key), or
+// Last.fm's with your key. ListenBrainz's own sitewide charts only reflect its few thousand listeners, which leans heavily
+// towards a handful of very active fans (mostly J-pop and K-pop). Charts are kept 6 hours.
 const charts = new Map();
+const chartSongs = (cc, country, key) => key ? lookup({ what: 'lastfmSongs', country, key }) : lookup({ what: 'appleSongs', cc });
 
-const lookupSong = async (artist, title) => {
-    const url = `${LB}/1/metadata/lookup/?artist_name=${encodeURIComponent(artist)}&recording_name=${encodeURIComponent(title)}`;
-    let body = readCache(url, 30 * DAY);
-    if (!body) {
-        const res = await spaced(LB, () => fetchUrl(url), 150);
-        if (res.status !== 200) return null;
-        body = res.body;
-        writeCache(url, body);
-    }
-    const j = JSON.parse(body.toString('utf8'));
-    return j && j.recording_mbid ? j : null;
-};
-
-// "Artist A & Artist B", "A, B & C", "A feat. B": the first name is who the song is by.
-const leadArtist = (name) => String(name || '').split(/\s+(?:&|feat\.?|ft\.?|featuring|with|x)\s+|,\s+(?!the\s)/i)[0].trim();
-
-// Last.fm's chart for the country (your own API key). Cached under an address without the key.
-const lastfmFeed = async (country, key) => {
-    const p = `/2.0/?method=geo.gettoptracks&country=${encodeURIComponent(country)}&limit=100&format=json`;
-    let body = readCache(LASTFM + p, 6 * 3600 * 1000);
-    if (!body) {
-        const res = await fetchUrl(`${LASTFM}${p}&api_key=${encodeURIComponent(key)}`);
-        if (res.status !== 200) throw new Error(`lastfm ${res.status}`);
-        body = res.body;
-        const j = JSON.parse(body.toString('utf8'));
-        if (!j || !j.tracks) throw new Error('lastfm error');
-        writeCache(LASTFM + p, body);
-    }
-    const j = JSON.parse(body.toString('utf8'));
-    const list = j && j.tracks && Array.isArray(j.tracks.track) ? j.tracks.track : [];
-    return list.map((t) => ({ artistName: t && t.artist ? String(t.artist.name || '') : '', name: String((t && t.name) || '') }));
-};
-
-const appleFeed = async (cc) => {
-    const url = `${CHART}/api/v2/${cc}/music/most-played/100/songs.json`;
-    let body = readCache(url, 6 * 3600 * 1000);
-    if (!body) {
-        const res = await fetchUrl(url);
-        if (res.status !== 200) {
-            if (cc !== 'us') return appleFeed('us');
-            throw new Error(`chart ${res.status}`);
-        }
-        body = res.body;
-        writeCache(url, body);
-    }
-    const feed = JSON.parse(body.toString('utf8'));
-    return feed && feed.feed && Array.isArray(feed.feed.results) ? feed.feed.results : [];
-};
-
-// A genre's top songs: the iTunes Store's genre charts (Apple's newer feed has no genres). Same shape as the chart's songs.
-// The feed's entries carry the name, artist, a 170px cover and the song's Apple Music page. Kept 6 hours.
-const ITUNES = process.env.CODIO_TEST_CHART || 'https://itunes.apple.com';
-const label = (x) => x && typeof x.label === 'string' ? x.label : '';
-const genreFeed = async (cc, genre) => {
-    const url = `${ITUNES}/${cc}/rss/topsongs/limit=100/genre=${genre}/json`;
-    let body = readCache(url, 6 * 3600 * 1000);
-    if (!body) {
-        const res = await fetchUrl(url);
-        if (res.status !== 200) {
-            if (cc !== 'us') return genreFeed('us', genre);
-            throw new Error(`genre chart ${res.status}`);
-        }
-        body = res.body;
-        writeCache(url, body);
-    }
-    const j = JSON.parse(body.toString('utf8'));
-    const entries = j && j.feed ? (Array.isArray(j.feed.entry) ? j.feed.entry : j.feed.entry ? [j.feed.entry] : []) : [];
-    return entries.map((e) => {
-        const images = Array.isArray(e['im:image']) ? e['im:image'] : [];
-        const art = label(images[images.length - 1]);
-        const links = Array.isArray(e.link) ? e.link : e.link ? [e.link] : [];
-        const page = links.map((l) => l && l.attributes ? l.attributes.href : '').find((h) => typeof h === 'string' && /^https:\/\/music\.apple\.com\//.test(h)) || '';
-        const id = label(e.id);
-        return {
-            mbid: null, title: label(e['im:name']), artist: label(e['im:artist']), album: e['im:collection'] ? label(e['im:collection']['im:name']) || null : null,
-            releaseMbid: null, artistMbid: null,
-            art: /^https:\/\/is\d+-ssl\.mzstatic\.com\//.test(art) ? art.replace(/\/\d+x\d+bb\./, '/400x400bb.') : null,
-            appleUrl: page || (/^https:\/\/music\.apple\.com\//.test(id) ? id : null),
-        };
-    }).filter((x) => x.title && x.artist);
-};
+// A genre's top songs: the iTunes Store's genre charts (Apple's newer feed has no genres). Kept 6 hours.
 const genreCharts = new Map();
 const genreChartFor = (cc, genre) => {
     const id = `${cc}|${genre}`;
     const known = genreCharts.get(id);
     if (known && Date.now() - known.at < 30 * 60 * 1000) return known.job;
-    const job = genreFeed(cc, genre).then((songs) => JSON.stringify({ country: cc, genre, source: 'apple', songs }));
+    const job = lookup({ what: 'genreSongs', cc, genre }).then((songs) => JSON.stringify({ country: cc, genre, source: 'apple', songs: songs.map(pageSong) }));
     genreCharts.set(id, { at: Date.now(), job });
     job.catch(() => genreCharts.delete(id));
     return job;
 };
 
-// A song's cover from Deezer (Last.fm sends no real pictures, and not every song matches MusicBrainz). Kept a month.
-const deezerCover = async (artist, title) => {
-    const url = `${DEEZER}/search/track?q=${encodeURIComponent(`artist:"${String(artist).replace(/"/g, '')}" track:"${String(title).replace(/"/g, '')}"`)}&limit=5`;
-    let body = readCache(url, 30 * DAY);
-    if (!body) {
-        const res = await spaced(DEEZER, () => fetchUrl(url), 120);
-        if (res.status !== 200) return null;
-        body = res.body;
-        writeCache(url, body);
-    }
-    const j = JSON.parse(body.toString('utf8'));
-    const list = j && Array.isArray(j.data) ? j.data : [];
-    const lead = plain(leadArtist(artist));
-    const hit = list.find((t) => t && t.artist && plain(t.artist.name) === lead) || list[0];
-    const cover = hit && hit.album ? hit.album.cover_big || hit.album.cover_medium : null;
-    return typeof cover === 'string' && cover.startsWith('https://') && !cover.includes('/cover//') ? cover : null;
-};
+// A song's cover from Deezer (Last.fm sends no real pictures). Kept a month.
+const deezerCover = (artist, title) => lookup({ what: 'deezerCover', artist, title });
 
 // An artist's most played songs on Deezer (up to 100), by exact name: used when ListenBrainz has none or won't say.
-const deezerJson = async (p, ttl) => {
-    let body = readCache(DEEZER + p, ttl);
-    if (!body) {
-        const res = await spaced(DEEZER, () => fetchUrl(DEEZER + p), 120);
-        if (res.status !== 200) return [];
-        body = res.body;
-        // Deezer says "too many requests" with a 200
-        if (JSON.parse(body.toString('utf8')).error) return [];
-        writeCache(DEEZER + p, body);
-    }
-    const j = JSON.parse(body.toString('utf8'));
-    return Array.isArray(j.data) ? j.data : [];
-};
 const deezerTop = async (name) => {
-    const same = (a, b) => (plain(a) || plain(b) ? plain(a) === plain(b) : String(a).trim().toLowerCase() === String(b).trim().toLowerCase());
-    const found = await deezerJson(`/search/artist?q=${encodeURIComponent(name)}&limit=10`, 30 * DAY);
-    const artist = found.filter((a) => a && same(a.name, name)).sort((a, b) => (b.nb_fan || 0) - (a.nb_fan || 0))[0];
-    if (!artist) return [];
-    return (await deezerJson(`/artist/${artist.id}/top?limit=100`, 7 * DAY)).filter((t) => t && t.id && t.title).map((t) => ({
-        id: t.id, title: t.title, artist: artist.name, album: t.album ? t.album.title : null, seconds: t.duration || 0,
-        art: t.album ? t.album.cover_big || t.album.cover_medium || null : null,
+    const artist = await lookup({ what: 'deezerArtist', name });
+    if (!artist || !artist.id) return [];
+    const list = await lookup({ what: 'deezerTop', id: artist.id, name: artist.name });
+    return list.map((t) => ({
+        id: String(t.id).replace(/^deezer:/, ''), title: t.title, artist: t.artist, album: t.album || null,
+        seconds: t.durationMs ? Math.round(t.durationMs / 1000) : 0, art: t.artworkURL || null,
     }));
 };
 
-// Apple's 100px artwork, bigger.
-const appleArt = (r) => typeof r.artworkUrl100 === 'string' && /^https:\/\/is\d+-ssl\.mzstatic\.com\//.test(r.artworkUrl100) ? r.artworkUrl100.replace(/\/\d+x\d+bb\./, '/400x400bb.') : null;
-
-// Every chart song is shown (an addon finds it by title and artist); the MusicBrainz match only adds ids and covers. The
-// artists row needs ids: from the song match, else an exact-name MusicBrainz search. ListenBrainz's own charts are never
-// mixed in.
 // The chart's songs, straight from the chart: no matching needed (an addon finds a song by title and artist), so the
 // row shows at once. Apple gives covers; for Last.fm's chart (no real pictures) Deezer's cover is looked up.
 const buildChart = async (cc, country, key) => {
     const source = key ? 'lastfm' : 'apple';
-    const items = (key ? await lastfmFeed(country, key) : await appleFeed(cc)).slice(0, 100);
-    const songs = items.map((r) => ({
-        mbid: null, title: String(r.name || ''), artist: String(r.artistName || ''), album: null, releaseMbid: null, artistMbid: null,
-        art: appleArt(r), appleUrl: typeof r.url === 'string' && /^https:\/\/music\.apple\.com\//.test(r.url) ? r.url : null,
-    })).filter((x) => x.title && x.artist);
+    const songs = (await chartSongs(cc, country, key)).slice(0, 100).map(pageSong);
     await Promise.all(songs.map(async (x) => {
         if (!x.art) x.art = await deezerCover(x.artist, x.title).catch(() => null);
     }));
     return JSON.stringify({ country: cc, source, songs });
 };
 
+// Batched MusicBrainz matching (a OR b OR ...): the core says how many names one request covers.
+const matchAll = async (what, field, items) => {
+    const out = [];
+    while (out.length < items.length) {
+        const rest = items.slice(out.length);
+        const r = await coreCall('musicRequest', { what, [field]: rest, base: baseFor(what) });
+        const found = await lookup({ what, [field]: rest.slice(0, r.take) }).catch(() => rest.slice(0, r.take).map(() => null));
+        found.forEach((x) => out.push(x));
+    }
+    return out;
+};
+
 // The chart's artists, in chart order, matched to MusicBrainz by exact name in a batch or two (in the background lane,
 // so pages you open never wait behind it).
 const buildArtists = async (cc, country, key) => {
-    const items = (key ? await lastfmFeed(country, key) : await appleFeed(cc)).slice(0, 60);
-    const people = [];
-    for (const r of items) {
-        const name = leadArtist(String(r.artistName || ''));
-        if (name && !people.some((x) => plain(x.name) === plain(name))) people.push({ name, song: String(r.name || ''), full: String(r.artistName || '') });
-        if (people.length >= 20) break;
-    }
-    const ids = await artistsByName(people.map((x) => x.name));
+    const people = await coreCall('musicChartPeople', { songs: await chartSongs(cc, country, key) });
+    const ids = await matchAll('mbArtistsByName', 'names', people.map((x) => x.name));
     const artists = [];
     people.forEach((x, i) => {
         if (ids[i] && !artists.some((a) => a.id === ids[i])) artists.push({ id: ids[i], name: x.name });
@@ -436,93 +382,14 @@ const artistsFor = (cc, country, key) => {
     return job;
 };
 
-// MusicBrainz search can look for many things in one request (a OR b OR ...), so matching a whole chart costs a few
-// requests instead of one per item (MusicBrainz asks for no more than one a second). Kept a day.
-const quoted = (x) => `"${String(x).replace(/["\\]/g, '')}"`;
-const mbSearch = async (entity, query) => {
-    const url = `${DEFAULT_MB}/ws/2/${entity}?query=${encodeURIComponent(query)}&limit=100&fmt=json`;
-    let body = readCache(url, DAY);
-    if (!body) {
-        const res = await spacedBg(DEFAULT_MB, () => fetchUrl(url));
-        if (res.status !== 200) return null;
-        body = res.body;
-        writeCache(url, body);
-    }
-    return JSON.parse(body.toString('utf8'));
-};
-
-// Artists by exact name (or alias), 25 names a request. Resolves [id or null] in the same order.
-const artistsByName = async (names) => {
-    const out = names.map(() => null);
-    for (let i = 0; i < names.length; i += 25) {
-        const chunk = names.slice(i, i + 25);
-        const j = await mbSearch('artist', chunk.map((n) => `artist:${quoted(n)}`).join(' OR ')).catch(() => null);
-        const list = j && Array.isArray(j.artists) ? j.artists : [];
-        chunk.forEach((n, k) => {
-            const wanted = plain(n);
-            const hit = list.filter((a) => a && MBID.test(a.id) && (plain(a.name) === wanted || (Array.isArray(a.aliases) && a.aliases.some((x) => plain(x && x.name) === wanted))))
-                .sort((a, b) => (b.score || 0) - (a.score || 0))[0];
-            out[i + k] = hit ? hit.id : null;
-        });
-    }
-    return out;
-};
-
-// Albums (release groups) by title and artist, the whole chart in one request (Apple adds " - Single" / " - EP"). Same order, or null.
-const albumsByName = async (wanted) => {
-    const out = wanted.map(() => null);
-    const clean = (t) => String(t).replace(/\s+-\s+(single|ep)$/i, '');
-    for (let i = 0; i < wanted.length; i += 50) {
-        const chunk = wanted.slice(i, i + 50);
-        const q = chunk.map((w) => `(releasegroup:${quoted(clean(w.title))} AND artist:${quoted(leadArtist(w.artist))})`).join(' OR ');
-        const j = await mbSearch('release-group', q).catch(() => null);
-        const list = j && Array.isArray(j['release-groups']) ? j['release-groups'] : [];
-        chunk.forEach((w, k) => {
-            const title = plain(clean(w.title)), who = plain(leadArtist(w.artist));
-            const hit = list.filter((g) => {
-                if (!g || !MBID.test(g.id) || plain(g.title) !== title) return false;
-                const credit = plain((Array.isArray(g['artist-credit']) ? g['artist-credit'] : []).map((c) => c.name || '').join(' '));
-                return credit.includes(who) || who.includes(credit);
-            }).sort((a, b) => (b.score || 0) - (a.score || 0))[0];
-            if (!hit) return;
-            const credit = Array.isArray(hit['artist-credit']) ? hit['artist-credit'] : [];
-            const first = credit[0] && credit[0].artist ? credit[0].artist : null;
-            out[i + k] = { id: hit.id, title: hit.title, kind: hit['primary-type'] || null, artist: credit.map((c) => (c.name || '') + (c.joinphrase || '')).join('') || w.artist, artistMbid: first && MBID.test(first.id) ? first.id : null };
-        });
-    }
-    return out;
-};
-
+// The country's most played albums: the top 30, plus every one out in the last 8 weeks further down, matched to
+// MusicBrainz release groups in a batch (albums it doesn't know are left out: their pages need its ids).
 const buildAlbums = async (cc) => {
-    const url = `${CHART}/api/v2/${cc}/music/most-played/100/albums.json`;
-    let body = readCache(url, 6 * 3600 * 1000);
-    if (!body) {
-        const res = await fetchUrl(url);
-        if (res.status !== 200) {
-            if (cc !== 'us') return buildAlbums('us');
-            throw new Error(`albums ${res.status}`);
-        }
-        body = res.body;
-        writeCache(url, body);
-    }
-    const feed = JSON.parse(body.toString('utf8'));
-    const items = feed && feed.feed && Array.isArray(feed.feed.results) ? feed.feed.results : [];
-    const cutoff = Date.now() - 56 * DAY;
-    const recent = items.filter((r) => Date.parse(r.releaseDate || '') >= cutoff);
-    // The top 30, plus every recent one further down, matched in batches.
-    const wanted = items.slice(0, 30).concat(recent.filter((r) => items.indexOf(r) >= 30));
-    const matches = await albumsByName(wanted.map((r) => ({ title: r.name || '', artist: r.artistName || '' })));
-    const found = new Map();
-    wanted.forEach((r, i) => {
-        const m = matches[i];
-        if (m) found.set(r, { ...m, year: typeof r.releaseDate === 'string' ? r.releaseDate.slice(0, 4) : null, art: appleArt(r), releaseDate: r.releaseDate || null });
-    });
-    const pick = (list) => list.map((r) => found.get(r)).filter(Boolean);
-    return JSON.stringify({
-        country: cc,
-        popular: pick(items.slice(0, 30)),
-        recent: pick(recent).sort((a, b) => String(b.releaseDate).localeCompare(String(a.releaseDate))),
-    });
+    const plan = await lookup({ what: 'appleAlbums', cc, now: Date.now() });
+    const matches = await matchAll('mbAlbumsByName', 'wanted', plan.wanted.map((i) => plan.items[i]));
+    const { popular, recent } = await coreCall('musicChartAlbums', { plan, matches });
+    const page = (a) => ({ id: a.id, title: a.title, kind: a.kind || null, artist: a.artist, artistMbid: a.artistMbid || null, year: a.year || null, art: a.artworkURL || null });
+    return JSON.stringify({ country: cc, popular: popular.map(page), recent: recent.map(page) });
 };
 const albumCharts = new Map();
 const albumsFor = (cc) => {
@@ -544,13 +411,7 @@ const chartFor = (cc, country, key) => {
     return job;
 };
 
-const albumPicture = async (id) => {
-    const res = await spaced(LB, () => fetchUrl(`${LB}/1/popularity/top-release-groups-for-artist/${id}`));
-    if (res.status !== 200) return null;
-    const list = JSON.parse(res.body.toString('utf8'));
-    const g = Array.isArray(list) ? list.find((x) => x && x.release_group && x.release_group.caa_release_mbid) : null;
-    return g ? `https://coverartarchive.org/release/${g.release_group.caa_release_mbid}/front-500` : null;
-};
+const albumPicture = async (id) => (await lookup({ what: 'lbTopAlbums', id })).picture || null;
 
 const artistPicture = (id, name) => {
     const key = `artist-picture:${id}`;
@@ -625,147 +486,36 @@ const validBase = (text) => {
 };
 
 // Podcasts (DESIGN.md "Podcasts"): shows from Apple's free podcast directory (iTunes Search, no key), episodes from each
-// show's public RSS feed, read here and handed to the page as JSON. An episode's id is "podcast:" + FNV-1a 64 of its guid
-// (or audio link), the same on every Codio app.
-const PODCAST_CHARTS = process.env.CODIO_TEST_PODCASTS || 'https://rss.applemarketingtools.com';
-const PODCAST_ITUNES = process.env.CODIO_TEST_PODCASTS || 'https://itunes.apple.com';
-const fnv64 = (text) => {
-    let h = 0xcbf29ce484222325n;
-    for (const b of Buffer.from(text, 'utf8')) h = BigInt.asUintN(64, (h ^ BigInt(b)) * 0x100000001b3n);
-    return h.toString(16);
-};
-const appleShow = (r) => {
-    if (!r || typeof r.feedUrl !== 'string' || !r.collectionId) return null;
-    return {
-        id: String(r.collectionId), title: String(r.collectionName || r.trackName || ''), author: String(r.artistName || ''),
-        artworkURL: r.artworkUrl600 || r.artworkUrl100 || null, feedURL: r.feedUrl,
-    };
-};
-const cachedJson = async (url, ttl) => {
-    const cached = readCache(url, ttl);
-    if (cached) {
-        try { return JSON.parse(cached.toString('utf8')); } catch (_e) { /* bad cache */ }
-    }
-    const res = await fetchUrl(url);
+// show's public RSS feed. This server only fetches and keeps copies: the page builds the directory links and reads the
+// answers and feeds with Codio's shared core (core/src/podcast.rs), the same code as the other apps.
+const PODCAST_HOSTS = ['https://itunes.apple.com/', 'https://rss.applemarketingtools.com/'];
+// A directory answer (search, lookup, charts), kept a day, a week or six hours.
+const podcastDirectory = async (asked) => {
+    // tests send both hosts to a local server
+    const link = process.env.CODIO_TEST_PODCASTS ? asked.replace(/^https:\/\/[^/]+/, process.env.CODIO_TEST_PODCASTS.replace(/\/+$/, '')) : asked;
+    const ttl = /\/search\?/.test(link) ? DAY : /\/lookup\?/.test(link) ? 7 * DAY : 6 * 3600 * 1000;
+    const cached = readCache(link, ttl);
+    if (cached) return cached;
+    const res = await fetchUrl(link);
     if (res.status !== 200) throw new Error(`answered ${res.status}`);
-    const j = JSON.parse(res.body.toString('utf8'));
-    writeCache(url, res.body);
-    return j;
+    writeCache(link, res.body);
+    return res.body;
 };
-const podcastLookup = async (cc, ids) => {
-    if (ids.length === 0) return [];
-    const j = await cachedJson(`${PODCAST_ITUNES}/lookup?entity=podcast&country=${cc}&id=${ids.join(',')}`, 7 * DAY);
-    const by = new Map();
-    for (const r of Array.isArray(j.results) ? j.results : []) {
-        const s = appleShow(r);
-        if (s) by.set(s.id, s);
-    }
-    return ids.map((id) => by.get(id)).filter(Boolean);
-};
-const podcastTop = async (cc) => {
-    for (const c of cc === 'us' ? ['us'] : [cc, 'us']) {
-        let ids = [];
-        try {
-            const j = await cachedJson(`${PODCAST_CHARTS}/api/v2/${c}/podcasts/top/50/podcasts.json`, 6 * 3600 * 1000);
-            ids = ((j.feed && j.feed.results) || []).map((r) => String(r.id || '')).filter((x) => /^\d+$/.test(x));
-        } catch (_e) { /* try the older chart */ }
-        if (ids.length === 0) {
-            try {
-                const j = await cachedJson(`${PODCAST_ITUNES}/${c}/rss/toppodcasts/limit=50/json`, 6 * 3600 * 1000);
-                ids = ((j.feed && j.feed.entry) || []).map((e) => String((e.id && e.id.attributes && e.id.attributes['im:id']) || '')).filter((x) => /^\d+$/.test(x));
-            } catch (_e) { /* none */ }
-        }
-        if (ids.length > 0) {
-            const shows = await podcastLookup(c, ids);
-            if (shows.length > 0) return shows;
-        }
-    }
-    return [];
-};
-const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: '\'', nbsp: ' ' };
-const unescapeXml = (t) => String(t).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
-        if (e[0] === '#') {
-            const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-            return isFinite(n) ? String.fromCodePoint(n) : m;
-        }
-        return Object.prototype.hasOwnProperty.call(ENTITIES, e.toLowerCase()) ? ENTITIES[e.toLowerCase()] : m;
-    });
-const tagText = (xml, name) => {
-    const m = new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i').exec(xml);
-    return m ? unescapeXml(m[1]).trim() : null;
-};
-const tagAttr = (xml, name, attr) => {
-    const m = new RegExp(`<${name}\\s[^>]*?\\b${attr}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i').exec(xml);
-    return m ? unescapeXml(m[2] !== undefined ? m[2] : m[3]).trim() : null;
-};
-const plainNotes = (html) => {
-    if (!html) return null;
-    let t = unescapeXml(String(html).replace(/<br\s*\/?>|<\/p>|<\/li>/gi, '\n').replace(/<[^>]*>/g, ''));
-    t = t.replace(/[ \t\r\f\v]+/g, ' ').replace(/\n\s*\n+/g, '\n\n').trim();
-    if (!t) return null;
-    return t.length > 1500 ? t.slice(0, 1500).trim() + '…' : t;
-};
-const durationSeconds = (s) => {
-    if (!s) return 0;
-    const parts = String(s).trim().split(':').map((x) => parseFloat(x));
-    if (parts.some((x) => !isFinite(x))) return 0;
-    return Math.floor(parts.reduce((a, x) => a * 60 + x, 0));
-};
-const parseFeed = (xml, given) => {
-    const cut = xml.search(/<(item|entry)[\s>]/i);
-    const head = cut >= 0 ? xml.slice(0, cut) : xml;
-    const headNoImage = head.replace(/<image[\s>][\s\S]*?<\/image>/i, '');
-    const show = { ...given };
-    const title = tagText(headNoImage, 'title');
-    if (title) show.title = title.replace(/\s+/g, ' ');
-    const author = tagText(head, 'itunes:author');
-    if (author) show.author = author.replace(/\s+/g, ' ');
-    if (!show.artworkURL) show.artworkURL = tagAttr(head, 'itunes:image', 'href') || tagText(head.match(/<image[\s>][\s\S]*?<\/image>/i)?.[0] || '', 'url');
-    show.about = plainNotes(tagText(headNoImage, 'description') || tagText(head, 'itunes:summary'));
-    const episodes = [];
-    const re = /<(item|entry)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/gi;
-    let m;
-    while ((m = re.exec(xml)) && episodes.length < 300) {
-        const it = m[2];
-        let audio = null;
-        const encs = it.match(/<enclosure\s[^>]*>/gi) || [];
-        for (const e of encs) {
-            const type = tagAttr(e, 'enclosure', 'type') || '';
-            const u = tagAttr(e, 'enclosure', 'url');
-            if (u && (!type || type.startsWith('audio') || type.startsWith('video'))) { audio = u; break; }
-        }
-        if (!audio || !/^https?:\/\//i.test(audio)) continue;
-        const guid = tagText(it, 'guid') || tagText(it, 'id') || '';
-        const date = Date.parse(tagText(it, 'pubDate') || tagText(it, 'published') || '') || 0;
-        const notesA = tagText(it, 'content:encoded');
-        const notesB = tagText(it, 'description');
-        const notes = (notesA && (!notesB || notesA.length > notesB.length)) ? notesA : notesB || tagText(it, 'itunes:summary');
-        episodes.push({
-            id: 'podcast:' + fnv64(guid.trim() || audio),
-            title: (tagText(it, 'title') || 'Episode').replace(/\s+/g, ' '),
-            date, durationMs: durationSeconds(tagText(it, 'itunes:duration')) * 1000,
-            audioURL: audio, artworkURL: tagAttr(it, 'itunes:image', 'href') || null, notes: plainNotes(notes),
-        });
-    }
-    episodes.sort((a, b) => b.date - a.date);
-    return { show, episodes };
-};
-const podcastFeed = async (feedURL, id, fresh) => {
-    const key = 'podcast-feed:' + feedURL;
+// A show's feed as it was sent (any text encoding: the core reads it), kept an hour; the last copy when offline.
+const podcastFeed = async (feedURL, fresh) => {
+    const key = 'podcast-feed-raw:' + feedURL;
     if (!fresh) {
         const cached = readCache(key, 3600 * 1000);
-        if (cached) return cached.toString('utf8');
+        if (cached) return cached;
     }
     try {
-        const res = await fetchUrl(feedURL, { headers: { Accept: 'application/rss+xml, application/xml, text/xml, */*' }, timeout: 25000, redirects: 6, limit: 60 * 1024 * 1024 });
+        const res = await fetchUrl(feedURL, { headers: { Accept: 'application/rss+xml, application/xml, text/xml, */*' }, timeout: 25000, redirects: 6, limit: 16 * 1024 * 1024, cut: true });
         if (res.status !== 200) throw new Error(`answered ${res.status}`);
-        const body = JSON.stringify(parseFeed(res.body.toString('utf8'), { id, title: '', author: '', artworkURL: null, feedURL }));
-        writeCache(key, Buffer.from(body));
-        return body;
+        writeCache(key, res.body);
+        return res.body;
     } catch (e) {
         const old = readCache(key, Infinity);
-        if (old) return old.toString('utf8');
+        if (old) return old;
         throw e;
     }
 };
@@ -856,13 +606,7 @@ const handle = (request, response, pathname) => {
             send(response, 200, JSON.stringify({ ok: false }));
             return true;
         }
-        fetchUrl(`${LASTFM}/2.0/?method=geo.gettoptracks&country=United%20States&limit=1&format=json&api_key=${encodeURIComponent(key)}`).then((res) => {
-            let j = null;
-            try { j = JSON.parse(res.body.toString('utf8')); } catch (_e) { /* not JSON */ }
-            if (res.status === 200 && j && j.tracks) send(response, 200, JSON.stringify({ ok: true }));
-            else if (j && (j.error === 10 || j.error === 26 || j.error === 4)) send(response, 200, JSON.stringify({ ok: false }));
-            else fail(response, 502, 'Couldn\'t reach Last.fm');
-        }, () => fail(response, 502, 'Couldn\'t reach Last.fm'));
+        lookup({ what: 'lastfmCheck', key }).then((ok) => send(response, 200, JSON.stringify({ ok: ok === true })), () => fail(response, 502, 'Couldn\'t reach Last.fm'));
         return true;
     }
     if (pathname === '/api/music/chart-artists') {
@@ -878,42 +622,26 @@ const handle = (request, response, pathname) => {
         albumsFor(/^[a-z]{2}$/.test(cc) ? cc : 'us').then((body) => send(response, 200, body), () => fail(response, 502, 'Couldn\'t reach the charts'));
         return true;
     }
-    if (pathname === '/api/music/podcasts/search') {
-        const cc = String(url.searchParams.get('cc') || 'us').toLowerCase();
-        const q = String(url.searchParams.get('q') || '').trim().slice(0, 120);
-        if (!q) {
-            send(response, 200, '[]');
-            return true;
-        }
-        cachedJson(`${PODCAST_ITUNES}/search?media=podcast&entity=podcast&limit=40&country=${/^[a-z]{2}$/.test(cc) ? cc : 'us'}&term=${encodeURIComponent(q)}`, DAY)
-            .then((j) => send(response, 200, JSON.stringify((Array.isArray(j.results) ? j.results : []).map(appleShow).filter(Boolean))),
-                () => fail(response, 502, 'Couldn\'t reach the podcast directory'));
-        return true;
-    }
-    if (pathname === '/api/music/podcasts/top') {
-        const cc = String(url.searchParams.get('cc') || 'us').toLowerCase();
-        podcastTop(/^[a-z]{2}$/.test(cc) ? cc : 'us').then((list) => send(response, 200, JSON.stringify(list)), () => fail(response, 502, 'Couldn\'t reach the podcast directory'));
-        return true;
-    }
-    if (pathname === '/api/music/podcasts/lookup') {
-        const id = String(url.searchParams.get('id') || '');
-        if (!/^\d{1,15}$/.test(id)) {
+    if (pathname === '/api/music/podcasts/directory') {
+        // only Apple's podcast directory and charts (the page builds the links with the core)
+        const link = String(url.searchParams.get('url') || '');
+        if (!PODCAST_HOSTS.some((h) => link.startsWith(h)) || link.length > 2000) {
             response.writeHead(400).end();
             return true;
         }
-        podcastLookup('us', [id]).then((list) => send(response, 200, JSON.stringify(list)), () => fail(response, 502, 'Couldn\'t reach the podcast directory'));
+        podcastDirectory(link).then((body) => send(response, 200, body), () => fail(response, 502, 'Couldn\'t reach the podcast directory'));
         return true;
     }
     if (pathname === '/api/music/podcasts/feed') {
         const feed = url.searchParams.get('url') || '';
-        const id = String(url.searchParams.get('id') || '').slice(0, 40);
         let ok = false;
         try { ok = /^https?:$/.test(new URL(feed).protocol); } catch (_e) { ok = false; }
         if (!ok) {
             response.writeHead(400).end();
             return true;
         }
-        podcastFeed(feed, id, url.searchParams.get('fresh') === '1').then((body) => send(response, 200, body), () => fail(response, 502, 'Couldn\'t load this show\'s feed'));
+        podcastFeed(feed, url.searchParams.get('fresh') === '1')
+            .then((body) => send(response, 200, body, { 'Content-Type': 'application/octet-stream' }), () => fail(response, 502, 'Couldn\'t load this show\'s feed'));
         return true;
     }
     if (pathname === '/api/music/img') {
@@ -950,4 +678,4 @@ const handle = (request, response, pathname) => {
     return true;
 };
 
-module.exports = { handle, fetchUrl, parseFeed, fnv64 };
+module.exports = { handle, fetchUrl };

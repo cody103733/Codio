@@ -262,7 +262,7 @@ final class SearchScreen extends Screen {
 
     private void drawRecent(Canvas c) {
         if (recent.isEmpty()) return;
-        c.drawText("Recent searches", RX, RY + 30, tv.tTitle);
+        c.drawText(Menus.label("searchHint", "recent"), RX, RY + 30, tv.tTitle);
         for (int i = 0; i <= recent.size(); i++) {
             boolean f = zone == RECENT && i == recentFocus;
             float y = RY + 70 + i * RECENT_ROW;
@@ -270,7 +270,7 @@ final class SearchScreen extends Screen {
             tv.fill.setColor(f ? Theme.FOCUS : i < recent.size() ? Theme.CARD : Theme.BG);
             c.drawRoundRect(r, 10, 10, tv.fill);
             tv.tBody.setColor(f ? Theme.ON_FOCUS : i < recent.size() ? Theme.TEXT : Theme.TEXT_DIM);
-            c.drawText(i < recent.size() ? tv.fit(recent.get(i), tv.tBody, RECENT_W - 60) : "Clear recent searches", RX + 30, y + 43, tv.tBody);
+            c.drawText(i < recent.size() ? tv.fit(recent.get(i), tv.tBody, RECENT_W - 60) : Menus.label("searchHint", "clearRecent"), RX + 30, y + 43, tv.tBody);
         }
         tv.tBody.setColor(Theme.TEXT_BODY);
     }

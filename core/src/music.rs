@@ -18,7 +18,7 @@ pub struct Track {
 }
 
 /// The letter without its accent, for the accented Latin letters (others stay).
-fn fold(c: char) -> char {
+pub(crate) fn fold(c: char) -> char {
     const FROM: &str = "àáâãäåāăąçćĉċčďđèéêëēĕėęěĝğġģĥħìíîïĩīĭįıĵķĺļľŀłñńņňòóôõöøōŏőŕŗřśŝşšţťŧùúûüũūŭůűųŵýÿŷźżž";
     const TO: &str = "aaaaaaaaacccccddeeeeeeeeegggghhiiiiiiiiijklllllnnnnooooooooorrrssssttttuuuuuuuuuuwyyyzzz";
     match FROM.chars().position(|x| x == c) {

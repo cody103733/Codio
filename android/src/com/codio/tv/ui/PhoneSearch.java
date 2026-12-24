@@ -47,7 +47,7 @@ final class PhoneSearch extends PhoneUi.Page {
     View build() {
         LinearLayout col = new LinearLayout(ctx());
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(ui.largeTitle("Search", false));
+        col.addView(ui.largeTitle(Menus.label("tabs", "search"), false));
 
         LinearLayout field = new LinearLayout(ctx());
         field.setGravity(Gravity.CENTER_VERTICAL);
@@ -55,7 +55,7 @@ final class PhoneSearch extends PhoneUi.Page {
         field.setBackground(PhoneKit.round(PhoneKit.GROUPED, dp(10)));
         field.addView(new Magnifier(ctx()), new LinearLayout.LayoutParams(dp(22), dp(22)));
         box = new EditText(ctx());
-        box.setHint("Movies and shows");
+        box.setHint(Menus.label("searchHint", "field"));
         box.setHintTextColor(PhoneKit.GRAY);
         box.setTextColor(Color.WHITE);
         box.setTextSize(17);
@@ -152,7 +152,7 @@ final class PhoneSearch extends PhoneUi.Page {
             LinearLayout box2 = new LinearLayout(ctx());
             box2.setOrientation(LinearLayout.VERTICAL);
             box2.setPadding(0, 0, 0, dp(6));
-            TextView head = PhoneKit.text(ctx(), "Recent searches", 17, Color.WHITE, PhoneKit.SEMIBOLD);
+            TextView head = PhoneKit.text(ctx(), Menus.label("searchHint", "recent"), 17, Color.WHITE, PhoneKit.SEMIBOLD);
             head.setPadding(dp(16), 0, dp(16), dp(6));
             box2.addView(head);
             for (final String q : recent) box2.addView(recentRow(q, Color.WHITE, new View.OnClickListener() {
@@ -165,7 +165,7 @@ final class PhoneSearch extends PhoneUi.Page {
                     keyboard(false);
                 }
             }));
-            box2.addView(recentRow("Clear recent searches", Theme.TEXT_DIM, new View.OnClickListener() {
+            box2.addView(recentRow(Menus.label("searchHint", "clearRecent"), Theme.TEXT_DIM, new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     Search.clearRecent(ui.host.prefs());
@@ -263,7 +263,7 @@ final class PhoneSearch extends PhoneUi.Page {
         });
         spin.setVisibility(asked ? View.VISIBLE : View.GONE);
         hint.setText(asked ? "" : !ui.online() ? "You're offline."
-                : Search.kind == 0 ? "None of your addons can search." : "None of your addons can search " + Search.KIND_LABEL[Search.kind].toLowerCase() + ".");
+                : Search.both() ? "None of your addons can search." : "None of your addons can search " + Search.KIND_LABEL[Search.kind].toLowerCase() + ".");
     }
 
     /** The grey magnifier at the start of the search field. */

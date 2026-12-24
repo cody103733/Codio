@@ -1,1 +1,1 @@
-Codio's shared core: For You, new episode alerts, Your stats, the Calendar, the Daily mix, Up Next timing and music song matching now run on the same code on every device. More songs find a source.
+Codio for Windows now runs on its own engine instead of Stremio's. Your account, library and settings carry over the first time it opens. Menus, podcasts, music lookups, the sync passcode, trailers and the sleep timer now share one code with your other devices. If something is wrong, Settings > Playback > More options > Engine goes back to the old one.

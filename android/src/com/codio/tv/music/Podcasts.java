@@ -1,27 +1,21 @@
 package com.codio.tv.music;
 
-import android.util.Xml;
+import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.xmlpull.v1.XmlPullParser;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Callable;
@@ -41,8 +35,10 @@ public final class Podcasts {
     private Podcasts() {}
 
     public static final String PREFIX = "podcast:";
-    static String ITUNES = "https://itunes.apple.com";
-    static String CHARTS = "https://rss.applemarketingtools.com";
+    private static final String DEFAULT_ITUNES = "https://itunes.apple.com", DEFAULT_CHARTS = "https://rss.applemarketingtools.com";
+    /** The directory's hosts (tests point them elsewhere). */
+    static String ITUNES = DEFAULT_ITUNES;
+    static String CHARTS = DEFAULT_CHARTS;
     private static final String FOLLOWS = "podcast_follows", PROGRESS = "podcast_progress";
     private static final long HOUR = 3600 * 1000L, DAY = 24 * HOUR;
     /** The newest this many episodes of a show are read from its feed. */
@@ -86,6 +82,7 @@ public final class Podcasts {
             s.artworkURL = Model.str(o, "artworkURL");
             s.feedURL = Model.str(o, "feedURL");
             s.description = Model.str(o, "description");
+            if (s.description == null) s.description = Model.str(o, "about");
             return s;
         }
     }
@@ -120,13 +117,14 @@ public final class Podcasts {
         return t == null ? null : SHOWS.get(t.id);
     }
 
-    // ---- finding shows
+    // ---- finding shows (the links and the reading of Apple's answers are in the shared core: core/src/podcast.rs)
 
-    private static String enc(String s) {
+    /** Calls one of the core's podcast functions. */
+    private static Object core(String fn, JSONObject args) throws IOException {
         try {
-            return URLEncoder.encode(s, "UTF-8");
+            return SharedCore.call(fn, args);
         } catch (Exception e) {
-            return s;
+            throw new IOException(e.getMessage() == null ? "Codio core failed" : e.getMessage());
         }
     }
 
@@ -146,84 +144,77 @@ public final class Podcasts {
         return o;
     }
 
-    private static String art(JSONObject r) {
-        String a = Model.str(r, "artworkUrl600");
-        if (a == null) a = Model.str(r, "artworkUrl100");
-        return a;
+    private static String url(JSONObject args) throws IOException {
+        try {
+            if (!ITUNES.equals(DEFAULT_ITUNES)) args.put("itunes", ITUNES);
+            if (!CHARTS.equals(DEFAULT_CHARTS)) args.put("charts", CHARTS);
+            args.put("country", Discovery.country());
+        } catch (Exception ignored) {
+        }
+        Object u = core("podcastUrls", args);
+        if (u instanceof String) return (String) u;
+        throw new IOException("No link for the podcast directory");
     }
 
-    private static Show fromApple(JSONObject r) {
-        String feed = Model.str(r, "feedUrl");
-        if (feed == null || r.optLong("collectionId", 0) == 0) return null;
-        Show s = new Show();
-        s.id = String.valueOf(r.optLong("collectionId"));
-        s.title = r.optString("collectionName", r.optString("trackName", ""));
-        s.author = r.optString("artistName", "");
-        s.artworkURL = art(r);
-        s.feedURL = feed;
-        return s;
-    }
-
-    /** Shows matching the words (Apple's podcast directory). */
-    public static List<Show> search(String q) throws IOException {
-        String url = ITUNES + "/search?media=podcast&entity=podcast&limit=40&country=" + Discovery.country() + "&term=" + enc(q.trim());
-        JSONArray a = cachedJson(url, DAY).optJSONArray("results");
+    private static List<Show> showsOf(Object list) {
         List<Show> out = new ArrayList<Show>();
-        for (int i = 0; a != null && i < a.length(); i++) {
-            Show s = fromApple(a.optJSONObject(i));
+        if (!(list instanceof JSONArray)) return out;
+        JSONArray a = (JSONArray) list;
+        for (int i = 0; i < a.length(); i++) {
+            Show s = Show.fromJson(a.optJSONObject(i));
             if (s != null) out.add(s);
         }
         return out;
     }
 
-    /** Looks shows up by Apple id, in one call. */
-    static List<Show> lookup(List<String> ids) throws IOException {
-        List<Show> out = new ArrayList<Show>();
-        if (ids.isEmpty()) return out;
-        StringBuilder b = new StringBuilder();
-        for (String id : ids) b.append(b.length() > 0 ? "," : "").append(id);
-        JSONArray a = cachedJson(ITUNES + "/lookup?entity=podcast&country=" + Discovery.country() + "&id=" + b, 7 * DAY).optJSONArray("results");
-        Map<String, Show> byId = new HashMap<String, Show>();
-        for (int i = 0; a != null && i < a.length(); i++) {
-            Show s = fromApple(a.optJSONObject(i));
-            if (s != null) byId.put(s.id, s);
+    /** Shows matching the words (Apple's podcast directory). */
+    public static List<Show> search(String q) throws IOException {
+        try {
+            String u = url(new JSONObject().put("kind", "search").put("q", q));
+            return showsOf(core("podcastShows", new JSONObject().put("answer", cachedJson(u, DAY))));
+        } catch (org.json.JSONException e) {
+            throw new IOException(e.getMessage());
         }
-        for (String id : ids) if (byId.containsKey(id)) out.add(byId.get(id));
-        return out;
     }
 
-    /** Apple's top podcasts for this country (falls back to the US chart). */
+    /** Looks shows up by Apple id, in one call, in the order asked. */
+    static List<Show> lookup(List<String> ids) throws IOException {
+        if (ids.isEmpty()) return new ArrayList<Show>();
+        try {
+            JSONArray list = new JSONArray(ids);
+            JSONObject answer = cachedJson(url(new JSONObject().put("kind", "lookup").put("ids", list)), 7 * DAY);
+            return showsOf(core("podcastShows", new JSONObject().put("answer", answer).put("ids", list)));
+        } catch (org.json.JSONException e) {
+            throw new IOException(e.getMessage());
+        }
+    }
+
+    /** Apple's top podcasts for this country (falls back to the older chart, then the US). */
     public static List<Show> top() throws IOException {
         IOException last = null;
-        for (String cc : new String[]{Discovery.country(), "us"}) {
-            List<String> ids = new ArrayList<String>();
+        JSONArray charts;
+        try {
+            Object c = core("podcastUrls", new JSONObject().put("kind", "top").put("country", Discovery.country())
+                    .put("itunes", ITUNES).put("charts", CHARTS));
+            charts = c instanceof JSONArray ? (JSONArray) c : new JSONArray();
+        } catch (org.json.JSONException e) {
+            throw new IOException(e.getMessage());
+        }
+        for (int i = 0; i < charts.length(); i++) {
+            JSONObject chart = charts.optJSONObject(i);
+            if (chart == null) continue;
             try {
-                JSONObject feed = cachedJson(CHARTS + "/api/v2/" + cc + "/podcasts/top/50/podcasts.json", 6 * HOUR).optJSONObject("feed");
-                JSONArray r = feed == null ? null : feed.optJSONArray("results");
-                for (int i = 0; r != null && i < r.length(); i++) {
-                    String id = Model.str(r.optJSONObject(i), "id");
-                    if (id != null && id.matches("\\d+")) ids.add(id);
-                }
+                Object ids = core("podcastChartIds", new JSONObject().put("answer", cachedJson(chart.optString("url"), 6 * HOUR)));
+                List<String> list = new ArrayList<String>();
+                for (int k = 0; ids instanceof JSONArray && k < ((JSONArray) ids).length(); k++) list.add(((JSONArray) ids).optString(k));
+                if (list.isEmpty()) continue;
+                List<Show> found = lookup(list);
+                if (!found.isEmpty()) return found;
             } catch (IOException e) {
                 last = e;
+            } catch (org.json.JSONException e) {
+                last = new IOException(e.getMessage());
             }
-            if (ids.isEmpty()) {
-                // the older iTunes chart, in case the newer one is down
-                try {
-                    JSONObject feed = cachedJson(ITUNES + "/" + cc + "/rss/toppodcasts/limit=50/json", 6 * HOUR).optJSONObject("feed");
-                    JSONArray e = feed == null ? null : feed.optJSONArray("entry");
-                    for (int i = 0; e != null && i < e.length(); i++) {
-                        JSONObject id = e.optJSONObject(i).optJSONObject("id");
-                        JSONObject at = id == null ? null : id.optJSONObject("attributes");
-                        String v = at == null ? null : Model.str(at, "im:id");
-                        if (v != null && v.matches("\\d+")) ids.add(v);
-                    }
-                } catch (IOException e2) {
-                    last = e2;
-                }
-            }
-            if (!ids.isEmpty()) return lookup(ids);
-            if (cc.equals("us")) break;
         }
         if (last != null) throw last;
         return new ArrayList<Show>();
@@ -338,19 +329,19 @@ public final class Podcasts {
         throw new IOException("The show's feed moved too often");
     }
 
-    /** Reads a show's RSS feed (stops after MAX_EPISODES episodes). */
+    /** At most this much of a feed is read (the newest episodes come first in nearly every feed). */
+    private static final int MAX_FEED_BYTES = 16 * 1024 * 1024;
+
+    /** Reads a show's feed (the reading itself is in the shared core: core/src/podcast.rs). */
     static Feed read(Show show) throws IOException {
         HttpURLConnection[] holder = new HttpURLConnection[1];
         InputStream in = open(show.feedURL, holder);
+        byte[] body;
         try {
-            XmlPullParser p = Xml.newPullParser();
-            p.setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, false);
-            p.setInput(in, null);
-            return parse(p, show);
-        } catch (IOException e) {
-            throw e;
-        } catch (Exception e) {
-            throw new IOException("The show's feed couldn't be read");
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(256 * 1024);
+            byte[] buf = new byte[64 * 1024];
+            for (int n; out.size() < MAX_FEED_BYTES && (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
+            body = out.toByteArray();
         } finally {
             try {
                 in.close();
@@ -358,185 +349,41 @@ public final class Podcasts {
             }
             if (holder[0] != null) holder[0].disconnect();
         }
+        return parse(body, show);
     }
 
-    static Feed parse(XmlPullParser p, Show given) throws Exception {
+    static Feed parse(byte[] body, Show given) throws IOException {
+        Object r;
+        try {
+            r = core("podcastFeed", new JSONObject().put("base64", android.util.Base64.encodeToString(body, android.util.Base64.NO_WRAP))
+                    .put("show", given.toJson()).put("now", System.currentTimeMillis()).put("tzOffsetMinutes", tzOffset()));
+        } catch (org.json.JSONException e) {
+            throw new IOException(e.getMessage());
+        }
+        if (!(r instanceof JSONObject)) throw new IOException("The show's feed couldn't be read");
+        JSONObject o = (JSONObject) r;
         Feed f = new Feed();
-        Show s = new Show();
-        s.id = given.id;
-        s.feedURL = given.feedURL;
-        s.title = given.title;
-        s.author = given.author;
-        s.artworkURL = given.artworkURL;
-        f.show = s;
-        String chTitle = null, chAuthor = null, chImage = null, chDesc = null;
-        boolean inItem = false, inImage = false;
-        String title = null, guid = null, date = null, audio = null, dur = null, image = null, desc = null, summary = null;
-        int depthOfItem = -1;
-        for (int ev = p.getEventType(); ev != XmlPullParser.END_DOCUMENT; ev = p.next()) {
-            if (ev == XmlPullParser.START_TAG) {
-                String n = p.getName();
-                if (n == null) continue;
-                n = n.toLowerCase(Locale.ROOT);
-                if (n.equals("item") || n.equals("entry")) {
-                    inItem = true;
-                    depthOfItem = p.getDepth();
-                    title = guid = date = audio = dur = image = desc = summary = null;
-                } else if (inItem) {
-                    if (n.equals("title") && title == null) title = text(p);
-                    else if (n.equals("guid") || (n.equals("id") && guid == null)) guid = text(p);
-                    else if (n.equals("pubdate") || (n.equals("published") && date == null)) date = text(p);
-                    else if (n.equals("enclosure")) {
-                        String u = p.getAttributeValue(null, "url");
-                        String type = p.getAttributeValue(null, "type");
-                        if (u != null && audio == null && (type == null || type.startsWith("audio") || type.startsWith("video"))) audio = u.trim();
-                    } else if (n.equals("link") && "enclosure".equals(p.getAttributeValue(null, "rel")) && audio == null) {
-                        audio = p.getAttributeValue(null, "href");
-                    } else if (n.equals("itunes:duration")) dur = text(p);
-                    else if (n.equals("itunes:image")) image = p.getAttributeValue(null, "href");
-                    else if (n.equals("description") || n.equals("content:encoded")) {
-                        String t = text(p);
-                        if (t != null && (desc == null || t.length() > desc.length())) desc = t;
-                    } else if (n.equals("itunes:summary")) summary = text(p);
-                } else {
-                    if (n.equals("image")) inImage = true;
-                    if (n.equals("title") && chTitle == null && !inImage) chTitle = text(p);
-                    else if (n.equals("url") && inImage && chImage == null) chImage = text(p);
-                    else if (n.equals("itunes:image") && p.getAttributeValue(null, "href") != null) chImage = p.getAttributeValue(null, "href");
-                    else if (n.equals("itunes:author") && chAuthor == null) chAuthor = text(p);
-                    else if ((n.equals("description") || n.equals("itunes:summary")) && chDesc == null) chDesc = text(p);
-                }
-            } else if (ev == XmlPullParser.END_TAG) {
-                String n = p.getName() == null ? "" : p.getName().toLowerCase(Locale.ROOT);
-                if (n.equals("image")) inImage = false;
-                if (inItem && (n.equals("item") || n.equals("entry")) && p.getDepth() == depthOfItem) {
-                    inItem = false;
-                    if (audio != null && audio.startsWith("http")) {
-                        Model.Track t = new Model.Track();
-                        t.id = PREFIX + hash(guid != null && guid.trim().length() > 0 ? guid.trim() : audio);
-                        t.title = clean(title != null ? title : "Episode");
-                        t.streamURL = audio;
-                        t.artworkURL = image != null ? image.trim() : null;
-                        t.durationMs = seconds(dur) * 1000L;
-                        long when = when(date);
-                        DATES.put(t.id, when);
-                        String note = plain(desc != null ? desc : summary);
-                        if (note != null) NOTES.put(t.id, note);
-                        f.episodes.add(t);
-                        if (f.episodes.size() >= MAX_EPISODES) break;
-                    }
-                }
-            }
+        f.show = Show.fromJson(o.optJSONObject("show"));
+        if (f.show == null) f.show = given;
+        f.show.id = given.id;
+        if (f.show.feedURL == null) f.show.feedURL = given.feedURL;
+        JSONArray a = o.optJSONArray("episodes");
+        for (int i = 0; a != null && i < a.length(); i++) {
+            JSONObject e = a.optJSONObject(i);
+            Model.Track t = Model.Track.fromJson(e);
+            if (t == null) continue;
+            DATES.put(t.id, e.optLong("date", 0));
+            String n = Model.str(e, "notes");
+            if (n != null) NOTES.put(t.id, n);
+            SHOWS.put(t.id, f.show);
+            f.episodes.add(t);
         }
-        if (chTitle != null && chTitle.trim().length() > 0) s.title = clean(chTitle);
-        if (chAuthor != null && chAuthor.trim().length() > 0) s.author = clean(chAuthor);
-        if (s.artworkURL == null && chImage != null) s.artworkURL = chImage.trim();
-        s.description = plain(chDesc);
-        for (Model.Track t : f.episodes) {
-            t.artist = s.title;
-            t.album = label(DATES.get(t.id), t.durationMs);
-            if (t.artworkURL == null) t.artworkURL = s.artworkURL;
-            SHOWS.put(t.id, s);
-        }
-        // newest first, whatever order the feed uses
-        final Map<String, Long> d = DATES;
-        Collections.sort(f.episodes, new Comparator<Model.Track>() {
-            @Override
-            public int compare(Model.Track a, Model.Track b) {
-                long x = d.containsKey(a.id) ? d.get(a.id) : 0, y = d.containsKey(b.id) ? d.get(b.id) : 0;
-                return x == y ? 0 : x > y ? -1 : 1;
-            }
-        });
         return f;
     }
 
-    private static String text(XmlPullParser p) throws Exception {
-        StringBuilder b = new StringBuilder();
-        int depth = p.getDepth();
-        for (int ev = p.next(); !(ev == XmlPullParser.END_TAG && p.getDepth() == depth); ev = p.next()) {
-            if (ev == XmlPullParser.END_DOCUMENT) break;
-            if (ev == XmlPullParser.TEXT || ev == XmlPullParser.CDSECT || ev == XmlPullParser.ENTITY_REF) {
-                String t = p.getText();
-                if (t != null) b.append(t);
-            }
-        }
-        return b.toString();
-    }
-
-    static String clean(String s) {
-        return s == null ? "" : s.replaceAll("\\s+", " ").trim();
-    }
-
-    /** Show notes as plain text (no HTML), at most 1500 characters. */
-    static String plain(String html) {
-        if (html == null) return null;
-        String t = html.replaceAll("(?i)<br\\s*/?>|</p>|</li>", "\n").replaceAll("<[^>]*>", "");
-        t = t.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&#8217;", "’");
-        t = t.replaceAll("[ \\t\\x0B\\f\\r]+", " ").replaceAll("\\n\\s*\\n+", "\n\n").trim();
-        if (t.length() == 0) return null;
-        return t.length() > 1500 ? t.substring(0, 1500).trim() + "…" : t;
-    }
-
-    /** "1:02:03", "62:03", "3723" or "3723.5" as seconds. */
-    static long seconds(String s) {
-        if (s == null) return 0;
-        s = s.trim();
-        try {
-            if (s.contains(":")) {
-                long total = 0;
-                for (String part : s.split(":")) total = total * 60 + (long) Double.parseDouble(part.trim());
-                return total;
-            }
-            return (long) Double.parseDouble(s);
-        } catch (Exception e) {
-            return 0;
-        }
-    }
-
-    private static final String[] DATE_FORMATS = {
-        "EEE, dd MMM yyyy HH:mm:ss Z", "EEE, dd MMM yyyy HH:mm:ss zzz", "EEE, dd MMM yyyy HH:mm Z", "dd MMM yyyy HH:mm:ss Z",
-        "EEE, dd MMM yyyy", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss'Z'",
-    };
-
-    static long when(String s) {
-        if (s == null) return 0;
-        s = s.trim().replaceAll("\\s+", " ");
-        for (String f : DATE_FORMATS) {
-            try {
-                SimpleDateFormat fmt = new SimpleDateFormat(f, Locale.US);
-                if (f.endsWith("'Z'")) fmt.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
-                Date d = fmt.parse(s);
-                if (d != null) return d.getTime();
-            } catch (Exception ignored) {
-            }
-        }
-        return 0;
-    }
-
-    /** "Nov 28 · 42 min" (the year too when it isn't this year). */
-    public static String label(Long date, long durationMs) {
-        StringBuilder b = new StringBuilder();
-        if (date != null && date > 0) {
-            Date d = new Date(date);
-            boolean thisYear = new SimpleDateFormat("yyyy", Locale.US).format(d).equals(new SimpleDateFormat("yyyy", Locale.US).format(new Date()));
-            b.append(new SimpleDateFormat(thisYear ? "MMM d" : "MMM d, yyyy", Locale.US).format(d));
-        }
-        long min = Math.round(durationMs / 60000.0);
-        if (min > 0) {
-            if (b.length() > 0) b.append(" · ");
-            b.append(min >= 60 ? (min / 60) + " hr " + (min % 60 > 0 ? (min % 60) + " min" : "") : min + " min");
-        }
-        return b.toString().trim();
-    }
-
-    /** FNV-1a 64-bit, as hex: the same episode id on every Codio app. */
-    public static String hash(String s) {
-        long h = 0xcbf29ce484222325L;
-        for (byte b : s.getBytes(StandardCharsets.UTF_8)) {
-            h ^= (b & 0xff);
-            h *= 0x100000001b3L;
-        }
-        return Long.toHexString(h);
+    /** This device's time zone, as minutes east of UTC (for "Nov 28" labels). */
+    private static int tzOffset() {
+        return java.util.TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 60000;
     }
 
     // ---- following
@@ -578,6 +425,8 @@ public final class Podcasts {
         final List<Show> shows = followed();
         List<Model.Track> out = new ArrayList<Model.Track>();
         if (shows.isEmpty()) return out;
+        JSONArray feeds = new JSONArray();
+        Map<String, Model.Track> byId = new HashMap<String, Model.Track>();
         ExecutorService pool = Executors.newFixedThreadPool(4);
         try {
             List<Future<Feed>> jobs = new ArrayList<Future<Feed>>();
@@ -589,16 +438,16 @@ public final class Podcasts {
                     }
                 }));
             }
-            long since = System.currentTimeMillis() - 60 * DAY;
             for (Future<Feed> j : jobs) {
                 try {
                     Feed f = j.get(40, TimeUnit.SECONDS);
-                    int n = 0;
+                    JSONArray list = new JSONArray();
                     for (Model.Track t : f.episodes) {
-                        if (n >= 3 || date(t) < since) break;
-                        out.add(t);
-                        n++;
+                        if (list.length() >= 3) break;
+                        list.put(new JSONObject().put("id", t.id).put("date", date(t)));
+                        byId.put(t.id, t);
                     }
+                    feeds.put(list);
                 } catch (Exception ignored) {
                     // one show that doesn't answer doesn't stop the others
                 }
@@ -606,18 +455,19 @@ public final class Podcasts {
         } finally {
             pool.shutdownNow();
         }
-        final Map<String, Long> d = DATES;
-        Collections.sort(out, new Comparator<Model.Track>() {
-            @Override
-            public int compare(Model.Track a, Model.Track b) {
-                long x = d.containsKey(a.id) ? d.get(a.id) : 0, y = d.containsKey(b.id) ? d.get(b.id) : 0;
-                return x == y ? 0 : x > y ? -1 : 1;
+        try {
+            Object picked = SharedCore.call("podcastNewEpisodes", new JSONObject().put("feeds", feeds).put("now", System.currentTimeMillis()));
+            for (int i = 0; picked instanceof JSONArray && i < ((JSONArray) picked).length(); i++) {
+                Model.Track t = byId.get(((JSONArray) picked).optJSONObject(i).optString("id"));
+                if (t != null) out.add(t);
             }
-        });
-        return out.size() > 40 ? new ArrayList<Model.Track>(out.subList(0, 40)) : out;
+        } catch (Exception e) {
+            Log.w("Codio", "podcast new episodes: " + e.getMessage());
+        }
+        return out;
     }
 
-    // ---- progress: where you are in each episode, and which you finished
+    // ---- progress: where you are in each episode, and which you finished (rules in core/src/podcast.rs)
 
     private static JSONObject progressAll() {
         try {
@@ -630,47 +480,48 @@ public final class Podcasts {
     private static void saveAll(JSONObject all) {
         if (all.length() > 500) {
             // forget the oldest
-            List<String> keys = new ArrayList<String>();
-            for (Iterator<String> it = all.keys(); it.hasNext(); ) keys.add(it.next());
-            final JSONObject a = all;
-            Collections.sort(keys, new Comparator<String>() {
-                @Override
-                public int compare(String x, String y) {
-                    long p = a.optJSONObject(x) == null ? 0 : a.optJSONObject(x).optLong("at"), q = a.optJSONObject(y) == null ? 0 : a.optJSONObject(y).optLong("at");
-                    return p == q ? 0 : p < q ? -1 : 1;
-                }
-            });
-            for (int i = 0; i < keys.size() - 500; i++) all.remove(keys.get(i));
+            try {
+                JSONObject list = (JSONObject) SharedCore.call("podcastProgressList", new JSONObject().put("progress", all));
+                JSONArray drop = list.optJSONArray("drop");
+                for (int i = 0; drop != null && i < drop.length(); i++) all.remove(drop.optString(i));
+            } catch (Exception e) {
+                Log.w("Codio", "podcast progress: " + e.getMessage());
+            }
         }
         MusicNet.prefs().edit().putString(PROGRESS, all.toString()).apply();
     }
 
-    /** Seconds heard so far (0 when new or finished). */
-    public static double position(Model.Track t) {
+    /** What the saved progress means for this episode: {fraction, played, resumeAt, started, line}. */
+    private static JSONObject state(Model.Track t) {
         JSONObject e = t == null ? null : progressAll().optJSONObject(t.id);
-        return e == null || e.optBoolean("done") ? 0 : e.optDouble("p", 0);
+        try {
+            Object r = SharedCore.call("podcastProgress", new JSONObject().put("entry", e == null ? JSONObject.NULL : e)
+                    .put("durationMs", t == null ? 0 : t.durationMs).put("album", t == null || t.album == null ? JSONObject.NULL : t.album));
+            if (r instanceof JSONObject) return (JSONObject) r;
+        } catch (Exception ex) {
+            Log.w("Codio", "podcast progress: " + ex.getMessage());
+        }
+        return new JSONObject();
     }
 
     /** 0..1 of the episode heard, or -1 when never started. */
     public static double fraction(Model.Track t) {
-        JSONObject e = t == null ? null : progressAll().optJSONObject(t.id);
-        if (e == null) return -1;
-        if (e.optBoolean("done")) return 1;
-        double d = e.optDouble("d", 0);
-        if (d <= 0 && t.durationMs > 0) d = t.durationMs / 1000.0;
-        return d > 0 ? Math.min(1, e.optDouble("p", 0) / d) : 0;
+        JSONObject s = state(t);
+        return s.isNull("fraction") ? -1 : s.optDouble("fraction", -1);
     }
 
     public static boolean isPlayed(Model.Track t) {
-        JSONObject e = t == null ? null : progressAll().optJSONObject(t.id);
-        return e != null && e.optBoolean("done");
+        return state(t).optBoolean("played");
     }
 
     /** Where to start: the saved place, unless it is at the very start or the end. */
     public static double resumeAt(Model.Track t) {
-        double p = position(t);
-        double d = t.durationMs / 1000.0;
-        return p > 15 && (d <= 0 || p < d - 20) ? Math.max(0, p - 3) : 0;
+        return state(t).optDouble("resumeAt", 0);
+    }
+
+    /** "Nov 28 · 42 min · 12 min left" (or "· Played"). */
+    public static String line(Model.Track t) {
+        return state(t).optString("line", t == null || t.album == null ? "" : t.album);
     }
 
     private static long lastSave;
@@ -682,15 +533,15 @@ public final class Podcasts {
         if (!now && ms - lastSave < 10000) return;
         lastSave = ms;
         JSONObject all = progressAll();
-        JSONObject e = all.optJSONObject(t.id);
-        boolean wasDone = e != null && e.optBoolean("done");
+        JSONObject old = all.optJSONObject(t.id);
         try {
-            e = new JSONObject();
-            e.put("p", pos).put("d", dur).put("at", ms).put("t", t.toJson());
-            boolean done = dur > 60 && pos >= dur - Math.min(45, dur * 0.05);
-            e.put("done", done || (wasDone && pos < 15));
-            all.put(t.id, e);
-        } catch (Exception ignored) {
+            Object e = SharedCore.call("podcastHeard", new JSONObject().put("entry", old == null ? JSONObject.NULL : old)
+                    .put("position", pos).put("duration", Double.isNaN(dur) || Double.isInfinite(dur) ? 0 : dur).put("now", ms));
+            if (!(e instanceof JSONObject)) return;
+            all.put(t.id, ((JSONObject) e).put("t", t.toJson()));
+        } catch (Exception ex) {
+            Log.w("Codio", "podcast progress: " + ex.getMessage());
+            return;
         }
         saveAll(all);
         if (now) changed();
@@ -700,10 +551,12 @@ public final class Podcasts {
         if (!is(t)) return;
         JSONObject all = progressAll();
         try {
-            JSONObject e = new JSONObject();
-            e.put("p", 0).put("d", t.durationMs / 1000.0).put("at", System.currentTimeMillis()).put("t", t.toJson()).put("done", played);
-            all.put(t.id, e);
-        } catch (Exception ignored) {
+            Object e = SharedCore.call("podcastSetPlayed", new JSONObject().put("played", played).put("durationMs", t.durationMs).put("now", System.currentTimeMillis()));
+            if (!(e instanceof JSONObject)) return;
+            all.put(t.id, ((JSONObject) e).put("t", t.toJson()));
+        } catch (Exception ex) {
+            Log.w("Codio", "podcast progress: " + ex.getMessage());
+            return;
         }
         saveAll(all);
         changed();
@@ -712,22 +565,17 @@ public final class Podcasts {
     /** Episodes you started and haven't finished, the latest first. */
     public static List<Model.Track> inProgress() {
         JSONObject all = progressAll();
-        List<JSONObject> list = new ArrayList<JSONObject>();
-        for (Iterator<String> it = all.keys(); it.hasNext(); ) {
-            JSONObject e = all.optJSONObject(it.next());
-            if (e != null && !e.optBoolean("done") && e.optDouble("p", 0) > 15 && e.optJSONObject("t") != null) list.add(e);
-        }
-        Collections.sort(list, new Comparator<JSONObject>() {
-            @Override
-            public int compare(JSONObject a, JSONObject b) {
-                long x = a.optLong("at"), y = b.optLong("at");
-                return x == y ? 0 : x > y ? -1 : 1;
-            }
-        });
         List<Model.Track> out = new ArrayList<Model.Track>();
-        for (JSONObject e : list) {
-            Model.Track t = Model.Track.fromJson(e.optJSONObject("t"));
-            if (t != null && out.size() < 20) out.add(t);
+        try {
+            JSONObject list = (JSONObject) SharedCore.call("podcastProgressList", new JSONObject().put("progress", all));
+            JSONArray ids = list.optJSONArray("inProgress");
+            for (int i = 0; ids != null && i < ids.length(); i++) {
+                JSONObject e = all.optJSONObject(ids.optString(i));
+                Model.Track t = e == null ? null : Model.Track.fromJson(e.optJSONObject("t"));
+                if (t != null) out.add(t);
+            }
+        } catch (Exception ex) {
+            Log.w("Codio", "podcast progress: " + ex.getMessage());
         }
         return out;
     }

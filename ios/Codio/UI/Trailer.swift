@@ -1,7 +1,8 @@
 import SwiftUI
 import SafariServices
 
-/// A title's trailer (a YouTube video). Rules in DESIGN.md "Trailers".
+/// A title's trailer (a YouTube video). Rules in DESIGN.md "Trailers"; the picking is Codio's shared core
+/// (core/src/trailer.rs).
 enum Trailer {
     @MainActor private static var cache: [String: String] = [:]
 
@@ -11,56 +12,29 @@ enum Trailer {
     static func find(for meta: Meta) async -> String? {
         let cacheKey = SkipTimes.imdb(of: meta, nil) ?? meta.id
         if let c = cache[cacheKey] { return c.isEmpty ? nil : c }
-        var found = await fromTMDB(meta)
-        if found == nil { found = fromAddon(meta.raw) }
+        let videos = await tmdbVideos(meta)
+        // TMDB's videos first, else the addon's trailer: Codio's shared core (core/src/trailer.rs).
+        let picked = Core.call("trailerPick", ["videos": videos.map { $0 as Any } ?? NSNull(), "meta": meta.raw.map { $0 as Any } ?? NSNull()]) as? String
+        let found = picked.flatMap { $0.isEmpty ? nil : $0 }
         // An empty answer is remembered only once the full details are in.
         if found != nil || meta.full { cache[cacheKey] = found ?? "" }
         return found
     }
 
-    static func fromAddon(_ raw: JSON?) -> String? {
-        guard let raw = raw else { return nil }
-        for s in (raw["trailerStreams"] as? [JSON]) ?? [] {
-            if let y = jstr(s, "ytId"), !y.isEmpty { return y }
-        }
-        for s in (raw["trailers"] as? [JSON]) ?? [] {
-            if let y = jstr(s, "source"), !y.isEmpty, (jstr(s, "type") ?? "Trailer") == "Trailer" { return y }
-        }
-        return nil
-    }
-
+    /// TMDB's videos for the title, or nil without a key or a match. Which entry to ask is the core's choice.
     @MainActor
-    private static func fromTMDB(_ meta: Meta) async -> String? {
+    private static func tmdbVideos(_ meta: Meta) async -> [Any]? {
         guard let key = TMDB.key else { return nil }
         let base = "https://api.themoviedb.org/3"
-        let series = meta.type != "movie"
-        var path: String?
+        var found: Any = NSNull()
         if let imdb = SkipTimes.imdb(of: meta, nil),
-           let found = try? await Net.json("\(base)/find/\(imdb)?api_key=\(key)&external_source=imdb_id") as? JSON {
-            let show = (found["tv_results"] as? [JSON])?.first.flatMap { jint($0, "id") }
-            let movie = (found["movie_results"] as? [JSON])?.first.flatMap { jint($0, "id") }
-            if series, let s = show { path = "tv/\(s)" } else if !series, let m = movie { path = "movie/\(m)" }
-            else if let m = movie { path = "movie/\(m)" } else if let s = show { path = "tv/\(s)" }
+           let f = try? await Net.json("\(base)/find/\(imdb)?api_key=\(key)&external_source=imdb_id") as? JSON {
+            found = f
         }
-        if path == nil, let t = jstr(meta.raw, "moviedb_id") ?? jint(meta.raw, "moviedb_id").map(String.init), Int(t) != nil {
-            path = (series ? "tv/" : "movie/") + t
-        }
-        guard let p = path,
+        let tmdbId: Any = meta.raw?["moviedb_id"] ?? NSNull()
+        guard let p = Core.call("trailerPath", ["find": found, "series": meta.type != "movie", "tmdbId": tmdbId]) as? String,
               let v = try? await Net.json("\(base)/\(p)/videos?api_key=\(key)&include_video_language=en,null") as? JSON else { return nil }
-        return pick((v["results"] as? [JSON]) ?? [])
-    }
-
-    /// YouTube only; a Trailer before a Teaser, official before fan-made, otherwise TMDB's order.
-    static func pick(_ videos: [JSON]) -> String? {
-        var best: (score: Int, id: String)?
-        for v in videos {
-            guard jstr(v, "site") == "YouTube", let id = jstr(v, "key"), !id.isEmpty else { continue }
-            let type = jstr(v, "type") ?? ""
-            guard type == "Trailer" || type == "Teaser" else { continue }
-            let score = (type == "Trailer" ? 2 : 0) + (jbool(v, "official") == true ? 1 : 0)
-            if best == nil || score > best!.score { best = (score, id) }
-        }
-        return best?.id
+        return v["results"] as? [Any]
     }
 
     /// Opens the YouTube app when it's installed, else plays it in Codio.

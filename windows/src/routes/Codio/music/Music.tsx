@@ -17,7 +17,8 @@ import type { MusicAddon, MusicAlbum, MusicArtist, MusicTrack, SearchResults } f
 import { signIn, signOut, syncNow, useListenBrainz, waitingListens } from './listenbrainz';
 import { usePlatform } from 'stremio/common';
 import { PodcastsHome } from './Podcasts';
-import { SECTIONS, setMusicSection, useMusicSection, type MusicSection } from './sections';
+import { labelOf, menus } from '../menus';
+import { sectionChips, setMusicSection, useMusicSection, type MusicSection } from './sections';
 
 export const albumHref = (album: { id: string, addon?: string | null }, addons: MusicAddon[]) => {
     const owner = album.addon ? addons.find((a) => a.url === album.addon) : null;
@@ -641,10 +642,10 @@ const Music = () => {
                                 <div className={m['sections']}>
                                     {typing ?
                                         <>
-                                            <Chip label={'Music'} selected={!podcasts} onClick={() => setPodcasts(false)} />
-                                            <Chip label={'Podcasts'} selected={podcasts} onClick={() => setPodcasts(true)} />
+                                            <Chip label={labelOf(menus().tabs, 'music') ?? 'Music'} selected={!podcasts} onClick={() => setPodcasts(false)} />
+                                            <Chip label={labelOf(menus().musicSections, 'podcasts') ?? 'Podcasts'} selected={podcasts} onClick={() => setPodcasts(true)} />
                                         </>
-                                        : SECTIONS.map((x) => <Chip key={x.id} label={x.label} selected={section === x.id} onClick={() => setMusicSection(x.id)} />)}
+                                        : sectionChips().map((x) => <Chip key={x.id} label={x.label} selected={section === x.id} onClick={() => setMusicSection(x.id)} />)}
                                 </div>
                                 {addons.length === 0 && !podcasts ?
                                     <div className={m['note']}>

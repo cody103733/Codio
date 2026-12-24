@@ -99,12 +99,16 @@ final class MusicHome: ObservableObject {
 /// The parts of Music (DESIGN.md "Music sections"). The one you were on is kept while the app runs. The first time, Music
 /// opens on For you when there is something to show there, else on Browse.
 enum MusicPart: String, CaseIterable {
-    case forYou = "For you", browse = "Browse", yours = "Your music", podcasts = "Podcasts"
+    // The core's ids; it has the labels and the order (musicSections).
+    case forYou, browse, yours, podcasts
+
+    /// The parts the core lists that this app has.
+    static let shown = Menus.musicSections.filter { MusicPart(rawValue: $0.id) != nil }
 
     @MainActor static var last: MusicPart?
     @MainActor static var start: MusicPart {
         if let l = last { return l }
-        // Launching with "-start_music Browse" opens that part first (used to take pictures of the screens).
+        // Launching with "-start_music browse" opens that part first (used to take pictures of the screens).
         if let p = UserDefaults.standard.string(forKey: "start_music").flatMap(MusicPart.init(rawValue:)) { return p }
         let personal = !MusicTaste.shared.data.topSeeds(1).isEmpty || !MusicPlayer.shared.recentTracks().isEmpty
             || !DailyMix.saved().isEmpty || MusicAccount.shared.account != nil
@@ -139,7 +143,7 @@ struct MusicView: View {
                     .padding(.horizontal, 16)
                 } else {
                     Picker("", selection: $part) {
-                        ForEach(MusicPart.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                        ForEach(MusicPart.shown) { Text($0.label).tag(MusicPart(rawValue: $0.id) ?? .browse) }
                     }
                     .pickerStyle(.segmented)
                     .padding(.horizontal, 16)

@@ -138,26 +138,39 @@ struct DetailView: View {
     /// Everything else you can do, as Netflix's small icon buttons under the description (Share sits in the top corner).
     private var actionIcons: some View {
         HStack(spacing: 24) {
-            iconButton(store.inLibrary(meta.id) ? "checkmark" : "plus", "Library") {
+            ForEach(Menus.titleButtons.filter { ["library", "trailer", "sendToTv", "sources"].contains($0.id) }) { actionIcon($0) }
+        }
+        .padding(.top, 8)
+        .padding(.leading, 8)
+    }
+
+    /// One of the icon buttons, in the core's order and wording. Play and Download are the big buttons above, and an id
+    /// this app has no action for is skipped.
+    @ViewBuilder private func actionIcon(_ b: Menus.Item) -> some View {
+        switch b.id {
+        case "library":
+            iconButton(store.inLibrary(meta.id) ? "checkmark" : "plus", store.inLibrary(meta.id) ? b.labelOn ?? b.label : b.label) {
                 let inLib = store.inLibrary(meta.id)
                 if inLib { engine.ctx("RemoveFromLibrary", meta.id) } else { engine.ctx("AddToLibrary", Store.preview(meta)) }
                 store.markInLibrary(meta, !inLib)
                 engine.show(toast: inLib ? "Removed from Library" : "Added to Library")
             }
+        case "trailer":
             if let t = trailer {
-                iconButton("play.rectangle", "Trailer") {
+                iconButton("play.rectangle", b.label) {
                     Trailer.open(t) { trailerPage = $0 }
                 }
             }
-            iconButton("tv", "Send to TV") {
+        case "sendToTv":
+            iconButton("tv", b.label) {
                 sendItem = SendToTVItem(meta: meta, videoId: playTarget)
             }
-            iconButton("list.bullet", "Sources") {
+        case "sources":
+            iconButton("list.bullet", b.label) {
                 engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: playTarget)
             }
+        default: EmptyView()
         }
-        .padding(.top, 8)
-        .padding(.leading, 8)
     }
 
     private func iconButton(_ icon: String, _ text: String, _ action: @escaping () -> Void) -> some View {

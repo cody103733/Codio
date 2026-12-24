@@ -63,14 +63,9 @@ pub fn signed_out(settings: &Value) -> Value {
     })
 }
 
+/// Cinemeta as Stremio ships it, catalogs included: without them a signed-out Home would have nothing to load.
 fn default_cinemeta() -> Value {
-    json!({
-        "transportUrl": CINEMETA,
-        "transportName": "http",
-        "manifest": {"id": "com.linvo.cinemeta", "version": "3.0.0", "name": "Cinemeta", "resources": ["catalog", "meta", "addon_catalog"],
-                     "types": ["movie", "series"], "idPrefixes": ["tt"], "catalogs": []},
-        "flags": {"official": true, "protected": true},
-    })
+    serde_json::from_str(include_str!("cinemeta.json")).unwrap_or(Value::Null)
 }
 
 /// Signed in: {profile, auth: {authKey, user}} (a login answer) -> profile. The addon list comes next
@@ -202,6 +197,10 @@ mod tests {
         p = r["profile"].clone();
         assert_eq!(p["addons"].as_array().unwrap().len(), 2);
         assert!(uninstall(&p, &json!({"transportUrl": CINEMETA}))["error"].is_string());
+        // Signed out, Home still has rows: the default addon comes with its catalogs.
+        let fresh = signed_out(&Value::Null);
+        assert_eq!(fresh["addons"][0]["transportUrl"], CINEMETA);
+        assert!(fresh["addons"][0]["manifest"]["catalogs"].as_array().unwrap().len() >= 4);
         p = uninstall(&p, &torrentio)["profile"].clone();
         assert_eq!(p["addons"].as_array().unwrap().len(), 1);
         p = signed_in(&p, &json!({"authKey": "k", "user": {"_id": "u", "email": "a@b.c"}}));

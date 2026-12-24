@@ -114,7 +114,10 @@ Search filter: Both, Movies, Shows. Empty search shows "Recent searches" with "C
 
 ## Settings
 
-Sections, in order, with the same labels and help text everywhere a setting exists.
+Sections, in order, with the same labels and help text everywhere a setting exists. What is in Settings (and the tabs,
+Home pills, Search and Library filters, title page buttons and Music sections) is decided once in the shared core,
+`core/menus/settings.json` and `core/menus/pages.json`: change wording, order or values there, and every app draws it in
+its own style. Per-app differences are `field@platform` overrides and `only` lists.
 
 Settings are kept short:
 - A rarely changed setting is an "extra": it waits behind a grey "More options" row at the end of its section ("Fewer
@@ -193,7 +196,8 @@ buttons Play now and Watch credits (on TV: OK plays, Back keeps watching). The r
 Off unless turned on (Settings > Playback > Still watching?: Off, after 2, 3 or 5 episodes). When on, episodes that start
 by themselves (the Up Next countdown, the end of an episode, credits skipped automatically) are counted; any key press,
 click or touch sets the count back to 0. When the count is reached, the next episode doesn't start: the player stops (or
-pauses, on Windows) and asks "Are you still watching <show>?" with Continue watching and I'm done for now.
+pauses, on Windows) and asks "Are you still watching <show>?" with Continue watching and I'm done for now. The rule is
+in the shared core (`core/src/still.rs`).
 
 ## Sleep timer
 
@@ -204,7 +208,7 @@ minutes, and End of this episode (movie, song). There is one timer for the whole
 Off; it isn't saved when the app closes. When the minutes run out, the video stops and goes back to its page and music
 pauses. "End of this episode" lets the episode finish and nothing starts after it (the Up Next card shows without a
 countdown); it ends when the video player closes. The button shows what's set: "Sleep · 23 min", "Sleep · end of
-episode", red while on.
+episode", red while on. Choices, labels and when to stop are in the shared core (`core/src/sleep.rs`).
 
 ## Send to TV
 
@@ -281,7 +285,7 @@ and Sources). The trailer is a YouTube video, chosen the same way in every app:
 - With a TMDB key: TMDB's videos for the title (English or no language), YouTube only, a Trailer before a Teaser, an
   official one before others, otherwise TMDB's order.
 - Without a key, or when TMDB has none: the trailer the catalog addon gave (`trailerStreams` / `trailers`, Cinemeta has one
-  for most titles). No trailer found: no button.
+  for most titles). No trailer found: no button. The picking is in the shared core (`core/src/trailer.rs`).
 - Playing it: Android TV opens the YouTube TV app (Google TV's, then Fire TV's); Android phones open the YouTube app or the
   browser; iPhone opens the YouTube app, else an in-app web page. When no app can open it, Android plays YouTube's own player
   full screen inside Codio (OK pauses, Back closes). Windows always plays YouTube's player over the page (Back or Esc closes).
@@ -366,9 +370,12 @@ Podcasts live inside Music, on all four apps. They are free: nothing goes throug
   ListenBrainz. Now Playing swaps Shuffle and Repeat for back 15 s and ahead 30 s on iPhone and Windows.
 - Followed shows and progress stay on the device (Android prefs `podcast_follows` / `podcast_progress`, iOS
   `podcast_follows_v1` / `podcast_progress_v1`, Windows localStorage `codioPodcastFollows` / `codioPodcastProgress`).
+- Rules shared by all four apps (directory links, reading Apple's answers and the feeds in any text encoding, ids, labels,
+  New episodes, progress): Codio's core, `core/src/podcast.rs` (`podcast*` functions). The apps fetch (feeds: at most
+  16 MB) and keep what they found.
 - Code: Android `music/Podcasts.java`, `ui/PhonePodcasts.java`, `ui/PodcastRows.java`, `ui/PodcastSearchScreen.java`, `ui/PodcastShowScreen.java`
   (+ TvMusicKit, MusicPlayer, MusicDownloads); iOS `Music/Podcasts.swift`, `Music/PodcastViews.swift`; Windows
-  `desktop/codio-music.js` (`/api/music/podcasts/search|top|lookup|feed`, reads the RSS) + `music/podcastData.ts`,
+  `desktop/codio-music.js` (`/api/music/podcasts/directory|feed`, fetches and keeps copies) + `music/podcastData.ts`,
   `music/Podcasts.tsx`.
 
 ## Your stats

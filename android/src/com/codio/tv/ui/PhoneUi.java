@@ -32,6 +32,8 @@ import java.util.ArrayList;
  */
 public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloads.Listener, Profiles.Ui {
     static final int TAB_HOME = 0, TAB_SEARCH = 1, TAB_MUSIC = 2, TAB_LIBRARY = 3, TAB_SETTINGS = 4;
+    /** The core's tab ids, by tab number. */
+    private static final String[] TAB_IDS = {"home", "search", "music", "library", "settings"};
 
     /** The activity: keeps Android's mini player (picture-in-picture) settings up to date. */
     public interface MiniPlayerHost {
@@ -84,7 +86,7 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
     private final FrameLayout content;
     private final LinearLayout tabs;
     private final ArrayList<Page> stack = new ArrayList<>();
-    private final TabButton[] tabButtons = new TabButton[5];
+    private final ArrayList<TabButton> tabButtons = new ArrayList<>();
     private final MiniBar mini;
     private PhoneLoading loading;
     private PhonePlayer player;
@@ -122,17 +124,18 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
         tabs = new LinearLayout(act);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         tabs.setBackgroundColor(Color.BLACK);
-        String[] labels = {"Home", "Search", "Music", "Library", "Settings"};
-        for (int i = 0; i < 5; i++) {
-            final int t = i;
-            TabButton b = new TabButton(act, i, labels[i]);
+        // The tabs and their order come from the shared core (see Menus); an id with no page here is left out.
+        for (Menus.Item it : Menus.list("tabs")) {
+            final int t = java.util.Arrays.asList(TAB_IDS).indexOf(it.id);
+            if (t < 0) continue;
+            TabButton b = new TabButton(act, t, it.label);
             b.setOnClickListener(new OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     openTab(t);
                 }
             });
-            tabButtons[i] = b;
+            tabButtons.add(b);
             tabs.addView(b, new LinearLayout.LayoutParams(0, PhoneKit.dp(act, 50), 1));
         }
         col.addView(tabs, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -226,7 +229,7 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
     private void updateTabs() {
         Page t = top();
         int sel = t != null ? t.tab : 0;
-        for (int i = 0; i < tabButtons.length; i++) tabButtons[i].setSelected(i == sel);
+        for (TabButton b : tabButtons) b.setSelected(b.icon == sel);
         mini.refresh();
     }
 

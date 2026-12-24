@@ -35,7 +35,7 @@ final class PhoneForYou extends PhoneUi.Page {
         LinearLayout col = new LinearLayout(ctx());
         col.setOrientation(LinearLayout.VERTICAL);
         col.setBackgroundColor(Color.BLACK);
-        col.addView(ui.largeTitle("For You", true));
+        col.addView(ui.largeTitle(Menus.label("homePills", "forYou"), true));
         ScrollView scroll = new ScrollView(ctx());
         list = new LinearLayout(ctx());
         list.setOrientation(LinearLayout.VERTICAL);

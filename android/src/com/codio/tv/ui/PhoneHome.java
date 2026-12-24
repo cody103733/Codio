@@ -113,13 +113,14 @@ final class PhoneHome extends PhoneUi.Page {
         bar.addView(ui.profileButton(32));
         col.addView(bar, new LinearLayout.LayoutParams(-1, dp(34)));
         LinearLayout pills = new LinearLayout(ctx());
-        pills.addView(pill("For You", NavBar.FOR_YOU));
-        LinearLayout.LayoutParams pl0 = new LinearLayout.LayoutParams(-2, -2);
-        pl0.leftMargin = dp(8);
-        pills.addView(pill("Shows", NavBar.SERIES), pl0);
-        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2);
-        pl.leftMargin = dp(8);
-        pills.addView(pill("Movies", NavBar.MOVIES), pl);
+        // The pills and their order come from the shared core (see Menus); an id with no page here is left out.
+        for (Menus.Item it : Menus.list("homePills")) {
+            int nav = "forYou".equals(it.id) ? NavBar.FOR_YOU : "shows".equals(it.id) ? NavBar.SERIES : "movies".equals(it.id) ? NavBar.MOVIES : -1;
+            if (nav < 0) continue;
+            LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-2, -2);
+            if (pills.getChildCount() > 0) pl.leftMargin = dp(8);
+            pills.addView(pill(it.label, nav), pl);
+        }
         LinearLayout.LayoutParams ll = new LinearLayout.LayoutParams(-1, -2);
         ll.topMargin = dp(14);
         col.addView(pills, ll);

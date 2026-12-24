@@ -23,33 +23,41 @@ const version = (() => {
 })();
 const app = `Codio ${version} for Windows (${navigator.userAgent.match(/Windows NT [\d.]+/)?.[0] ?? 'Windows'})`;
 
-// ---- cleaning (LOGGING.md)
+// ---- cleaning (LOGGING.md): Codio's shared core (core/src/logclean.rs), the same code on every app
 
-const URL_RE = /\b([a-zA-Z][a-zA-Z0-9+.-]{1,15}):(\/\/)?([^\s"'<>()[\]{},]+)/g;
-const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-const SECRET_RE = /\b(api[_-]?key|apikey|auth[_-]?key|authkey|token|access[_-]?token|password|passcode|secret|key)("?\s*[=:]\s*"?)[^\s&",;}]+/gi;
-const LONG_RE = /(?<![A-Za-z0-9_\-+=%])(?=[A-Za-z0-9_\-+=%]*\d)(?=[A-Za-z0-9_\-+=%]*[A-Za-z])[A-Za-z0-9_\-+=%]{16,}/g;
-const IP_RE = /\b(\d{1,3})\.(\d{1,3})\.\d{1,3}\.\d{1,3}\b/g;
+type Core = { ready: boolean, loaded?: Promise<void>, call: (fn: string, args: unknown) => any };
+const theCore = (): Core | null => (typeof window !== 'undefined' ? (window as any).CodioCore ?? null : null);
 
 // Takes out anything private: link paths and queries, e-mail addresses, keys, codes of 16+ letters and digits, and
-// internet addresses.
-export const scrub = (input: string): string => String(input)
-    .replace(URL_RE, (all, scheme: string, slashes: string | undefined, rest: string) => {
-        const s = scheme.toLowerCase();
-        if (!slashes) return ['magnet', 'mailto', 'data'].includes(s) ? `${s}:…` : all;
-        const cut = rest.search(/[/?#]/);
-        const at = rest.lastIndexOf('@', cut >= 0 ? cut : rest.length);
-        if (at >= 0) rest = rest.slice(at + 1);
-        const end = rest.search(/[/?#]/);
-        return end >= 0 ? `${s}://${rest.slice(0, end)}/…` : `${s}://${rest}`;
-    })
-    .replace(EMAIL_RE, '…@…')
-    .replace(SECRET_RE, '$1$2…')
-    .replace(LONG_RE, '…')
-    .replace(IP_RE, (all, a: string, b: string) => {
-        const x = Number(a), y = Number(b);
-        return x === 10 || x === 127 || x === 0 || (x === 192 && y === 168) || (x === 172 && y >= 16 && y <= 31) ? all : 'x.x.x.x';
-    });
+// internet addresses. null while the core is still loading.
+export const scrub = (input: string): string | null => {
+    const core = theCore();
+    if (!core || !core.ready) return null;
+    try {
+        return core.call('logClean', { text: String(input) });
+    } catch (_e) {
+        return '(line hidden: it could not be cleaned)';
+    }
+};
+
+// Lines logged before the core has loaded wait for it (nothing is kept uncleaned).
+let waiting: { at: Date, level: Level, area: string, text: string }[] = [];
+const flushWaiting = () => {
+    const lines = waiting;
+    waiting = [];
+    append(lines.map((l) => line(l.level, l.area, l.text, l.at)).join(''));
+};
+const whenCoreLoads = (() => {
+    let asked = false;
+    return () => {
+        if (asked) return;
+        asked = true;
+        const loaded = theCore()?.loaded;
+        const done = () => { if (waiting.length > 0) flushWaiting(); };
+        if (loaded) loaded.then(done, done);
+        else setTimeout(done, 5000);
+    };
+})();
 
 // ---- keeping lines
 
@@ -82,7 +90,10 @@ const append = (text: string) => {
     listeners.forEach((l) => l());
 };
 
-const line = (level: Level, area: string, message: string) => `${stamp(new Date())} ${level} ${area}: ${scrub(message).replace(/\n/g, '\n    ')}\n`;
+const line = (level: Level, area: string, message: string, at = new Date()) => {
+    const clean = scrub(message) ?? '(line hidden: Codio\'s core did not load, so it could not be cleaned)';
+    return `${stamp(at)} ${level} ${area}: ${clean.replace(/\n/g, '\n    ')}\n`;
+};
 
 export const logLine = (level: Level, area: string, message: unknown) => {
     const text = typeof message === 'string' ? message : describe(message);
@@ -91,11 +102,18 @@ export const logLine = (level: Level, area: string, message: unknown) => {
         repeats++;
         return;
     }
-    let out = repeats > 0 ? line('I', 'log', `the line above came ${repeats} more time${repeats === 1 ? '' : 's'}`) : '';
+    const more = repeats > 0 ? `the line above came ${repeats} more time${repeats === 1 ? '' : 's'}` : null;
     repeats = 0;
     lastKey = key;
-    out += line(level, area, text.slice(0, 2000));
-    append(out);
+    if (scrub('') === null) {
+        if (more) waiting.push({ at: new Date(), level: 'I', area: 'log', text: more });
+        waiting.push({ at: new Date(), level, area, text: text.slice(0, 2000) });
+        if (waiting.length > 200) waiting = waiting.slice(-200);
+        whenCoreLoads();
+        return;
+    }
+    if (waiting.length > 0) flushWaiting();
+    append((more ? line('I', 'log', more) : '') + line(level, area, text.slice(0, 2000)));
 };
 
 const describe = (a: unknown): string => {

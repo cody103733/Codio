@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Choice: Identifiable {
     enum Kind { case autoPlay, profile, app, appProfile }
+    let id: String
     let kind: Kind
     let label: String
     let help: String
@@ -10,9 +11,56 @@ struct Choice: Identifiable {
     let options: [(String, Any)]
     /// Rarely changed: under "More options" at the end of its section.
     var extra = false
-    /// The on/off setting it belongs to: not shown while that one is off.
+    /// The on/off setting it belongs to (its id): not shown while that one is off.
     var under: String?
-    var id: String { key }
+}
+
+extension Choice {
+    private static let kinds: [String: Kind] = ["autoplay": .autoPlay, "profile": .profile, "device": .app, "deviceProfile": .appProfile]
+
+    /// A choice row of the core's Settings data, or nil when it is incomplete.
+    init?(row: [String: Any]) {
+        guard let id = row["id"] as? String, let key = row["key"] as? String,
+              let kind = (row["store"] as? String).flatMap({ Choice.kinds[$0] }),
+              let values = row["values"] as? [Any], let labels = row["labels"] as? [String] else { return nil }
+        let options = zip(labels, values.map(native)).map { ($0, $1) }
+        guard !options.isEmpty else { return nil }
+        self.init(id: id, kind: kind, label: row["label"] as? String ?? "", help: row["help"] as? String ?? "", key: key,
+                  dflt: native(row["default"] ?? NSNull()), options: options,
+                  extra: row["extra"] as? Bool ?? false, under: row["under"] as? String)
+    }
+}
+
+/// One Settings row: a setting to pick, or a page or action the app knows by its id.
+enum SettingRow: Identifiable {
+    case choice(Choice)
+    case action(id: String, label: String, extra: Bool)
+
+    var id: String {
+        switch self {
+        case .choice(let c): return c.id
+        case .action(let id, _, _): return id
+        }
+    }
+
+    var extra: Bool {
+        switch self {
+        case .choice(let c): return c.extra
+        case .action(_, _, let extra): return extra
+        }
+    }
+}
+
+struct SettingSection: Identifiable {
+    let id: String
+    let title: String
+    let rows: [SettingRow]
+}
+
+/// JSON gives true/false and numbers both as NSNumber: turn them back into Bool and Int, so they are kept as before.
+private func native(_ v: Any) -> Any {
+    guard let n = v as? NSNumber else { return v }
+    return CFGetTypeID(n) == CFBooleanGetTypeID() ? n.boolValue : n.intValue
 }
 
 private func same(_ a: Any, _ b: Any) -> Bool {
@@ -29,65 +77,38 @@ struct SettingsView: View {
     /// Sections whose rarely changed settings are showing.
     @State private var opened: Set<String> = []
 
-    private let langCodes = ["eng", "spa", "fre", "ger", "ita", "por", "pob", "nld", "swe", "pol", "rus", "tur", "ara", "hin", "jpn", "kor", "zho"]
-    private let langNames = ["English", "Spanish", "French", "German", "Italian", "Portuguese", "Portuguese (Brazil)", "Dutch", "Swedish", "Polish", "Russian", "Turkish", "Arabic", "Hindi", "Japanese", "Korean", "Chinese"]
+    /// The pages and actions this app has, by the core's ids.
+    private static let actions: Set<String> = ["stats", "account", "addons", "musicSettings", "sync", "cast", "updates", "errorLog", "legal"]
 
-    private var playback: [Choice] {
-        let rates = [0, 10, 15, 25, 40, 60, 70, 80, 100, 150]
+    /// The sections, rows, labels and choices come from the core (Menus), read once.
+    private static let sections: [SettingSection] = {
+        let parsed: [SettingSection] = ((Menus.settings["sections"] as? [[String: Any]]) ?? []).compactMap { s -> SettingSection? in
+            guard let id = s["id"] as? String else { return nil }
+            let rows: [SettingRow] = ((s["rows"] as? [[String: Any]]) ?? []).compactMap { r -> SettingRow? in
+                if r["kind"] as? String == "choice" { return Choice(row: r).map(SettingRow.choice) }
+                guard let id = r["id"] as? String, SettingsView.actions.contains(id) else { return nil }
+                return .action(id: id, label: r["label"] as? String ?? id, extra: r["extra"] as? Bool ?? false)
+            }
+            return rows.isEmpty ? nil : SettingSection(id: id, title: s["title"] as? String ?? "", rows: rows)
+        }
+        if !parsed.isEmpty { return parsed }
+        // Without the core's rows, the app's own pages still open, so the error log and updates can be reached.
+        let row = { (id: String, label: String) in SettingRow.action(id: id, label: label, extra: false) }
         return [
-            Choice(kind: .autoPlay, label: "Smart auto-play", help: "Play picks the best source for you, and moves on to the next one if a source fails.",
-                   key: "enabled", dflt: true, options: [("On", true), ("Off", false)]),
-            Choice(kind: .autoPlay, label: "Preferred quality", help: "The quality auto-play aims for.",
-                   key: "preferredQuality", dflt: "1080p",
-                   options: [("4K (2160p)", "2160p"), ("1440p", "1440p"), ("1080p", "1080p"), ("720p", "720p"), ("480p", "480p")], under: "enabled"),
-            Choice(kind: .autoPlay, label: "If that quality isn't available", help: "What auto-play falls back to.",
-                   key: "fallbackMode", dflt: "closest", options: [("Closest quality", "closest"), ("Lower quality only", "lower"), ("Don't play", "exact")], extra: true, under: "enabled"),
-            Choice(kind: .autoPlay, label: "Skip sources above", help: "Sources above this bitrate are tried last, so playback doesn't stall. Pick what your connection can carry; lower it on mobile data.",
-                   key: "maxBitrateMbps", dflt: 70, options: rates.map { ($0 == 0 ? "No limit" : "\($0) Mbit/s", $0) }),
-            Choice(kind: .autoPlay, label: "Prefer instant sources", help: "Among sources of the same quality, start with ones your debrid service already has ready.",
-                   key: "preferCached", dflt: true, options: [("On", true), ("Off", false)], extra: true, under: "enabled"),
-            Choice(kind: .profile, label: "Next episode", help: "At the end of an episode, play the next one automatically.",
-                   key: "bingeWatching", dflt: true, options: [("Plays automatically", true), ("Off", false)]),
-            Choice(kind: .app, label: "Skip Intro button", help: "Shows Skip Intro, Skip Recap and Skip Credits in the player. Times come from IntroDB, a community database, so not every show has them.",
-                   key: "skip_buttons", dflt: true, options: [("On", true), ("Off", false)], extra: true),
-            Choice(kind: .app, label: "Skip automatically", help: "Jumps past intros and recaps by itself when their times are known. With credits too, the next episode starts as the credits begin.",
-                   key: "auto_skip", dflt: 0, options: [("Off", 0), ("Intros and recaps", 1), ("Intros, recaps and credits", 2)]),
-            Choice(kind: .profile, label: "Up Next", help: "Shows the next episode with a countdown as the credits start. On episodes whose credits aren't timed, it appears this long before the end.",
-                   key: "nextVideoNotificationDuration", dflt: 35000,
-                   options: [0, 10000, 15000, 20000, 30000, 35000, 45000, 60000, 90000].map { ($0 == 0 ? "Don't show" : "\($0 / 1000) seconds before the end", $0 as Any) }, extra: true),
-            Choice(kind: .app, label: "Still watching?", help: "When on, after this many episodes in a row with nobody touching the phone, Codio stops and asks before playing the next one, so a show doesn't play all night.",
-                   key: "still_watching", dflt: 0, options: [("Off", 0), ("After 2 episodes", 2), ("After 3 episodes", 3), ("After 5 episodes", 5)], extra: true),
-            Choice(kind: .app, label: "New episode alerts", help: "Marks shows you're watching when a new episode is out, and sends a notification.",
-                   key: NewEpisodes.pref, dflt: true, options: [("On", true), ("Off", false)]),
-            Choice(kind: .app, label: "Who's watching?", help: "Codio opens in the profile you used last. Turn this on to be asked who's watching every time it opens.",
-                   key: "ask_profile", dflt: false, options: [("Ask when Codio opens", true), ("Open the last profile", false)], extra: true),
-            Choice(kind: .app, label: "Mini player", help: "When you leave Codio during a video, it keeps playing in a small window over your other apps.",
-                   key: "pip_auto", dflt: true, options: [("On", true), ("Off", false)], extra: true),
+            SettingSection(id: "you", title: "You", rows: [row("stats", "Your stats"), row("account", "Account"), row("addons", "Addons"),
+                                                          row("musicSettings", "Music addons, account and taste"),
+                                                          row("sync", "Sync passcode"), row("cast", "Cast photos")]),
+            SettingSection(id: "about", title: "About", rows: [row("updates", "Check for updates"), row("errorLog", "Error log"), row("legal", "Legal")]),
         ]
+    }()
+
+    private static let choices: [Choice] = SettingsView.sections.flatMap { $0.rows }.compactMap { r -> Choice? in
+        if case .choice(let c) = r { return c }
+        return nil
     }
 
-    private var languages: [Choice] {
-        [
-            Choice(kind: .appProfile, label: "Subtitles", help: "Off: subtitles only appear when you turn them on in the player. Automatic: picked by your subtitle language.",
-                   key: "subs_auto", dflt: false, options: [("Off until I turn them on", false), ("Automatic", true)]),
-            Choice(kind: .profile, label: "Audio language", help: "Auto-play and the player prefer an audio track in this language.",
-                   key: "audioLanguage", dflt: "eng", options: Array(zip(langNames, langCodes)).map { ($0.0, $0.1 as Any) }),
-            Choice(kind: .profile, label: "Subtitle language", help: "The language picked when you turn subtitles on.",
-                   key: "subtitlesLanguage", dflt: NSNull(), options: [("None", NSNull() as Any)] + Array(zip(langNames, langCodes)).map { ($0.0, $0.1 as Any) }),
-            Choice(kind: .profile, label: "Subtitle size", help: "How big subtitles are drawn.",
-                   key: "subtitlesSize", dflt: 100, options: [75, 100, 125, 150, 175, 200, 250].map { ("\($0)%", $0 as Any) }, extra: true),
-            Choice(kind: .profile, label: "Subtitle colour", help: "The colour of the words.",
-                   key: "subtitlesTextColor", dflt: "#FFFFFFFF",
-                   options: [("White", "#FFFFFFFF"), ("Yellow", "#FFFF00FF"), ("Cyan", "#00FFFFFF"), ("Green", "#00FF00FF")], extra: true),
-            Choice(kind: .profile, label: "Subtitle background", help: "A box behind the words makes them easier to read on bright scenes.",
-                   key: "subtitlesBackgroundColor", dflt: "#00000000",
-                   options: [("None", "#00000000"), ("Shaded box", "#00000080"), ("Black box", "#000000FF")], extra: true),
-        ]
-    }
-
-    private var downloads: [Choice] {
-        [Choice(kind: .app, label: "Download over", help: "Big video files can use a lot of mobile data. With Wi-Fi only, downloads wait until you're on Wi-Fi.",
-                key: "dl_wifi_only", dflt: true, options: [("Wi-Fi only", true), ("Wi-Fi and mobile data", false)])]
+    private static func text(_ name: String, _ fallback: String) -> String {
+        Menus.settings[name] as? String ?? fallback
     }
 
     private var stats: String {
@@ -97,64 +118,81 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("You") {
-                NavigationLink { StatsView() } label: { SettingLine("Your stats", stats) }
-                NavigationLink { AccountPage() } label: { SettingLine("Account", store.signedInEmail ?? "Sign in") }
-                NavigationLink { AddonsPage() } label: { SettingLine("Addons", String(store.addonDescriptors.count)) }
-                NavigationLink { MusicSettingsView() } label: { SettingLine("Music addons, account and taste", String(MusicAddons.shared.list.count)) }
-                NavigationLink { SyncPage() } label: { SettingLine("Sync passcode", !vault.on ? "Off" : vault.problem == .locked ? "Locked" : "On") }
-                NavigationLink { CastKeyPage() } label: { SettingLine("Cast photos", !tmdbKey.isEmpty ? "On" : "Off") }
-            }
-            section("Playback", playback)
-            section("Downloads", downloads)
-            section("Languages & subtitles", languages)
-            Section {
-                Button("Check for updates") {
-                    Task {
-                        Updater.shared.dismissed = false
-                        await Updater.shared.forceCheck()
-                        if Updater.shared.available != nil { Updater.shared.install() } else { engine.show(toast: "Codio is up to date") }
-                    }
-                }
-                NavigationLink { ErrorLogPage() } label: { Text("Error log") }
-                NavigationLink { LegalPage() } label: { Text("Legal") }
-            } header: {
-                Text("About")
-            } footer: {
-                Text("Codio \(Engine.version) for iPhone" + (NativeEngine.on ? "" : " · old engine"))
-                    .frame(maxWidth: .infinity).padding(.top, 20)
-                    // Hidden way back: five taps switch between Codio's own engine and the old web page (after a restart).
-                    .onTapGesture(count: 5) {
-                        let next = !NativeEngine.switchedOn
-                        NativeEngine.switchedOn = next
-                        clog("\(next ? "new" : "old") engine after a restart", area: "engine")
-                        engine.show(toast: "\(next ? "New" : "Old") engine. Close and reopen Codio.")
-                    }
-            }
+            ForEach(Self.sections) { section($0) }
         }
         .settingsPage("Settings")
         .profileToolbar()
         .onAppear { vault.maybeSync() }
     }
 
-    /// A section's settings that apply now, the rarely changed ones behind "More options".
-    private func section(_ title: String, _ all: [Choice]) -> some View {
-        let now = all.filter { c in c.under == nil || !all.contains { $0.key == c.under && same(current($0), false) } }
+    private var version: some View {
+        Text(Self.text("version", "Codio {version}").replacingOccurrences(of: "{version}", with: Engine.version) + (NativeEngine.on ? "" : " · old engine"))
+            .frame(maxWidth: .infinity).padding(.top, 20)
+            // Hidden way back: five taps switch between Codio's own engine and the old web page (after a restart).
+            .onTapGesture(count: 5) {
+                let next = !NativeEngine.switchedOn
+                NativeEngine.switchedOn = next
+                clog("\(next ? "new" : "old") engine after a restart", area: "engine")
+                engine.show(toast: "\(next ? "New" : "Old") engine. Close and reopen Codio.")
+            }
+    }
+
+    /// A section's rows that apply now, the rarely changed ones behind "More options". The version goes under the last.
+    private func section(_ s: SettingSection) -> some View {
+        let now = s.rows.filter { r in
+            guard case .choice(let c) = r, let u = c.under, let parent = Self.choices.first(where: { $0.id == u }) else { return true }
+            let on = current(parent)
+            return !same(on, false) && !same(on, "off")
+        }
         let extras = now.filter { $0.extra }
-        let open = opened.contains(title)
-        return Section(title) {
+        let open = opened.contains(s.id)
+        return Section {
             ForEach(now.filter { !$0.extra }) { row($0) }
             if open { ForEach(extras) { row($0) } }
             if !extras.isEmpty {
-                Button(open ? "Fewer options" : "More options") {
-                    withAnimation { if open { opened.remove(title) } else { opened.insert(title) } }
+                Button(open ? Self.text("fewer", "Fewer options") : Self.text("more", "More options")) {
+                    withAnimation { if open { opened.remove(s.id) } else { opened.insert(s.id) } }
                 }
                 .foregroundColor(.secondary)
             }
+        } header: {
+            Text(s.title)
+        } footer: {
+            if s.id == Self.sections.last?.id { version }
         }
     }
 
-    private func row(_ c: Choice) -> some View {
+    @ViewBuilder private func row(_ r: SettingRow) -> some View {
+        switch r {
+        case .choice(let c): choiceRow(c)
+        case .action(let id, let label, _): action(id, label)
+        }
+    }
+
+    /// The app's own page or action for an action row, with its live value.
+    @ViewBuilder private func action(_ id: String, _ label: String) -> some View {
+        switch id {
+        case "stats": NavigationLink { StatsView() } label: { SettingLine(label, stats) }
+        case "account": NavigationLink { AccountPage() } label: { SettingLine(label, store.signedInEmail ?? "Sign in") }
+        case "addons": NavigationLink { AddonsPage() } label: { SettingLine(label, String(store.addonDescriptors.count)) }
+        case "musicSettings": NavigationLink { MusicSettingsView() } label: { SettingLine(label, String(MusicAddons.shared.list.count)) }
+        case "sync": NavigationLink { SyncPage() } label: { SettingLine(label, !vault.on ? "Off" : vault.problem == .locked ? "Locked" : "On") }
+        case "cast": NavigationLink { CastKeyPage() } label: { SettingLine(label, !tmdbKey.isEmpty ? "On" : "Off") }
+        case "updates":
+            Button(label) {
+                Task {
+                    Updater.shared.dismissed = false
+                    await Updater.shared.forceCheck()
+                    if Updater.shared.available != nil { Updater.shared.install() } else { engine.show(toast: "Codio is up to date") }
+                }
+            }
+        case "errorLog": NavigationLink { ErrorLogPage() } label: { Text(label) }
+        case "legal": NavigationLink { LegalPage() } label: { Text(label) }
+        default: EmptyView()
+        }
+    }
+
+    private func choiceRow(_ c: Choice) -> some View {
         let cur = current(c)
         let index = c.options.firstIndex { same($0.1, cur) } ?? 0
         return NavigationLink {
@@ -181,7 +219,7 @@ struct SettingsView: View {
             engine.saveAutoPlay()
         case .profile:
             guard store.profile["settings"] != nil else {
-                engine.show(toast: "Still loading your settings, try again in a moment")
+                engine.show(toast: Self.text("loading", "Still loading your settings, try again in a moment"))
                 return
             }
             store.setSetting(c.key, v)

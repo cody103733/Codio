@@ -11,8 +11,9 @@ import java.util.List;
 /** A movie or series: artwork, description, Play and what else you can do with it, and for series the seasons and episodes. */
 final class DetailScreen extends Screen {
     private static final int BUTTONS = 0, SEASONS = 1, EPISODES = 2;
-    /** The buttons, left to right (Trailer only when there is one). */
+    /** The buttons (Trailer only when there is one); their order and words come from the shared core (see Menus). */
     private static final int PLAY = 0, LIBRARY = 1, TRAILER = 2, SOURCES = 3;
+    private static final String[] BUTTON_IDS = {"play", "library", "trailer", "sources"};
     private static final float EW = 352, EH = 198, ESTEP = 376;
 
     private final Store.Meta meta;
@@ -130,16 +131,28 @@ final class DetailScreen extends Screen {
         return meta.videos.get(0);
     }
 
-    private String playLabel() {
+    /** Play's words: the core's label, or Resume, and which episode on a show. */
+    private String playLabel(String play) {
         Store.LibraryEntry e = tv.store.libraryEntry(meta.id);
         if (isSeries()) {
             Store.Video v = resumeVideo();
-            if (v == null) return "Play";
+            if (v == null) return play;
             boolean started = e != null && v.id.equals(e.videoId) && e.offset > 0;
-            return (started ? "Resume" : "Play") + "  S" + v.season + " E" + v.episode;
+            return (started ? "Resume" : play) + "  S" + v.season + " E" + v.episode;
         }
         if (e != null && e.offset > 60000 && e.duration > 0 && e.offset / e.duration < 0.92) return "Resume";
-        return "Play";
+        return play;
+    }
+
+    /** The button one step left (-1) or right (1) of the focused one, skipping Trailer when there is none. */
+    private int nextButton(int dir) {
+        List<Integer> shown = new ArrayList<>();
+        for (Menus.Item b : Menus.list("titleButtons")) {
+            int i = java.util.Arrays.asList(BUTTON_IDS).indexOf(b.id);
+            if (i >= 0 && (i != TRAILER || trailer != null)) shown.add(i);
+        }
+        int at = shown.indexOf(button) + dir;
+        return at >= 0 && at < shown.size() ? shown.get(at) : button;
     }
 
     private void play() {
@@ -193,9 +206,10 @@ final class DetailScreen extends Screen {
 
         float by = 650 + up;
         float bx = x;
-        for (int i = PLAY; i <= SOURCES; i++) {
-            if (i == TRAILER && trailer == null) continue;
-            String label = i == PLAY ? playLabel() : i == LIBRARY ? (tv.store.inLibrary(meta.id) ? "✓ Library" : "+ Library") : i == TRAILER ? "Trailer" : "Sources";
+        for (Menus.Item b : Menus.list("titleButtons")) {
+            int i = java.util.Arrays.asList(BUTTON_IDS).indexOf(b.id);
+            if (i < 0 || i == TRAILER && trailer == null) continue;
+            String label = i == PLAY ? playLabel(b.label) : i == LIBRARY && tv.store.inLibrary(meta.id) ? b.labelOn : b.label;
             bx += tv.drawButton(c, bx, by, label, i == PLAY, zone == BUTTONS && button == i, i == PLAY) + 20;
         }
         // What Play will pick, once the sources are in (they load as soon as this page opens).
@@ -280,8 +294,7 @@ final class DetailScreen extends Screen {
         }
         switch (zone) {
             case BUTTONS:
-                if (k == TvView.LEFT && button > PLAY) button -= button == SOURCES && trailer == null ? 2 : 1;
-                else if (k == TvView.RIGHT && button < SOURCES) button += button == LIBRARY && trailer == null ? 2 : 1;
+                if (k == TvView.LEFT || k == TvView.RIGHT) button = nextButton(k == TvView.LEFT ? -1 : 1);
                 else if (k == TvView.DOWN && series) {
                     zone = EPISODES;
                     grow.snap(0);

@@ -122,11 +122,7 @@ final class TvMusicKit {
 
     /** An episode's second line: date and length, then Played or how much is left. */
     static String episodeLine(Model.Track t) {
-        String l = t.album == null ? "" : t.album;
-        double f = Podcasts.fraction(t);
-        if (Podcasts.isPlayed(t)) l = (l.length() > 0 ? l + " · " : "") + "Played";
-        else if (f > 0 && t.durationMs > 0) l = (l.length() > 0 ? l + " · " : "") + Math.max(1, Math.round(t.durationMs / 1000.0 * (1 - f) / 60)) + " min left";
-        return l;
+        return Podcasts.line(t);
     }
 
     static boolean liked(Object o) {

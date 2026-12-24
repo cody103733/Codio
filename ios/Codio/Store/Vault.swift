@@ -2,8 +2,10 @@ import Foundation
 
 /// Sync passcode: the private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) follow
 /// you to every device signed in to the same Stremio account, locked with a passcode only you know. They're encrypted
-/// here (PBKDF2-SHA256 600,000 rounds, then AES-256-GCM) and kept in a hidden library entry, "codio:vault", which Stremio
-/// stores but can't open. Same format and rules as Windows (vault.ts) and Android (ui/Vault.java): see SYNC.md.
+/// (PBKDF2-SHA256 600,000 rounds, then AES-256-GCM) and kept in a hidden library entry, "codio:vault", which Stremio
+/// stores but can't open. The locking, unlocking, merge rules and the hidden entry are Codio's shared core
+/// (core/src/vault.rs), the same code on every app; this class keeps the requests, the phone's values and the random
+/// bytes. See SYNC.md.
 @MainActor
 final class Vault: ObservableObject {
     static let shared = Vault()
@@ -72,12 +74,37 @@ final class Vault: ObservableObject {
         return "On. Last synced " + (m < 1 ? "just now" : m < 60 ? "\(m) min ago" : "\(Int((Double(m) / 60).rounded())) h ago") + "."
     }
 
-    // MARK: Crypto (VaultCrypto.swift, checked against sync/vector.json in CI)
+    // MARK: Crypto (core/src/vault.rs)
 
-    nonisolated static func normalise(_ p: String) -> String { VaultCrypto.normalise(p) }
-    nonisolated static func deriveKey(_ passcode: String, salt: Data, iterations: Int) -> Data? { VaultCrypto.deriveKey(passcode, salt: salt, iterations: iterations) }
-    nonisolated static func seal(_ key: Data, salt: String, iter: Int, items: JSON) throws -> JSON { try VaultCrypto.seal(key, salt: salt, iter: iter, items: items) }
-    nonisolated static func open(_ key: Data, _ box: JSON) -> JSON? { VaultCrypto.open(key, box) }
+    /// A passcode that's too short: the message to show, or nil.
+    nonisolated static func problem(with passcode: String) -> String? {
+        (Core.call("vaultKey", ["passcode": passcode, "salt": "AA==", "iter": 1]) as? JSON)?["problem"] as? String
+    }
+
+    /// The passcode's key (base64): 600,000 rounds, about a second.
+    nonisolated static func deriveKey(_ passcode: String, salt: String, iterations: Int) -> String? {
+        (Core.call("vaultKey", ["passcode": passcode, "salt": salt, "iter": iterations]) as? JSON)?["key"] as? String
+    }
+
+    nonisolated static func seal(_ key: String, salt: String, iter: Int, items: JSON) throws -> JSON {
+        guard let box = Core.call("vaultSeal", ["key": key, "salt": salt, "iter": iter, "items": items, "iv": random(12)]) as? JSON else {
+            throw Failure(message: "Something went wrong. Try again.")
+        }
+        return box
+    }
+
+    /// The items in the box, or nil when this key doesn't open it (or it was locked under another salt).
+    nonisolated static func open(_ key: String, _ box: JSON, salt: String? = nil) -> JSON? {
+        var a: JSON = ["key": key, "box": box]
+        if let s = salt { a["salt"] = s }
+        return Core.call("vaultOpen", a) as? JSON
+    }
+
+    nonisolated static func random(_ n: Int) -> String {
+        var b = [UInt8](repeating: 0, count: n)
+        _ = SecRandomCopyBytes(kSecRandomDefault, n, &b)
+        return Data(b).base64EncodedString()
+    }
 
     // MARK: The hidden entry
 
@@ -97,11 +124,9 @@ final class Vault: ObservableObject {
 
     /// The box saved with the account, or nil when there is none yet. Throws when the account can't be reached.
     private nonisolated static func readBox(_ auth: String) async throws -> JSON? {
-        let r = try await call("datastoreGet", ["authKey": auth, "collection": "libraryItem", "ids": [vaultId], "all": false])
-        guard let items = r["result"] as? [JSON], let it = items.first(where: { ($0["_id"] as? String) == vaultId }),
-              let name = it["name"] as? String, !name.isEmpty,
-              let box = parseJSON(name) as? JSON, box["salt"] is String, box["iv"] is String, box["data"] is String else { return nil }
-        return box
+        guard let body = Core.call("vaultReadRequest", ["authKey": auth]) as? JSON else { throw Failure(message: "Something went wrong. Try again.") }
+        let r = try await call("datastoreGet", body)
+        return Core.call("vaultFromAnswer", ["answer": r]) as? JSON
     }
 
     nonisolated static func hidden(_ id: String, _ name: String) -> JSON {
@@ -120,9 +145,10 @@ final class Vault: ObservableObject {
 
     /// Saves the box, and empties the old unlocked TMDB entry so the key can't be read there any more.
     private nonisolated static func writeBox(_ auth: String, _ box: JSON) async throws {
-        let text = String(data: try JSONSerialization.data(withJSONObject: box), encoding: .utf8) ?? ""
-        _ = try await call("datastorePut", ["authKey": auth, "collection": "libraryItem",
-                                            "changes": [hidden(vaultId, text), hidden(KeySync.itemId, "")]])
+        guard let body = Core.call("vaultWriteRequest", ["authKey": auth, "box": box, "now": Date().timeIntervalSince1970 * 1000]) as? JSON else {
+            throw Failure(message: "Something went wrong. Try again.")
+        }
+        _ = try await call("datastorePut", body)
     }
 
     // MARK: What is synced, as it is on this phone
@@ -149,14 +175,6 @@ final class Vault: ObservableObject {
 
     private static func addonList(_ v: Any?) -> [JSON] {
         ((v as? [Any]) ?? []).compactMap { $0 as? JSON }.filter { (($0["url"] as? String) ?? "").isEmpty == false && $0["manifest"] is JSON }
-    }
-
-    static func print(_ name: String, _ v: Any?) -> String {
-        switch name {
-        case "musicAddons": return addonList(v).compactMap { $0["url"] as? String }.joined(separator: "\n")
-        case "listenBrainz": return ((v as? JSON)?["token"] as? String) ?? ""
-        default: return ((v as? String) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        }
     }
 
     private func write(_ name: String, _ v: Any?) {
@@ -187,14 +205,11 @@ final class Vault: ObservableObject {
         }
     }
 
-    /// Joining an account for the first time: keep both where we can.
-    private static func join(_ name: String, _ remote: Any?, _ local: Any) -> Any {
-        if name == "musicAddons" {
-            var out = addonList(remote)
-            for a in addonList(local) where !out.contains(where: { ($0["url"] as? String) == (a["url"] as? String) }) { out.append(a) }
-            return out
-        }
-        return print(name, remote).isEmpty ? local : (remote ?? NSNull())
+    /// This phone's values, by item name.
+    private func locals() -> JSON {
+        var o: JSON = [:]
+        for n in Vault.names { o[n] = read(n) }
+        return o
     }
 
     // MARK: Sync
@@ -219,15 +234,15 @@ final class Vault: ObservableObject {
     /// Cheap check, safe to call often: syncs when something changed here, or now and then for other devices' changes.
     func maybeSync(force: Bool = false) {
         guard on, authKey != nil, let id = accountId, !busy else { return }
-        let before = synced[id]
-        let changedHere = before == nil || Vault.names.contains { Vault.print($0, read($0)) != before?[$0] }
+        let before: Any = synced[id] ?? NSNull()
+        let changedHere = Core.call("vaultChanged", ["local": locals(), "before": before]) as? Bool ?? true
         let stale = lastSync.map { Date().timeIntervalSince($0) > Vault.pullEvery } ?? true
         guard force || changedHere || stale || problem == .offline else { return }
         Task { await syncNow() }
     }
 
     private func syncNow() async {
-        guard let s = salt, let k = Keychain.get(keychainAccount), let key = Data(base64Encoded: k), !busy else { return }
+        guard let s = salt, let key = Keychain.get(keychainAccount), !busy else { return }
         busy = true
         defer { busy = false }
         do {
@@ -238,66 +253,40 @@ final class Vault: ObservableObject {
     }
 
     /// Merges this phone's values with the account's box and saves both. fresh = start the box over from this phone.
-    private func syncWith(_ key: Data, salt s: String, iter n: Int, fresh: Bool = false) async throws {
+    private func syncWith(_ key: String, salt s: String, iter n: Int, fresh: Bool = false) async throws {
         guard let auth = authKey, let id = accountId else { throw Failure(message: "Sign in first") }
         let box = fresh ? nil : try await Vault.readBox(auth)
-        var remote: JSON = [:]
+        var remote: Any = NSNull()
         if let box = box {
-            guard (box["salt"] as? String) == s, let opened = Vault.open(key, box) else {
+            guard let opened = Vault.open(key, box, salt: s) else {
                 problem = .locked
                 saveState()
                 return
             }
             remote = opened
         }
-        let before = fresh ? [:] : (synced[id] ?? [:])
-        let now = Date().timeIntervalSince1970 * 1000
-        var result = remote
-        var prints: [String: String] = [:]
-        var changedRemote = box == nil
-        for name in Vault.names {
-            let local = read(name)
-            let r = remote[name] as? JSON
-            let rv = r?["value"]
-            var value: Any
-            var at: Double
-            if r == nil {
-                value = local; at = now
-            } else if before[name] == nil {
-                value = Vault.join(name, rv, local)
-                at = Vault.print(name, value) == Vault.print(name, rv) ? (r?["at"] as? Double ?? now) : now
-            } else if Vault.print(name, local) != before[name] {
-                value = local; at = now
-            } else {
-                value = rv ?? NSNull(); at = r?["at"] as? Double ?? now
-            }
-            if Vault.print(name, value) != Vault.print(name, local) { write(name, value) }
-            if r == nil || Vault.print(name, value) != Vault.print(name, rv) { changedRemote = true }
-            result[name] = ["value": value, "at": at] as JSON
-            prints[name] = Vault.print(name, read(name))
+        let before: Any = fresh ? NSNull() : (synced[id].map { $0 as Any } ?? NSNull())
+        let args: JSON = ["local": locals(), "remote": remote, "before": before, "now": Date().timeIntervalSince1970 * 1000]
+        guard let merged = Core.call("vaultMerge", args) as? JSON, let items = merged["items"] as? JSON else {
+            throw Failure(message: "Something went wrong. Try again.")
         }
-        if changedRemote { try await Vault.writeBox(auth, try Vault.seal(key, salt: s, iter: n, items: result)) }
-        synced[id] = prints
+        for (name, value) in (merged["apply"] as? JSON) ?? [:] { write(name, value) }
+        if merged["write"] as? Bool == true { try await Vault.writeBox(auth, try Vault.seal(key, salt: s, iter: n, items: items)) }
+        synced[id] = merged["prints"] as? [String: String] ?? [:]
         lastSync = Date()
         problem = nil
         saveState()
     }
 
-    private func randomSalt() -> Data {
-        var b = [UInt8](repeating: 0, count: 16)
-        _ = SecRandomCopyBytes(kSecRandomDefault, 16, &b)
-        return Data(b)
-    }
-
-    private func derive(_ p: String, _ salt: Data, _ n: Int) async throws -> Data {
+    private func derive(_ p: String, _ salt: String, _ n: Int) async throws -> String {
         let key = await Task.detached { Vault.deriveKey(p, salt: salt, iterations: n) }.value
         guard let k = key else { throw Failure(message: "Something went wrong. Try again.") }
         return k
     }
 
-    private func keep(_ key: Data, salt s: Data, iter n: Int, clearSynced: Bool) {
-        Keychain.set(key.base64EncodedString(), for: keychainAccount)
-        salt = s.base64EncodedString()
+    private func keep(_ key: String, salt s: String, iter n: Int, clearSynced: Bool) {
+        Keychain.set(key, for: keychainAccount)
+        salt = s
         iter = n
         problem = nil
         if clearSynced { synced = [:] }
@@ -305,13 +294,12 @@ final class Vault: ObservableObject {
     }
 
     private func job(_ passcode: String, _ work: (String) async throws -> Void) async throws {
-        let p = Vault.normalise(passcode)
-        guard p.count >= Vault.minPasscode else { throw Failure(message: "Use at least \(Vault.minPasscode) characters") }
+        if let problem = Vault.problem(with: passcode) { throw Failure(message: problem) }
         guard authKey != nil else { throw Failure(message: "Sign in first") }
         busy = true
         defer { busy = false }
         do {
-            try await work(p)
+            try await work(passcode)
         } catch let f as Failure {
             throw f
         } catch {
@@ -324,39 +312,39 @@ final class Vault: ObservableObject {
         try await job(passcode) { p in
             guard let auth = authKey else { return }
             let box = try await Vault.readBox(auth)
-            let s = (box?["salt"] as? String).flatMap { Data(base64Encoded: $0) } ?? randomSalt()
-            let n = box?["iter"] as? Int ?? Vault.iterations
+            let s = box?["salt"] as? String ?? Vault.random(16)
+            let n = (box?["iter"] as? Int).flatMap { $0 > 0 ? $0 : nil } ?? Vault.iterations
             let key = try await derive(p, s, n)
             if let box = box, Vault.open(key, box) == nil {
                 throw Failure(message: "That's not the sync passcode. Try again, or start over with a new one.")
             }
             keep(key, salt: s, iter: n, clearSynced: false)
-            try await syncWith(key, salt: s.base64EncodedString(), iter: n)
+            try await syncWith(key, salt: s, iter: n)
         }
     }
 
     /// Locks the box with a new passcode; the other devices then ask for it.
     func changePasscode(_ passcode: String) async throws {
         try await job(passcode) { p in
-            guard let old = salt, let k = Keychain.get(keychainAccount), let oldKey = Data(base64Encoded: k) else {
+            guard let old = salt, let oldKey = Keychain.get(keychainAccount) else {
                 throw Failure(message: "Turn sync on first")
             }
             try await syncWith(oldKey, salt: old, iter: iter)
             if problem != nil { throw Failure(message: "Enter the current sync passcode first") }
-            let s = randomSalt()
+            let s = Vault.random(16)
             let key = try await derive(p, s, Vault.iterations)
             keep(key, salt: s, iter: Vault.iterations, clearSynced: false)
-            try await syncWith(key, salt: s.base64EncodedString(), iter: Vault.iterations, fresh: true)
+            try await syncWith(key, salt: s, iter: Vault.iterations, fresh: true)
         }
     }
 
     /// Forgot the passcode: a new box with a new passcode, from what this phone has.
     func startOver(_ passcode: String) async throws {
         try await job(passcode) { p in
-            let s = randomSalt()
+            let s = Vault.random(16)
             let key = try await derive(p, s, Vault.iterations)
             keep(key, salt: s, iter: Vault.iterations, clearSynced: true)
-            try await syncWith(key, salt: s.base64EncodedString(), iter: Vault.iterations, fresh: true)
+            try await syncWith(key, salt: s, iter: Vault.iterations, fresh: true)
         }
     }
 
