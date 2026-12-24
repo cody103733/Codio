@@ -54,14 +54,6 @@ export type AutoPlaySettings = {
 
 export const QUALITIES: Quality[] = ['2160p', '1440p', '1080p', '720p', '480p'];
 
-export const QUALITY_HEIGHT: Record<Quality, number> = {
-    '2160p': 2160,
-    '1440p': 1440,
-    '1080p': 1080,
-    '720p': 720,
-    '480p': 480,
-};
-
 // What only Windows has a default for here. Every other default is the shared core's (autoplaySettings in
 // core/src/autoplay.rs), the same on every Codio app.
 const WINDOWS_DEFAULTS = {

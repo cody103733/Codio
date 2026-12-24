@@ -4,12 +4,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useToast } from 'codio/app/toast';
+import { core } from 'codio/engine/engine';
 import {
     useAutoPlaySettings,
     getQueue,
     setQueueIndex,
     findCandidateIndex,
-    QUALITY_HEIGHT,
     type AutoPlayQueue,
     toPath,
 } from 'codio/autoplay';
@@ -33,9 +33,6 @@ export type AutoPlayStatus = {
     label: string,
     quality: string | null,
 } | null;
-
-// A 1920x800 "scope" encode is still 1080p, so judge by width as well as height.
-const effectiveHeight = (width: number, height: number) => Math.max(height, Math.round(width * 9 / 16));
 
 const useAutoPlayFallback = ({ streamParam, videoState, videoSize }: Options) => {
     const navigate = useNavigate();
@@ -68,24 +65,15 @@ const useAutoPlayFallback = ({ streamParam, videoState, videoSize }: Options) =>
         if (source !== streamParam) return false;
         if (skippedRef.current === streamParam) return true;
         skippedRef.current = streamParam;
-        const next = queue.candidates[index + 1];
-        if (!next) {
-            toast.show({
-                type: 'error',
-                title: 'Auto-play',
-                message: `${reason} No more sources to try.`,
-                timeout: 6000,
-            });
+        // Which one comes next, and what to say: the shared core's rule.
+        const step = core('autoplayNext', { reason, index, total: queue.candidates.length, quality: queue.candidates[index + 1]?.quality ?? null });
+        if (step.next === null) {
+            toast.show({ type: 'error', title: 'Auto-play', message: step.message, timeout: 6000 });
             return false;
         }
-        toast.show({
-            type: 'info',
-            title: 'Auto-play',
-            message: `${reason} Trying source ${index + 2} of ${queue.candidates.length}${next.quality ? ` (${next.quality})` : ''}.`,
-            timeout: 4000,
-        });
-        setQueueIndex(index + 1);
-        navigate(toPath(next.link), { replace: true });
+        toast.show({ type: 'info', title: 'Auto-play', message: step.message, timeout: 4000 });
+        setQueueIndex(step.next);
+        navigate(toPath(queue.candidates[step.next].link), { replace: true });
         return true;
     }, [active, queue, index, streamParam, navigate, toast]);
 
@@ -145,15 +133,11 @@ const useAutoPlayFallback = ({ streamParam, videoState, videoSize }: Options) =>
     }, [videoState.loaded, streamParam]);
     const freshlyLoaded = loadedFor !== null && loadedFor === streamParam;
 
-    const expectedHeight = candidate?.quality ? QUALITY_HEIGHT[candidate.quality] : null;
+    const quality = candidate?.quality ?? null;
     const checkResolution = useCallback((source: string | undefined, width: number, height: number) => {
-        if (!settingsRef.current.verifyResolution || expectedHeight === null) return;
-        if (!(width > 0 && height > 0)) return;
-        const actual = effectiveHeight(width, height);
-        if (actual < expectedHeight * 0.75) {
-            skipRef.current(source, `This source is really ${actual}p, not ${expectedHeight}p.`);
-        }
-    }, [expectedHeight]);
+        const reason: string | null = core('autoplayTooSmall', { quality, width, height, settings: settingsRef.current });
+        if (reason) skipRef.current(source, reason);
+    }, [quality]);
 
     // The picture's real size (mpv's video-params, or the <video> element's), checked once the new source is open.
     useEffect(() => {

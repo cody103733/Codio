@@ -66,6 +66,7 @@ const api = (path: string, body?: unknown) => fetch(path, {
 });
 
 const refresh = async () => {
+    const before = snapshot;
     try {
         const response = await api('/api/dl');
         if (!response.ok) throw new Error(String(response.status));
@@ -74,7 +75,9 @@ const refresh = async () => {
     } catch (_e) {
         snapshot = { ...snapshot, available: false };
     }
-    listeners.forEach((l) => l(snapshot));
+    // Asked every few seconds: the screens are only told when something is different.
+    if (JSON.stringify(before) === JSON.stringify(snapshot)) snapshot = before;
+    else listeners.forEach((l) => l(snapshot));
     schedule();
 };
 
