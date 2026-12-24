@@ -511,7 +511,7 @@ const Player = () => {
                     </div>
                 </div>
                 : null}
-            {autoPlayFallback.status !== null && shown && error === null ?
+            {autoPlayFallback.status !== null && shown && panel === null && error === null ?
                 <AutoPlayIndicator className={styles['auto-play']} status={autoPlayFallback.status} hasNext={autoPlayFallback.hasNext}
                     compact={autoPlayFallback.compact} onNext={autoPlayFallback.next} />
                 : null}

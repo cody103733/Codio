@@ -84,27 +84,36 @@ const fetchUrl = (url, { headers = {}, timeout = 15000, redirects = 3, limit = 8
 });
 
 // Calls to one server start at least GAP_MS apart (MusicBrainz asks for no more than one a second); they may overlap.
-const nextStart = new Map();
-const spaced = (origin, job, gap = GAP_MS) => new Promise((resolve, reject) => {
-    const at = Math.max(Date.now(), nextStart.get(origin) || 0);
-    nextStart.set(origin, at + gap);
-    setTimeout(() => job().then(resolve, reject), at - Date.now());
-});
-
-// Background work (matching chart albums and artists) waits for a free moment, so a page you open goes first.
-const bgChains = new Map();
-const spacedBg = (origin, job, gap = GAP_MS) => {
-    const run = (bgChains.get(origin) || Promise.resolve()).then(async () => {
-        for (;;) {
-            const wait = (nextStart.get(origin) || 0) - Date.now();
-            if (wait <= 0) break;
-            await new Promise((resolve) => setTimeout(resolve, wait));
+// Waiting calls go newest first: a page just opened (an album) asks last, after the dozens of lookups the page before
+// it queued, and used to wait for all of them. A call whose page stopped waiting (gone()) is dropped without using a
+// turn. Background work (matching chart albums and artists) only runs when no page is waiting.
+const queues = new Map();
+const GONE = new Error('nobody is waiting for this any more');
+const pump = (origin) => {
+    const q = queues.get(origin);
+    if (!q || q.timer || (q.pages.length === 0 && q.background.length === 0)) return;
+    // Which call goes is decided when its turn comes, so one asked for during the wait can still go first.
+    q.timer = setTimeout(() => {
+        q.timer = null;
+        let item;
+        while ((item = q.pages.pop() || q.background.shift())) {
+            if (item.gone && item.gone()) item.reject(GONE);
+            else break;
         }
-        return spaced(origin, job, gap);
-    });
-    bgChains.set(origin, run.catch(() => null));
-    return run;
+        if (!item) return;
+        q.next = Date.now() + item.gap;
+        Promise.resolve().then(item.job).then(item.resolve, item.reject);
+        pump(origin);
+    }, Math.max(0, q.next - Date.now()));
 };
+const enqueue = (origin, job, gap, background, gone) => new Promise((resolve, reject) => {
+    if (!queues.has(origin)) queues.set(origin, { next: 0, timer: null, pages: [], background: [] });
+    const q = queues.get(origin);
+    (background ? q.background : q.pages).push({ job, gap, gone, resolve, reject });
+    pump(origin);
+});
+const spaced = (origin, job, gap = GAP_MS, gone = null) => enqueue(origin, job, gap, false, gone);
+const spacedBg = (origin, job, gap = GAP_MS) => enqueue(origin, job, gap, true, null);
 
 const cacheFile = (url) => path.join(CACHE_DIR, crypto.createHash('sha1').update(url).digest('hex') + '.json');
 const readCache = (url, ttl) => {
@@ -169,7 +178,7 @@ const metadata = async (response, origin, p, ttl) => {
         return;
     }
     try {
-        const res = await spaced(origin, () => fetchUrl(url));
+        const res = await spaced(origin, () => fetchUrl(url), GAP_MS, () => response.destroyed || !!(response.socket && response.socket.destroyed));
         if (res.status === 200) {
             writeCache(url, res.body);
             send(response, 200, res.body);

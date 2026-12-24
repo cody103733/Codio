@@ -88,6 +88,11 @@ export const EpisodesPanel = ({ className, meta, current, onPick }: { className?
     const [season, setSeason] = React.useState<number>(now?.season ?? videos[0]?.season ?? 1);
     const seasons = Array.from(new Set(videos.map((v) => v.season))).sort((a, b) => (a === 0 ? 1 : b === 0 ? -1 : a - b));
     const list = videos.filter((v) => v.season === season).sort((a, b) => a.episode - b.episode);
+    // Opens on the episode playing now, not the top of the season.
+    const playing = React.useRef<HTMLButtonElement | null>(null);
+    React.useEffect(() => {
+        playing.current?.scrollIntoView({ block: 'center' });
+    }, []);
     return (
         <Box className={className}>
             <div className={styles['panel-title']}>{meta.name}</div>
@@ -98,7 +103,7 @@ export const EpisodesPanel = ({ className, meta, current, onPick }: { className?
                 : null}
             <div className={styles['episodes']}>
                 {list.map((v) => (
-                    <button key={v.id} className={classnames(styles['episode'], { [styles['chosen']]: v.id === current })} onClick={() => v.id !== current && onPick(v)}>
+                    <button key={v.id} ref={v.id === current ? playing : undefined} className={classnames(styles['episode'], { [styles['chosen']]: v.id === current })} onClick={() => v.id !== current && onPick(v)}>
                         <div className={styles['episode-picture']}>
                             {v.thumbnail ? <img src={v.thumbnail} alt={''} loading={'lazy'} /> : null}
                             {typeof v.progress === 'number' && v.progress > 0 ? <div className={styles['episode-progress']}><div style={{ width: `${Math.min(100, v.progress)}%` }} /></div> : null}

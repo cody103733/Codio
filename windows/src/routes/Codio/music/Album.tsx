@@ -64,7 +64,8 @@ const Album = () => {
                     {page ? (
                         <>
                             <div className={m['hero']}>
-                                <Cover src={page.artworkURL} label={page.title} />
+                                {/* The picture the tile already showed is on screen at once; the album's own one can take seconds. */}
+                                <Cover src={preview?.art || page.artworkURL} label={page.title} />
                                 <div>
                                     <div className={m['hero-kind']}>Album</div>
                                     <div className={m['hero-title']}>{page.title}</div>

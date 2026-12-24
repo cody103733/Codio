@@ -107,6 +107,10 @@ const selected = (value: unknown): string | null => typeof value === 'number' ||
 class MpvBackend implements Backend {
     private events: Events;
     private open = false;
+    // mpv reports a property only when it changes, so a value that was already right when a video starts (playing,
+    // not waiting for data) never reached the page. The last value of each is kept here and told at the first picture.
+    private values: Record<string, any> = {};
+    private started = false;
     private onProp = (args: { name: string, data: any }) => this.prop(args.name, args.data);
     private onEnd = (args: any) => {
         if (!this.open) return;
@@ -129,13 +133,25 @@ class MpvBackend implements Backend {
 
     private prop(name: string, data: any) {
         const tell = this.events.state;
+        this.values[name] = data;
         if (!this.open && name !== 'volume' && name !== 'mute') return;
+        const waiting = () => !!this.values['paused-for-cache'] || !!this.values.seeking;
         switch (name) {
             case 'pause': tell({ paused: !!data }); break;
-            case 'paused-for-cache': tell({ buffering: !!data }); break;
-            case 'seeking': if (data) tell({ buffering: true }); break;
+            case 'paused-for-cache': tell({ buffering: waiting() }); break;
+            case 'seeking': tell({ buffering: waiting() }); break;
             case 'time-pos':
-                if (typeof data === 'number') tell({ time: Math.round(data * 1000), loaded: true });
+                if (typeof data !== 'number') break;
+                if (!this.started) {
+                    // The first picture: values that did not change since the last video are told now.
+                    this.started = true;
+                    const speed = this.values.speed;
+                    tell({
+                        time: Math.round(data * 1000), loaded: true, paused: !!this.values.pause, buffering: waiting(),
+                        audioId: selected(this.values.aid), subtitleId: selected(this.values.sid),
+                        ...(typeof speed === 'number' ? { speed } : {}),
+                    });
+                } else tell({ time: Math.round(data * 1000), loaded: true });
                 break;
             case 'duration': if (typeof data === 'number') tell({ duration: Math.round(data * 1000) }); break;
             case 'demuxer-cache-time': tell({ buffered: typeof data === 'number' ? Math.round(data * 1000) : null }); break;
@@ -168,6 +184,7 @@ class MpvBackend implements Backend {
 
     load(o: LoadOptions) {
         this.open = true;
+        this.started = false;
         shell.send('mpv-set-prop', ['hwdec', o.hardwareDecoding ? 'auto' : 'no']);
         shell.send('mpv-set-prop', ['audio-channels', o.surroundSound ? 'auto-safe' : 'stereo']);
         shell.send('mpv-set-prop', ['start', o.start > 0 ? String(o.start / 1000) : 'none']);
