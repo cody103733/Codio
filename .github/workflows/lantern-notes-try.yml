@@ -2,7 +2,7 @@ name: Try the notes page
 # Temporary: runs the notes tests in real browsers on this branch only. Publishes nothing.
 on: { push: { branches: [lantern-notes] } }
 permissions: { contents: write }
-concurrency: { group: lantern-notes-try-2, cancel-in-progress: true }
+concurrency: { group: lantern-notes-try-3, cancel-in-progress: true }
 jobs:
   ui:
     if: ${{ !contains(github.event.head_commit.message, '[no try]') }}
@@ -74,7 +74,7 @@ jobs:
       - run: BUILD_NUMBER=999 ios/build.sh simulator
       - run: |
           phone=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')
-          if [ "${{ matrix.os }}" = macos-15 ]; then phone=$(xcrun simctl list devices available | grep -E "^ +iPad Air 11" | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/'); fi
+          if false; then phone=$(xcrun simctl list devices available | grep -E "^ +iPad Air 11" | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/'); fi
           ios/test.sh "$phone" out/shots
       - if: always()
         env: { GH_TOKEN: "${{ github.token }}" }
