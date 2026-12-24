@@ -12,10 +12,10 @@
     "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "windows": {
-    "version": "1.30.2",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.2/CodioSetup-1.30.2.exe",
-    "size": 59474290,
-    "sha256": "cfa35944ffc5eba9f94ac3d0021ce78855fe23fa99c1563f06d15dfcc5180a90",
-    "notes": "Search fixes small typos like the iPhone app does: \"intersteller\" shows Interstellar, with a link to search for exactly what you typed. Results are ordered best match first. A movie with thousands of sources opens its Sources list at once, and 4K sources show their quality there. An addon that never answers no longer leaves a row or a search waiting for ever."
+    "version": "1.30.3",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.3/CodioSetup-1.30.3.exe",
+    "size": 59476421,
+    "sha256": "02dfcff5163d05e5999b0ace6160fd5ba3bf9e9e9a95110be4bddebbe82b986b",
+    "notes": "Addons get 5 seconds at most. A slow or broken addon no longer holds up a page, a search or Play: Codio goes on with the addons that answered in time."
   }
 }
