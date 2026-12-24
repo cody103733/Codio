@@ -76,7 +76,7 @@ def wait(name, pattern, seconds):
 def tap(text):
     sh("uiautomator dump /sdcard/ui.xml")
     ui = sh("cat /sdcard/ui.xml")
-    m = re.search(r'text="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % text, ui)
+    m = re.search(r'(?:text|content-desc)="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % text, ui)
     if not m:
         print("on screen:", re.findall(r'text="([^"]+)"', ui))
         return False
@@ -162,7 +162,46 @@ shot("after")
 state = library().get("cdt1", {}).get("state", {})
 check("both episodes count as watched", state.get("timesWatched") == 2, state)
 print("library", json.dumps(library().get("cdt1")))
+
+# The menus come from the shared core: Music, its podcasts, and Settings have to open with something in them.
 text = log()
+stop()
+adb("logcat", "-c")
+start()
+time.sleep(12)
+
+
+def keys(*names):
+    for n in names:
+        sh("input keyevent KEYCODE_DPAD_" + n)
+        time.sleep(0.4)
+
+
+if KIND == "tv":
+    keys(*["UP"] * 6, *["RIGHT"] * 4, "CENTER")
+    time.sleep(12)
+    shot("music")
+    keys(*["UP"] * 8, *["RIGHT"] * 3, "CENTER")
+    time.sleep(4)
+    shot("settings")
+    keys("DOWN", "DOWN", "CENTER")
+    time.sleep(2)
+    shot("settings-2")
+else:
+    check("Music opens", tap("Music"))
+    time.sleep(12)
+    shot("music")
+    check("Podcasts opens", tap("Podcasts"))
+    time.sleep(10)
+    shot("podcasts")
+    check("Settings opens", tap("Settings"))
+    time.sleep(4)
+    shot("settings")
+    check("Playback settings are there", tap("Playback"))
+    time.sleep(3)
+    shot("settings-2")
+check("still running after the menus", bool(sh("pidof " + PKG).strip()))
+text += log()
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
 print("--- app log ---")
 print(sh("tail -120 /sdcard/Android/data/%s/files/codio-log.txt" % PKG))

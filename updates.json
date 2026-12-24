@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.25.1",
-    "versionCode": 102,
+    "version": "1.26.0",
+    "versionCode": 103,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Fixes odd green or purple colours on some 4K files on TVs without Dolby Vision (like Fire TV). Those files are Dolby Vision only, so auto-play now skips them for another source; if you pick one yourself, the player says \"Dolby Vision only\"."
+    "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "phone": {
-    "version": "1.19.0",
-    "versionCode": 59,
+    "version": "1.20.0",
+    "versionCode": 60,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Codio now runs on its own engine instead of a hidden Stremio web page, so it uses less memory. Your account, library and settings carry over the first time it opens. Search sorts by best match and forgives typos, lists load ahead as you scroll, and more songs find a source. If something is wrong, Settings > Playback > More options > Engine goes back to the old one."
+    "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "windows": {
     "version": "1.28.0",
