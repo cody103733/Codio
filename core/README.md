@@ -44,10 +44,18 @@ Commit the regenerated `android/assets/codio-core.js` with the change. The Windo
 Keep regexes behind a cheap `has_any(...)` check: `regex-lite` keeps the file small (about 340 KB) but is slow, and
 the Fire TV is the slowest device. Ranking 100 sources takes about 4 ms in WebAssembly on a PC.
 
-## Next pieces
+## The engine
 
-1. Download picking on the phones and iPhone (they still have their own copies in Java and Swift).
-2. Auto-play's player side: skip debrid "not cached" placeholder videos and fall back to the next source mid-play.
-3. Resume / next-episode rules, then recommendations, music queues and sync.
-4. Native builds (a JNI library on Android, a static library on iPhone) so the native screens can call the core without
-   the hidden web engine, and then the engine itself can go.
+Codio's own engine replaces the hidden Stremio web page on Android TV, phone and iPhone (TV 1.25.0, Phone 1.19.0,
+iPhone 0.27.0). The rules are here (`account.rs`, `library.rs`, `autoplay.rs`, `rank.rs`, `player.rs`); the apps send the
+requests, keep the files and drive the player:
+
+- Android: `ui/Engine.java` (account, addons, settings, library) and `Playback.java` (sources, auto-play, progress).
+- iPhone: `Store/NativeEngine.swift` and `Player/Playback.swift`.
+
+The web page is opened once, on the first start, to hand over what it had saved (a copy stays in
+`engine/web-backup.json`). To go back to it: Android Settings > Playback > More options > Engine, iPhone five taps on the
+version line in Settings. Windows keeps the web engine, because its screens are built on it.
+
+`test/android` plays a show from a test addon in an emulator (`.github/workflows/android-check.yml`);
+`.github/workflows/ios-sim.yml` starts the iPhone app twice in a simulator.

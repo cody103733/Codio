@@ -1,1 +1,1 @@
-Codio's shared core: For You, new episode alerts, Your stats, the Calendar, the Daily mix and music song matching now run on the same code on every device. Download quality picking moved there too.
+Codio's shared core: For You, new episode alerts, Your stats, the Calendar, the Daily mix, Up Next timing and music song matching now run on the same code on every device. More songs find a source.
