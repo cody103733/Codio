@@ -58,124 +58,79 @@ struct MusicCatalogRow {
     var artists: [MusicArtist] = []
 }
 
+/// The addon calls. What to ask and what the answers mean are in Codio's shared core (core/src/musicweb.rs, the same
+/// on every app); this side sends the calls, waits and tells the screens.
 enum MusicAddonClient {
     /// Notices an addon sends along (shown as a short message).
     @MainActor static var onNotice: ((String) -> Void)?
 
     /// What was typed or pasted, as the addon's base link (no manifest.json).
     static func baseLink(_ text: String) -> String {
-        var u = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        for scheme in ["stremio://", "eclipse://"] where u.lowercased().hasPrefix(scheme) { u = "https://" + u.dropFirst(scheme.count) }
-        if !u.lowercased().hasPrefix("http://") && !u.lowercased().hasPrefix("https://") { u = "https://" + u }
-        if u.lowercased().hasSuffix("/manifest.json") { u = String(u.dropLast("/manifest.json".count)) }
-        while u.hasSuffix("/") { u.removeLast() }
-        return u
-    }
-
-    private static func call(_ addon: MusicAddon, _ path: String, _ query: [String: String?] = [:]) async -> MusicReply {
-        var items: [String] = []
-        for (k, v) in query.sorted(by: { $0.key < $1.key }) {
-            if let v = v, !v.isEmpty { items.append("\(menc(k))=\(menc(v))") }
-        }
-        let target = addon.url + path + (items.isEmpty ? "" : (path.contains("?") ? "&" : "?") + items.joined(separator: "&"))
-        return await MusicNet.call(target)
-    }
-
-    private static func settings(_ addon: MusicAddon) -> [String: String?] {
-        addon.settingDefaults.mapValues { Optional($0) }
+        (Core.call("musicAddonLink", ["text": text]) as? String) ?? text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func notice(_ addon: MusicAddon, _ json: Any?) {
-        guard let n = (json as? JSON)?["notice"] as? JSON, let message = mstr(n["message"]) else { return }
-        let title = mstr(n["title"]).map { $0 + ". " } ?? ""
-        let text = String("\(addon.name): \(title)\(message)".prefix(200))
+        guard let json = json, let n = Core.call("musicAddonNotice", ["addon": addon.coreJSON, "json": json] as JSON) as? JSON,
+              let text = mstr(n["text"]) else { return }
         Task { @MainActor in MusicAddonClient.onNotice?(text) }
     }
 
+    /// One call to the addon: the arguments it was built from and the answer (nil when the core couldn't build it).
+    private static func ask(_ addon: MusicAddon, _ what: String, _ extra: JSON = [:]) async -> (args: JSON, reply: MusicReply)? {
+        var a: JSON = ["what": what, "addon": addon.coreJSON]
+        for (k, v) in extra { a[k] = v }
+        guard let r = Core.call("musicRequest", a) as? JSON, let url = r["url"] as? String else { return nil }
+        let reply = await MusicNet.call(url)
+        notice(addon, reply.json)
+        return (a, reply)
+    }
+
+    /// The core's reading of an answer.
+    private static func read(_ args: JSON, _ reply: MusicReply, _ more: JSON = [:]) -> Any? {
+        var p = args
+        p["status"] = reply.status
+        p["json"] = reply.json ?? NSNull()
+        for (k, v) in more { p[k] = v }
+        return Core.call("musicParse", p)
+    }
+
+    private static func call(_ addon: MusicAddon, _ what: String, _ extra: JSON = [:]) async -> Any? {
+        guard let r = await ask(addon, what, extra) else { return nil }
+        return read(r.args, r.reply)
+    }
+
     static func fetchManifest(_ text: String) async throws -> MusicAddon {
-        let url = baseLink(text)
-        let probe = MusicAddon(url: url, manifestJSON: "{}")
-        let reply = await call(probe, "/manifest.json")
-        if reply.status == 0 { throw MusicError.message("Couldn't reach that link") }
-        guard reply.status == 200, let m = reply.json as? JSON, mstr(m["id"]) != nil, mstr(m["name"]) != nil, m["resources"] is [Any],
-              let data = try? JSONSerialization.data(withJSONObject: m), let json = String(data: data, encoding: .utf8) else {
+        let args: JSON = ["what": "addonManifest", "link": text]
+        guard let r = Core.call("musicRequest", args) as? JSON, let url = r["url"] as? String else {
             throw MusicError.message("That link isn't a music addon (no manifest found)")
         }
-        let addon = MusicAddon(url: url, manifestJSON: json)
-        if !addon.has("search") && !addon.has("stream") && !addon.has("catalog") {
-            throw MusicError.message("That addon doesn't search, stream or list anything")
+        let reply = await MusicNet.call(url)
+        if reply.status == 0 { throw MusicError.message("Couldn't reach that link") }
+        var p = args
+        p["status"] = reply.status
+        p["json"] = reply.json ?? NSNull()
+        let answer = Core.attempt("musicParse", p)
+        guard let got = answer.ok as? JSON, let base = got["url"] as? String, let m = got["manifest"] as? JSON,
+              let data = try? JSONSerialization.data(withJSONObject: m), let json = String(data: data, encoding: .utf8) else {
+            throw MusicError.message(answer.error ?? "That link isn't a music addon (no manifest found)")
         }
-        return addon
-    }
-
-    static func toTrack(_ addon: MusicAddon, _ t: JSON) -> MusicTrack? {
-        var id: String? = mstr(t["id"])
-        if id == nil, let n = t["id"] as? NSNumber { id = n.stringValue }
-        guard let tid = id, let title = mstr(t["title"]) else { return nil }
-        var duration = mint(t["durationMs"])
-        if duration == nil, let s = (t["duration"] as? NSNumber)?.doubleValue, s > 0 { duration = Int((s * 1000).rounded()) }
-        return MusicTrack(id: tid, title: title, artist: mstr(t["artist"]) ?? "", album: mstr(t["album"]), durationMs: duration,
-                          artworkURL: mstr(t["artworkURL"]), isrc: mstr(t["isrc"]), mbid: nil, artistMbid: nil, addon: addon.url, streamURL: mstr(t["streamURL"]))
-    }
-
-    static func toAlbum(_ addon: MusicAddon, _ a: JSON) -> MusicAlbum? {
-        var id: String? = mstr(a["id"])
-        if id == nil, let n = a["id"] as? NSNumber { id = n.stringValue }
-        guard let aid = id, let title = mstr(a["title"]) else { return nil }
-        var year = mstr(a["year"])
-        if year == nil, let n = a["year"] as? NSNumber { year = n.stringValue }
-        return MusicAlbum(id: aid, title: title, artist: mstr(a["artist"]) ?? "", year: year, kind: nil, artworkURL: mstr(a["artworkURL"]), addon: addon.url, artistMbid: nil)
-    }
-
-    static func toArtist(_ addon: MusicAddon, _ a: JSON) -> MusicArtist? {
-        var id: String? = mstr(a["id"])
-        if id == nil, let n = a["id"] as? NSNumber { id = n.stringValue }
-        guard let aid = id, let name = mstr(a["name"]) else { return nil }
-        let genres = ((a["genres"] as? [Any]) ?? []).compactMap { $0 as? String }.prefix(3).joined(separator: ", ")
-        return MusicArtist(id: aid, name: name, detail: genres.isEmpty ? nil : genres, artworkURL: mstr(a["artworkURL"]), addon: addon.url)
+        return MusicAddon(url: base, manifestJSON: json)
     }
 
     static func search(_ addon: MusicAddon, _ q: String) async -> MusicResults {
-        var query = settings(addon)
-        query["q"] = q
-        let reply = await call(addon, "/search", query)
-        notice(addon, reply.json)
-        guard reply.status == 200, let j = reply.json as? JSON else {
-            clog("\(addon.name): search failed (answer \(reply.status))", "W", area: "music")
-            return MusicResults()
-        }
-        return MusicResults(
-            artists: marr(j["artists"]).compactMap { toArtist(addon, $0) },
-            albums: marr(j["albums"]).compactMap { toAlbum(addon, $0) },
-            tracks: marr(j["tracks"]).compactMap { toTrack(addon, $0) })
+        guard let r = await ask(addon, "addonSearch", ["q": q]) else { return MusicResults() }
+        if r.reply.status != 200 { clog("\(addon.name): search failed (answer \(r.reply.status))", "W", area: "music") }
+        guard let j = read(r.args, r.reply) as? JSON else { return MusicResults() }
+        return MusicResults(artists: MusicNet.artists(j["artists"]), albums: MusicNet.albums(j["albums"]), tracks: MusicNet.tracks(j["tracks"]))
     }
 
-    /// How long Codio keeps asking an addon that says a song is being prepared, before it counts as no source.
+    /// How long Codio keeps asking an addon that says a song is being prepared (the core decides: 3 minutes).
     static let prepareLimit: TimeInterval = 180
 
-    /// Does this reply say "not ready yet, ask again"? Only an explicit sign counts (503/202/425, or a status word like
-    /// "downloading"); a 404, an error notice or a reply with no link is a real "no source" and ends the wait at once.
-    static func isPreparing(_ status: Int, _ json: Any?) -> Bool {
-        let j = json as? JSON
-        if let n = j?["notice"] as? JSON, mstr(n["level"]) == "error" { return false }
-        if status == 503 || status == 202 || status == 425 { return true }
-        if status == 200, let j = j, mstr(j["url"]) == nil, let word = mstr(j["status"]) ?? mstr(j["state"]) {
-            let w = word.trimmingCharacters(in: .whitespaces).lowercased().replacingOccurrences(of: "[\\s-]+", with: "_", options: .regularExpression)
-            return ["preparing", "pending", "queued", "queue", "downloading", "caching", "processing", "in_progress", "inprogress", "waiting", "not_ready", "notready"].contains(w)
-        }
-        return false
-    }
-
-    private static func preparingText(_ addon: MusicAddon, _ json: Any?) -> String {
-        guard let n = (json as? JSON)?["notice"] as? JSON, let message = mstr(n["message"]) else { return "Preparing song on \(addon.name)\u{2026}" }
-        let title = mstr(n["title"]).map { $0 + ": " } ?? ""
-        let p = (n["progress"] as? NSNumber)?.doubleValue ?? -1
-        return String((title + message + (p > 0 && p < 1 ? " \(Int((p * 100).rounded()))%" : "")).prefix(120))
-    }
-
     /// The audio link for an addon's own track id. While the addon says it is still preparing the song (TorBox downloading
-    /// it), wait as long as it asks (2 to 30 s) and ask again, for up to prepareLimit. A real "no source" returns nil at once.
-    /// The wait stops when the task is cancelled (the song was skipped). onPreparing hears the text to show (nil = done).
+    /// it), wait as long as the core says (2 to 30 s each time, up to 3 minutes in all) and ask again. A real "no source"
+    /// returns nil at once. The wait stops when the task is cancelled (the song was skipped). onPreparing hears the text
+    /// to show (nil = done).
     static func stream(_ addon: MusicAddon, _ id: String, onPreparing: (@MainActor (String?) -> Void)? = nil) async -> MusicStream? {
         let started = Date()
         var waited = false, misses = 0
@@ -183,54 +138,41 @@ enum MusicAddonClient {
             if waited, !Task.isCancelled, let tell = onPreparing { Task { @MainActor in tell(nil) } }
         }
         while true {
-            let reply = await call(addon, "/stream/\(menc(id))", settings(addon))
-            notice(addon, reply.json)
+            guard let asked = await ask(addon, "addonStream", ["id": id]) else { return nil }
+            let reply = asked.reply
             if Task.isCancelled { return nil }
-            // The addon couldn't be reached or timed out (some hold the call while they fetch the song): two more tries.
-            let lost = reply.status == 0 || reply.status == 502 || reply.status == 504
-            if lost { misses += 1; if misses > 2 { return nil } }
-            if lost || isPreparing(reply.status, reply.json) {
-                let wait = min(30, max(2, reply.retryAfter ?? 5))
-                if Date().timeIntervalSince(started) + TimeInterval(wait) > prepareLimit { return nil }
+            let more: JSON = ["elapsedMs": Date().timeIntervalSince(started) * 1000, "misses": misses,
+                              "retryAfter": reply.retryAfter.map { $0 as Any } ?? NSNull()]
+            let answer = read(asked.args, reply, more) as? JSON
+            if let url = mstr(answer?["url"]) {
+                return MusicStream(url: url, quality: mstr(answer?["quality"]), format: mstr(answer?["format"]))
+            }
+            if let a = answer, let wait = (a["wait"] as? NSNumber)?.doubleValue {
+                // The addon couldn't be reached or timed out (some hold the call while they fetch the song): counted.
+                if (a["lost"] as? NSNumber)?.boolValue == true { misses += 1 }
                 waited = true
                 if let tell = onPreparing {
-                    let text = preparingText(addon, reply.json)
+                    let text = mstr(a["text"]) ?? "Preparing song on \(addon.name)\u{2026}"
                     await MainActor.run { tell(text) }
                 }
-                try? await Task.sleep(nanoseconds: UInt64(wait) * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: UInt64(max(0, wait)) * 1_000_000)
                 if Task.isCancelled { return nil }
                 continue
             }
-            guard reply.status == 200, let j = reply.json as? JSON, let url = mstr(j["url"]) else {
-                let said = mstr(((reply.json as? JSON)?["notice"] as? JSON)?["message"])
-                clog("\(addon.name): no link (answer \(reply.status))" + (said.map { ": " + String($0.prefix(120)) } ?? ""), "W", area: "music")
-                return nil
-            }
-            return MusicStream(url: url, quality: mstr(j["quality"]), format: mstr(j["format"]))
+            let said = mstr(((reply.json as? JSON)?["notice"] as? JSON)?["message"])
+            clog("\(addon.name): no link (answer \(reply.status))" + (said.map { ": " + String($0.prefix(120)) } ?? ""), "W", area: "music")
+            return nil
         }
     }
 
     static func resolveIsrc(_ addon: MusicAddon, _ isrc: String) async -> String? {
-        var query = settings(addon)
-        query["isrc"] = isrc
-        let reply = await call(addon, "/resolve-isrc", query)
-        notice(addon, reply.json)
-        guard reply.status == 200, let j = reply.json as? JSON else { return nil }
-        if let s = mstr(j["trackId"]) ?? mstr(j["id"]) { return s }
-        if let n = (j["trackId"] as? NSNumber) ?? (j["id"] as? NSNumber) { return n.stringValue }
-        return nil
+        mstr(await call(addon, "addonResolveIsrc", ["isrc": isrc]))
     }
 
     static func resolve(_ addon: MusicAddon, _ track: MusicTrack) async -> MusicTrack? {
-        var query = settings(addon)
-        query["isrc"] = track.isrc
-        query["title"] = track.title
-        query["artist"] = track.artist
-        query["durationMs"] = track.durationMs.map { String($0) }
-        let reply = await call(addon, "/resolve", query)
-        notice(addon, reply.json)
-        guard reply.status == 200, let j = reply.json as? JSON, let item = j["item"] as? JSON else { return nil }
-        return toTrack(addon, item)
+        let t: JSON = ["isrc": track.isrc.map { $0 as Any } ?? NSNull(), "title": track.title, "artist": track.artist,
+                       "durationMs": track.durationMs.map { $0 as Any } ?? NSNull()]
+        return MusicNet.decode(await call(addon, "addonResolve", ["track": t]), MusicTrack.self)
     }
 
     /// The rows an addon offers for Home (its catalogs).
@@ -239,21 +181,12 @@ enum MusicAddonClient {
         for addon in addons where addon.has("catalog") {
             for c in addon.catalogs {
                 guard let id = mstr(c["id"]) else { continue }
-                var query = settings(addon)
-                query["skip"] = "0"
-                let reply = await call(addon, "/catalog/\(menc(id))", query)
-                notice(addon, reply.json)
-                let items = marr((reply.json as? JSON)?["items"])
                 let type = mstr(c["type"]) ?? "track"
+                let items = await call(addon, "addonCatalog", ["catalog": id, "type": type, "skip": 0])
                 var row = MusicCatalogRow(addon: addon, id: id, name: mstr(c["name"]) ?? id, type: type)
-                if type == "album" { row.albums = items.compactMap { toAlbum(addon, $0) } }
-                else if type == "artist" {
-                    row.artists = items.compactMap { i in
-                        var x = i
-                        if x["name"] == nil { x["name"] = i["title"] }
-                        return toArtist(addon, x)
-                    }
-                } else { row.tracks = items.compactMap { toTrack(addon, $0) } }
+                if type == "album" { row.albums = MusicNet.albums(items) }
+                else if type == "artist" { row.artists = MusicNet.artists(items) }
+                else { row.tracks = MusicNet.tracks(items) }
                 if !(row.tracks.isEmpty && row.albums.isEmpty && row.artists.isEmpty) { rows.append(row) }
             }
         }
@@ -269,22 +202,9 @@ enum MusicAddonClient {
     }
 
     static func albumDetail(_ addon: MusicAddon, _ id: String) async -> AlbumDetail? {
-        let reply = await call(addon, "/album/\(menc(id))", settings(addon))
-        notice(addon, reply.json)
-        guard reply.status == 200, let j = reply.json as? JSON else { return nil }
-        let title = mstr(j["title"]) ?? ""
-        let artist = mstr(j["artist"]) ?? ""
-        let art = mstr(j["artworkURL"])
-        var year = mstr(j["year"])
-        if year == nil, let n = j["year"] as? NSNumber { year = n.stringValue }
-        let tracks: [MusicTrack] = marr(j["tracks"]).compactMap { t in
-            var x = t
-            if x["artist"] == nil { x["artist"] = artist }
-            if x["album"] == nil { x["album"] = title }
-            if x["artworkURL"] == nil, let a = art { x["artworkURL"] = a }
-            return toTrack(addon, x)
-        }
-        return AlbumDetail(title: title, artist: artist, artworkURL: art, year: year, tracks: tracks)
+        guard let j = await call(addon, "addonAlbum", ["id": id]) as? JSON else { return nil }
+        return AlbumDetail(title: (j["title"] as? String) ?? "", artist: (j["artist"] as? String) ?? "", artworkURL: mstr(j["artworkURL"]),
+                           year: mstr(j["year"]), tracks: MusicNet.tracks(j["tracks"]))
     }
 
     struct ArtistDetail {
@@ -296,21 +216,9 @@ enum MusicAddonClient {
     }
 
     static func artistDetail(_ addon: MusicAddon, _ id: String) async -> ArtistDetail? {
-        let reply = await call(addon, "/artist/\(menc(id))", settings(addon))
-        notice(addon, reply.json)
-        guard reply.status == 200, let j = reply.json as? JSON else { return nil }
-        let name = mstr(j["name"]) ?? ""
-        let top: [MusicTrack] = marr(j["topTracks"]).compactMap { t in
-            var x = t
-            if x["artist"] == nil { x["artist"] = name }
-            return toTrack(addon, x)
-        }
-        let albums: [MusicAlbum] = marr(j["albums"]).compactMap { a in
-            var x = a
-            if x["artist"] == nil { x["artist"] = name }
-            return toAlbum(addon, x)
-        }
-        return ArtistDetail(name: name, artworkURL: mstr(j["artworkURL"]), bio: mstr(j["bio"]), topTracks: top, albums: albums)
+        guard let j = await call(addon, "addonArtist", ["id": id]) as? JSON else { return nil }
+        return ArtistDetail(name: (j["name"] as? String) ?? "", artworkURL: mstr(j["artworkURL"]), bio: mstr(j["bio"]),
+                            topTracks: MusicNet.tracks(j["topTracks"]), albums: MusicNet.albums(j["albums"]))
     }
 }
 

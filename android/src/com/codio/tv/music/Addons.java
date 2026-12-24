@@ -9,10 +9,8 @@ import com.codio.tv.music.Model.Track;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
@@ -68,64 +66,67 @@ public final class Addons {
 
     /** What was typed or pasted, as the addon's base link (no manifest.json). */
     public static String baseLink(String text) {
-        String u = text.trim();
-        if (u.startsWith("stremio://") || u.startsWith("eclipse://")) u = "https://" + u.replaceFirst("^[a-z]+://", "");
-        if (!u.toLowerCase(Locale.US).matches("^https?://.*")) u = "https://" + u;
-        return u.replaceAll("(?i)/manifest\\.json$", "").replaceAll("/+$", "");
-    }
-
-    /** A call to an addon. query is key, value, key, value... (null or empty values are left out). */
-    static MusicNet.Reply call(Addon addon, String path, String... query) throws java.io.IOException {
-        return call(addon.url, path, query);
-    }
-
-    static MusicNet.Reply call(String base, String path, String... query) throws java.io.IOException {
-        StringBuilder sb = new StringBuilder(base).append(path);
-        boolean first = !path.contains("?");
         try {
-            for (int i = 0; i + 1 < query.length; i += 2) {
-                if (query[i + 1] == null || query[i + 1].length() == 0) continue;
-                sb.append(first ? '?' : '&').append(URLEncoder.encode(query[i], "UTF-8")).append('=').append(URLEncoder.encode(query[i + 1], "UTF-8"));
-                first = false;
-            }
-        } catch (java.io.UnsupportedEncodingException ignored) {
+            return (String) com.codio.tv.SharedCore.call("musicAddonLink", new JSONObject().put("text", text));
+        } catch (Exception e) {
+            return text.trim();
         }
-        return MusicNet.get(sb.toString(), 12000);
     }
 
-    /** The values the addon's own settings default to; Eclipse sends them with every call. */
-    private static String[] withSettings(Addon addon, String... query) {
-        List<String> q = new ArrayList<>();
-        for (String s : query) q.add(s);
-        JSONArray s = addon.manifest.optJSONArray("settings");
-        if (s != null) {
-            for (int i = 0; i < s.length(); i++) {
-                JSONObject o = s.optJSONObject(i);
-                if (o == null || Model.str(o, "key") == null || o.isNull("default")) continue;
-                q.add(o.optString("key"));
-                q.add(o.optString("default"));
-            }
+    // The protocol itself (which link to call, what the answer means) is the shared core's (core/src/musicweb.rs, the
+    // "addon..." lookups); this side sends the call and passes on notices.
+
+    static JSONObject json(Addon addon) {
+        try {
+            return new JSONObject().put("url", addon.url).put("manifest", addon.manifest);
+        } catch (Exception e) {
+            return new JSONObject();
         }
-        return q.toArray(new String[0]);
+    }
+
+    /** A call to an addon: {status, json, retryAfter}; status 0 when it couldn't be reached. */
+    private static Object[] call(Addon addon, JSONObject args) throws Exception {
+        if (addon != null) args.put("addon", json(addon));
+        JSONObject r = MusicNet.request(args);
+        MusicNet.Reply rep;
+        try {
+            rep = MusicNet.get(r.getString("url"), 12000);
+        } catch (java.io.IOException e) {
+            return new Object[] {0, null, -1};
+        }
+        Object j = rep.json();
+        if (addon != null) notice(addon, j);
+        return new Object[] {rep.status, j, rep.retryAfter};
+    }
+
+    /** One call and what its answer means; throws when the addon couldn't be reached. */
+    private static Object ask(Addon addon, JSONObject args) throws Exception {
+        Object[] a = call(addon, args);
+        if ((Integer) a[0] == 0) throw new java.io.IOException("Couldn't reach " + (addon == null ? "the addon" : addon.name()));
+        return MusicNet.parse(args, (Integer) a[0], a[1], (Integer) a[2]);
     }
 
     public static Addon fetchManifest(String text) throws Exception {
-        String url = baseLink(text);
-        MusicNet.Reply r;
+        JSONObject args = MusicNet.args("addonManifest", "link", text);
+        Object[] a;
         try {
-            r = call(url, "/manifest.json");
+            a = call(null, args);
         } catch (Exception e) {
             throw new Exception("Couldn't reach that link");
         }
-        JSONObject m = r.object();
-        if (r.status != 200 || m == null || Model.str(m, "id") == null || Model.str(m, "name") == null || m.optJSONArray("resources") == null) {
-            throw new Exception("That link isn't a music addon (no manifest found)");
+        if ((Integer) a[0] == 0) throw new Exception("Couldn't reach that link");
+        JSONObject m;
+        try {
+            m = (JSONObject) MusicNet.parse(args, (Integer) a[0], a[1], -1);
+        } catch (IllegalArgumentException e) {
+            // the core's words, after "Codio core: "
+            String msg = String.valueOf(e.getMessage()).replaceFirst("^Codio core: ", "");
+            throw new Exception(msg);
         }
-        Addon a = new Addon();
-        a.url = url;
-        a.manifest = m;
-        if (!a.has("search") && !a.has("stream") && !a.has("catalog")) throw new Exception("That addon doesn't search, stream or list anything");
-        return a;
+        Addon ad = new Addon();
+        ad.url = m.getString("url");
+        ad.manifest = m.getJSONObject("manifest");
+        return ad;
     }
 
     // Notices an addon sends along (shown as a short message).
@@ -139,75 +140,23 @@ public final class Addons {
         NOTICES.add(n);
     }
 
-    private static void notice(Addon addon, JSONObject json) {
-        JSONObject n = json == null ? null : json.optJSONObject("notice");
-        if (n == null || Model.str(n, "message") == null) return;
-        String title = Model.str(n, "title");
-        String text = addon.name() + ": " + (title != null ? title + ". " : "") + n.optString("message");
-        if (text.length() > 200) text = text.substring(0, 200);
-        String level = n.optString("level", "info");
-        for (Notice l : NOTICES) l.notice(text, level);
-    }
-
-    public static Track toTrack(Addon addon, JSONObject t) {
-        if (t == null || t.isNull("id") || Model.str(t, "title") == null) return null;
-        Track k = new Track();
-        k.id = t.optString("id");
-        k.title = t.optString("title");
-        k.artist = t.optString("artist", "");
-        k.album = Model.str(t, "album");
-        k.artworkURL = Model.str(t, "artworkURL");
-        if (t.optLong("durationMs", 0) > 0) k.durationMs = t.optLong("durationMs");
-        else if (t.optDouble("duration", 0) > 0) k.durationMs = Math.round(t.optDouble("duration") * 1000);
-        k.isrc = Model.str(t, "isrc");
-        k.addon = addon.url;
-        k.streamURL = Model.str(t, "streamURL");
-        return k;
-    }
-
-    static Album toAlbum(Addon addon, JSONObject a) {
-        if (a == null || a.isNull("id") || Model.str(a, "title") == null) return null;
-        Album k = new Album();
-        k.id = a.optString("id");
-        k.title = a.optString("title");
-        k.artist = a.optString("artist", "");
-        k.year = a.isNull("year") || a.optString("year").length() == 0 ? null : a.optString("year");
-        k.artworkURL = Model.str(a, "artworkURL");
-        k.addon = addon.url;
-        return k;
-    }
-
-    static Artist toArtist(Addon addon, JSONObject a) {
-        if (a == null || a.isNull("id") || Model.str(a, "name") == null) return null;
-        Artist k = new Artist();
-        k.id = a.optString("id");
-        k.name = a.optString("name");
-        JSONArray g = a.optJSONArray("genres");
-        if (g != null && g.length() > 0) {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < Math.min(3, g.length()); i++) sb.append(i > 0 ? ", " : "").append(g.optString(i));
-            k.detail = sb.toString();
+    private static void notice(Addon addon, Object json) {
+        if (!(json instanceof JSONObject) || ((JSONObject) json).optJSONObject("notice") == null || NOTICES.isEmpty()) return;
+        try {
+            Object n = com.codio.tv.SharedCore.call("musicAddonNotice", new JSONObject().put("addon", json(addon)).put("json", json));
+            if (!(n instanceof JSONObject)) return;
+            for (Notice l : NOTICES) l.notice(((JSONObject) n).optString("text"), ((JSONObject) n).optString("level", "info"));
+        } catch (Exception ignored) {
         }
-        k.artworkURL = Model.str(a, "artworkURL");
-        k.addon = addon.url;
-        return k;
     }
 
     public static Results search(Addon addon, String q) throws Exception {
-        MusicNet.Reply r = call(addon, "/search", withSettings(addon, "q", q));
-        JSONObject j = r.object();
-        notice(addon, j);
+        JSONObject j = MusicNet.obj(ask(addon, MusicNet.args("addonSearch", "q", q)));
         Results out = new Results();
-        if (r.status != 200 || j == null) return out;
-        JSONArray t = j.optJSONArray("tracks"), al = j.optJSONArray("albums"), ar = j.optJSONArray("artists");
-        for (int i = 0; t != null && i < t.length(); i++) add(out.tracks, toTrack(addon, t.optJSONObject(i)));
-        for (int i = 0; al != null && i < al.length(); i++) add(out.albums, toAlbum(addon, al.optJSONObject(i)));
-        for (int i = 0; ar != null && i < ar.length(); i++) add(out.artists, toArtist(addon, ar.optJSONObject(i)));
+        out.tracks = MusicNet.tracks(j.opt("tracks"));
+        out.albums = MusicNet.albums(j.opt("albums"));
+        out.artists = MusicNet.artists(j.opt("artists"));
         return out;
-    }
-
-    private static <T> void add(List<T> list, T x) {
-        if (x != null) list.add(x);
     }
 
     public static final class Stream {
@@ -229,89 +178,46 @@ public final class Addons {
         void preparing(String text);
     }
 
-    /** How long Codio keeps asking an addon that says a song is being prepared, before it counts as no source. */
-    public static final long PREPARE_LIMIT_MS = 3 * 60 * 1000L;
-
-    /** Does this reply say "not ready yet, ask again"? Only an explicit sign counts (503/202/425, or a status word like
-     *  "downloading"); a 404, an error notice or a reply with no link is a real "no source" and ends the wait at once. */
-    public static boolean isPreparing(int status, JSONObject j) {
-        JSONObject n = j == null ? null : j.optJSONObject("notice");
-        if (n != null && "error".equals(n.optString("level"))) return false;
-        if (status == 503 || status == 202 || status == 425) return true;
-        if (status == 200 && j != null && Model.str(j, "url") == null) {
-            String word = Model.str(j, "status") != null ? Model.str(j, "status") : Model.str(j, "state");
-            return word != null && word.trim().replaceAll("[\\s-]+", "_").matches("(?i)preparing|pending|queued|queue|downloading|caching|processing|in_?progress|waiting|not_?ready");
-        }
-        return false;
-    }
-
     public static Stream streamFor(Addon addon, String id) throws Exception {
         return streamFor(addon, id, null);
     }
 
     /** The audio link for an addon's own track id. While the addon says it is still preparing the song (TorBox downloading
-     *  it), wait as long as it asks (2 to 30 s) and ask again, for up to PREPARE_LIMIT_MS. A real "no source" returns null at once. */
+     *  it), wait as long as the core says and ask again (the core gives up after 3 minutes). A real "no source" returns null at once. */
     public static Stream streamFor(Addon addon, String id, Waiting waiting) throws Exception {
         long started = System.currentTimeMillis();
         boolean waited = false;
         int misses = 0;
         try {
             while (true) {
-                MusicNet.Reply r;
-                try {
-                    r = call(addon, "/stream/" + URLEncoder.encode(id, "UTF-8").replace("+", "%20"), withSettings(addon));
-                } catch (java.io.IOException e) {
-                    r = null;
-                }
-                JSONObject j = r == null ? null : r.object();
-                notice(addon, j);
+                JSONObject args = MusicNet.args("addonStream", "id", id);
+                Object[] a = call(addon, args);
                 if (waiting != null && waiting.cancelled()) return null;
-                int status = r == null ? 0 : r.status;
-                // The addon couldn't be reached or timed out (some hold the call while they fetch the song): two more tries.
-                boolean lost = status == 0 || status == 502 || status == 504;
-                if (lost && ++misses > 2) return null;
-                if (lost || isPreparing(status, j)) {
-                    int wait = Math.min(30, Math.max(2, r == null || r.retryAfter < 0 ? 5 : r.retryAfter));
-                    if (System.currentTimeMillis() - started + wait * 1000L > PREPARE_LIMIT_MS) return null;
-                    waited = true;
-                    if (waiting != null) waiting.preparing(preparingText(addon, j));
-                    Thread.sleep(wait * 1000L);
-                    if (waiting != null && waiting.cancelled()) return null;
-                    continue;
-                }
-                if (status != 200 || j == null || Model.str(j, "url") == null) return null;
-                return new Stream(j.optString("url"), Model.str(j, "quality"), Model.str(j, "format"));
+                args.put("elapsedMs", System.currentTimeMillis() - started).put("misses", misses);
+                Object out = MusicNet.parse(args, (Integer) a[0], a[1], (Integer) a[2]);
+                if (!(out instanceof JSONObject)) return null;
+                JSONObject o = (JSONObject) out;
+                if (Model.str(o, "url") != null) return new Stream(o.optString("url"), Model.str(o, "quality"), Model.str(o, "format"));
+                if (!o.has("wait")) return null;
+                if (o.optBoolean("lost")) misses++;
+                waited = true;
+                if (waiting != null) waiting.preparing(o.optString("text"));
+                Thread.sleep(o.optLong("wait", 5000));
+                if (waiting != null && waiting.cancelled()) return null;
             }
         } finally {
             if (waited && waiting != null && !waiting.cancelled()) waiting.preparing(null);
         }
     }
 
-    private static String preparingText(Addon addon, JSONObject j) {
-        JSONObject n = j == null ? null : j.optJSONObject("notice");
-        if (n == null || Model.str(n, "message") == null) return "Preparing song on " + addon.name() + "\u2026";
-        String title = Model.str(n, "title");
-        double p = n.optDouble("progress", -1);
-        String text = (title != null ? title + ": " : "") + n.optString("message") + (p > 0 && p < 1 ? " " + Math.round(p * 100) + "%" : "");
-        return text.length() > 120 ? text.substring(0, 120) : text;
-    }
-
     public static String resolveIsrc(Addon addon, String isrc) throws Exception {
-        MusicNet.Reply r = call(addon, "/resolve-isrc", withSettings(addon, "isrc", isrc));
-        JSONObject j = r.object();
-        notice(addon, j);
-        if (r.status != 200 || j == null) return null;
-        Object id = j.opt("trackId") != null && !j.isNull("trackId") ? j.opt("trackId") : j.opt("id");
-        return id == null || JSONObject.NULL.equals(id) ? null : String.valueOf(id);
+        Object id = ask(addon, MusicNet.args("addonResolveIsrc", "isrc", isrc));
+        return id instanceof String ? (String) id : null;
     }
 
     public static Track resolveTrack(Addon addon, Track t) throws Exception {
-        MusicNet.Reply r = call(addon, "/resolve", withSettings(addon, "isrc", t.isrc, "title", t.title, "artist", t.artist,
-                "durationMs", t.durationMs > 0 ? String.valueOf(t.durationMs) : null));
-        JSONObject j = r.object();
-        notice(addon, j);
-        if (r.status != 200 || j == null || j.optJSONObject("item") == null) return null;
-        return toTrack(addon, j.optJSONObject("item"));
+        Object item = ask(addon, MusicNet.args("addonResolve", "track", t.toJson()));
+        return item instanceof JSONObject ? Track.fromJson((JSONObject) item) : null;
     }
 
     /** A row an addon offers for the Music home (one of its catalogs). */
@@ -330,25 +236,16 @@ public final class Addons {
                 JSONObject c = cs.optJSONObject(i);
                 if (c == null || Model.str(c, "id") == null) continue;
                 try {
-                    MusicNet.Reply r = call(addon, "/catalog/" + URLEncoder.encode(c.optString("id"), "UTF-8"), withSettings(addon, "skip", "0"));
-                    JSONObject j = r.object();
-                    notice(addon, j);
-                    JSONArray items = j == null ? null : j.optJSONArray("items");
                     String type = c.optString("type", "track");
+                    JSONArray items = MusicNet.arr(ask(addon, MusicNet.args("addonCatalog", "catalog", c.optString("id"), "type", type, "skip", 0)));
                     CatalogRow row = new CatalogRow();
                     row.addon = addon;
                     row.id = c.optString("id");
                     row.name = c.optString("name", row.id);
                     row.type = type;
-                    for (int k = 0; items != null && k < items.length(); k++) {
+                    for (int k = 0; k < items.length(); k++) {
                         JSONObject it = items.optJSONObject(k);
-                        if (it == null) continue;
-                        Object m;
-                        if ("album".equals(type)) m = toAlbum(addon, it);
-                        else if ("artist".equals(type)) {
-                            if (it.isNull("name") && !it.isNull("title")) it.put("name", it.optString("title"));
-                            m = toArtist(addon, it);
-                        } else m = toTrack(addon, it);
+                        Object m = "album".equals(type) ? Album.fromJson(it) : "artist".equals(type) ? Artist.fromJson(it) : Track.fromJson(it);
                         if (m != null) row.items.add(m);
                     }
                     if (!row.items.isEmpty()) rows.add(row);
@@ -366,24 +263,15 @@ public final class Addons {
     }
 
     public static AlbumDetail albumDetail(Addon addon, String id) throws Exception {
-        MusicNet.Reply r = call(addon, "/album/" + URLEncoder.encode(id, "UTF-8").replace("+", "%20"), withSettings(addon));
-        JSONObject j = r.object();
-        notice(addon, j);
-        if (r.status != 200 || j == null) return null;
+        Object j = ask(addon, MusicNet.args("addonAlbum", "id", id));
+        if (!(j instanceof JSONObject)) return null;
+        JSONObject o = (JSONObject) j;
         AlbumDetail d = new AlbumDetail();
-        d.title = j.optString("title", "");
-        d.artist = j.optString("artist", "");
-        d.artworkURL = Model.str(j, "artworkURL");
-        d.year = j.isNull("year") || j.optString("year").length() == 0 ? null : j.optString("year");
-        JSONArray ts = j.optJSONArray("tracks");
-        for (int i = 0; ts != null && i < ts.length(); i++) {
-            JSONObject t = ts.optJSONObject(i);
-            if (t == null) continue;
-            if (t.isNull("artist")) t.put("artist", d.artist);
-            if (t.isNull("album")) t.put("album", d.title);
-            if (t.isNull("artworkURL") && d.artworkURL != null) t.put("artworkURL", d.artworkURL);
-            add(d.tracks, toTrack(addon, t));
-        }
+        d.title = o.optString("title", "");
+        d.artist = o.optString("artist", "");
+        d.artworkURL = Model.str(o, "artworkURL");
+        d.year = Model.str(o, "year");
+        d.tracks = MusicNet.tracks(o.opt("tracks"));
         return d;
     }
 
@@ -394,27 +282,15 @@ public final class Addons {
     }
 
     public static ArtistDetail artistDetail(Addon addon, String id) throws Exception {
-        MusicNet.Reply r = call(addon, "/artist/" + URLEncoder.encode(id, "UTF-8").replace("+", "%20"), withSettings(addon));
-        JSONObject j = r.object();
-        notice(addon, j);
-        if (r.status != 200 || j == null) return null;
+        Object j = ask(addon, MusicNet.args("addonArtist", "id", id));
+        if (!(j instanceof JSONObject)) return null;
+        JSONObject o = (JSONObject) j;
         ArtistDetail d = new ArtistDetail();
-        d.name = j.optString("name", "");
-        d.artworkURL = Model.str(j, "artworkURL");
-        d.bio = Model.str(j, "bio");
-        JSONArray ts = j.optJSONArray("topTracks"), al = j.optJSONArray("albums");
-        for (int i = 0; ts != null && i < ts.length(); i++) {
-            JSONObject t = ts.optJSONObject(i);
-            if (t == null) continue;
-            if (t.isNull("artist")) t.put("artist", d.name);
-            add(d.topTracks, toTrack(addon, t));
-        }
-        for (int i = 0; al != null && i < al.length(); i++) {
-            JSONObject a = al.optJSONObject(i);
-            if (a == null) continue;
-            if (a.isNull("artist")) a.put("artist", d.name);
-            add(d.albums, toAlbum(addon, a));
-        }
+        d.name = o.optString("name", "");
+        d.artworkURL = Model.str(o, "artworkURL");
+        d.bio = Model.str(o, "bio");
+        d.topTracks = MusicNet.tracks(o.opt("topTracks"));
+        d.albums = MusicNet.albums(o.opt("albums"));
         return d;
     }
 

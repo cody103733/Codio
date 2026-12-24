@@ -323,6 +323,141 @@ public final class MusicNet {
         throw new Busy(503, "The music database is busy");
     }
 
+    // ---- music lookups through the shared core (core/src/musicweb.rs): the core says what to ask and what the answer
+    // means; this side sends the request, spaces and caches it.
+
+    /** The core's request for a lookup: {url, cacheKey, ttlMs, host, gapMs, background, take?}. */
+    public static JSONObject request(JSONObject args) throws Exception {
+        return (JSONObject) com.codio.tv.SharedCore.call("musicRequest", args);
+    }
+
+    /** What an answer means (the core's musicParse), given the lookup's args. */
+    public static Object parse(JSONObject args, int status, Object json, int retryAfter) throws Exception {
+        JSONObject a = new JSONObject(args.toString());
+        a.put("status", status).put("json", json == null ? JSONObject.NULL : json);
+        if (retryAfter >= 0) a.put("retryAfter", retryAfter);
+        return com.codio.tv.SharedCore.call("musicParse", a);
+    }
+
+    static String origin(String url) {
+        try {
+            URL u = new URL(url);
+            return u.getProtocol() + "://" + u.getAuthority();
+        } catch (Exception e) {
+            return url;
+        }
+    }
+
+    /** The MusicBrainz server set in Music settings, as a base link, or null for musicbrainz.org. */
+    static String mbBaseLink() {
+        String base = mbBase();
+        if (base.length() == 0) return null;
+        base = base.replaceAll("/+$", "");
+        return base.matches("(?i)^https?://.*") ? base : "https://" + base;
+    }
+
+    /** One answer for a request (cached, spaced): {status, json}. Busy when a metadata server stays busy. */
+    static Object[] answer(JSONObject r) throws IOException {
+        String url = r.optString("url"), key = r.optString("cacheKey", url), host = r.optString("host");
+        long ttl = r.optLong("ttlMs", 0), gap = r.optLong("gapMs", 0);
+        boolean background = r.optBoolean("background", false);
+        if (ttl > 0) {
+            byte[] cached = readCache(key, ttl);
+            if (cached != null) {
+                try {
+                    return new Object[] {200, new JSONTokener(new String(cached, StandardCharsets.UTF_8)).nextValue()};
+                } catch (Exception ignored) {
+                    // read it again
+                }
+            }
+        }
+        boolean metadata = "musicbrainz".equals(host) || "listenbrainz".equals(host) || "labs".equals(host);
+        for (int attempt = 0; ; attempt++) {
+            if (gap > 0) {
+                if (background) spacedBackground(origin(url), gap);
+                else spaced(origin(url), gap);
+            }
+            Reply rep = get(url, "addon".equals(host) ? 12000 : 15000);
+            if (metadata && (rep.status == 503 || rep.status == 429)) {
+                if (attempt < 2) {
+                    try {
+                        Thread.sleep(3000);
+                    } catch (InterruptedException ignored) {
+                    }
+                    continue;
+                }
+                throw new Busy(rep.status, "The music database is busy");
+            }
+            Object json = rep.json();
+            // Deezer says "too many requests" with a 200: not kept
+            boolean refused = "deezer".equals(host) && json instanceof JSONObject && ((JSONObject) json).has("error");
+            if (rep.status == 200 && ttl > 0 && !refused) writeCache(key, rep.body);
+            return new Object[] {rep.status, json, rep.retryAfter};
+        }
+    }
+
+    /**
+     * A whole lookup: the core's request, the answer (cached and spaced as the core says), and what it means, following
+     * the core's "ask this instead" answers. Blocking. Throws when the server can't be reached.
+     */
+    public static Object lookup(JSONObject args) throws Exception {
+        if (!args.has("base") && args.optString("what").startsWith("mb")) {
+            String base = mbBaseLink();
+            if (base != null) args = new JSONObject(args.toString()).put("base", base);
+        }
+        for (int hop = 0; ; hop++) {
+            Object[] a = answer(request(args));
+            Object out = parse(args, (Integer) a[0], a[1], a.length > 2 ? (Integer) a[2] : -1);
+            if (hop < 3 && out instanceof JSONObject && ((JSONObject) out).has("retry")) {
+                args = ((JSONObject) out).getJSONObject("retry");
+                continue;
+            }
+            return out;
+        }
+    }
+
+    /** A lookup's result as songs / albums / artists (empty when the lookup failed). */
+    public static List<Model.Track> tracks(Object o) {
+        List<Model.Track> out = new ArrayList<>();
+        JSONArray a = arr(o);
+        for (int i = 0; i < a.length(); i++) {
+            Model.Track t = Model.Track.fromJson(a.optJSONObject(i));
+            if (t != null) out.add(t);
+        }
+        return out;
+    }
+
+    public static List<Model.Album> albums(Object o) {
+        List<Model.Album> out = new ArrayList<>();
+        JSONArray a = arr(o);
+        for (int i = 0; i < a.length(); i++) {
+            Model.Album x = Model.Album.fromJson(a.optJSONObject(i));
+            if (x != null) out.add(x);
+        }
+        return out;
+    }
+
+    public static List<Model.Artist> artists(Object o) {
+        List<Model.Artist> out = new ArrayList<>();
+        JSONArray a = arr(o);
+        for (int i = 0; i < a.length(); i++) {
+            Model.Artist x = Model.Artist.fromJson(a.optJSONObject(i));
+            if (x != null) out.add(x);
+        }
+        return out;
+    }
+
+    /** {"what": what, k1: v1, k2: v2...} */
+    public static JSONObject args(String what, Object... kv) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("what", what);
+            for (int i = 0; i + 1 < kv.length; i += 2) o.put((String) kv[i], kv[i + 1] == null ? JSONObject.NULL : kv[i + 1]);
+        } catch (Exception ignored) {
+        }
+        return o;
+    }
+
     public static JSONArray arr(Object o) {
         return o instanceof JSONArray ? (JSONArray) o : new JSONArray();
     }
