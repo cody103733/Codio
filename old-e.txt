@@ -1,0 +1,106 @@
+== lexicon
+ok   verse 
+ok   hides small words 
+ok   tapping a word opens its definition 
+ok   not the table 
+ok   goes to the word tapped 
+ok   its details open 
+ok   scrolling goes to the next verses 
+ok   the text follows 
+ok   and back 
+ok   back at a word tapped 
+ok   full study 
+ok   root word opens 
+ok   Hebrew 
+ok   Hebrew root 
+ok   from the tools list 
+ok   next chapter 
+longest chapter 124 ms
+ok   longest chapter opens quickly 
+ok   at its verse 
+no page errors
+== more
+ok   home 
+ok   finder 
+ok   theme page 
+ok   article opens 
+ok   saved as a topic 
+ok   related page 
+ok   back 
+ok   home again 
+ok   Moses 
+ok   Mary 
+ok   Bethlehem 
+ok   Ephod 
+ok   sounds written out 
+ok   Greek voice 
+ok   modern 
+ok   modern spelling 
+ok   Hebrew 
+ok   Hebrew voice 
+ok   the name of God 
+ok   no Greek voice 
+ok   told so 
+ok   whole verse 
+ok   meaning start 
+ok   answers 
+ok   like a verse 
+ok   subject from search 
+ok   chart 
+ok   two rows on one scale 
+ok   says the book 
+ok   one book only 
+ok   meaning here 
+ok   uses of a meaning 
+ok   group 
+ok   all groups 
+ok   finds a group 
+no page errors
+== scholar
+ok   a sentence 
+ok   clauses are set in 
+ok   every part named 
+ok   a word opens its study 
+ok   a citation is copied 
+ok   next sentence 
+ok   whole chapter 
+ok   Hebrew 
+ok   Psalm 23 is Greek 22 
+ok   at the verse 
+ok   a Greek word 
+ok   Latin 
+ok   a book outside our Bibles 
+ok   Wisdom in Greek 
+ok   next chapter 
+ok   Latin with the verse 
+ok   opens the chapter 
+ok   Hebrew word in the Greek Bible 
+ok   newer notes come first 
+ok   citation of a note 
+ok   New Testament 
+ok   new dictionary first 
+ok   Greek Genesis 49:22 
+ok   Latin Genesis 49:22 
+ok   Greek Esther 4:1 
+ok   Latin Esther 4:1 
+ok   Greek Daniel 3:24 
+ok   Latin Daniel 3:24 
+ok   Greek Nehemiah 8:1 
+ok   Latin Nehemiah 8:1 
+ok   Greek Jeremiah 31:31 
+ok   Latin Jeremiah 31:31 
+ok   Greek Malachi 4:1 
+ok   Latin Malachi 4:1 
+ok   Greek Joel 2:28 
+ok   Latin Joel 2:28 
+ok   Greek Exodus 40:14 
+ok   Latin Exodus 40:14 
+no page errors
+== stands
+ok   each open commentary has one 
+ok   a press says more 
+ok   and the notes stay open 
+ok   in the Guide it opens the notes with the line 
+ok   in the Library 
+ok   a press there does not switch the work on 
+no page errors
