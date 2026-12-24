@@ -2,7 +2,7 @@ name: Try the study tools
 # Temporary: runs the tests of guided study, hard passages and the AI switch in real browsers on this branch only. Publishes nothing.
 on: { push: { branches: [lantern-study-tools] } }
 permissions: { contents: write }
-concurrency: { group: "lantern-study-try", cancel-in-progress: true }
+concurrency: { group: "lantern-study-try-2", cancel-in-progress: true }
 jobs:
   ui:
     if: ${{ !contains(github.event.head_commit.message, '[no try]') }}
@@ -18,7 +18,7 @@ jobs:
           - { name: notes-phone, engine: webkit, size: phone, test: notespage }
           - { name: old-a, old: "notes home phone" }
           - { name: old-b, old: "study backup dark esvstudy" }
-          - { name: old-c, old: "deeper deeper deeper deeper" }
+          - { name: old-c, old: "deeper listen atlas" }
           - { name: old-d, old: "fathers confessions spurgeon stands" }
           - { name: old-e, old: "lexicon more scholar teach" }
     steps:
@@ -41,7 +41,7 @@ jobs:
         run: |
           cd /tmp/npm && git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-study-${{ matrix.name }}
   windows:
-    if: ${{ !contains(github.event.head_commit.message, '[no try]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[no windows]') }}
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
@@ -52,7 +52,7 @@ jobs:
         run: |
           [ -f data/hard.zip ] || PYTHONUTF8=1 python test/hard_sample.py data/hard.zip
           mkdir -p /d/tmp/npm /d/tmp/dd /d/run/library /d/t && go build -trimpath -ldflags "-H windowsgui -s -w" -o /d/run/lantern.exe . && cp -r data web /d/run/ && cp library-packs/*.zip /d/run/library/ && cp -r test web /d/t/
-          for z in data/*.zip; do case $z in *spurgeon*|*fathers*) unzip -qo $z '*.json' -x 'fathers/*' 'spurgeon/*' -d /d/tmp/dd;; *) unzip -qo $z -d /d/tmp/dd;; esac; done
+          python -c "import zipfile,glob;[[z.extract(n,'D:/tmp/dd') for n in z.namelist() if n.endswith('.json') and not n.startswith(('fathers/','spurgeon/'))] for z in map(zipfile.ZipFile,glob.glob('data/*.zip'))]"
           cd /d/t && npm init -y >/dev/null && npm pkg set type=module && npm i playwright >/dev/null
           CHANNEL=msedge DIR=D:/tmp/dd RUN=D:/run OUT=D:/tmp/npm timeout 900 node test/ui/guided.mjs 2>&1 | tee /d/tmp/npm/windows.txt
           cd /d/tmp/npm && git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-study-windows
