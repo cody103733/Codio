@@ -12,10 +12,10 @@
     "notes": "Faster: title pages no longer freeze while thousands of sources arrive, covers and posters are kept so they don't download again, and title details start loading while you hover a poster. Fixed: pressing Play on a show before its episode list loaded could save another video over your place in that show."
   },
   "windows": {
-    "version": "1.30.7",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.7/CodioSetup-1.30.7.exe",
-    "size": 59476554,
-    "sha256": "c08851687d9b649ff2c11ea3e74234a2066dc9877f23320dcf2b3fd486fee806",
-    "notes": "Fixed: pressing Play or Resume on a show before its episodes had loaded could play the wrong video and lose your spot. Codio now waits for the episodes. It also does less in the background when nothing is playing, and trying the next source follows the same rules as the other Codio apps."
+    "version": "1.30.8",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.8/CodioSetup-1.30.8.exe",
+    "size": 59493043,
+    "sha256": "6034f6fd5d85549247428798fb1a925fa250c6335e58347cb5f6805f6d8ef560",
+    "notes": "Codio now sorts sources faster, most of all for episodes. Which episode Play starts, and which source it picks, follow the same shared rules as the TV, phone and iPhone apps."
   }
 }
