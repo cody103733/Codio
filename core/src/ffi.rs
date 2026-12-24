@@ -273,6 +273,15 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let i = a.candidates.iter().position(|c| crate::music::same_recording(&a.wanted, c));
             Ok(json!(i.map(|i| i as i64).unwrap_or(-1)))
         }
+        // Music lookups (musicweb.rs): what to ask the music services and what their answers mean.
+        "musicRequest" => crate::musicweb::request(&req.args),
+        "musicParse" => crate::musicweb::parse(&req.args),
+        "musicAddonNotice" => Ok(crate::musicweb::addon_notice(&req.args["addon"], &req.args["json"])),
+        "musicChartAlbums" => Ok(crate::musicweb::chart_albums(&req.args)),
+        "musicChartPeople" => Ok(crate::musicweb::chart_people(req.args["songs"].as_array().map(|a| a.as_slice()).unwrap_or(&[]))),
+        "musicLeadArtist" => Ok(json!(crate::musicweb::lead_artist(req.args["name"].as_str().unwrap_or("")))),
+        "musicAddonLink" => Ok(json!(crate::musicweb::base_link(req.args["text"].as_str().unwrap_or("")))),
+        "musicGenres" => Ok(crate::musicweb::genres()),
         "musicShuffle" => {
             #[derive(Deserialize)]
             struct A {

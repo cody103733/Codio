@@ -1,24 +1,18 @@
 // What to listen to, without any account: what is popular right now, new releases, and artists like the ones you played.
-// Charts and new releases come from ListenBrainz (open listening data), similar artists from ListenBrainz Labs. Each call
-// is made once and kept by Codio's server for hours or days, so the Music page opens fast after the first time.
+// Charts come from Apple (or Last.fm), new releases from ListenBrainz, similar artists and songs from ListenBrainz Labs.
+// What to ask and what the answers mean is in Codio's shared core (core/src/musicweb.rs). Each call is made once and kept
+// by Codio's server for hours or days, so the Music page opens fast after the first time.
 
 import type { MusicAlbum, MusicArtist, MusicTrack } from './types';
-import { activeLastfmKey, artUrl, coverUrl, releaseCoverUrl } from './musicbrainz';
+import { activeLastfmKey, artUrl, coverUrl } from './musicbrainz';
+import { lookup } from './lookup';
 
 const enc = encodeURIComponent;
 
-const lb = async (path: string, host: 'lb' | 'labs' = 'lb'): Promise<any> => {
-    const response = await fetch(`/api/music/${host}?p=${enc(path)}`, { headers: { 'X-Codio': '1' } });
-    if (response.status === 204 || !response.ok) return null;
-    try {
-        return await response.json();
-    } catch (_e) {
-        return null;
-    }
-};
-
 const list = (x: unknown): any[] => Array.isArray(x) ? x : [];
-const first = (x: unknown): string | null => Array.isArray(x) && typeof x[0] === 'string' ? x[0] : null;
+// The core's pictures are the services' own links: shown through Codio's server, which keeps each one on disk.
+const viaServer = <T extends { artworkURL?: string | null },>(x: T): T => (x && typeof x.artworkURL === 'string' && !x.artworkURL.startsWith('/') ? { ...x, artworkURL: artUrl(x.artworkURL) } : x);
+const allViaServer = <T extends { artworkURL?: string | null },>(x: unknown): T[] => list(x).map((y) => viaServer(y as T));
 
 // The country's most played albums (Apple's chart), matched to MusicBrainz by Codio's server.
 let albumJob: Promise<any> | null = null;
@@ -46,21 +40,7 @@ export const popularAlbums = async (): Promise<MusicAlbum[]> => list((await albu
 export const chartNewReleases = async (): Promise<MusicAlbum[]> => list((await albumChart())?.recent).filter((a) => a.id).map(chartAlbum);
 
 // Every album out in the last two weeks (ListenBrainz, worldwide): only used to find new music from artists you like.
-export const newReleases = async (): Promise<MusicAlbum[]> => {
-    const j = await lb('/1/explore/fresh-releases/?days=14&past=true&future=false&sort=release_date');
-    const items = Array.isArray(j) ? j : list(j?.payload?.releases ?? j?.releases);
-    const seen = new Set<string>();
-    return items
-        .filter((r) => r && r.release_group_mbid && (r.release_group_primary_type === 'Album' || r.release_group_primary_type === 'EP' || !r.release_group_primary_type))
-        .sort((a, b) => String(b.release_date ?? '').localeCompare(String(a.release_date ?? '')))
-        .filter((r) => !seen.has(r.release_group_mbid) && seen.add(r.release_group_mbid))
-        .slice(0, 300)
-        .map((r): MusicAlbum => ({
-            artistMbid: first(r.artist_mbids),
-            id: String(r.release_group_mbid), title: String(r.release_name ?? ''), artist: String(r.artist_credit_name ?? ''), year: typeof r.release_date === 'string' ? r.release_date.slice(0, 4) : null,
-            kind: r.release_group_primary_type ?? null, artworkURL: coverUrl(String(r.release_group_mbid)),
-        }));
-};
+export const newReleases = async (): Promise<MusicAlbum[]> => allViaServer<MusicAlbum>(await lookup({ what: 'lbFreshReleases' }).catch(() => []));
 
 // The country's chart (Apple Music's most played, matched to MusicBrainz by Codio's server). The country comes from
 // Windows' region setting, US if it has none.
@@ -120,13 +100,14 @@ export const popularSongs = async (): Promise<MusicTrack[]> => {
         if (typeof r.appleUrl === 'string') appleLinks.set(id, r.appleUrl);
         return {
             id, mbid: r.mbid ? String(r.mbid) : null, title: String(r.title), artist: String(r.artist), album: r.album ?? null,
-            artworkURL: r.releaseMbid ? releaseCoverUrl(String(r.releaseMbid)) : r.art ? artUrl(String(r.art)) : null, artistMbid: r.artistMbid ?? null,
+            artworkURL: r.art ? artUrl(String(r.art)) : null, artistMbid: r.artistMbid ?? null,
         };
     });
 };
 
 // Genre charts (the iTunes Store's top 100 per genre; Last.fm has no current genre charts, so these are Apple's whichever
 // chart you picked). The ids are Apple's genre ids. You pick which ones show in Music settings > Charts.
+// (The same list as GENRES in core/src/musicweb.rs; kept here because this module loads before the core does.)
 export const GENRES: { id: string, name: string }[] = [
     { id: '14', name: 'Pop' }, { id: '18', name: 'Hip-Hop/Rap' }, { id: '6', name: 'Country' }, { id: '21', name: 'Rock' },
     { id: '15', name: 'R&B/Soul' }, { id: '20', name: 'Alternative' }, { id: '17', name: 'Dance' }, { id: '7', name: 'Electronic' },
@@ -167,38 +148,11 @@ export const popularArtists = async (): Promise<MusicArtist[]> => {
     return list(c?.artists).filter((a) => a.id && a.name).slice(0, 20).map((a): MusicArtist => ({ id: String(a.id), name: String(a.name), detail: null }));
 };
 
-const SIMILAR = 'session_based_days_9000_session_300_contribution_5_threshold_15_limit_50_skip_30';
-
 // Artists like this one (ListenBrainz Labs). Empty if the service doesn't answer.
-export const similarArtists = async (artistMbid: string): Promise<MusicArtist[]> => {
-    const j = await lb(`/similar-artists/json?artist_mbids=${artistMbid}&algorithm=${SIMILAR}`, 'labs');
-    const flat: any[] = [];
-    const walk = (x: any) => Array.isArray(x) ? x.forEach(walk) : x && typeof x === 'object' ? (x.artist_mbid && x.name ? flat.push(x) : Object.values(x).forEach((v) => { if (Array.isArray(v)) walk(v); })) : null;
-    walk(j);
-    return flat.filter((a) => a.artist_mbid !== artistMbid).slice(0, 20).map((a): MusicArtist => ({
-        id: String(a.artist_mbid), name: String(a.name), detail: [a.type, a.comment].filter(Boolean).join(' · ') || null,
-    }));
-};
+export const similarArtists = async (artistMbid: string): Promise<MusicArtist[]> => list(await lookup({ what: 'similarArtists', id: artistMbid }).catch(() => []));
 
 // Songs played in the same sittings as this one (ListenBrainz Labs), closest first. Empty if the service doesn't answer.
-export const similarSongs = async (mbid: string): Promise<MusicTrack[]> => {
-    const j = await lb(`/similar-recordings/json?recording_mbids=${mbid}&algorithm=${SIMILAR}`, 'labs');
-    return list(j).filter((r) => r?.recording_mbid && r.recording_name && r.recording_mbid !== mbid)
-        .sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-        .map((r): MusicTrack => {
-            const release = r.caa_release_mbid ?? r.release_mbid;
-            return {
-                id: `mbid:${r.recording_mbid}`, mbid: String(r.recording_mbid), title: String(r.recording_name), artist: String(r.artist_credit_name ?? ''), album: r.release_name ?? null,
-                artworkURL: release ? releaseCoverUrl(String(release)) : null, artistMbid: first(r.artist_credit_mbids), isrc: null,
-            };
-        });
-};
+export const similarSongs = async (mbid: string): Promise<MusicTrack[]> => allViaServer<MusicTrack>(await lookup({ what: 'similarSongs', mbid }).catch(() => []));
 
 // More albums by an artist, most played first.
-export const moreFrom = async (artistMbid: string): Promise<MusicAlbum[]> => {
-    const j = await lb(`/1/popularity/top-release-groups-for-artist/${artistMbid}`);
-    return list(j).filter((g) => g.release_group_mbid).slice(0, 20).map((g): MusicAlbum => ({
-        id: String(g.release_group_mbid), title: String(g.release_group?.name ?? ''), artist: String(g.artist?.name ?? ''), year: typeof g.release_group?.date === 'string' ? g.release_group.date.slice(0, 4) : null,
-        artworkURL: g.release_group?.caa_id && g.release_group?.caa_release_mbid ? artUrl(`https://coverartarchive.org/release/${g.release_group.caa_release_mbid}/front-250`) : coverUrl(String(g.release_group_mbid)),
-    }));
-};
+export const moreFrom = async (artistMbid: string): Promise<MusicAlbum[]> => allViaServer<MusicAlbum>((await lookup({ what: 'lbTopAlbums', id: artistMbid }).catch(() => null))?.albums);

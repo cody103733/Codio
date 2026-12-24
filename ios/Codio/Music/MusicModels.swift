@@ -66,6 +66,8 @@ struct MusicAddon: Codable, Hashable {
         ((manifest["resources"] as? [Any]) ?? []).contains { ($0 as? String) == resource }
     }
     var catalogs: [JSON] { ((manifest["catalogs"] as? [Any]) ?? []).compactMap { $0 as? JSON } }
+    /// The addon as Codio's shared core takes it: {url, manifest}.
+    var coreJSON: JSON { ["url": url, "manifest": manifest] }
     /// The values the addon's own settings default to; Eclipse sends them with every call.
     var settingDefaults: [String: String] {
         var out: [String: String] = [:]

@@ -76,8 +76,12 @@ enum MusicNet {
     }
 
     /// A metadata GET: kept on disk for `ttl`, started at least `gap` seconds after the last one to the same server.
-    static func metadata(_ url: String, ttl: TimeInterval, server: String, gap: TimeInterval = 1.0, background: Bool = false) async -> MusicReply {
-        if let data = readCache(url, ttl: ttl), let json = parse(data) {
+    /// `cacheKey` stands in for the url on disk (an address without a secret key); with `errorBody` an answer that isn't
+    /// 200 keeps its JSON (Last.fm and others say why in it).
+    static func metadata(_ url: String, ttl: TimeInterval, server: String, gap: TimeInterval = 1.0, background: Bool = false,
+                         cacheKey: String? = nil, errorBody: Bool = false) async -> MusicReply {
+        let key = cacheKey ?? url
+        if let data = readCache(key, ttl: ttl), let json = parse(data) {
             return MusicReply(status: 200, retryAfter: nil, json: json)
         }
         guard let u = URL(string: url) else { return MusicReply(status: 0, retryAfter: nil, json: nil) }
@@ -93,10 +97,10 @@ enum MusicNet {
                 if status == 200 {
                     let json = parse(data)
                     // Deezer says "too many requests" with a 200: not kept
-                    if (json as? JSON)?["error"] == nil { writeCache(url, data) }
+                    if (json as? JSON)?["error"] == nil { writeCache(key, data) }
                     return MusicReply(status: 200, retryAfter: nil, json: json)
                 }
-                last = MusicReply(status: status, retryAfter: nil, json: nil)
+                last = MusicReply(status: status, retryAfter: nil, json: errorBody ? parse(data) : nil)
                 if (status == 503 || status == 429) && attempt < 2 {
                     try? await Task.sleep(nanoseconds: 3_000_000_000)
                     continue
@@ -125,4 +129,51 @@ enum MusicNet {
             return MusicReply(status: 0, retryAfter: nil, json: nil)
         }
     }
+}
+
+/// Music lookups through Codio's shared core (core/src/musicweb.rs, the same on every app): the core says what to ask
+/// (address, how long to keep it, how far apart calls go) and reads the answer; this side sends it.
+extension MusicNet {
+    /// Sends one request the core built ({url, cacheKey, ttlMs, host, gapMs, background}). Addon calls and checks
+    /// (ttl 0) are never kept.
+    static func send(_ r: JSON) async -> MusicReply {
+        let url = (r["url"] as? String) ?? ""
+        let ttl = ((r["ttlMs"] as? NSNumber)?.doubleValue ?? 0) / 1000
+        let host = (r["host"] as? String) ?? url
+        if ttl <= 0 || host == "addon" { return await call(url) }
+        return await metadata(url, ttl: ttl, server: host, gap: ((r["gapMs"] as? NSNumber)?.doubleValue ?? 0) / 1000,
+                              background: (r["background"] as? NSNumber)?.boolValue ?? false, cacheKey: r["cacheKey"] as? String, errorBody: true)
+    }
+
+    /// One lookup: {what, ...} (see musicweb.rs) -> the core's reading of the answer, following its "ask this instead"
+    /// answers. nil when the core couldn't build the request or read the answer; NSNull when the answer is "none".
+    /// With `okOnly`, an answer that wasn't 200 counts as none (nil).
+    static func lookup(_ args: JSON, okOnly: Bool = false) async -> Any? {
+        var a = args
+        for _ in 0..<4 {
+            guard let r = Core.call("musicRequest", a) as? JSON, r["url"] is String else { return nil }
+            let reply = await send(r)
+            if okOnly && reply.status != 200 { return nil }
+            var p = a
+            p["status"] = reply.status
+            p["json"] = reply.json ?? NSNull()
+            guard let out = Core.call("musicParse", p) else { return nil }
+            if let again = (out as? JSON)?["retry"] as? JSON {
+                a = again
+                continue
+            }
+            return out
+        }
+        return nil
+    }
+
+    /// The core's songs / albums / artists, in the app's own shapes (fields it doesn't know are left out).
+    static func decode<T: Decodable>(_ v: Any?, _ type: T.Type) -> T? {
+        guard let d = v as? JSON, let data = try? JSONSerialization.data(withJSONObject: d) else { return nil }
+        return try? JSONDecoder().decode(T.self, from: data)
+    }
+
+    static func tracks(_ v: Any?) -> [MusicTrack] { ((v as? [Any]) ?? []).compactMap { decode($0, MusicTrack.self) } }
+    static func albums(_ v: Any?) -> [MusicAlbum] { ((v as? [Any]) ?? []).compactMap { decode($0, MusicAlbum.self) } }
+    static func artists(_ v: Any?) -> [MusicArtist] { ((v as? [Any]) ?? []).compactMap { decode($0, MusicArtist.self) } }
 }

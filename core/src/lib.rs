@@ -15,6 +15,7 @@ pub mod language;
 pub mod library;
 pub mod menus;
 pub mod music;
+pub mod musicweb;
 pub mod newep;
 pub mod player;
 pub mod podcast;

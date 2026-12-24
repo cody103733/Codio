@@ -14,6 +14,7 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 | Picking what to download | `src/download.rs` | Windows (phones and iPhone: next) |
 | What is in the menus: Settings sections and rows (labels, help, values, where each is kept, More options), tabs, Home pills, Search and Library filters, title page buttons, Music sections. Data in `menus/*.json`, per-app differences as `field@platform` and `only` | `src/menus.rs` (`{"fn": "menus", "args": {"platform": "tv"}}`) | all 4 apps |
 | Podcasts: directory links, reading Apple's answers and RSS/Atom feeds, episode ids and labels, New episodes, listening progress | `src/podcast.rs` | all 4 apps |
+| Music lookups: what to ask the music services (charts, MusicBrainz, Deezer, ListenBrainz, music addons) and what their answers mean (`musicRequest`, `musicParse`) | `src/musicweb.rs` | all 4 apps |
 
 All functions are reached through one JSON call (`src/ffi.rs`): `{"fn": "rank", "args": {...}}` in,
 `{"ok": ...}` or `{"error": "..."}` out.
