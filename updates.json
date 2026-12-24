@@ -12,10 +12,10 @@
     "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "windows": {
-    "version": "1.28.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.28.0/CodioSetup-1.28.0.exe",
-    "size": 67046737,
-    "sha256": "555319bfef9dc59650ae8ef6a0257db51e2e58afef7ce759768ab48831aba116",
-    "notes": "Codio's shared core: For You, new episode alerts, Your stats, the Calendar, the Daily mix, Up Next timing and music song matching now run on the same code on every device. More songs find a source."
+    "version": "1.29.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.29.0/CodioSetup-1.29.0.exe",
+    "size": 68250068,
+    "sha256": "2a75a162092c85d5b197a89f255b509c5f7d2f515589980737503284c214b3bf",
+    "notes": "Codio for Windows now runs on its own engine instead of Stremio's. Your account, library and settings carry over the first time it opens. Menus, podcasts, music lookups, the sync passcode, trailers and the sleep timer now share one code with your other devices. If something is wrong, Settings > Playback > More options > Engine goes back to the old one."
   }
 }
