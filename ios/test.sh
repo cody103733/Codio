@@ -50,5 +50,5 @@ here=http://127.0.0.1:8802/
 { play first 600 http://127.0.0.1:8801; play again 180
   offer 1 web/app.css '#home{--mark:one}'; play update 240 "" $here; play updated 180
   offer 2 web/theme.js 'throw new Error("broken")' core; play core 180 "" $here
-  offer 3 web/index.html '<script>document.body.remove()</script>'; play broken 240 "" $here; play blank 60; play blank 60; play updated 180; } | tee "$shots/result.txt"
+  offer 3 web/app.js 'this is broken ((('; play broken 240 "" $here; play blank 60; play blank 60; play updated 180; } | tee "$shots/result.txt"
 ! grep -q FAIL "$shots/result.txt"

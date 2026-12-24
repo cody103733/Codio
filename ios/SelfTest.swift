@@ -72,7 +72,7 @@ final class SelfTest {
     }
 
     func run() async {
-        if Self.mode == "blank" { await wait(10); return say("DONE") }
+        if Self.mode == "blank" { await wait(10); await check("the broken version shows nothing", "return $('.chapter-title')===null"); return say("DONE") }
         for _ in 0..<1200 where web.url == nil || web.isLoading || web.url?.query != nil { await wait(0.1) } // the first address leads to another
         await check("page loads", "return await until(()=>$('.chapter-title'))")
         if let m = Self.mode, await updates(m) { return say("DONE") }
