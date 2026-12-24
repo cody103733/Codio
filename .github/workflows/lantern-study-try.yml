@@ -18,7 +18,7 @@ jobs:
           - { name: notes-phone, engine: webkit, size: phone, test: notespage }
           - { name: old-a, old: "notes home phone" }
           - { name: old-b, old: "study backup dark esvstudy" }
-          - { name: old-c, old: "deeper listen atlas" }
+          - { name: old-c, old: "deeper deeper deeper deeper" }
           - { name: old-d, old: "fathers confessions spurgeon stands" }
           - { name: old-e, old: "lexicon more scholar teach" }
     steps:
@@ -40,3 +40,36 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           cd /tmp/npm && git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-study-${{ matrix.name }}
+  windows:
+    if: ${{ !contains(github.event.head_commit.message, '[no try]') }}
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - shell: bash
+        run: |
+          [ -f data/hard.zip ] || PYTHONUTF8=1 python test/hard_sample.py data/hard.zip
+          mkdir -p /d/tmp/npm /d/tmp/dd /d/run/library /d/t && go build -trimpath -ldflags "-H windowsgui -s -w" -o /d/run/lantern.exe . && cp -r data web /d/run/ && cp library-packs/*.zip /d/run/library/ && cp -r test web /d/t/
+          for z in data/*.zip; do case $z in *spurgeon*|*fathers*) unzip -qo $z '*.json' -x 'fathers/*' 'spurgeon/*' -d /d/tmp/dd;; *) unzip -qo $z -d /d/tmp/dd;; esac; done
+          cd /d/t && npm init -y >/dev/null && npm pkg set type=module && npm i playwright >/dev/null
+          CHANNEL=msedge DIR=D:/tmp/dd RUN=D:/run OUT=D:/tmp/npm timeout 900 node test/ui/guided.mjs 2>&1 | tee /d/tmp/npm/windows.txt
+          cd /d/tmp/npm && git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-study-windows
+  phone:
+    if: ${{ contains(github.event.head_commit.message, '[phone]') }}
+    runs-on: macos-15
+    concurrency: { group: "study-phone-${{ github.sha }}" }
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - run: python3 test/study_phone_checks.py && { [ -f data/hard.zip ] || python3 test/hard_sample.py data/hard.zip; }
+      - run: BUILD_NUMBER=999 ios/build.sh simulator
+      - run: ios/test.sh "$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')" out/shots
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          mkdir pictures; cp out/shots/*.jpg out/shots/*.txt pictures/ || true; cd pictures
+          git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-study-iphone
