@@ -353,18 +353,20 @@ enum MusicMatch {
                 isrcTried = true
                 if let code = await lookup() { wanted.isrc = code }
             }
+            // Each way the addon offers, in turn: an addon that doesn't know the ISRC may still find the song by name.
             if let isrc = wanted.isrc, addon.has("isrc") {
                 if let id = await MusicAddonClient.resolveIsrc(addon, isrc), let hit = await via(addon, id: id, direct: nil, onPreparing) { return hit }
-                continue
+                if Task.isCancelled { return nil }
             }
             if addon.has("resolve") {
                 if let item = await MusicAddonClient.resolve(addon, wanted), let hit = await via(addon, id: item.id, direct: item.streamURL, onPreparing) { return hit }
-                continue
+                if Task.isCancelled { return nil }
             }
             if addon.has("search") {
                 let found = await MusicAddonClient.search(addon, "\(wanted.artist) \(wanted.title)".trimmingCharacters(in: .whitespaces))
                 if let best = found.tracks.first(where: { isSameRecording(wanted, $0) }),
                    let hit = await via(addon, id: best.id, direct: best.streamURL, onPreparing) { return hit }
+                clog("\(addon.name): no exact match among \(found.tracks.count) search results for \u{201C}\(wanted.title)\u{201D}", "W", area: "music")
             }
         }
         return nil
