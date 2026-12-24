@@ -1,0 +1,6 @@
+ok   page loads
+ok   a new core needs SideStore
+ok   with a link to it
+ok   the line fits the screen
+SHOT 10-sidestore
+DONE
