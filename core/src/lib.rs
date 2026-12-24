@@ -13,6 +13,7 @@ pub mod foryou;
 pub mod ffi;
 pub mod language;
 pub mod library;
+pub mod menus;
 pub mod music;
 pub mod newep;
 pub mod player;

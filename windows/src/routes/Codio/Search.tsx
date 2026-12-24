@@ -7,14 +7,12 @@ import { withCoreSuspender } from 'stremio/common';
 import { searchCatalogs, loadCatalog, type Meta } from './api';
 import { NavBar, PosterGrid, Spinner, styles } from './components';
 import { useAddons, useOpen } from './useCodio';
+import { labelOf, menus } from './menus';
 
-// Movies / Shows / Both filter. Remembered for this run of the app; starts on Both.
+// Movies / Shows / Both filter (names and order from the core, menus.ts). Remembered for this run of the app; starts
+// on Both.
 type Kind = 'both' | 'movie' | 'series';
-const KINDS: { kind: Kind, label: string }[] = [
-    { kind: 'both', label: 'Both' },
-    { kind: 'movie', label: 'Movies' },
-    { kind: 'series', label: 'Shows' },
-];
+const isKind = (id: string): id is Kind => id === 'both' || id === 'movie' || id === 'series';
 let lastKind: Kind = 'both';
 
 // Recent searches (newest first), listed while nothing is typed. A search is kept once you open one of its results.
@@ -104,18 +102,18 @@ const Search = () => {
                         ref={input}
                         className={styles['search-input']}
                         value={query}
-                        placeholder={'Search movies and shows'}
+                        placeholder={`Search ${(labelOf(menus().searchHint, 'field') ?? '').toLowerCase()}`.trim()}
                         spellCheck={false}
                         maxLength={60}
                         onChange={(e) => setQuery(e.target.value)}
                     />
                 </div>
                 <div className={styles['search-types']}>
-                    {KINDS.map(({ kind: k, label }) => (
+                    {menus().searchKinds.filter((i) => isKind(i.id)).map(({ id: k, label }) => (
                         <button
                             key={k}
                             className={classnames(styles['chip'], { [styles['selected']]: kind === k })}
-                            onClick={() => setKind(k)}
+                            onClick={() => setKind(k as Kind)}
                             onMouseDown={(e) => e.preventDefault()}>
                             {label}
                         </button>
@@ -134,9 +132,9 @@ const Search = () => {
                 {
                     query.trim().length === 0 && recent.length > 0 ?
                         <div className={styles['recent']}>
-                            <div className={styles['recent-title']}>Recent searches</div>
+                            <div className={styles['recent-title']}>{labelOf(menus().searchHint, 'recent')}</div>
                             {recent.map((q) => <button key={q} className={styles['recent-row']} onClick={() => setQuery(q)}>{q}</button>)}
-                            <button className={classnames(styles['recent-row'], styles['clear'])} onClick={() => setRecent(saveRecent([]))}>Clear recent searches</button>
+                            <button className={classnames(styles['recent-row'], styles['clear'])} onClick={() => setRecent(saveRecent([]))}>{labelOf(menus().searchHint, 'clearRecent')}</button>
                         </div>
                         : null
                 }

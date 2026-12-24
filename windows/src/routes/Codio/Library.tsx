@@ -11,6 +11,7 @@ import { NavBar, Chip, CodioButton, PosterGrid, Spinner, Strip, useEscape, style
 import { deleteDownload, formatBytes, progressOf, retryDownload, titleStatus, useDownloadMap, usePlayDownload, type Download } from './downloads';
 import { useAddons, useContinueWatching, useOpen } from './useCodio';
 import Calendar, { nextLine, useReleaseCalendar } from './Calendar';
+import { menus } from './menus';
 
 const SORT_LABELS: Record<string, string> = {
     lastwatched: 'Recently watched',
@@ -267,14 +268,32 @@ const Library = () => {
         if (scroller.current) scroller.current.scrollTop = 0;
     };
 
+    // The chips in the core's order (menus.ts). All, Movies and Shows are the library's own type filters; a type the
+    // core doesn't name (an addon's "other", say) follows them under its own name.
+    const toTop = () => { if (scroller.current) scroller.current.scrollTop = 0; };
+    const typeChip = (t: { type: string | null, selected: boolean }, label: string) => (
+        <Chip key={t.type ?? '*'} label={label} selected={!showDownloads && !showCalendar && (t.selected || (t.type === null && !types.some((o) => o.selected)))} onClick={() => pick(() => setType(t.type))} />
+    );
+    const filters = menus().libraryFilters;
+    const named = new Set(filters.map((f) => f.id));
+    const lastType = Math.max(...filters.map((f, i) => (f.id === 'all' || f.id === 'movie' || f.id === 'series') ? i : -1));
+    const chip = (id: string, label: string) => {
+        if (id === 'downloads') return downloads.available ? <Chip key={id} label={`${label}${downloads.entries.length > 0 ? `  ${downloads.entries.length}` : ''}`} selected={showDownloads} onClick={() => { setShowDownloads(true); setShowCalendar(false); toTop(); }} /> : null;
+        if (id === 'calendar') return <Chip key={id} label={label} selected={showCalendar} onClick={() => { setShowCalendar(true); setShowDownloads(false); setType(null); toTop(); }} />;
+        const t = types.find((o) => (o.type ?? 'all') === id);
+        return t ? typeChip(t, label) : null;
+    };
+    const chips = filters.flatMap((f, i) => [
+        chip(f.id, f.label),
+        ...(i === lastType ? types.filter((t) => t.type !== null && !named.has(t.type)).map((t) => typeChip(t, typeLabel(t.type!))) : []),
+    ]);
+
     return (
         <div className={classnames(styles['codio'], styles['flat'])}>
             <div ref={scroller} className={styles['page-scroll']} onScroll={(e) => setScrolled((e.target as HTMLDivElement).scrollTop > 0)}>
                 <div className={classnames(styles['discover-chips'], styles['library-chips'])}>
                     <Strip className={styles['chip-strip']}>
-                        {types.map((t) => <Chip key={t.type ?? '*'} label={t.type === null ? 'All' : typeLabel(t.type)} selected={!showDownloads && !showCalendar && (t.selected || (t.type === null && !types.some((o) => o.selected)))} onClick={() => pick(() => setType(t.type))} />)}
-                        {downloads.available ? <Chip label={`Downloads${downloads.entries.length > 0 ? `  ${downloads.entries.length}` : ''}`} selected={showDownloads} onClick={() => { setShowDownloads(true); setShowCalendar(false); if (scroller.current) scroller.current.scrollTop = 0; }} /> : null}
-                        <Chip label={'Calendar'} selected={showCalendar} onClick={() => { setShowCalendar(true); setShowDownloads(false); setType(null); if (scroller.current) scroller.current.scrollTop = 0; }} />
+                        {chips}
                         {!showCalendar ? <span className={styles['cal-next']}>{nextLine(calendar.next, calendar.loaded)}</span> : null}
                     </Strip>
                     {sorts.length > 1 && !showDownloads && !showCalendar ? <SortMenu sorts={sorts} onPick={(s) => pick(() => setSort(s))} /> : null}

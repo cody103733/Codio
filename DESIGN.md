@@ -114,7 +114,10 @@ Search filter: Both, Movies, Shows. Empty search shows "Recent searches" with "C
 
 ## Settings
 
-Sections, in order, with the same labels and help text everywhere a setting exists.
+Sections, in order, with the same labels and help text everywhere a setting exists. What is in Settings (and the tabs,
+Home pills, Search and Library filters, title page buttons and Music sections) is decided once in the shared core,
+`core/menus/settings.json` and `core/menus/pages.json`: change wording, order or values there, and every app draws it in
+its own style. Per-app differences are `field@platform` overrides and `only` lists.
 
 Settings are kept short:
 - A rarely changed setting is an "extra": it waits behind a grey "More options" row at the end of its section ("Fewer

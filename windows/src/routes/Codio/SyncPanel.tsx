@@ -5,10 +5,6 @@ import classnames from 'classnames';
 import { styles } from './components';
 import { useSyncStatus, setPasscode, changePasscode, startOver, turnOff, maybeSync, MIN_PASSCODE, signedInForSync } from './vault';
 
-export const SYNC_HELP = 'One passcode unlocks your private settings on every device: the TMDB key, music addon links, '
-    + 'your ListenBrainz sign-in and the MusicBrainz server. They\'re locked with the passcode before they go to your '
-    + 'Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device.';
-
 export const syncLabel = (s: ReturnType<typeof useSyncStatus>, signedIn: boolean) => {
     if (!signedIn) return 'Sign in first';
     if (!s.on) return 'Off · Set passcode';

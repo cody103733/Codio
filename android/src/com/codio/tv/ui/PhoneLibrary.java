@@ -11,13 +11,15 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
 /** The library (synced with the account) plus everything downloaded; downloads carry a ✓ when they're done. */
 final class PhoneLibrary extends PhoneUi.Page {
-    private static final String[] TABS = {"All", "Movies", "Shows", "Downloads"};
+    /** The filters, from the shared core (see Menus): All, Movies, Shows, Downloads. */
+    private static final List<Menus.Item> TABS = new ArrayList<>();
     private static int tabSel = 0;
     private PhoneKit.Segmented tabs;
     private PhoneGrid grid;
@@ -40,8 +42,15 @@ final class PhoneLibrary extends PhoneUi.Page {
     View build() {
         LinearLayout col = new LinearLayout(ctx());
         col.setOrientation(LinearLayout.VERTICAL);
-        col.addView(ui.largeTitle("Library", false));
-        tabs = new PhoneKit.Segmented(ctx(), TABS, tabSel);
+        col.addView(ui.largeTitle(Menus.label("tabs", "library"), false));
+        if (TABS.isEmpty()) {
+            for (Menus.Item it : Menus.list("libraryFilters")) {
+                if (java.util.Arrays.asList("all", "movie", "series", "downloads").contains(it.id)) TABS.add(it);
+            }
+        }
+        String[] labels = new String[TABS.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = TABS.get(i).label;
+        tabs = new PhoneKit.Segmented(ctx(), labels, tabSel);
         tabs.setListener(new PhoneKit.Segmented.Listener() {
             @Override
             public void picked(int index) {
@@ -89,20 +98,30 @@ final class PhoneLibrary extends PhoneUi.Page {
     void refresh() {
         if (grid == null) return;
         ReleaseCalendar.refresh(ui.store, false);
-        if (tabSel == 3) fillDownloads();
+        if (tab().equals("downloads")) fillDownloads();
         else fill();
     }
 
     @Override
     void downloadsChanged() {
         if (grid == null) return;
-        if (tabSel == 3) fillDownloads();
+        if (tab().equals("downloads")) fillDownloads();
         else if (grid.items.size() != countFor()) fill();
         else grid.changed();
     }
 
+    /** The chosen filter's id. */
+    private static String tab() {
+        return tabSel < TABS.size() ? TABS.get(tabSel).id : "all";
+    }
+
+    /** The type the chosen filter shows, null for all. */
+    private static String type() {
+        return tab().equals("movie") || tab().equals("series") ? tab() : null;
+    }
+
     private int countFor() {
-        String type = tabSel == 1 ? "movie" : tabSel == 2 ? "series" : null;
+        String type = type();
         Set<String> seen = new HashSet<>();
         for (Store.Meta m : ui.store.libraryItems(type)) seen.add(m.id);
         return seen.size();
@@ -110,7 +129,7 @@ final class PhoneLibrary extends PhoneUi.Page {
 
     private void fill() {
         tabs.select(tabSel);
-        boolean dl = tabSel == 3;
+        boolean dl = tab().equals("downloads");
         calendar.setVisibility(dl || !ui.store.profileLoaded ? View.GONE : View.VISIBLE);
         grid.setVisibility(dl ? View.GONE : View.VISIBLE);
         dlScroll.setVisibility(dl ? View.VISIBLE : View.GONE);
@@ -118,7 +137,7 @@ final class PhoneLibrary extends PhoneUi.Page {
             fillDownloads();
             return;
         }
-        String type = tabSel == 1 ? "movie" : tabSel == 2 ? "series" : null;
+        String type = type();
         grid.items.clear();
         Set<String> seen = new HashSet<>();
         for (Store.Meta m : ui.store.libraryItems(type)) if (seen.add(m.id)) grid.items.add(m);

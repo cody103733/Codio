@@ -50,7 +50,7 @@ final class MusicScreen extends MusicPage {
 
     MusicScreen(TvView tv) {
         super(tv, true);
-        headFocus = MusicSections.current();
+        headFocus = Math.max(0, MusicSections.position(MusicSections.current()));
         rebuild();
     }
 
@@ -78,7 +78,7 @@ final class MusicScreen extends MusicPage {
 
     @Override
     boolean chosen(int index) {
-        return index == MusicSections.current();
+        return index == MusicSections.position(MusicSections.current());
     }
 
     @Override
@@ -90,7 +90,7 @@ final class MusicScreen extends MusicPage {
     void button(int index) {
         int tool = index - MusicSections.LABELS.length;
         if (tool < 0) {
-            MusicSections.set(index);
+            MusicSections.set(MusicSections.ORDER[index]);
             rebuild();
         } else if (tool == 0) {
             tv.push(MusicSections.current() == MusicSections.PODCASTS ? new PodcastSearchScreen(tv) : new MusicSearchScreen(tv));

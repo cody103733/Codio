@@ -26,6 +26,12 @@ final class SettingsScreen extends Screen {
             this.help = help;
         }
 
+        /** A row as the core lists it: its words, and whether it waits under "More options". */
+        Item(Setting s) {
+            this(s.label, s.help);
+            extra = s.extra;
+        }
+
         abstract String value();
 
         String help() {
@@ -35,11 +41,6 @@ final class SettingsScreen extends Screen {
         /** False while the row has nothing to do (it isn't listed then). */
         boolean applies() {
             return true;
-        }
-
-        Item extra() {
-            extra = true;
-            return this;
         }
 
         /** Left (-1) or Right (1) on a row that cycles through values. */
@@ -59,9 +60,8 @@ final class SettingsScreen extends Screen {
         final Setting s;
 
         Choice(Setting s) {
-            super(s.label, s.help);
+            super(s);
             this.s = s;
-            extra = s.extra;
         }
 
         @Override
@@ -76,7 +76,7 @@ final class SettingsScreen extends Screen {
 
         @Override
         void change(int dir) {
-            if (!s.set(s.stepped(tv.store, tv.host.prefs(), dir), tv.store, tv.host)) tv.toast(Setting.LOADING);
+            if (!s.set(s.stepped(tv.store, tv.host.prefs(), dir), tv.store, tv.host)) tv.toast(Menus.text("loading"));
             arrange();
         }
 
@@ -96,7 +96,7 @@ final class SettingsScreen extends Screen {
         final String section;
 
         More(String section, String help) {
-            super(opened.contains(section) ? "Fewer options" : "More options", help);
+            super(Menus.text(opened.contains(section) ? "fewer" : "more"), help);
             this.section = section;
         }
 
@@ -120,8 +120,8 @@ final class SettingsScreen extends Screen {
     private final class Account extends Item {
         private long confirmUntil;
 
-        Account() {
-            super("Account", "Signed in, your library, addons and settings are kept in your account and synced to your other devices.");
+        Account(Setting s) {
+            super(s);
         }
 
         @Override
@@ -175,8 +175,8 @@ final class SettingsScreen extends Screen {
         }
     };
 
-    private void addSyncRows() {
-        all.add(new Item("Sync passcode", Vault.HELP) {
+    private Item syncRow(Setting s) {
+        return new Item(s) {
             @Override
             String value() {
                 return Vault.label();
@@ -198,8 +198,11 @@ final class SettingsScreen extends Screen {
                     tv.toast("Syncing…");
                 }
             }
-        });
-        all.add(new Item("Change sync passcode", "Change: locks your synced settings with a new passcode, and your other devices ask for it. Start over: forgot the passcode? Replaces the synced settings with this TV's, under a new passcode. Turn off: this TV stops syncing and keeps what it has. Left and Right pick, OK does it.") {
+        };
+    }
+
+    private Item changeSyncRow(Setting s) {
+        return new Item(s) {
             private int action;
             private long confirmUntil;
             @Override
@@ -242,7 +245,7 @@ final class SettingsScreen extends Screen {
                     }
                 }
             }
-        }.extra());
+        };
     }
 
     /** kind 0 = turn on / unlock, 1 = change, 2 = start over. */
@@ -282,177 +285,205 @@ final class SettingsScreen extends Screen {
     SettingsScreen(TvView tv) {
         super(tv);
         nav = new NavBar(tv, NavBar.SETTINGS);
-        all.add("You");
-        all.add(new Item("Your stats", "Hours watched, top shows and movies, and the songs and artists you played most, this year or all time. Codio counts what really plays (not paused time or skipping) on all your devices and keeps the counts with your account. Press OK to see them.") {
-            private String cached;
-            private long at;
-
-            @Override
-            String value() {
-                long now = SystemClock.uptimeMillis();
-                if (cached == null || now - at > 5000) {
-                    int y = Stats.thisYear();
-                    cached = Stats.hours(Stats.watch(SettingsScreen.this.tv.store.libraryEntries(), Store.profileId(), y).ms) + " h in " + y + "  ›";
-                    at = now;
-                }
-                return cached;
-            }
-
-            @Override
-            void ok() {
-                SettingsScreen.this.tv.push(new StatsScreen(SettingsScreen.this.tv));
-            }
-        });
-        all.add(new Item("Addons", "Your addons bring the catalogs and sources. Press OK to add or remove them.") {
-            @Override
-            String value() {
-                return "›";
-            }
-
-            @Override
-            void ok() {
-                SettingsScreen.this.tv.push(new AddonsScreen(SettingsScreen.this.tv));
-            }
-        });
+        // The sections and rows come from the shared core; each action row keeps its handler here, found by id.
         String section = null;
-        for (Setting s : Setting.all(false)) {
+        for (Setting s : Setting.all()) {
+            Item it = s.kind == Setting.ACTION ? action(s) : new Choice(s);
+            if (it == null) continue;
             if (!s.section.equals(section)) all.add(section = s.section);
-            all.add(new Choice(s));
+            all.add(it);
         }
-        all.add(Setting.ACCOUNT);
-        all.add(new Account());
-        all.add(new Item("Who's watching", "Each profile has its own library, Continue Watching and addons. Press OK to pick who's watching. Profiles are made on the iPhone and show up here on their own.") {
-            @Override
-            String value() {
-                JSONObject p = Profiles.current(SettingsScreen.this.tv.store, SettingsScreen.this.tv.host.prefs());
-                return p != null ? Profiles.name(p) + "  ›" : "Sign in first";
-            }
-
-            @Override
-            void ok() {
-                SettingsScreen.this.tv.push(new ProfilesScreen(SettingsScreen.this.tv));
-            }
-        });
-        all.add(new Item("Cast photos (TMDB key)", "Actors' photos and characters come from TMDB with your own free API key (themoviedb.org, Settings, API). Press OK to type it in. With a sync passcode (below), your other devices get it too. Without a key, the cast shows names only.") {
-            @Override
-            String value() {
-                return CastInfo.key() != null ? "Key saved" : "Add key";
-            }
-
-            @Override
-            void ok() {
-                final TvView tv = SettingsScreen.this.tv;
-                tv.push(new TextEntryScreen(tv, "TMDB API key", "32 letters and numbers", CastInfo.key(), false, new TextEntryScreen.Done() {
-                    @Override
-                    public void done(String text) {
-                        String k = text.trim();
-                        if (!k.isEmpty() && !CastInfo.looksLikeKey(k)) {
-                            tv.toast(CastInfo.BAD_KEY);
-                            return;
-                        }
-                        CastInfo.saveKey(tv.host.prefs(), tv.store, k);
-                        tv.toast(k.isEmpty() ? "TMDB key removed" : "TMDB key saved");
-                    }
-                }));
-            }
-        });
-        all.add(new Item("Get a TMDB key", "Opens themoviedb.org/settings/api, where you make your free key (sign up first if you have no account).") {
-            @Override
-            boolean applies() {
-                return CastInfo.key() == null;
-            }
-
-            @Override
-            String value() {
-                return "Open  ›";
-            }
-
-            @Override
-            void ok() {
-                WebLink.openOnTv(SettingsScreen.this.tv, WebLink.TMDB_KEY);
-            }
-        }.extra());
-        addSyncRows();
-        all.add(new Item("Send to TV", "Phones and iPhones with Codio on the same Wi-Fi can send a movie or episode here and work as a remote. If a phone doesn't find this TV, type the address shown here into it. Press OK to switch it on or off.") {
-            @Override
-            String value() {
-                return SendReceiver.describe(SettingsScreen.this.tv.getContext());
-            }
-
-            @Override
-            void ok() {
-                TvView tv = SettingsScreen.this.tv;
-                boolean on = !SendReceiver.enabled(tv.getContext());
-                tv.host.prefs().edit().putBoolean("send_receiver", on).apply();
-                tv.host.sendToTvChanged();
-                tv.toast(on ? "Phones can send to this TV" : "Send to TV is off");
-            }
-        });
-        all.add(Setting.ABOUT);
-        all.add(new Item("Updates", "Codio checks for a newer version when it starts and offers to install it. Press OK to check now.") {
-            @Override
-            String value() {
-                return "Check now";
-            }
-
-            @Override
-            void ok() {
-                SettingsScreen.this.tv.host.checkUpdates();
-            }
-        });
-        all.add(new Item("Error log", "Codio notes problems as they happen (sources that fail, player errors, crashes), with links, keys and "
-                + "account details taken out. Press OK to get an address: open it in a browser on a phone or computer on the same Wi-Fi to "
-                + "read the log, then copy or share it.") {
-            private String link;
-
-            @Override
-            String value() {
-                return link != null ? link : "Get address";
-            }
-
-            @Override
-            String help() {
-                return link == null ? help : "Open " + link + " in a browser on a phone or computer on the same Wi-Fi to see this TV's log. "
-                        + "The address works for 15 minutes. Press OK again for a new one.";
-            }
-
-            @Override
-            void ok() {
-                String at = SendReceiver.address();
-                if (at == null) {
-                    SettingsScreen.this.tv.toast(SendReceiver.enabled(SettingsScreen.this.tv.getContext())
-                            ? "This TV isn't on a home network right now" : "Switch on Send to TV first: it shares the log");
-                    return;
+        if (all.isEmpty()) {
+            all.add(new Item("Settings didn't load", "Codio's core didn't list the settings: " + Menus.error) {
+                @Override
+                String value() {
+                    return "";
                 }
-                link = at + "/log/" + com.codio.tv.ErrorLog.newShareCode();
-                SettingsScreen.this.tv.invalidate();
-            }
-        });
-        all.add(new Item("Clear error log", "Empties this TV's error log, for example before trying something again.") {
-            @Override
-            String value() {
-                return "Clear";
-            }
-
-            @Override
-            void ok() {
-                com.codio.tv.ErrorLog.clear();
-                SettingsScreen.this.tv.toast("Error log cleared");
-            }
-        }.extra());
-        all.add(new Item("Legal", Legal.TV_TEXT) {
-            @Override
-            String value() {
-                return "›";
-            }
-
-            @Override
-            void ok() {
-                WebLink.openOnTv(SettingsScreen.this.tv, Legal.NOTICE_URL);
-            }
-        });
+            });
+        }
         arrange();
         focus = next(-1, 1);
+    }
+
+    /** The row for an action id, with its live value and what OK does; null for one this app doesn't have. */
+    private Item action(Setting s) {
+        switch (s.id) {
+            case "stats":
+                return new Item(s) {
+                    private String cached;
+                    private long at;
+
+                    @Override
+                    String value() {
+                        long now = SystemClock.uptimeMillis();
+                        if (cached == null || now - at > 5000) {
+                            int y = Stats.thisYear();
+                            cached = Stats.hours(Stats.watch(SettingsScreen.this.tv.store.libraryEntries(), Store.profileId(), y).ms) + " h in " + y + "  ›";
+                            at = now;
+                        }
+                        return cached;
+                    }
+
+                    @Override
+                    void ok() {
+                        SettingsScreen.this.tv.push(new StatsScreen(SettingsScreen.this.tv));
+                    }
+                };
+            case "addons":
+                return new Item(s) {
+                    @Override
+                    String value() {
+                        return "›";
+                    }
+
+                    @Override
+                    void ok() {
+                        SettingsScreen.this.tv.push(new AddonsScreen(SettingsScreen.this.tv));
+                    }
+                };
+            case "account":
+                return new Account(s);
+            case "profiles":
+                return new Item(s) {
+                    @Override
+                    String value() {
+                        JSONObject p = Profiles.current(SettingsScreen.this.tv.store, SettingsScreen.this.tv.host.prefs());
+                        return p != null ? Profiles.name(p) + "  ›" : "Sign in first";
+                    }
+
+                    @Override
+                    void ok() {
+                        SettingsScreen.this.tv.push(new ProfilesScreen(SettingsScreen.this.tv));
+                    }
+                };
+            case "cast":
+                return new Item(s) {
+                    @Override
+                    String value() {
+                        return CastInfo.key() != null ? "Key saved" : "Add key";
+                    }
+
+                    @Override
+                    void ok() {
+                        final TvView tv = SettingsScreen.this.tv;
+                        tv.push(new TextEntryScreen(tv, "TMDB API key", "32 letters and numbers", CastInfo.key(), false, new TextEntryScreen.Done() {
+                            @Override
+                            public void done(String text) {
+                                String k = text.trim();
+                                if (!k.isEmpty() && !CastInfo.looksLikeKey(k)) {
+                                    tv.toast(CastInfo.BAD_KEY);
+                                    return;
+                                }
+                                CastInfo.saveKey(tv.host.prefs(), tv.store, k);
+                                tv.toast(k.isEmpty() ? "TMDB key removed" : "TMDB key saved");
+                            }
+                        }));
+                    }
+                };
+            case "getTmdbKey":
+                return new Item(s) {
+                    @Override
+                    boolean applies() {
+                        return CastInfo.key() == null;
+                    }
+
+                    @Override
+                    String value() {
+                        return "Open  ›";
+                    }
+
+                    @Override
+                    void ok() {
+                        WebLink.openOnTv(SettingsScreen.this.tv, WebLink.TMDB_KEY);
+                    }
+                };
+            case "sync":
+                return syncRow(s);
+            case "changeSync":
+                return changeSyncRow(s);
+            case "send":
+                return new Item(s) {
+                    @Override
+                    String value() {
+                        return SendReceiver.describe(SettingsScreen.this.tv.getContext());
+                    }
+
+                    @Override
+                    void ok() {
+                        TvView tv = SettingsScreen.this.tv;
+                        boolean on = !SendReceiver.enabled(tv.getContext());
+                        tv.host.prefs().edit().putBoolean("send_receiver", on).apply();
+                        tv.host.sendToTvChanged();
+                        tv.toast(on ? "Phones can send to this TV" : "Send to TV is off");
+                    }
+                };
+            case "updates":
+                return new Item(s) {
+                    @Override
+                    String value() {
+                        return "Check now";
+                    }
+
+                    @Override
+                    void ok() {
+                        SettingsScreen.this.tv.host.checkUpdates();
+                    }
+                };
+            case "errorLog":
+                return new Item(s) {
+                    private String link;
+
+                    @Override
+                    String value() {
+                        return link != null ? link : "Get address";
+                    }
+
+                    @Override
+                    String help() {
+                        return link == null ? help : "Open " + link + " in a browser on a phone or computer on the same Wi-Fi to see this TV's log. "
+                                + "The address works for 15 minutes. Press OK again for a new one.";
+                    }
+
+                    @Override
+                    void ok() {
+                        String at = SendReceiver.address();
+                        if (at == null) {
+                            SettingsScreen.this.tv.toast(SendReceiver.enabled(SettingsScreen.this.tv.getContext())
+                                    ? "This TV isn't on a home network right now" : "Switch on Send to TV first: it shares the log");
+                            return;
+                        }
+                        link = at + "/log/" + com.codio.tv.ErrorLog.newShareCode();
+                        SettingsScreen.this.tv.invalidate();
+                    }
+                };
+            case "clearErrorLog":
+                return new Item(s) {
+                    @Override
+                    String value() {
+                        return "Clear";
+                    }
+
+                    @Override
+                    void ok() {
+                        com.codio.tv.ErrorLog.clear();
+                        SettingsScreen.this.tv.toast("Error log cleared");
+                    }
+                };
+            case "legal":
+                return new Item(s) {
+                    @Override
+                    String value() {
+                        return "›";
+                    }
+
+                    @Override
+                    void ok() {
+                        WebLink.openOnTv(SettingsScreen.this.tv, Legal.NOTICE_URL);
+                    }
+                };
+            default:
+                return null;
+        }
     }
 
     /** Lists the rows that apply now, each section's extra ones only once asked for. */
@@ -489,10 +520,10 @@ final class SettingsScreen extends Screen {
     private void addExtras(String section, List<Item> extras) {
         if (extras.isEmpty()) return;
         StringBuilder names = new StringBuilder();
-        for (Item it : extras) names.append(names.length() > 0 ? ", " : "Also here: ").append(it.label);
+        for (Item it : extras) names.append(names.length() > 0 ? ", " : "").append(it.label);
         boolean open = opened.contains(section);
         if (open) rows.addAll(extras);
-        rows.add(new More(section, open ? "Press OK to hide the options you rarely need." : names.append(".").toString()));
+        rows.add(new More(section, open ? Menus.text("fewerHelp") : Menus.text("moreHelp").replace("{names}", names)));
         extras.clear();
     }
 
@@ -585,7 +616,7 @@ final class SettingsScreen extends Screen {
             c.drawText(it.label, hx, LIST_Y + 44, tv.tLabel);
             tv.drawWrapped(c, it.help(), tv.tBody, hx, LIST_Y + 70, TvView.W - hx - TvView.MARGIN, 8);
         }
-        c.drawText("Codio " + tv.host.version() + " for Android TV", hx, TvView.H - 60, tv.tSmall);
+        c.drawText(Menus.text("version").replace("{version}", tv.host.version()), hx, TvView.H - 60, tv.tSmall);
         nav.draw(c, navFocused);
     }
 

@@ -1,0 +1,1010 @@
+{
+  "more": "More options",
+  "fewer": "Fewer options",
+  "moreHelp": "Also here: {names}.",
+  "fewerHelp": "Hides the options you rarely need.",
+  "fewerHelp@tv": "Press OK to hide the options you rarely need.",
+  "loading": "Still loading your settings, try again in a moment",
+  "version": "Codio {version} for {platform}",
+  "platformName@tv": "Android TV",
+  "platformName@phone": "Android",
+  "platformName@iphone": "iPhone",
+  "platformName@windows": "Windows",
+  "sections": [
+    {
+      "id": "you",
+      "title": "You",
+      "rows": [
+        {
+          "kind": "action",
+          "id": "stats",
+          "label": "Your stats",
+          "help": "Hours watched, top shows and movies, and the songs and artists you played most, this year or all time. Codio counts what really plays (not paused time or skipping) on all your devices and keeps the counts with your account.",
+          "help@tv": "Hours watched, top shows and movies, and the songs and artists you played most, this year or all time. Codio counts what really plays (not paused time or skipping) on all your devices and keeps the counts with your account. Press OK to see them."
+        },
+        {
+          "kind": "action",
+          "id": "account",
+          "only": [
+            "phones"
+          ],
+          "label": "Account",
+          "help": "Signed in, your library, addons and settings are kept in your account and synced to your other devices."
+        },
+        {
+          "kind": "action",
+          "id": "addons",
+          "label": "Addons",
+          "help": "Your addons bring the catalogs and sources.",
+          "help@tv": "Your addons bring the catalogs and sources. Press OK to add or remove them.",
+          "help@windows": "Install or remove addons (catalogs and sources)."
+        },
+        {
+          "kind": "action",
+          "id": "musicSettings",
+          "only": [
+            "iphone"
+          ],
+          "label": "Music addons, account and taste",
+          "help": "Music addons, your ListenBrainz account and what you like."
+        },
+        {
+          "kind": "action",
+          "id": "sync",
+          "only": [
+            "phones"
+          ],
+          "label": "Sync passcode",
+          "help": "@sync"
+        },
+        {
+          "kind": "action",
+          "id": "cast",
+          "only": [
+            "phones"
+          ],
+          "label": "Cast photos",
+          "help": "@cast"
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "title": "Playback",
+      "rows": [
+        {
+          "kind": "choice",
+          "id": "enabled",
+          "store": "autoplay",
+          "key": "enabled",
+          "label": "Smart auto-play",
+          "help": "Play picks the best source for you, and moves on to the next one if a source fails.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ],
+          "default@windows": false
+        },
+        {
+          "kind": "choice",
+          "id": "preferredQuality",
+          "store": "autoplay",
+          "key": "preferredQuality",
+          "label": "Preferred quality",
+          "under": "enabled",
+          "help": "The quality auto-play aims for.",
+          "default": "1080p",
+          "values": [
+            "2160p",
+            "1440p",
+            "1080p",
+            "720p",
+            "480p"
+          ],
+          "labels": [
+            "4K (2160p)",
+            "1440p",
+            "1080p",
+            "720p",
+            "480p"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "fallbackMode",
+          "store": "autoplay",
+          "key": "fallbackMode",
+          "label": "If that quality isn't available",
+          "under": "enabled",
+          "extra": true,
+          "help": "What auto-play falls back to.",
+          "default": "closest",
+          "values": [
+            "closest",
+            "lower",
+            "exact"
+          ],
+          "labels": [
+            "Closest quality",
+            "Lower quality only",
+            "Don't play"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "maxBitrateMbps",
+          "store": "autoplay",
+          "key": "maxBitrateMbps",
+          "label": "Skip sources above",
+          "help": "Sources above this bitrate are tried last, so playback doesn't stall. Pick what your connection can carry.",
+          "help@phones": "Sources above this bitrate are tried last, so playback doesn't stall. Pick what your connection can carry; lower it on mobile data.",
+          "default": 70,
+          "values": [
+            0,
+            25,
+            40,
+            60,
+            70,
+            80,
+            100,
+            150
+          ],
+          "values@phones": [
+            0,
+            10,
+            15,
+            25,
+            40,
+            60,
+            70,
+            80,
+            100,
+            150
+          ],
+          "labels": {
+            "gen": "mbit"
+          }
+        },
+        {
+          "kind": "choice",
+          "id": "preferCached",
+          "store": "autoplay",
+          "key": "preferCached",
+          "label": "Prefer instant sources",
+          "under": "enabled",
+          "extra": true,
+          "help": "Among sources of the same quality, start with ones your debrid service already has ready.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "hideSources",
+          "only": [
+            "big"
+          ],
+          "store": "autoplay",
+          "key": "hideSources",
+          "label": "Source list",
+          "extra": true,
+          "help": "Hidden: movies just get a Play button. Shown: you see every source and pick one.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "labels": [
+            "Hidden",
+            "Shown"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "addonWaitSeconds",
+          "only": [
+            "windows"
+          ],
+          "store": "autoplay",
+          "key": "addonWaitSeconds",
+          "label": "Wait for slow addons",
+          "under": "enabled",
+          "extra": true,
+          "help": "How long Play waits for addons that are still answering before it picks from the sources it has.",
+          "default": 8,
+          "values": [
+            3,
+            5,
+            8,
+            12,
+            20
+          ],
+          "labels": [
+            "3 seconds",
+            "5 seconds",
+            "8 seconds",
+            "12 seconds",
+            "20 seconds"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "startupTimeoutSeconds",
+          "only": [
+            "windows"
+          ],
+          "store": "autoplay",
+          "key": "startupTimeoutSeconds",
+          "label": "Skip a source that won't start",
+          "under": "enabled",
+          "extra": true,
+          "help": "If a source hasn't started playing after this long, Codio moves on to the next one.",
+          "default": 30,
+          "values": [
+            15,
+            30,
+            45,
+            60,
+            0
+          ],
+          "labels": [
+            "15 seconds",
+            "30 seconds",
+            "45 seconds",
+            "60 seconds",
+            "Never"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "bingeWatching",
+          "store": "profile",
+          "key": "bingeWatching",
+          "label": "Next episode",
+          "help": "At the end of an episode, play the next one automatically.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "labels": [
+            "Plays automatically",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "skipButtons",
+          "store": "device",
+          "key": "skip_buttons",
+          "label": "Skip Intro button",
+          "extra": true,
+          "store@windows": "autoplay",
+          "key@windows": "skipButtons",
+          "help": "Shows Skip Intro, Skip Recap and Skip Credits in the player. Times come from IntroDB, a community database, so not every show has them.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "default@android": "on",
+          "values@android": [
+            "on",
+            "off"
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "autoSkip",
+          "store": "device",
+          "key": "auto_skip",
+          "label": "Skip automatically",
+          "store@windows": "autoplay",
+          "key@windows": "autoSkip",
+          "help": "Jumps past intros and recaps by itself when their times are known. With credits too, the next episode starts as the credits begin.",
+          "default": 0,
+          "values": [
+            0,
+            1,
+            2
+          ],
+          "labels": [
+            "Off",
+            "Intros and recaps",
+            "Intros, recaps and credits"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "upNext",
+          "store": "profile",
+          "key": "nextVideoNotificationDuration",
+          "label": "Up Next",
+          "extra": true,
+          "help": "Shows the next episode with a countdown as the credits start. On episodes whose credits aren't timed, it appears this long before the end.",
+          "default": 35000,
+          "values": [
+            0,
+            10000,
+            15000,
+            20000,
+            30000,
+            35000,
+            45000,
+            60000,
+            90000
+          ],
+          "labels": {
+            "gen": "beforeEnd"
+          }
+        },
+        {
+          "kind": "choice",
+          "id": "stillWatching",
+          "store": "device",
+          "key": "still_watching",
+          "label": "Still watching?",
+          "extra": true,
+          "store@windows": "autoplay",
+          "key@windows": "stillWatching",
+          "help": "When on, after this many episodes in a row with nobody pressing a button, Codio stops and asks before playing the next one, so a show doesn't play all night.",
+          "help@phones": "When on, after this many episodes in a row with nobody touching the phone, Codio stops and asks before playing the next one, so a show doesn't play all night.",
+          "help@windows": "When on, after this many episodes in a row with nobody pressing anything, Codio stops and asks before playing the next one, so a show doesn't play all night.",
+          "default": 0,
+          "values": [
+            0,
+            2,
+            3,
+            5
+          ],
+          "labels": [
+            "Off",
+            "After 2 episodes",
+            "After 3 episodes",
+            "After 5 episodes"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "engine",
+          "only": [
+            "android",
+            "windows"
+          ],
+          "store": "device",
+          "key": "engine",
+          "label": "Engine",
+          "extra": true,
+          "help": "Codio's own engine finds sources and keeps your library. If something is wrong with it, go back to the old Stremio web engine. Close and reopen Codio after changing this.",
+          "help@windows": "Codio's own engine finds sources and keeps your library. If something is wrong with it, go back to the old Stremio web engine. Codio starts again after changing this.",
+          "default": "native",
+          "values": [
+            "native",
+            "web"
+          ],
+          "labels": [
+            "Codio (new)",
+            "Stremio web (old)"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "newEpisodeAlerts",
+          "store": "device",
+          "key": "new_episode_alerts",
+          "label": "New episode alerts",
+          "store@windows": "autoplay",
+          "key@windows": "newEpisodeAlerts",
+          "help": "Marks shows you're watching when a new episode is out, and puts them first in Continue Watching.",
+          "help@phones": "Marks shows you're watching when a new episode is out, and sends a notification.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "default@android": "on",
+          "values@android": [
+            "on",
+            "off"
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "askProfile",
+          "only": [
+            "phones"
+          ],
+          "store": "device",
+          "key": "ask_profile",
+          "label": "Who's watching?",
+          "extra": true,
+          "help": "Codio opens in the profile you used last. Turn this on to be asked who's watching every time it opens.",
+          "default": false,
+          "values": [
+            true,
+            false
+          ],
+          "default@android": "off",
+          "values@android": [
+            "on",
+            "off"
+          ],
+          "labels": [
+            "Ask when Codio opens",
+            "Open the last profile"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "pipAuto",
+          "only": [
+            "phones"
+          ],
+          "store": "device",
+          "key": "pip_auto",
+          "label": "Mini player",
+          "extra": true,
+          "help": "When you leave Codio during a video, it keeps playing in a small window over your other apps.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "default@android": "on",
+          "values@android": [
+            "on",
+            "off"
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "seekTime",
+          "only": [
+            "big"
+          ],
+          "store": "profile",
+          "key": "seekTimeDuration",
+          "label": "Skip forward and back",
+          "extra": true,
+          "help": "How far Left and Right jump in the player.",
+          "help@windows": "How far the arrow keys jump in the player.",
+          "default": 10000,
+          "values": [
+            5000,
+            10000,
+            15000,
+            20000,
+            30000
+          ],
+          "labels": [
+            "5 seconds",
+            "10 seconds",
+            "15 seconds",
+            "20 seconds",
+            "30 seconds"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pictureSound",
+      "title": "Picture & sound",
+      "only": [
+        "big"
+      ],
+      "rows": [
+        {
+          "kind": "choice",
+          "id": "dolbyVision",
+          "only": [
+            "tv"
+          ],
+          "store": "device",
+          "key": "dolby_vision",
+          "label": "Dolby Vision",
+          "help": "On: auto-play picks Dolby Vision sources first, and they play with this TV's own Dolby Vision decoder. Big Blu-ray remuxes still play as HDR10. Off: always play as HDR10.",
+          "default": "on",
+          "values": [
+            "on",
+            "off"
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "startBuffer",
+          "only": [
+            "tv"
+          ],
+          "store": "device",
+          "key": "start_buffer_ms",
+          "label": "Start-up buffer",
+          "extra": true,
+          "help": "How much video Codio loads before the picture starts. Shorter starts faster; longer rides out a shaky connection better. Applies to the next thing you play.",
+          "default": 4000,
+          "values": [
+            2000,
+            4000,
+            8000
+          ],
+          "labels": [
+            "2 seconds (fastest)",
+            "4 seconds (balanced)",
+            "8 seconds (smoothest)"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "audioFormat",
+          "only": [
+            "tv"
+          ],
+          "store": "device",
+          "key": "vlc_audio",
+          "label": "Audio format",
+          "help": "Auto: on TV speakers or a stereo soundbar, Codio picks a light audio track and mixes surround down to stereo itself. Best: always the full surround track (for a surround receiver).",
+          "default": "auto",
+          "values": [
+            "auto",
+            "light",
+            "full"
+          ],
+          "labels": [
+            "Auto",
+            "Stereo-friendly",
+            "Best (surround)"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "audioSync",
+          "only": [
+            "tv"
+          ],
+          "store": "device",
+          "key": "audio_delay_ms",
+          "label": "Audio sync",
+          "slider": true,
+          "help": "Codio measures how long this TV's speakers take and corrects for it automatically. If voices still don't match lips, fine-tune here: \"earlier\" when the sound lags, \"later\" when it comes first. Applies to the next thing you play.",
+          "default": 0,
+          "values": {
+            "gen": "audioDelay"
+          },
+          "labels": {
+            "gen": "audioDelay"
+          }
+        },
+        {
+          "kind": "choice",
+          "id": "hardwareDecoding",
+          "only": [
+            "windows"
+          ],
+          "store": "profile",
+          "key": "hardwareDecoding",
+          "label": "Hardware decoding",
+          "extra": true,
+          "help": "Uses the graphics card to decode video. Turn off only if videos show green or black pictures.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "surroundSound",
+          "only": [
+            "windows"
+          ],
+          "store": "profile",
+          "key": "surroundSound",
+          "label": "Surround sound",
+          "help": "Send 5.1 / 7.1 audio as it is, for a surround system. Off mixes it down to stereo.",
+          "default": false,
+          "values": [
+            false,
+            true
+          ],
+          "labels": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "pauseOnMinimize",
+          "only": [
+            "windows"
+          ],
+          "store": "profile",
+          "key": "pauseOnMinimize",
+          "label": "Pause when minimized",
+          "extra": true,
+          "help": "Pause the video when you minimize the Codio window.",
+          "default": false,
+          "values": [
+            false,
+            true
+          ],
+          "labels": [
+            "Off",
+            "On"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "ambient",
+          "store": "device",
+          "key": "ambient",
+          "label": "Ambient screen",
+          "store@windows": "autoplay",
+          "help": "When Codio sits untouched, it shows a slideshow of pictures from your Library and the time instead of going dark. Any button brings you back. After an hour it lets the TV sleep as usual.",
+          "help@windows": "When Codio sits untouched, it shows a slideshow of pictures from your Library and the time. Any key, click or mouse move brings you back. After an hour the screen turns black.",
+          "default": "on",
+          "values": [
+            "on",
+            "off"
+          ],
+          "default@windows": true,
+          "values@windows": [
+            true,
+            false
+          ],
+          "labels": [
+            "On",
+            "Off"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "ambientDelay",
+          "store": "device",
+          "key": "ambient_delay_ms",
+          "label": "Ambient screen after",
+          "under": "ambient",
+          "store@windows": "autoplay",
+          "key@windows": "ambientDelayMinutes",
+          "help": "How long Codio waits, with nothing pressed, before the ambient screen starts.",
+          "default": 120000,
+          "values": [
+            60000,
+            120000,
+            300000,
+            600000,
+            900000,
+            1800000
+          ],
+          "default@windows": 5,
+          "values@windows": [
+            1,
+            2,
+            5,
+            10,
+            15,
+            30
+          ],
+          "labels": [
+            "1 minute",
+            "2 minutes",
+            "5 minutes",
+            "10 minutes",
+            "15 minutes",
+            "30 minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "downloads",
+      "title": "Downloads",
+      "only": [
+        "phones"
+      ],
+      "rows": [
+        {
+          "kind": "choice",
+          "id": "downloadOver",
+          "store": "device",
+          "key": "dl_wifi_only",
+          "label": "Download over",
+          "help": "Big video files can use a lot of mobile data. With Wi-Fi only, downloads wait until you're on Wi-Fi.",
+          "default": true,
+          "values": [
+            true,
+            false
+          ],
+          "labels": [
+            "Wi-Fi only",
+            "Wi-Fi and mobile data"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "languages",
+      "title": "Languages & subtitles",
+      "rows": [
+        {
+          "kind": "choice",
+          "id": "subsAuto",
+          "only": [
+            "android",
+            "iphone"
+          ],
+          "store": "deviceProfile",
+          "key": "subs_auto",
+          "label": "Subtitles",
+          "help": "Off: subtitles only appear when you turn them on in the player. Automatic: picked by your subtitle language.",
+          "default": false,
+          "values": [
+            false,
+            true
+          ],
+          "default@android": "off",
+          "values@android": [
+            "off",
+            "on"
+          ],
+          "labels": [
+            "Off until I turn them on",
+            "Automatic"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "audioLanguage",
+          "store": "profile",
+          "key": "audioLanguage",
+          "label": "Audio language",
+          "help": "Auto-play and the player prefer an audio track in this language.",
+          "help@windows": "The audio track Codio picks when a video has several.",
+          "default": "eng",
+          "values": {
+            "gen": "languageCodes"
+          },
+          "labels": {
+            "gen": "languageNames"
+          }
+        },
+        {
+          "kind": "choice",
+          "id": "subtitlesLanguage",
+          "store": "profile",
+          "key": "subtitlesLanguage",
+          "label": "Subtitle language",
+          "help": "The language picked when you turn subtitles on.",
+          "label@windows": "Subtitles",
+          "help@windows": "The subtitle language Codio turns on by itself. Off: no subtitles unless you pick them in the player.",
+          "default": null,
+          "values": {
+            "gen": "languageCodes",
+            "first": null
+          },
+          "labels": {
+            "gen": "languageNames",
+            "first": "None"
+          },
+          "labels@windows": {
+            "gen": "languageNames",
+            "first": "Off"
+          }
+        },
+        {
+          "kind": "choice",
+          "id": "subtitlesSize",
+          "store": "profile",
+          "key": "subtitlesSize",
+          "label": "Subtitle size",
+          "extra": true,
+          "help": "How big subtitles are drawn.",
+          "default": 100,
+          "values": [
+            75,
+            100,
+            125,
+            150,
+            175,
+            200,
+            250
+          ],
+          "labels": [
+            "75%",
+            "100%",
+            "125%",
+            "150%",
+            "175%",
+            "200%",
+            "250%"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "subtitlesTextColor",
+          "store": "profile",
+          "key": "subtitlesTextColor",
+          "label": "Subtitle colour",
+          "extra": true,
+          "help": "The colour of the words.",
+          "default": "#FFFFFFFF",
+          "values": [
+            "#FFFFFFFF",
+            "#FFFF00FF",
+            "#00FFFFFF",
+            "#00FF00FF"
+          ],
+          "labels": [
+            "White",
+            "Yellow",
+            "Cyan",
+            "Green"
+          ]
+        },
+        {
+          "kind": "choice",
+          "id": "subtitlesBackgroundColor",
+          "store": "profile",
+          "key": "subtitlesBackgroundColor",
+          "label": "Subtitle background",
+          "extra": true,
+          "help": "A box behind the words makes them easier to read on bright scenes.",
+          "default": "#00000000",
+          "values": [
+            "#00000000",
+            "#00000080",
+            "#000000FF"
+          ],
+          "labels": [
+            "None",
+            "Shaded box",
+            "Black box"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "account",
+      "title": "Account",
+      "only": [
+        "big"
+      ],
+      "rows": [
+        {
+          "kind": "action",
+          "id": "account",
+          "label": "Account",
+          "help": "Signed in, your library, addons and settings are kept in your account and synced to your other devices.",
+          "help@windows": "Signing in keeps your addons, library and progress in sync between Codio on this PC and on your TV."
+        },
+        {
+          "kind": "action",
+          "id": "profiles",
+          "label": "Who's watching",
+          "help": "Each profile has its own library, Continue Watching and addons. Press OK to pick who's watching. Profiles are made on the iPhone and show up here on their own.",
+          "help@windows": "Profiles you made on the iPhone. Each has its own library, Continue Watching and addons. Pick one on the right to switch, or use Left and Right, then Enter."
+        },
+        {
+          "kind": "action",
+          "id": "cast",
+          "only": [
+            "tv"
+          ],
+          "label": "Cast photos (TMDB key)",
+          "help": "@cast"
+        },
+        {
+          "kind": "action",
+          "id": "getTmdbKey",
+          "only": [
+            "tv"
+          ],
+          "label": "Get a TMDB key",
+          "extra": true,
+          "help": "Opens themoviedb.org/settings/api, where you make your free key (sign up first if you have no account)."
+        },
+        {
+          "kind": "action",
+          "id": "sync",
+          "label": "Sync passcode",
+          "help": "@sync"
+        },
+        {
+          "kind": "action",
+          "id": "changeSync",
+          "only": [
+            "tv"
+          ],
+          "label": "Change sync passcode",
+          "help": "Change: locks your synced settings with a new passcode, and your other devices ask for it. Start over: forgot the passcode? Replaces the synced settings with this TV's, under a new passcode. Turn off: this TV stops syncing and keeps what it has. Left and Right pick, OK does it.",
+          "extra@tv": true
+        },
+        {
+          "kind": "action",
+          "id": "send",
+          "label": "Send to TV",
+          "label@windows": "Send to this PC",
+          "help": "Phones and iPhones with Codio on the same Wi-Fi can send a movie or episode here and work as a remote. If a phone doesn't find this TV, type the address shown here into it. Press OK to switch it on or off.",
+          "help@windows": "@sendWindows"
+        }
+      ]
+    },
+    {
+      "id": "about",
+      "title": "About",
+      "rows": [
+        {
+          "kind": "action",
+          "id": "updates",
+          "label": "Updates",
+          "label@phones": "Check for updates",
+          "help": "Codio checks for a newer version when it starts and offers to install it. Press OK to check now.",
+          "help@windows": "",
+          "help@phones": ""
+        },
+        {
+          "kind": "action",
+          "id": "errorLog",
+          "label": "Error log",
+          "help": "Codio notes problems as they happen (sources that fail, player errors, crashes), with links, keys and account details taken out. Press OK to get an address: open it in a browser on a phone or computer on the same Wi-Fi to read the log, then copy or share it.",
+          "help@windows": "Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys, e-mail addresses and other account details are taken out before anything is written, so the log is safe to send. Press Enter to copy it.",
+          "help@phones": "Codio notes problems as they happen: sources that fail, player errors and crashes. Links, keys, e-mail addresses and other account details are taken out before anything is written, so the log is safe to send."
+        },
+        {
+          "kind": "action",
+          "id": "clearErrorLog",
+          "only": [
+            "tv"
+          ],
+          "label": "Clear error log",
+          "extra": true,
+          "help": "Empties this TV's error log, for example before trying something again."
+        },
+        {
+          "kind": "action",
+          "id": "legal",
+          "label": "Legal",
+          "help": "@legal"
+        }
+      ]
+    }
+  ],
+  "texts": {
+    "sync": "One passcode unlocks your private settings on every device: the TMDB key, music addon links, your ListenBrainz sign-in and the MusicBrainz server. They're locked with the passcode before they go to your Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device.",
+    "cast": "Actors' photos, Top Picks and For You use TMDB with your own free API key (themoviedb.org, Settings, API). With a sync passcode, your other devices get it too. Without a key, the cast shows names only.",
+    "cast@tv": "Actors' photos and characters come from TMDB with your own free API key (themoviedb.org, Settings, API). Press OK to type it in. With a sync passcode (below), your other devices get it too. Without a key, the cast shows names only.",
+    "legal": "Free software (GNU GPL v2) based on Stremio Web. Not affiliated with Stremio, TMDB or any addon. Codio hosts no content: you are responsible for the addons you use. No warranty. Notices and privacy: github.com/cody103733/Codio.",
+    "legal@tv": "Free software (GNU GPL v2) based on Stremio Web. Not affiliated with Stremio, TMDB or any addon. Codio hosts no content: you are responsible for the addons you use. No warranty. Notices and privacy: github.com/cody103733/Codio. Press OK to open.",
+    "legal@windows": "Codio is free software under the GNU GPL version 2, based on Stremio Web (© Smart Code OOD). It is not affiliated with or endorsed by Stremio, TMDB, YouTube, Apple, Last.fm, MusicBrainz or any addon.\n\nCodio hosts no videos or music. Everything plays from addons you add, and you are responsible for them and for following the law where you live. Provided as is, with no warranty.\n\nThis product uses the TMDB API but is not endorsed or certified by TMDB.\n\nSource, licenses, notices and privacy: github.com/cody103733/Codio. Press Enter to open the notices.",
+    "sendWindows": "Phones and iPhones with Codio on the same Wi-Fi can send a movie or episode to this PC and work as a remote. If a phone doesn't find this PC, type the address shown here into it. The first time, Windows may ask whether Codio may use your network: allow it on private networks."
+  }
+}

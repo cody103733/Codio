@@ -12,13 +12,14 @@ import android.graphics.RectF;
  */
 final class NavBar {
     static final int HOME = 0, MOVIES = 1, SERIES = 2, MUSIC = 3, SEARCH = 4, LIBRARY = 5, ADDONS = 6, SETTINGS = 7, FOR_YOU = 8;
-    /** Labels by section number. */
-    static final String[] ITEMS = {"Home", "Movies", "Shows", "Music", "Search", "Library", "Addons", "Settings", "For You"};
-    /** The sections left to right; the ones from ICONS on are drawn as icons. */
-    static final int[] ORDER = {HOME, FOR_YOU, MOVIES, SERIES, MUSIC, LIBRARY, SEARCH, SETTINGS};
-    private static final int ICONS = 6;
+    /** The core's tab ids, by section number (Addons opens from Settings, so it has none). */
+    private static final String[] IDS = {"home", "movies", "shows", "music", "search", "library", null, "settings", "forYou"};
     /** Focus index of the profile avatar (right of the last section). */
-    static final int PROFILE = ITEMS.length;
+    static final int PROFILE = IDS.length;
+    /** Labels by section number, and the sections left to right: words first, then from firstIcon on the icons. */
+    private static String[] labels;
+    private static int[] order;
+    private static int firstIcon;
     static final float Y = 44, HEIGHT = 120, AVATAR_R = 30;
 
     private final TvView tv;
@@ -29,9 +30,26 @@ final class NavBar {
 
     NavBar(TvView tv, int current) {
         this.tv = tv;
+        if (order == null) tabs();
         // Addons opens from Settings, so Settings stays lit there.
         this.current = current == ADDONS ? SETTINGS : current;
         this.focus = this.current;
+    }
+
+    /** The tabs as the shared core lists them (see Menus); an id this app has no page for is left out. */
+    private static void tabs() {
+        labels = new String[IDS.length];
+        java.util.List<Integer> words = new java.util.ArrayList<>(), icons = new java.util.ArrayList<>();
+        for (Menus.Item it : Menus.list("tabs")) {
+            int i = java.util.Arrays.asList(IDS).indexOf(it.id);
+            if (i < 0) continue;
+            labels[i] = it.label;
+            (it.icon ? icons : words).add(i);
+        }
+        firstIcon = words.size();
+        words.addAll(icons);
+        order = new int[words.size()];
+        for (int n = 0; n < order.length; n++) order[n] = words.get(n);
     }
 
     /** Draws the bar; scrolled = the page has moved under it, so it gets a solid band to stay readable. */
@@ -47,9 +65,9 @@ final class NavBar {
     void draw(Canvas c, boolean focused) {
         tv.drawLogo(c, TvView.MARGIN, Y + 2);
         float x = TvView.MARGIN + TvView.LOGO_W + 60;
-        for (int n = 0; n < ICONS; n++) {
-            int i = ORDER[n];
-            String s = ITEMS[i];
+        for (int n = 0; n < firstIcon; n++) {
+            int i = order[n];
+            String s = labels[i];
             float w = tv.chipWidth(s);
             if (focused && i == focus) {
                 tv.drawChip(c, x, Y, s, true, false);
@@ -62,8 +80,8 @@ final class NavBar {
             x += w + 8;
         }
         float cx = TvView.W - TvView.MARGIN - AVATAR_R, cy = Y + 28;
-        for (int n = ICONS; n < ORDER.length; n++) {
-            drawIcon(c, ORDER[n], cx - 88 - 72 * (ORDER.length - 1 - n), cy, focused && ORDER[n] == focus);
+        for (int n = firstIcon; n < order.length; n++) {
+            drawIcon(c, order[n], cx - 88 - 72 * (order.length - 1 - n), cy, focused && order[n] == focus);
         }
         boolean f = focused && focus == PROFILE;
         float r = f ? AVATAR_R + 4 : AVATAR_R;
@@ -105,8 +123,8 @@ final class NavBar {
         p.setStrokeCap(Paint.Cap.BUTT);
         if (f) {
             // What the icon is, for whoever hasn't met it yet.
-            float w = tv.tSmall.measureText(ITEMS[item]);
-            c.drawText(ITEMS[item], cx - w / 2, cy + 56, tv.tSmall);
+            float w = tv.tSmall.measureText(labels[item]);
+            c.drawText(labels[item], cx - w / 2, cy + 56, tv.tSmall);
         }
     }
 
@@ -114,11 +132,11 @@ final class NavBar {
     boolean key(int k) {
         int at = position(focus);
         if (k == TvView.LEFT && at > 0) {
-            focus = ORDER[at - 1];
+            focus = order[at - 1];
             return true;
         }
         if (k == TvView.RIGHT && focus != PROFILE) {
-            focus = at + 1 < ORDER.length ? ORDER[at + 1] : PROFILE;
+            focus = at + 1 < order.length ? order[at + 1] : PROFILE;
             return true;
         }
         if (k == TvView.OK) {
@@ -131,8 +149,8 @@ final class NavBar {
 
     /** Where a section (or the avatar) sits, left to right. */
     private static int position(int item) {
-        if (item == PROFILE) return ORDER.length;
-        for (int i = 0; i < ORDER.length; i++) if (ORDER[i] == item) return i;
+        if (item == PROFILE) return order.length;
+        for (int i = 0; i < order.length; i++) if (order[i] == item) return i;
         return 0;
     }
 }

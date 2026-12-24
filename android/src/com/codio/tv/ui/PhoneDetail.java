@@ -86,7 +86,7 @@ final class PhoneDetail extends PhoneUi.Page {
         metaLine.setPadding(0, dp(4), 0, dp(12));
         body.addView(metaLine);
 
-        playBtn = PhoneKit.button(ctx(), "▶  Play", true);
+        playBtn = PhoneKit.button(ctx(), "▶  " + Menus.label("titleButtons", "play"), true);
         playBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -101,7 +101,7 @@ final class PhoneDetail extends PhoneUi.Page {
             }
         });
         body.addView(playBtn, full());
-        dlBtn = PhoneKit.button(ctx(), "⬇  Download", false);
+        dlBtn = PhoneKit.button(ctx(), "⬇  " + Menus.label("titleButtons", "download"), false);
         dlBtn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -121,35 +121,50 @@ final class PhoneDetail extends PhoneUi.Page {
         cast.setPadding(0, dp(8), 0, 0);
         body.addView(cast);
 
-        // The rest of what you can do, as the iPhone's small icons under the description.
+        // The rest of what you can do, as the iPhone's small icons under the description, in the shared core's order.
         LinearLayout actions = new LinearLayout(ctx());
         actions.setPadding(0, dp(10), 0, 0);
-        listIcon = action(actions, PhoneIcons.PLUS, "Library", new Runnable() {
-            @Override
-            public void run() {
-                toggleLibrary();
+        for (Menus.Item b : Menus.list("titleButtons")) {
+            switch (b.id) {
+                case "library":
+                    listIcon = action(actions, PhoneIcons.PLUS, b.label, new Runnable() {
+                        @Override
+                        public void run() {
+                            toggleLibrary();
+                        }
+                    });
+                    break;
+                case "trailer":
+                    trailerBtn = (View) action(actions, PhoneIcons.TRAILER, b.label, new Runnable() {
+                        @Override
+                        public void run() {
+                            if (trailer != null) Trailer.play(ctx(), trailer, false);
+                        }
+                    }).getParent();
+                    trailerBtn.setVisibility(View.GONE);
+                    break;
+                case "sendToTv":
+                    // Send to TV: play this on a Codio TV or PC on the same Wi-Fi (PhoneSendSheet).
+                    action(actions, PhoneIcons.TV, b.label, new Runnable() {
+                        @Override
+                        public void run() {
+                            sendToTv();
+                        }
+                    });
+                    break;
+                case "sources":
+                    action(actions, PhoneIcons.SOURCES, b.label, new Runnable() {
+                        @Override
+                        public void run() {
+                            chooseSource();
+                        }
+                    });
+                    break;
+                default:
+                    // Play and Download are the big buttons above.
+                    break;
             }
-        });
-        trailerBtn = (View) action(actions, PhoneIcons.TRAILER, "Trailer", new Runnable() {
-            @Override
-            public void run() {
-                if (trailer != null) Trailer.play(ctx(), trailer, false);
-            }
-        }).getParent();
-        trailerBtn.setVisibility(View.GONE);
-        // Send to TV: play this on a Codio TV or PC on the same Wi-Fi (PhoneSendSheet).
-        action(actions, PhoneIcons.TV, "Send to TV", new Runnable() {
-            @Override
-            public void run() {
-                sendToTv();
-            }
-        });
-        action(actions, PhoneIcons.SOURCES, "Sources", new Runnable() {
-            @Override
-            public void run() {
-                chooseSource();
-            }
-        });
+        }
         body.addView(actions, full());
 
         spin = new ProgressBar(ctx());
@@ -280,7 +295,7 @@ final class PhoneDetail extends PhoneUi.Page {
     void refresh() {
         if (playBtn == null) return;
         playBtn.setText("▶  " + playLabel());
-        listIcon.set(ui.store.inLibrary(meta.id) ? PhoneIcons.CHECK : PhoneIcons.PLUS);
+        if (listIcon != null) listIcon.set(ui.store.inLibrary(meta.id) ? PhoneIcons.CHECK : PhoneIcons.PLUS);
         updateDownloadButton();
         for (EpisodeRow r : episodeRows) r.update();
     }
@@ -305,16 +320,17 @@ final class PhoneDetail extends PhoneUi.Page {
 
     private String playLabel() {
         Store.LibraryEntry e = ui.store.libraryEntry(meta.id);
+        String play = Menus.label("titleButtons", "play");
         if (isSeries()) {
             Store.Video v = resumeVideo();
-            if (v == null) return "Play";
+            if (v == null) return play;
             boolean started = e != null && v.id.equals(e.videoId) && e.offset > 0;
-            return (started ? "Resume" : "Play") + "  S" + v.season + " E" + v.episode;
+            return (started ? "Resume" : play) + "  S" + v.season + " E" + v.episode;
         }
         PhoneDownloads.Entry d = ui.downloads.entry(meta.type, meta.id, meta.id);
         if (d != null && PhoneDownloads.DONE.equals(d.state) && d.position > 60) return "Resume";
         if (e != null && e.offset > 60000 && e.duration > 0 && e.offset / e.duration < 0.92) return "Resume";
-        return "Play";
+        return play;
     }
 
     private void play() {
@@ -383,7 +399,7 @@ final class PhoneDetail extends PhoneUi.Page {
         PhoneDownloads.Entry e = ui.downloads.entry(meta.type, meta.id, meta.id);
         dlBtn.setVisibility(View.VISIBLE);
         if (e == null) {
-            dlBtn.setText("⬇  Download");
+            dlBtn.setText("⬇  " + Menus.label("titleButtons", "download"));
             return;
         }
         status.setVisibility(View.VISIBLE);
@@ -689,7 +705,7 @@ final class PhoneDetail extends PhoneUi.Page {
                 @Override
                 public boolean onLongClick(View x) {
                     ui.dialog().setTitle(v.episode + ". " + (v.title != null && !v.title.isEmpty() ? v.title : "Episode " + v.episode))
-                            .setItems(new String[]{"Play", "Send to TV", "Sources"}, new android.content.DialogInterface.OnClickListener() {
+                            .setItems(new String[]{Menus.label("titleButtons", "play"), Menus.label("titleButtons", "sendToTv"), Menus.label("titleButtons", "sources")}, new android.content.DialogInterface.OnClickListener() {
                                 @Override
                                 public void onClick(android.content.DialogInterface d, int which) {
                                     if (which == 0) ui.play(meta, v.id);

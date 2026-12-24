@@ -85,13 +85,21 @@ struct HomeView: View {
                 ProfileButton(size: 32)
             }
             HStack(spacing: 8) {
-                NavigationLink(value: ForYouTarget()) { Pill(text: "For You") }
-                NavigationLink(value: DiscoverTarget(type: "series")) { Pill(text: "Shows") }
-                NavigationLink(value: DiscoverTarget(type: "movie")) { Pill(text: "Movies") }
+                ForEach(Menus.homePills) { pill($0) }
             }
         }
         .padding(.horizontal, 16)
         .padding(.top, 8)
+    }
+
+    /// A pill from the core's list, opening its page here (an id this app has no page for is skipped).
+    @ViewBuilder private func pill(_ p: Menus.Item) -> some View {
+        switch p.id {
+        case "forYou": NavigationLink(value: ForYouTarget()) { Pill(text: p.label) }
+        case "shows": NavigationLink(value: DiscoverTarget(type: "series")) { Pill(text: p.label) }
+        case "movies": NavigationLink(value: DiscoverTarget(type: "movie")) { Pill(text: p.label) }
+        default: EmptyView()
+        }
     }
 
     private func load() async {
