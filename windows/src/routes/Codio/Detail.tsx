@@ -8,7 +8,7 @@ import classnames from 'classnames';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useProfile, useMetaDetails, useEngine } from 'codio/engine';
 import { useRouteActive } from 'codio/app/routeActive';
-import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, wantFromVideoId, type Candidate } from 'codio/autoplay';
+import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, wantFromVideoId, codioCore, type Candidate } from 'codio/autoplay';
 import { backgroundOf, logoOf, infoLine, qualityLabel, type Meta, type Video } from './api';
 import { Backdrop, TitleArt, CodioButton, Chip, Spinner, Strip, useEscape, styles, DownloadBadge } from './components';
 import {
@@ -201,18 +201,31 @@ const Detail = () => {
             const link = s.deepLinks?.player;
             if (typeof link === 'string' && !byLink.has(link)) byLink.set(link, s);
         });
-        const make = (s: any, rank: number, c?: Candidate): Source => ({
-            key: s.deepLinks.player,
-            link: s.deepLinks.player,
-            url: typeof s.url === 'string' ? s.url : null,
-            addon: s.addonName,
-            name: typeof s.name === 'string' ? s.name : null,
-            description: typeof s.description === 'string' ? s.description : typeof s.title === 'string' ? s.title : null,
-            rank,
-            quality: c?.quality ?? null,
-            cached: c?.cached ?? false,
-            mbps: typeof c?.mbps === 'number' ? c.mbps : null,
-        });
+        // Sources auto-play would skip (4K, too big for the connection) are not ranked, but still show their quality.
+        const core = codioCore();
+        const described = (s: any) => {
+            if (!core) return null;
+            try {
+                return core.describe([s.name, s.description ?? s.title].filter((t) => typeof t === 'string').join('\n'));
+            } catch (_e) {
+                return null;
+            }
+        };
+        const make = (s: any, rank: number, c?: Candidate): Source => {
+            const d = c ? null : described(s);
+            return {
+                key: s.deepLinks.player,
+                link: s.deepLinks.player,
+                url: typeof s.url === 'string' ? s.url : null,
+                addon: s.addonName,
+                name: typeof s.name === 'string' ? s.name : null,
+                description: typeof s.description === 'string' ? s.description : typeof s.title === 'string' ? s.title : null,
+                rank,
+                quality: c?.quality ?? d?.quality ?? null,
+                cached: c?.cached ?? d?.cached ?? false,
+                mbps: typeof c?.mbps === 'number' ? c.mbps : null,
+            };
+        };
         const list: Source[] = [];
         const used = new Set<string>();
         ranked.forEach((c, index) => {
@@ -617,6 +630,19 @@ const Detail = () => {
 const SourcesScreen = ({ meta, title, sources, loading, onPick, onClose }: { meta: Meta, title: string, sources: Source[], loading: boolean, onPick: (s: Source) => void, onClose: () => void }) => {
     const first = useRef<HTMLButtonElement>(null);
     const hadSources = useRef(false);
+    // A popular film can have thousands of sources (3,554 for Inception): rows are drawn 100 at a time as the list
+    // scrolls near its end, instead of all at once.
+    const [shown, setShown] = useState(100);
+    const end = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const marker = end.current;
+        if (!marker || shown >= sources.length) return;
+        const watch = new IntersectionObserver((entries) => {
+            if (entries.some((e) => e.isIntersecting)) setShown((n) => n + 100);
+        }, { rootMargin: '800px' });
+        watch.observe(marker);
+        return () => watch.disconnect();
+    }, [shown, sources.length]);
     useEffect(() => {
         if (sources.length > 0 && !hadSources.current) {
             hadSources.current = true;
@@ -637,7 +663,7 @@ const SourcesScreen = ({ meta, title, sources, loading, onPick, onClose }: { met
                 </div>
                 <div className={styles['sources-list']}>
                     {
-                        sources.map((s, index) => {
+                        sources.slice(0, shown).map((s, index) => {
                             const q = qualityLabel(s.quality);
                             let description = s.description ? s.description.replace(/\r/g, '').replace(/\n+/g, '  ·  ') : '';
                             if (s.mbps !== null && s.mbps > 0) description = `${Math.round(s.mbps)} Mbit/s${description ? `  ·  ${description}` : ''}`;
@@ -655,6 +681,7 @@ const SourcesScreen = ({ meta, title, sources, loading, onPick, onClose }: { met
                             );
                         })
                     }
+                    {shown < sources.length ? <div ref={end} style={{ height: 1 }} /> : null}
                 </div>
             </div>
         </div>

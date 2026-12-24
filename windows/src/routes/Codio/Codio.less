@@ -192,7 +192,8 @@
             color: @red;
         }
 
-        &:hover {
+        // (The current page stays red under the mouse, so the page you just picked still shows as picked.)
+        &:hover:not(.current) {
             color: #fff;
         }
 
@@ -796,6 +797,27 @@
 
         .grid {
             padding-top: calc(@u * 24);
+        }
+    }
+
+    // "Showing results for …" when the spelling was fixed, with a way back to the words typed.
+    .search-fixed {
+        display: flex;
+        align-items: center;
+        gap: calc(@u * 18);
+        margin-left: calc(@u * 30);
+        font-size: calc(@u * 24);
+        color: #fff;
+
+        button {
+            padding: 0;
+            border: none;
+            background: none;
+            font: inherit;
+            font-size: calc(@u * 21);
+            color: @body;
+            text-decoration: underline;
+            cursor: pointer;
         }
     }
 

@@ -213,7 +213,8 @@ const cache = new Map<string, Promise<any>>();
 const getJson = (url: string): Promise<any> => {
     const hit = cache.get(url);
     if (hit) return hit;
-    const request = fetch(url).then((response) => {
+    // An addon that never answers would leave its row (or a search) waiting for ever: 20 seconds at most.
+    const request = fetch(url, { signal: AbortSignal.timeout(20000) }).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
     });
