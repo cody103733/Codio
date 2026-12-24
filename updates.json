@@ -12,10 +12,10 @@
     "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "windows": {
-    "version": "1.30.3",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.3/CodioSetup-1.30.3.exe",
-    "size": 59476421,
-    "sha256": "02dfcff5163d05e5999b0ace6160fd5ba3bf9e9e9a95110be4bddebbe82b986b",
-    "notes": "Addons get 5 seconds at most. A slow or broken addon no longer holds up a page, a search or Play: Codio goes on with the addons that answered in time."
+    "version": "1.30.4",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.4/CodioSetup-1.30.4.exe",
+    "size": 59487324,
+    "sha256": "4f445018a0456765dc05fbd6597878407a066cb0c8e9378c2770d1b46d240312",
+    "notes": "Faster title pages: they show the details you already saw right away instead of a black screen, and no longer stall while thousands of sources come in. Music covers you have seen before show at once."
   }
 }
