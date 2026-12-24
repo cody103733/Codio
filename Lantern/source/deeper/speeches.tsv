@@ -1,0 +1,4470 @@
+# Who speaks to whom, and where. Speakers and places: MACULA Quotation and Speaker Data by Clear Bible (CC BY 4.0),
+# based on Glyssen by SIL and Faith Comes By Hearing (MIT). Names were made plainer, and the listeners added, by Claude (AI).
+# start-end as chapter:verse.word, words counted from 0 in the Hebrew or Greek verse <tab> speakers <tab> listeners
+Gen 1:3.2-1:3.3	God	all creation
+Gen 1:6.2-1:6.10	God	all creation
+Gen 1:9.2-1:9.10	God	all creation
+Gen 1:11.2-1:11.17	God	all creation
+Gen 1:14.2-1:15.6	God	living creatures
+Gen 1:20.2-1:20.14	God	all creation
+Gen 1:22.4-1:22.12	God	all creation
+Gen 1:24.2-1:24.11	God	heavenly court
+Gen 1:26.2-1:26.18	God	heavenly court
+Gen 1:28.6-1:30.18	God	Adam & Eve
+Gen 2:16.6-2:18.11	God	Adam
+Gen 2:23.2-2:23.14	Adam	self
+Gen 3:1.13-3:1.21	serpent	Eve
+Gen 3:2.4-3:3.13	Eve	serpent
+Gen 3:4.4-3:5.13	serpent	Eve
+Gen 3:9.7-3:9.7	God	Adam
+Gen 3:10.2-3:10.9	Adam	God
+Gen 3:11.1-3:11.14	God	Adam
+Gen 3:12.2-3:12.11	Adam	God
+Gen 3:13.4-3:13.6	Eve	God
+Gen 3:13.9-3:19.16	God	serpent & Eve & Adam
+Gen 3:22.3-3:22.21	God	heavenly court
+Gen 4:1.10-4:1.13	Eve	self
+Gen 4:6.4-4:7.14	God	Cain
+Gen 4:9.4-4:9.6	God	Cain
+Gen 4:9.8-4:9.12	Cain	God
+Gen 4:10.1-4:12.12	God	Cain
+Gen 4:13.4-4:14.16	Cain	God
+Gen 4:15.3-4:15.8	God	Cain
+Gen 4:23.3-4:24.6	Lamech	Adah & Zillah
+Gen 4:25.10-4:25.21	Eve	self
+Gen 5:29.5-5:29.14	Lamech	his family
+Gen 6:3.2-6:3.14	God	self
+Gen 6:7.2-6:7.21	God	self
+Gen 6:13.3-6:21.12	God	Noah
+Gen 7:1.3-7:4.20	God	Noah
+Gen 8:16.0-8:17.20	God	Noah
+Gen 8:21.9-8:22.13	God	self
+Gen 9:1.8-9:7.5	God	Noah & his sons
+Gen 9:9.0-9:17.14	God	Noah & his sons
+Gen 9:25.1-9:27.8	Noah	Shem & Ham & Japheth
+Gen 11:3.4-11:3.8	men of Babel	one another
+Gen 11:4.1-11:4.16	men of Babel	one another
+Gen 11:6.2-11:7.9	God	heavenly court
+Gen 12:1.4-12:3.8	God	Abraham
+Gen 12:7.5-12:7.9	God	Abraham
+Gen 12:11.9-12:13.10	Abraham	Sarah
+Gen 12:18.4-12:19.12	Pharaoh	Abraham
+Gen 13:8.4-13:9.12	Abraham	Lot
+Gen 13:14.8-13:17.7	God	Abraham
+Gen 14:19.2-14:20.6	Melchizedek	Abraham
+Gen 14:21.5-14:21.10	king of Sodom	Abraham
+Gen 14:22.5-14:24.14	Abraham	king of Sodom
+Gen 15:1.10-15:1.18	God	Abraham
+Gen 15:2.2-15:3.11	Abraham	God
+Gen 15:4.5-15:7.13	God	Abraham
+Gen 15:8.1-15:8.6	Abraham	God
+Gen 15:9.2-15:9.11	God	Abraham
+Gen 15:13.2-15:16.10	God	Abraham
+Gen 15:18.8-15:21.6	God	Abraham
+Gen 16:2.4-16:2.15	Sarah	Abraham
+Gen 16:5.4-16:5.18	Sarah	Abraham
+Gen 16:6.4-16:6.10	Abraham	Sarah
+Gen 16:8.1-16:8.8	Hagar	angel of the LORD
+Gen 16:8.10-16:12.13	angel of the LORD	Hagar
+Gen 16:13.5-16:13.14	Hagar	angel of the LORD
+Gen 17:1.13-17:2.7	God	Abraham
+Gen 17:4.0-17:16.13	God	Abraham
+Gen 17:17.8-17:18.7	Abraham	God
+Gen 17:19.2-17:21.12	God	Abraham
+Gen 18:3.1-18:6.13	Abraham	three visitors
+Gen 18:9.2-18:9.4	Abraham	three visitors
+Gen 18:9.6-18:10.9	three visitors	Abraham
+Gen 18:12.4-18:12.10	Sarah	self
+Gen 18:13.4-18:15.10	God	Abraham & Sarah
+Gen 18:17.3-18:21.10	God	self & Abraham
+Gen 18:23.4-18:25.19	Abraham	God
+Gen 18:26.2-18:26.12	God	Abraham
+Gen 18:27.3-18:29.8	Abraham	God
+Gen 18:29.10-18:29.13	God	Abraham
+Gen 18:30.1-18:30.9	Abraham	God
+Gen 18:30.11-18:30.16	God	Abraham
+Gen 18:31.1-18:31.10	Abraham	God
+Gen 18:31.12-18:31.15	God	Abraham
+Gen 18:32.1-18:32.11	Abraham	God
+Gen 18:32.13-18:32.16	God	Abraham
+Gen 19:2.2-19:2.14	two angels	Lot
+Gen 19:2.16-19:2.19	Lot	two angels
+Gen 19:5.5-19:5.14	men of Sodom	Lot
+Gen 19:7.1-19:8.28	Lot	men of Sodom
+Gen 19:9.1-19:9.12	men of Sodom	Lot
+Gen 19:12.4-19:13.14	two angels	Lot
+Gen 19:14.8-19:14.17	Lot	sons-in-law of Lot
+Gen 19:15.7-19:15.18	two angels	Lot
+Gen 19:17.5-19:17.18	two angels	Lot
+Gen 19:18.3-19:20.16	Lot	two angels
+Gen 19:21.2-19:22.9	two angels	Lot
+Gen 19:31.4-19:32.9	older daughter of Lot	younger daughter of Lot
+Gen 19:34.6-19:34.20	older daughter of Lot	younger daughter of Lot
+Gen 20:2.5-20:2.6	Abraham	Abimelech of Gerar
+Gen 20:3.9-20:3.16	God	Abimelech of Gerar
+Gen 20:4.5-20:5.17	Abimelech of Gerar	God
+Gen 20:6.4-20:7.20	God	Abimelech of Gerar
+Gen 20:9.5-20:10.10	Abimelech of Gerar	Abraham
+Gen 20:11.2-20:13.23	Abraham	Abimelech of Gerar
+Gen 20:15.2-20:16.17	Abimelech of Gerar	Abraham & Sarah
+Gen 21:6.2-21:7.10	Sarah	self
+Gen 21:10.2-21:10.16	Sarah	Abraham
+Gen 21:12.4-21:13.8	God	Abraham
+Gen 21:16.9-21:16.12	Hagar	self
+Gen 21:17.14-21:18.11	angel of the LORD	Hagar
+Gen 21:22.11-21:23.19	Abimelech of Gerar	Abraham
+Gen 21:24.2-21:24.3	Abraham	Abimelech of Gerar
+Gen 21:26.2-21:26.19	Abimelech of Gerar	Abraham
+Gen 21:29.4-21:29.11	Abimelech of Gerar	Abraham
+Gen 21:30.3-21:30.15	Abraham	Abimelech of Gerar
+Gen 22:1.7-22:1.7	Abraham	God
+Gen 22:1.12-22:2.24	God	Abraham
+Gen 22:5.4-22:5.16	Abraham	servants of Abraham
+Gen 22:7.6-22:7.6	Abraham	Isaac
+Gen 22:7.8-22:7.9	Isaac	Abraham
+Gen 22:8.2-22:8.7	Abraham	Isaac
+Gen 22:11.7-22:11.8	Abraham	angel of the LORD
+Gen 22:11.10-22:12.23	angel of the LORD	Abraham
+Gen 22:16.1-22:18.8	angel of the LORD	Abraham
+Gen 22:20.8-22:22.9	a messenger	Abraham
+Gen 23:4.0-23:4.11	Abraham	Hittites
+Gen 23:6.0-23:6.19	Hittites	Abraham
+Gen 23:8.3-23:9.16	Abraham	Hittites
+Gen 23:11.0-23:11.17	Ephron	Abraham
+Gen 23:13.7-23:13.19	Abraham	Hittites
+Gen 23:15.0-23:15.13	Ephron	Abraham
+Gen 24:2.10-24:4.9	Abraham	servant of Abraham
+Gen 24:5.3-24:5.19	servant of Abraham	Abraham
+Gen 24:6.3-24:8.13	Abraham	servant of Abraham
+Gen 24:12.1-24:14.24	servant of Abraham	God
+Gen 24:17.4-24:17.8	servant of Abraham	Rebekah
+Gen 24:18.1-24:18.2	Rebekah	servant of Abraham
+Gen 24:19.3-24:19.9	Rebekah	servant of Abraham
+Gen 24:23.1-24:23.12	servant of Abraham	Rebekah
+Gen 24:24.2-24:25.10	Rebekah	servant of Abraham
+Gen 24:27.1-24:27.19	servant of Abraham	God
+Gen 24:31.1-24:31.11	Laban	servant of Abraham
+Gen 24:33.4-24:33.9	servant of Abraham	Laban
+Gen 24:33.11-24:33.11	Laban	servant of Abraham
+Gen 24:34.1-24:49.19	servant of Abraham	Laban & Bethuel
+Gen 24:50.4-24:51.11	Laban & Bethuel	servant of Abraham
+Gen 24:54.10-24:54.11	servant of Abraham	Laban
+Gen 24:55.3-24:55.10	Laban & mother of Rebekah	servant of Abraham
+Gen 24:56.2-24:56.10	servant of Abraham	Laban
+Gen 24:57.1-24:58.9	Laban & mother of Rebekah	servant of Abraham & Rebekah
+Gen 24:60.5-24:60.14	Laban & mother of Rebekah	Rebekah
+Gen 24:65.3-24:65.8	Rebekah	servant of Abraham
+Gen 24:65.11-24:65.12	servant of Abraham	Rebekah
+Gen 25:22.4-25:22.8	Rebekah	God
+Gen 25:23.3-25:23.15	God	Rebekah
+Gen 25:30.4-25:30.12	Esau	Jacob
+Gen 25:31.2-25:31.6	Jacob	Esau
+Gen 25:32.2-25:32.9	Esau	Jacob
+Gen 25:33.2-25:33.4	Jacob	Esau
+Gen 26:2.4-26:5.9	God	Isaac
+Gen 26:7.5-26:7.6	Isaac	men of Gerar
+Gen 26:9.4-26:9.11	Abimelech king of the Philistines	Isaac
+Gen 26:9.15-26:9.19	Isaac	Abimelech king of the Philistines
+Gen 26:10.2-26:11.11	Abimelech king of the Philistines	Isaac
+Gen 26:16.4-26:16.9	Abimelech king of the Philistines	Isaac
+Gen 26:20.7-26:20.8	herdsman	servants of Isaac
+Gen 26:22.13-26:22.18	Isaac	servants of Isaac
+Gen 26:24.6-26:24.21	God	Isaac
+Gen 26:27.3-26:27.10	Isaac	Abimelech king of the Philistines
+Gen 26:28.1-26:29.17	Abimelech king of the Philistines	Isaac
+Gen 26:32.15-26:32.16	servants of Isaac	Isaac
+Gen 27:1.14-27:1.14	Esau	Isaac
+Gen 27:1.17-27:4.12	Isaac	Esau
+Gen 27:6.6-27:10.7	Rebekah	Jacob
+Gen 27:11.5-27:12.10	Jacob	Rebekah
+Gen 27:13.3-27:13.11	Rebekah	Jacob
+Gen 27:18.4-27:18.4	Isaac	Jacob
+Gen 27:18.6-27:19.18	Jacob	Isaac
+Gen 27:20.4-27:20.8	Isaac	Jacob
+Gen 27:20.10-27:20.14	Jacob	Isaac
+Gen 27:21.4-27:22.12	Isaac	Jacob
+Gen 27:24.1-27:24.4	Isaac	Jacob
+Gen 27:24.6-27:24.6	Jacob	Isaac
+Gen 27:25.1-27:25.8	Isaac	Jacob
+Gen 27:26.4-27:26.8	Isaac	Jacob
+Gen 27:27.9-27:29.15	Isaac	Jacob
+Gen 27:31.8-27:32.10	Esau	Isaac
+Gen 27:33.7-27:33.21	Isaac	Esau
+Gen 27:34.13-27:34.16	Esau	Isaac
+Gen 27:35.1-27:35.5	Isaac	Esau
+Gen 27:36.2-27:36.19	Esau	Isaac
+Gen 27:37.4-27:37.21	Isaac	Esau
+Gen 27:38.5-27:38.12	Esau	Isaac
+Gen 27:39.6-27:40.12	Isaac	Esau
+Gen 27:41.12-27:41.19	Esau	self
+Gen 27:42.14-27:46.20	Rebekah	Jacob & Isaac
+Gen 28:1.9-28:4.15	Isaac	Jacob
+Gen 28:13.5-28:15.21	God	Jacob
+Gen 28:16.4-28:17.14	Jacob	self
+Gen 28:20.4-28:22.14	Jacob	God
+Gen 29:4.3-29:4.5	Jacob	shepherds
+Gen 29:4.7-29:4.8	shepherds	Jacob
+Gen 29:5.3-29:5.6	Jacob	shepherds
+Gen 29:5.8-29:6.11	shepherds	Jacob
+Gen 29:7.1-29:7.12	Jacob	shepherds
+Gen 29:8.1-29:8.15	shepherds	Jacob
+Gen 29:14.3-29:14.6	Laban	Jacob
+Gen 29:15.4-29:15.11	Laban	Jacob
+Gen 29:18.5-29:18.10	Jacob	Laban
+Gen 29:19.2-29:19.11	Laban	Jacob
+Gen 29:21.4-29:21.11	Jacob	Laban
+Gen 29:25.8-29:25.17	Jacob	Laban
+Gen 29:26.2-29:27.15	Laban	Jacob
+Gen 29:32.7-29:33.15	Leah	self
+Gen 29:34.5-29:34.14	Leah	self
+Gen 29:35.5-29:35.8	Leah	self
+Gen 30:1.12-30:1.18	Rachel	Jacob
+Gen 30:2.6-30:2.12	Jacob	Rachel
+Gen 30:3.1-30:3.12	Rachel	Jacob
+Gen 30:6.2-30:6.9	Rachel	self
+Gen 30:8.2-30:8.8	Rachel	self
+Gen 30:11.6-30:11.6	Leah	self
+Gen 30:13.3-30:13.5	Leah	self
+Gen 30:14.17-30:14.21	Rachel	Leah
+Gen 30:15.3-30:15.10	Leah	Rachel
+Gen 30:15.13-30:15.19	Rachel	Leah
+Gen 30:16.9-30:16.15	Leah	Jacob
+Gen 30:18.2-30:18.8	Leah	self
+Gen 30:20.2-30:20.14	Leah	self
+Gen 30:23.4-30:24.9	Rachel	self
+Gen 30:25.10-30:26.16	Jacob	Laban
+Gen 30:27.3-30:28.4	Laban	Jacob
+Gen 30:29.2-30:30.17	Jacob	Laban
+Gen 30:31.1-30:31.3	Laban	Jacob
+Gen 30:31.6-30:33.20	Jacob	Laban
+Gen 30:34.2-30:34.5	Laban	Jacob
+Gen 31:1.6-31:1.18	sons of Laban	one another
+Gen 31:3.4-31:3.10	God	Jacob
+Gen 31:5.2-31:13.22	Jacob	Rachel & Leah
+Gen 31:14.6-31:16.16	Rachel & Leah	Jacob
+Gen 31:24.9-31:24.17	God	Laban
+Gen 31:26.3-31:30.11	Laban	Jacob
+Gen 31:31.4-31:32.14	Jacob	Laban
+Gen 31:35.3-31:35.15	Rachel	Laban
+Gen 31:36.8-31:42.21	Jacob	Laban
+Gen 31:43.5-31:44.9	Laban	Jacob
+Gen 31:46.3-31:46.4	Jacob	relatives of Laban
+Gen 31:48.3-31:48.7	Laban	Jacob
+Gen 31:49.3-31:53.7	Laban	Jacob
+Gen 32:2.4-32:2.6	Jacob	self
+Gen 32:4.3-32:5.12	Jacob	messengers to Esau
+Gen 32:6.5-32:6.16	messengers to Esau	Jacob
+Gen 32:8.1-32:12.13	Jacob	God
+Gen 32:16.9-32:18.11	Jacob	servants of Jacob
+Gen 32:19.14-32:20.19	Jacob	servants of Jacob
+Gen 32:26.1-32:26.4	man who wrestled with Jacob	Jacob
+Gen 32:26.6-32:26.10	Jacob	man who wrestled with Jacob
+Gen 32:27.2-32:28.15	man who wrestled with Jacob	Jacob
+Gen 32:29.3-32:29.5	Jacob	man who wrestled with Jacob
+Gen 32:29.7-32:29.10	man who wrestled with Jacob	Jacob
+Gen 32:30.5-32:30.12	Jacob	self
+Gen 33:5.9-33:5.11	Esau	Jacob
+Gen 33:5.13-33:5.18	Jacob	Esau
+Gen 33:8.1-33:8.7	Jacob	Esau
+Gen 33:8.9-33:9.9	Esau	Jacob
+Gen 33:10.2-33:11.13	Jacob	Esau
+Gen 33:12.1-33:12.4	Esau	Jacob
+Gen 33:13.2-33:15.15	Jacob	Esau
+Gen 34:4.6-34:4.11	Shechem	Hamor
+Gen 34:8.4-34:10.8	Hamor	Jacob & sons of Jacob
+Gen 34:11.6-34:12.13	Shechem	Jacob & sons of Jacob
+Gen 34:14.2-34:17.8	sons of Jacob	Shechem & Hamor
+Gen 34:21.1-34:23.11	Hamor & Shechem	men of Shechem
+Gen 34:30.6-34:30.21	Jacob	Simeon & Levi
+Gen 34:31.2-34:31.3	Simeon & Levi	Jacob
+Gen 35:1.4-35:1.19	God	Jacob
+Gen 35:2.8-35:3.16	Jacob	household of Jacob
+Gen 35:10.3-35:12.12	God	Jacob
+Gen 35:17.6-35:17.12	midwife	Rachel
+Gen 37:6.2-37:7.15	Joseph	brothers of Joseph
+Gen 37:8.4-37:8.9	brothers of Joseph	Joseph
+Gen 37:9.8-37:9.19	Joseph	brothers of Joseph & Jacob
+Gen 37:10.10-37:10.22	Jacob	Joseph
+Gen 37:13.5-37:13.10	Jacob	Joseph
+Gen 37:13.13-37:13.13	Joseph	Jacob
+Gen 37:14.2-37:14.12	Jacob	Joseph
+Gen 37:15.8-37:15.9	a man	Joseph
+Gen 37:16.2-37:16.10	Joseph	a man
+Gen 37:17.2-37:17.8	a man	Joseph
+Gen 37:19.4-37:20.13	brothers of Joseph	one another
+Gen 37:21.5-37:22.16	Reuben	brothers of Joseph
+Gen 37:26.4-37:27.10	people of Judah	brothers of Joseph
+Gen 37:30.4-37:30.9	Reuben	brothers of Joseph
+Gen 37:32.8-37:32.16	brothers of Joseph	Jacob
+Gen 37:33.2-37:33.9	Jacob	sons of Jacob
+Gen 37:35.10-37:35.14	Jacob	sons of Jacob
+Gen 38:8.3-38:8.11	people of Judah	Onan
+Gen 38:11.4-38:11.18	people of Judah	Tamar (daughter-in-law of Judah)
+Gen 38:13.4-38:13.8	someone	Tamar (daughter-in-law of Judah)
+Gen 38:16.5-38:16.8	people of Judah	Tamar (daughter-in-law of Judah)
+Gen 38:16.16-38:16.21	Tamar (daughter-in-law of Judah)	Judah
+Gen 38:17.1-38:17.6	people of Judah	Tamar (daughter-in-law of Judah)
+Gen 38:17.8-38:17.12	Tamar (daughter-in-law of Judah)	Judah
+Gen 38:18.1-38:18.5	people of Judah	Tamar (daughter-in-law of Judah)
+Gen 38:18.7-38:18.11	Tamar (daughter-in-law of Judah)	Judah
+Gen 38:21.5-38:21.10	Hirah	men of Enaim
+Gen 38:21.12-38:21.15	men of Enaim	Hirah
+Gen 38:22.4-38:22.13	Hirah	Judah
+Gen 38:23.2-38:23.13	people of Judah	Hirah
+Gen 38:24.6-38:24.12	someone	Judah
+Gen 38:24.15-38:24.16	people of Judah	people of the household
+Gen 38:25.7-38:25.20	Tamar (daughter-in-law of Judah)	Judah
+Gen 38:26.3-38:26.11	people of Judah	self
+Gen 38:28.11-38:29.10	midwife	Perez
+Gen 39:7.12-39:7.13	Potiphar's wife	Joseph
+Gen 39:8.5-39:9.21	Joseph	Potiphar's wife
+Gen 39:12.3-39:12.4	Potiphar's wife	Joseph
+Gen 39:14.6-39:15.11	Potiphar's wife	servants of Potiphar
+Gen 39:17.5-39:18.8	Potiphar's wife	Potiphar
+Gen 39:19.12-39:19.14	Potiphar's wife	Potiphar
+Gen 40:7.10-40:7.13	Joseph	chief cupbearer & chief baker
+Gen 40:8.2-40:8.6	chief cupbearer & chief baker	Joseph
+Gen 40:8.11-40:8.15	Joseph	chief cupbearer & chief baker
+Gen 40:9.8-40:11.16	chief cupbearer	Joseph
+Gen 40:12.3-40:15.13	Joseph	chief cupbearer
+Gen 40:16.9-40:17.13	chief baker	Joseph
+Gen 40:18.3-40:19.16	Joseph	chief baker
+Gen 41:9.7-41:13.11	chief cupbearer	Pharaoh
+Gen 41:15.4-41:15.16	Pharaoh	Joseph
+Gen 41:16.5-41:16.10	Joseph	Pharaoh
+Gen 41:17.4-41:24.12	Pharaoh	Joseph
+Gen 41:25.4-41:36.14	Joseph	Pharaoh
+Gen 41:38.5-41:41.10	Pharaoh	officials of Pharaoh & Joseph
+Gen 41:43.8-41:43.8	servants of Pharaoh	Egyptians
+Gen 41:44.4-41:44.16	Pharaoh	Joseph
+Gen 41:51.6-41:52.9	Joseph	self
+Gen 41:55.13-41:55.19	Pharaoh	Egyptians
+Gen 42:1.9-42:2.14	Jacob	sons of Jacob
+Gen 42:7.12-42:7.13	Joseph	brothers of Joseph
+Gen 42:7.15-42:7.18	brothers of Joseph	Joseph
+Gen 42:9.9-42:9.15	Joseph	brothers of Joseph
+Gen 42:10.2-42:11.10	brothers of Joseph	Joseph
+Gen 42:12.2-42:12.7	Joseph	brothers of Joseph
+Gen 42:13.1-42:13.16	brothers of Joseph	Joseph
+Gen 42:14.3-42:16.18	Joseph	brothers of Joseph
+Gen 42:18.5-42:20.8	Joseph	brothers of Joseph
+Gen 42:21.4-42:22.16	brothers of Joseph & Reuben	one another
+Gen 42:28.3-42:28.7	brothers of Joseph	one another
+Gen 42:28.15-42:28.19	brothers of Joseph	one another
+Gen 42:30.0-42:34.19	brothers of Joseph	Jacob
+Gen 42:36.5-42:36.14	Jacob	sons of Jacob
+Gen 42:37.6-42:37.19	Reuben	Jacob
+Gen 42:38.1-42:38.21	Jacob	sons of Jacob
+Gen 43:2.12-43:2.16	Jacob	sons of Jacob
+Gen 43:3.4-43:5.14	people of Judah	Jacob
+Gen 43:6.2-43:6.9	Jacob	sons of Jacob
+Gen 43:7.1-43:7.25	sons of Jacob	Jacob
+Gen 43:8.5-43:10.7	people of Judah	Jacob
+Gen 43:11.4-43:14.17	Jacob	sons of Jacob
+Gen 43:16.9-43:16.20	Joseph	steward of Joseph
+Gen 43:18.7-43:18.23	brothers of Joseph	one another
+Gen 43:20.1-43:22.11	brothers of Joseph	steward of Joseph
+Gen 43:23.1-43:23.14	steward of Joseph	brothers of Joseph
+Gen 43:27.5-43:27.10	Joseph	brothers of Joseph & Benjamin
+Gen 43:28.1-43:28.5	brothers of Joseph	Joseph
+Gen 43:29.10-43:29.18	Joseph	brothers of Joseph & Benjamin
+Gen 43:31.5-43:31.6	Joseph	servants of Joseph
+Gen 44:1.6-44:2.10	Joseph	steward of Joseph
+Gen 44:4.11-44:5.12	Joseph	steward of Joseph
+Gen 44:7.2-44:9.9	brothers of Joseph	steward of Joseph
+Gen 44:10.1-44:10.14	steward of Joseph	brothers of Joseph
+Gen 44:15.3-44:15.15	Joseph	brothers of Joseph
+Gen 44:16.2-44:16.23	people of Judah	Joseph
+Gen 44:17.1-44:17.17	Joseph	brothers of Joseph
+Gen 44:18.4-44:34.14	people of Judah	Joseph
+Gen 45:1.8-45:1.11	Joseph	servants of Joseph
+Gen 45:3.4-45:3.8	Joseph	brothers of Joseph
+Gen 45:4.4-45:13.14	Joseph	brothers of Joseph
+Gen 45:17.4-45:20.10	Pharaoh	Joseph
+Gen 45:24.6-45:24.8	Joseph	brothers of Joseph
+Gen 45:26.3-45:26.11	brothers of Joseph	Jacob
+Gen 45:28.2-45:28.10	Jacob	sons of Jacob
+Gen 46:2.6-46:2.7	God	Jacob
+Gen 46:2.9-46:2.9	Jacob	God
+Gen 46:3.1-46:4.12	God	Jacob
+Gen 46:30.4-46:30.12	Jacob	Joseph
+Gen 46:31.7-47:1.17	Joseph	brothers of Joseph & Pharaoh
+Gen 47:3.4-47:3.5	Pharaoh	brothers of Joseph
+Gen 47:3.9-47:4.22	brothers of Joseph	Pharaoh
+Gen 47:5.5-47:6.25	Pharaoh	Joseph
+Gen 47:8.4-47:8.7	Pharaoh	Jacob
+Gen 47:9.4-47:9.24	Jacob	Pharaoh
+Gen 47:15.12-47:15.20	Egyptians	Joseph
+Gen 47:16.2-47:16.9	Joseph	Egyptians
+Gen 47:18.9-47:19.24	Egyptians	Joseph
+Gen 47:23.4-47:24.15	Joseph	Egyptians
+Gen 47:25.1-47:25.8	Egyptians	Joseph
+Gen 47:29.9-47:31.2	Jacob	Joseph
+Gen 48:1.7-48:1.8	someone	Joseph
+Gen 48:2.4-48:2.7	someone	Jacob
+Gen 48:3.4-48:7.17	Jacob	Joseph
+Gen 48:8.6-48:8.7	Jacob	Joseph
+Gen 48:9.4-48:9.10	Joseph	Jacob
+Gen 48:9.12-48:9.15	Jacob	Joseph
+Gen 48:11.4-48:11.14	Jacob	Joseph
+Gen 48:15.4-48:16.18	Jacob	Joseph
+Gen 48:18.4-48:18.13	Joseph	Jacob
+Gen 48:19.3-48:20.11	Jacob	Joseph
+Gen 48:21.4-49:27.8	Jacob	sons of Jacob
+Gen 49:29.4-49:32.7	Jacob	sons of Jacob
+Gen 50:4.9-50:5.20	Joseph	officials of Pharaoh
+Gen 50:6.2-50:6.7	Pharaoh	Joseph
+Gen 50:11.9-50:11.12	Canaanites	one another
+Gen 50:15.7-50:17.18	brothers of Joseph	one another & Joseph
+Gen 50:18.6-50:18.8	brothers of Joseph	Joseph
+Gen 50:19.3-50:21.7	Joseph	brothers of Joseph
+Gen 50:24.4-50:25.13	Joseph	brothers of Joseph
+Exo 1:9.3-1:10.18	Pharaoh	Egyptians
+Exo 1:16.1-1:16.15	Pharaoh	Hebrew midwives
+Exo 1:18.6-1:18.12	Pharaoh	Hebrew midwives
+Exo 1:19.4-1:19.16	Hebrew midwives	Pharaoh
+Exo 1:22.5-1:22.11	Pharaoh	Egyptians
+Exo 2:6.10-2:6.12	Pharaoh's daughter	self
+Exo 2:7.5-2:7.15	sister of Moses	Pharaoh's daughter
+Exo 2:8.4-2:8.4	Pharaoh's daughter	sister of Moses
+Exo 2:9.4-2:9.13	Pharaoh's daughter	mother of Moses
+Exo 2:10.12-2:10.15	Pharaoh's daughter	self
+Exo 2:13.10-2:13.12	Moses	Hebrew man
+Exo 2:14.1-2:14.13	Hebrew man	Moses
+Exo 2:14.17-2:14.19	Moses	self
+Exo 2:18.5-2:18.8	Jethro	daughters of Jethro
+Exo 2:19.1-2:19.12	daughters of Jethro	Jethro
+Exo 2:20.3-2:20.12	Jethro	daughters of Jethro
+Exo 2:22.8-2:22.10	Moses	self
+Exo 3:3.2-3:3.12	Moses	self
+Exo 3:4.11-3:4.12	God	Moses
+Exo 3:4.14-3:4.14	Moses	God
+Exo 3:5.1-3:6.9	God	Moses
+Exo 3:7.2-3:10.10	God	Moses
+Exo 3:11.4-3:11.15	Moses	God
+Exo 3:12.1-3:12.19	God	Moses
+Exo 3:13.4-3:13.22	Moses	God
+Exo 3:14.4-3:22.17	God	Moses
+Exo 4:1.4-4:2.6	Moses	God
+Exo 4:3.1-4:3.2	God	Moses
+Exo 4:4.4-4:4.6	God	Moses
+Exo 4:5.0-4:6.7	God	Moses
+Exo 4:7.1-4:7.4	God	Moses
+Exo 4:8.1-4:9.24	God	Moses
+Exo 4:10.4-4:10.24	Moses	God
+Exo 4:11.3-4:12.8	God	Moses
+Exo 4:13.1-4:13.5	Moses	God
+Exo 4:14.6-4:17.8	God	Moses
+Exo 4:18.8-4:18.17	Moses	Jethro
+Exo 4:18.21-4:18.22	Jethro	Moses
+Exo 4:19.6-4:19.14	God	Moses
+Exo 4:21.4-4:23.13	God	Moses
+Exo 4:25.10-4:25.14	Zipporah	Moses
+Exo 4:27.4-4:27.7	God	Aaron
+Exo 5:1.7-5:1.17	Moses & Aaron	Pharaoh
+Exo 5:2.2-5:2.18	Pharaoh	Moses & Aaron
+Exo 5:3.1-5:3.18	Moses & Aaron	Pharaoh
+Exo 5:4.4-5:5.9	Pharaoh	Moses & Aaron
+Exo 5:7.0-5:9.9	Pharaoh	slave drivers & Israelite foremen
+Exo 5:10.8-5:11.11	slave drivers	Israelites
+Exo 5:13.3-5:13.10	slave drivers	Israelites
+Exo 5:14.10-5:14.20	slave drivers	Israelite foremen
+Exo 5:15.8-5:16.12	Israelite foremen	Pharaoh
+Exo 5:17.1-5:19.11	Pharaoh	Israelite foremen
+Exo 5:21.2-5:21.17	Israelite foremen	Moses & Aaron
+Exo 5:22.5-5:23.13	Moses	God
+Exo 6:1.4-6:8.18	God	Moses
+Exo 6:11.0-6:11.10	God	Moses
+Exo 6:12.5-6:12.15	Moses	God
+Exo 6:26.7-6:26.14	God	Moses & Aaron
+Exo 6:29.5-6:29.17	God	Moses
+Exo 6:30.4-6:30.10	Moses	God
+Exo 7:1.4-7:5.14	God	Moses
+Exo 7:9.0-7:9.18	God	Moses & Aaron
+Exo 7:14.4-7:18.5	God	Moses
+Exo 7:19.4-7:19.32	God	Moses
+Exo 8:1.4-8:5.22	God	Moses
+Exo 8:8.5-8:8.16	Pharaoh	Moses & Aaron
+Exo 8:9.3-8:11.8	Moses	Pharaoh
+Exo 8:16.4-8:16.18	God	Moses
+Exo 8:19.4-8:19.6	magicians	Pharaoh
+Exo 8:20.4-8:23.9	God	Moses
+Exo 8:25.6-8:25.9	Pharaoh	Moses & Aaron
+Exo 8:26.2-8:27.10	Moses	Pharaoh
+Exo 8:28.2-8:28.15	Pharaoh	Moses & Aaron
+Exo 8:29.3-8:29.25	Moses	Pharaoh
+Exo 9:1.4-9:5.9	God	Moses
+Exo 9:8.6-9:9.16	God	Moses & Aaron
+Exo 9:13.4-9:19.22	God	Moses
+Exo 9:22.4-9:22.23	God	Moses
+Exo 9:27.7-9:28.12	Pharaoh	Moses & Aaron
+Exo 9:29.3-9:30.8	Moses	Pharaoh
+Exo 10:1.4-10:2.18	God	Moses
+Exo 10:3.7-10:6.20	Moses & Aaron	Pharaoh
+Exo 10:7.4-10:7.21	Pharaoh's officials	Pharaoh
+Exo 10:8.9-10:8.16	Pharaoh	Moses & Aaron
+Exo 10:9.2-10:9.13	Moses	Pharaoh
+Exo 10:10.2-10:11.11	Pharaoh	Moses & Aaron
+Exo 10:12.4-10:12.23	God	Moses
+Exo 10:16.6-10:17.14	Pharaoh	Moses & Aaron
+Exo 10:21.4-10:21.14	God	Moses
+Exo 10:24.5-10:24.16	Pharaoh	Moses
+Exo 10:25.2-10:26.22	Moses	Pharaoh
+Exo 10:28.3-10:28.15	Pharaoh	Moses
+Exo 10:29.2-10:29.7	Moses	Pharaoh
+Exo 11:1.4-11:2.14	God	Moses
+Exo 11:4.2-11:8.16	Moses	Pharaoh & Israelites
+Exo 11:9.4-11:9.12	God	Moses
+Exo 12:2.1-12:15.2	God	Moses & Aaron
+Exo 12:21.7-12:27.17	Moses	elders of Israel
+Exo 12:31.5-12:32.10	Pharaoh	Moses & Aaron
+Exo 12:33.10-12:33.11	Egyptians	one another
+Exo 12:43.5-12:49.6	God	Moses & Aaron
+Exo 13:2.0-13:2.12	God	Moses
+Exo 13:3.4-13:14.14	Moses	Israelites
+Exo 13:17.17-13:17.23	God	self
+Exo 14:2.0-14:4.14	God	Moses
+Exo 14:5.13-14:5.20	Pharaoh	officials of Pharaoh
+Exo 14:11.4-14:12.20	Israelites	Moses
+Exo 14:13.4-14:14.3	Moses	Israelites
+Exo 14:15.4-14:18.8	God	Moses
+Exo 14:25.8-14:25.14	Egyptians	one another
+Exo 14:26.4-14:26.15	God	Moses
+Exo 15:1.11-15:18.3	Moses & Israelites	God
+Exo 15:21.3-15:21.10	Miriam	women of Israel
+Exo 15:24.5-15:24.6	Israelites	Moses
+Exo 15:26.1-15:26.25	God	Israelites
+Exo 16:3.4-16:3.28	Israelites	Moses & Aaron
+Exo 16:4.5-16:5.12	God	Moses
+Exo 16:6.7-16:9.16	Moses & Aaron	Israelites
+Exo 16:12.0-16:12.19	God	Moses
+Exo 16:15.7-16:15.8	Israelites	one another
+Exo 16:15.17-16:16.17	Moses	Israelites
+Exo 16:19.3-16:19.8	Moses	Israelites
+Exo 16:23.2-16:23.26	Moses	Israelites
+Exo 16:25.2-16:26.7	Moses	Israelites
+Exo 16:28.4-16:29.23	God	Moses
+Exo 16:32.2-16:33.17	Moses	Aaron & Israelites
+Exo 17:2.5-17:2.8	Israelites	Moses
+Exo 17:2.12-17:2.18	Moses	Israelites
+Exo 17:3.9-17:3.19	Israelites	Moses
+Exo 17:4.5-17:4.11	Moses	God
+Exo 17:5.4-17:6.13	God	Moses
+Exo 17:7.15-17:7.17	Israelites	one another
+Exo 17:9.4-17:9.18	Moses	Joshua
+Exo 17:14.4-17:14.18	God	Moses
+Exo 17:16.1-17:16.9	Moses	Israelites
+Exo 18:3.9-18:4.9	Moses	self
+Exo 18:6.3-18:6.10	Jethro	Moses
+Exo 18:10.2-18:11.11	Jethro	Moses
+Exo 18:14.10-18:14.28	Jethro	Moses
+Exo 18:15.3-18:16.15	Moses	Jethro
+Exo 18:17.4-18:23.16	Jethro	Moses
+Exo 19:3.10-19:6.6	God	Moses
+Exo 19:8.5-19:8.9	Israelites	Moses
+Exo 19:9.5-19:9.18	God	Moses
+Exo 19:10.4-19:13.20	God	Moses
+Exo 19:15.3-19:15.10	Moses	Israelites
+Exo 19:21.4-19:22.9	God	Moses
+Exo 19:23.4-19:23.19	Moses	God
+Exo 19:24.3-19:24.18	God	Moses
+Exo 20:2.0-20:17.13	God	Israelites
+Exo 20:19.3-20:19.12	Israelites	Moses
+Exo 20:20.4-20:20.18	Moses	Israelites
+Exo 20:22.4-24:2.11	God	Moses
+Exo 24:3.17-24:3.22	Israelites	Moses
+Exo 24:7.7-24:7.12	Israelites	Moses
+Exo 24:8.8-24:8.18	Moses	Israelites
+Exo 24:12.4-24:12.18	God	Moses
+Exo 24:14.3-24:14.18	Moses	elders of Israel
+Exo 25:2.0-30:15.14	God	Moses
+Exo 30:18.1-30:38.6	God	Moses
+Exo 31:2.0-31:17.18	God	Moses
+Exo 32:1.14-32:1.33	Israelites	Aaron
+Exo 32:2.3-32:2.12	Aaron	Israelites
+Exo 32:4.9-32:4.15	Israelites	one another
+Exo 32:5.8-32:5.10	Aaron	Israelites
+Exo 32:7.4-32:10.10	God	Moses
+Exo 32:11.7-32:13.24	Moses	God
+Exo 32:17.9-32:17.11	Joshua	Moses
+Exo 32:18.1-32:18.12	Moses	Joshua
+Exo 32:21.4-32:21.13	Moses	Aaron
+Exo 32:22.2-32:24.11	Aaron	Moses
+Exo 32:26.5-32:27.26	Moses	Levites
+Exo 32:29.2-32:32.10	Moses	Israelites & God
+Exo 32:33.4-32:34.17	God	Moses
+Exo 33:1.4-33:3.16	God	Moses
+Exo 33:5.4-33:5.24	God	Moses & Israelites
+Exo 33:12.4-33:13.19	Moses	God
+Exo 33:14.1-33:14.4	God	Moses
+Exo 33:15.2-33:16.19	Moses	God
+Exo 33:17.4-33:17.16	God	Moses
+Exo 33:18.1-33:18.4	Moses	God
+Exo 33:19.1-34:3.18	God	Moses
+Exo 34:6.5-34:7.21	God	Moses
+Exo 34:9.1-34:9.19	Moses	God
+Exo 34:10.1-34:27.18	God	Moses
+Exo 35:1.9-35:3.5	Moses	Israelites
+Exo 35:4.8-35:19.13	Moses	Israelites
+Exo 35:30.5-36:1.23	Moses	Israelites & Bezalel & Oholiab
+Exo 36:5.4-36:5.13	craftsmen	Moses
+Exo 36:6.6-36:6.13	Moses	Israelites
+Exo 40:2.0-40:15.14	God	Moses
+Lev 1:2.0-3:17.9	God	Moses
+Lev 4:2.0-5:15.11	God	Moses
+Lev 6:9.0-7:20.13	God	Moses
+Lev 7:23.0-7:25.14	God	Moses
+Lev 7:29.0-7:34.22	God	Moses
+Lev 8:2.0-8:3.7	God	Moses
+Lev 8:5.4-8:5.9	Moses	Israelites
+Lev 8:31.6-8:35.16	Moses	Aaron & sons of Aaron
+Lev 9:2.3-9:4.13	Moses	Aaron & Israelites
+Lev 9:6.2-9:7.24	Moses	Israelites & Aaron
+Lev 10:3.4-10:3.15	Moses	Aaron
+Lev 10:4.12-10:4.21	Moses	Mishael & Elzaphan
+Lev 10:6.7-10:7.11	Moses	Aaron & Eleazar the priest & Ithamar
+Lev 10:9.0-10:12.1	God	Aaron
+Lev 10:12.10-10:15.20	Moses	Aaron & Eleazar the priest & Ithamar
+Lev 10:17.0-10:18.13	Moses	Aaron & Eleazar the priest & Ithamar
+Lev 10:19.4-10:19.21	Aaron	Moses
+Lev 11:2.0-11:45.14	God	Moses & Aaron
+Lev 12:2.0-12:7.5	God	Moses
+Lev 13:2.0-13:58.16	God	Moses & Aaron
+Lev 14:2.0-14:30.11	God	Moses
+Lev 14:34.0-14:53.13	God	Moses & Aaron
+Lev 15:2.0-15:31.12	God	Moses & Aaron
+Lev 16:2.4-16:34.12	God	Moses
+Lev 17:2.0-17:16.6	God	Moses
+Lev 18:2.0-20:1.1	God	Moses
+Lev 21:1.4-21:23.19	God	Moses
+Lev 22:2.0-22:9.13	God	Moses
+Lev 22:18.0-22:20.10	God	Moses
+Lev 22:27.0-23:7.10	God	Moses
+Lev 23:10.0-23:14.13	God	Moses
+Lev 23:24.0-23:25.6	God	Moses
+Lev 23:27.2-23:43.15	God	Moses
+Lev 24:2.0-24:8.12	God	Moses
+Lev 24:14.0-24:22.10	God	Moses
+Lev 25:2.0-26:45.15	God	Moses
+Lev 27:2.0-27:33.16	God	Moses
+Num 1:2.0-1:15.3	God	Moses
+Num 1:49.1-1:53.17	God	Moses
+Num 2:2.0-2:34.11	God	Moses & Aaron
+Num 3:6.0-3:15.11	God	Moses
+Num 3:40.4-3:41.19	God	Moses
+Num 3:45.0-3:48.6	God	Moses
+Num 4:2.0-4:16.19	God	Moses & Aaron
+Num 4:18.0-4:33.13	God	Moses
+Num 5:2.0-5:3.15	God	Moses
+Num 5:6.0-5:9.10	God	Moses
+Num 5:12.0-5:31.6	God	Moses
+Num 6:2.0-6:21.8	God	Moses
+Num 6:23.0-6:27.6	God	Moses & Aaron
+Num 7:5.0-7:5.14	God	Moses
+Num 7:11.4-7:11.13	God	Moses
+Num 8:2.0-8:2.14	God	Moses
+Num 8:6.0-8:19.29	God	Moses
+Num 8:24.0-8:26.12	God	Moses
+Num 9:2.1-9:3.15	God	Moses
+Num 9:7.4-9:7.18	Israelites	Moses & Aaron
+Num 9:8.3-9:8.7	Moses	unclean men
+Num 9:10.0-9:14.17	God	Moses
+Num 10:2.0-10:10.16	God	Moses
+Num 10:29.8-10:29.27	Moses	Hobab
+Num 10:30.2-10:30.10	Hobab	Moses
+Num 10:31.1-10:32.12	Moses	Hobab
+Num 10:35.5-10:36.5	Moses	God
+Num 11:4.11-11:6.7	Israelites	one another
+Num 11:11.4-11:15.13	Moses	God
+Num 11:16.4-11:20.23	God	Moses
+Num 11:21.2-11:22.12	Moses	God
+Num 11:23.5-11:23.12	God	Moses
+Num 11:27.5-11:27.8	a young man	Moses
+Num 11:28.8-11:28.10	Joshua	Moses
+Num 11:29.3-11:29.17	Moses	Joshua
+Num 12:2.1-12:2.9	Miriam & Aaron	one another
+Num 12:4.9-12:4.13	God	Moses & Aaron & Miriam
+Num 12:6.1-12:8.16	God	Aaron & Miriam
+Num 12:11.4-12:12.9	Aaron	Moses
+Num 12:13.5-12:13.8	Moses	God
+Num 12:14.4-12:14.18	God	Moses
+Num 13:2.0-13:2.21	God	Moses
+Num 13:17.9-13:20.14	Moses	twelve spies
+Num 13:27.3-13:29.15	spies	Moses
+Num 13:30.7-13:30.14	Caleb	Israelites
+Num 13:31.5-13:31.13	spies	Israelites
+Num 13:32.10-13:33.13	spies	Israelites
+Num 14:2.12-14:4.7	Israelites	Moses & Aaron
+Num 14:7.7-14:9.19	Joshua & Caleb	Israelites
+Num 14:11.4-14:12.8	God	Moses
+Num 14:13.4-14:19.13	Moses	God
+Num 14:20.2-14:25.10	God	Moses
+Num 14:27.0-14:35.17	God	Moses & Aaron
+Num 14:40.7-14:40.15	Israelites	Moses
+Num 14:41.2-14:43.16	Moses	Israelites
+Num 15:2.0-15:31.11	God	Moses
+Num 15:35.4-15:35.13	God	Moses
+Num 15:38.0-15:41.2	God	Moses
+Num 16:3.7-16:3.20	Korah & his followers	Moses & Aaron
+Num 16:5.7-16:11.12	Moses	Korah & his followers
+Num 16:12.8-16:14.18	Dathan & Abiram	Moses
+Num 16:15.6-16:17.17	Moses	God & Korah
+Num 16:21.0-16:21.6	God	Moses & Aaron
+Num 16:22.4-16:22.14	Moses & Aaron	God
+Num 16:24.0-16:24.9	God	Moses
+Num 16:26.4-16:26.19	Moses	Israelites
+Num 16:28.2-16:30.23	Moses	Israelites
+Num 16:34.9-16:34.10	Israelites	one another
+Num 16:37.0-16:38.19	God	Moses
+Num 16:41.11-16:41.15	Israelites	Moses & Aaron
+Num 16:45.0-16:45.6	God	Moses
+Num 16:46.4-16:46.26	Moses	Aaron
+Num 18:1.4-18:23.18	God	Aaron
+Num 18:26.1-18:32.14	God	Moses
+Num 19:2.0-19:21.14	God	Moses & Aaron
+Num 20:3.7-20:5.17	Israelites	Moses & Aaron
+Num 20:8.0-20:8.24	God	Moses
+Num 20:10.10-20:10.18	Moses	Israelites
+Num 20:12.6-20:12.24	God	Moses & Aaron
+Num 20:14.7-20:17.21	messengers of Moses	king of Edom
+Num 20:18.3-20:18.9	king of Edom	messengers of Moses
+Num 20:19.4-20:19.17	messengers of Moses	king of Edom
+Num 20:20.1-20:20.2	king of Edom	messengers of Moses
+Num 20:24.0-20:26.12	God	Moses & Aaron
+Num 21:2.5-21:2.14	Israelites	God
+Num 21:5.4-21:5.17	Israelites	God & Moses
+Num 21:7.5-21:7.16	Israelites	Moses
+Num 21:8.4-21:8.16	God	Moses
+Num 21:14.7-21:15.8	Book of the Wars of the LORD	Israelites
+Num 21:16.8-21:16.12	God	Moses
+Num 21:17.6-21:18.6	Israelites	the well
+Num 21:22.0-21:22.16	messengers of Israel	Sihon
+Num 21:27.4-21:30.10	poets	people of Heshbon
+Num 21:34.4-21:34.25	God	Moses
+Num 22:4.5-22:4.15	Moabites	elders of Midian
+Num 22:5.16-22:6.27	Balak	Balaam
+Num 22:8.2-22:8.11	Balaam	messengers of Balak
+Num 22:9.5-22:9.8	God	Balaam
+Num 22:10.4-22:11.17	Balaam	God
+Num 22:12.4-22:12.13	God	Balaam
+Num 22:13.7-22:13.15	Balaam	messengers of Balak
+Num 22:14.7-22:14.10	messengers of Balak	Balak
+Num 22:16.5-22:17.15	messengers of Balak	Balaam
+Num 22:18.6-22:19.12	Balaam	messengers of Balak
+Num 22:20.7-22:20.22	God	Balaam
+Num 22:28.7-22:28.14	donkey	Balaam
+Num 22:29.3-22:29.12	Balaam	donkey
+Num 22:30.4-22:30.18	donkey	Balaam
+Num 22:30.20-22:30.20	Balaam	donkey
+Num 22:32.4-22:33.16	angel of the LORD	Balaam
+Num 22:34.5-22:34.18	Balaam	angel of the LORD
+Num 22:35.5-22:35.15	angel of the LORD	Balaam
+Num 22:37.5-22:37.17	Balak	Balaam
+Num 22:38.4-22:38.18	Balaam	Balak
+Num 23:1.4-23:1.15	Balaam	Balak
+Num 23:3.3-23:3.15	Balaam	Balak
+Num 23:4.7-23:4.13	Balaam	God
+Num 23:5.6-23:5.10	God	Balaam
+Num 23:7.3-23:10.14	Balaam	Balak
+Num 23:11.4-23:11.12	Balak	Balaam
+Num 23:12.2-23:12.10	Balaam	Balak
+Num 23:13.3-23:13.20	Balak	Balaam
+Num 23:15.3-23:15.9	Balaam	Balak
+Num 23:16.8-23:16.12	God	Balaam
+Num 23:17.12-23:17.14	Balak	Balaam
+Num 23:18.3-23:24.13	Balaam	Balak
+Num 23:25.6-23:25.11	Balak	Balaam
+Num 23:26.6-23:26.14	Balaam	Balak
+Num 23:27.4-23:27.16	Balak	Balaam
+Num 23:29.4-23:29.15	Balaam	Balak
+Num 24:3.3-24:9.9	Balaam	Balak
+Num 24:10.12-24:11.11	Balak	Balaam
+Num 24:12.5-24:24.10	Balaam	Balak
+Num 25:4.4-25:4.18	God	Moses
+Num 25:5.5-25:5.8	Moses	judges of Israel
+Num 25:11.0-25:13.14	God	Moses
+Num 25:17.0-25:18.23	God	Moses
+Num 26:2.0-26:2.16	God	Moses & Eleazar the priest
+Num 26:4.0-26:4.8	Moses & Eleazar the priest	Israelites
+Num 26:53.0-26:56.6	God	Moses
+Num 27:3.0-27:4.15	daughters of Zelophehad	Moses & Israelites
+Num 27:7.0-27:14.9	God	Moses
+Num 27:16.0-27:17.18	Moses	God
+Num 27:18.4-27:21.22	God	Moses
+Num 28:2.0-29:39.9	God	Moses
+Num 30:1.8-30:15.8	Moses	heads of the tribes
+Num 31:2.0-31:2.9	God	Moses
+Num 31:3.5-31:4.8	Moses	Israelites
+Num 31:15.3-31:19.12	Moses	officers of the army
+Num 31:21.8-31:24.7	Eleazar the priest	soldiers
+Num 31:26.0-31:30.24	God	Moses
+Num 31:49.3-31:50.18	officers of the army	Moses
+Num 32:3.0-32:5.14	Gadites & Reubenites	Moses & Eleazar the priest
+Num 32:6.6-32:15.9	Moses	Gadites & Reubenites
+Num 32:16.3-32:19.12	Gadites & Reubenites	Moses & Eleazar the priest
+Num 32:20.3-32:24.8	Moses	Gadites & Reubenites
+Num 32:25.8-32:27.10	Gadites & Reubenites	Moses & Eleazar the priest
+Num 32:29.3-32:30.8	Moses	Eleazar the priest & Joshua
+Num 32:31.7-32:32.11	Gadites & Reubenites	Moses & Eleazar the priest
+Num 33:51.0-34:12.12	God	Moses
+Num 34:13.6-34:15.9	Moses	Israelites
+Num 34:17.0-34:28.6	God	Moses
+Num 35:2.0-35:7.4	God	Moses
+Num 35:10.0-36:1.21	God	Moses
+Num 36:2.2-36:4.17	clan heads of Gilead	Moses
+Num 36:5.9-36:9.12	Moses	Israelites
+Deu 1:6.0-2:9.23	Moses	Israelites
+Deu 2:13.0-2:19.21	Moses	Israelites
+Deu 2:24.0-3:1.13	Moses	Israelites
+Deu 3:3.0-3:8.16	Moses	Israelites
+Deu 3:10.0-3:10.13	Moses	Israelites
+Deu 3:12.0-3:13.18	Moses	Israelites
+Deu 3:15.0-4:40.24	Moses	Israelites
+Deu 5:1.7-5:11.6	Moses	Israelites
+Deu 5:12.0-5:28.2	Moses	Israelites
+Deu 5:29.0-10:5.14	Moses	Israelites
+Deu 10:10.0-26:18.8	Moses	Israelites
+Deu 27:1.7-27:8.8	Moses	Israelites
+Deu 27:9.8-27:9.11	Moses	Israelites
+Deu 27:12.0-28:68.17	Moses	Israelites
+Deu 29:2.7-30:20.23	Moses	Israelites
+Deu 31:2.2-31:6.15	Moses	Israelites
+Deu 31:7.8-31:8.14	Moses	Joshua
+Deu 31:10.4-31:13.22	Moses	priests & elders
+Deu 31:14.5-31:14.14	God	Moses
+Deu 31:16.5-31:21.30	God	Moses
+Deu 31:23.6-31:23.21	God	Joshua
+Deu 31:26.0-31:29.26	Moses	Levites
+Deu 32:21.0-32:27.15	Moses	Israelites
+Deu 32:35.0-32:35.11	Moses	Israelites
+Deu 32:38.0-32:42.11	Moses	Israelites
+Deu 32:46.2-32:47.20	Moses	Israelites
+Deu 32:49.0-33:1.9	God	Moses
+Deu 33:2.1-33:29.17	Moses	Israelites
+Deu 34:4.3-34:4.17	God	Moses
+Jos 1:2.0-1:7.21	God	Joshua
+Jos 1:11.0-1:11.20	Joshua	officers of Israel
+Jos 1:13.0-1:15.30	Joshua	Reubenites & Gadites & Manasseh
+Jos 1:16.4-1:18.15	Reubenites & Gadites & Manasseh	Joshua
+Jos 2:1.11-2:1.16	Joshua	two spies
+Jos 2:2.4-2:2.13	a messenger	king of Jericho
+Jos 2:3.6-2:3.18	king of Jericho	Rahab
+Jos 2:4.7-2:5.15	Rahab	messengers of the king of Jericho
+Jos 2:9.3-2:13.16	Rahab	two spies
+Jos 2:14.3-2:14.21	two spies	Rahab
+Jos 2:16.2-2:16.17	Rahab	two spies
+Jos 2:17.3-2:20.9	two spies	Rahab
+Jos 2:21.1-2:21.3	Rahab	two spies
+Jos 2:24.3-2:24.14	two spies	Joshua
+Jos 3:3.4-3:4.23	officers of Israel	Israelites
+Jos 3:5.4-3:6.11	Joshua	Israelites & priests
+Jos 3:7.5-3:8.13	God	Joshua
+Jos 3:9.5-3:13.21	Joshua	Israelites
+Jos 4:2.0-4:3.23	God	Joshua
+Jos 4:5.3-4:7.22	Joshua	twelve men
+Jos 4:16.0-4:16.8	God	Joshua
+Jos 4:17.5-4:17.7	Joshua	priests
+Jos 4:21.5-4:24.16	Joshua	Israelites
+Jos 5:2.6-5:2.15	God	Joshua
+Jos 5:9.4-5:9.9	God	Joshua
+Jos 5:13.19-5:13.22	Joshua	commander of the LORD's army
+Jos 5:14.1-5:14.8	commander of the LORD's army	Joshua
+Jos 5:14.17-5:14.21	Joshua	commander of the LORD's army
+Jos 5:15.6-5:15.16	commander of the LORD's army	Joshua
+Jos 6:2.4-6:5.19	God	Joshua
+Jos 6:6.8-6:7.11	Joshua	priests & Israelites
+Jos 6:10.5-6:10.20	Joshua	Israelites
+Jos 6:16.10-6:19.11	Joshua	Israelites
+Jos 6:22.7-6:22.21	Joshua	two spies
+Jos 6:26.5-6:26.21	Joshua	Israelites
+Jos 7:2.15-7:2.18	Joshua	spies sent to Ai
+Jos 7:3.5-7:3.27	spies sent to Ai	Joshua
+Jos 7:7.2-7:9.14	Joshua	God
+Jos 7:10.4-7:15.18	God	Joshua
+Jos 7:19.4-7:19.21	Joshua	Achan
+Jos 7:20.5-7:21.23	Achan	Joshua
+Jos 7:25.2-7:25.7	Joshua	Achan
+Jos 8:1.4-8:2.15	God	Joshua
+Jos 8:4.3-8:8.13	Joshua	Israelites
+Jos 8:18.4-8:18.12	God	Joshua
+Jos 9:6.11-9:6.17	Gibeonites	Joshua & Israelites
+Jos 9:7.5-9:7.12	Israelites & Joshua	Gibeonites
+Jos 9:8.3-9:8.4	Gibeonites	Joshua & Israelites
+Jos 9:8.8-9:8.11	Israelites & Joshua	Gibeonites
+Jos 9:9.2-9:13.14	Gibeonites	Joshua & Israelites
+Jos 9:19.6-9:21.3	leaders of Israel	Israelites
+Jos 9:22.6-9:23.12	Joshua	Gibeonites
+Jos 9:24.4-9:25.8	Gibeonites	Joshua & Israelites
+Jos 10:4.0-10:4.12	Adoni-Zedek	Amorite kings
+Jos 10:6.9-10:6.26	Gibeonites	Joshua
+Jos 10:8.4-10:8.14	God	Joshua
+Jos 10:12.15-10:12.20	Joshua	God
+Jos 10:18.2-10:19.17	Joshua	Israelites
+Jos 10:22.2-10:22.13	Joshua	Israelites
+Jos 10:24.20-10:24.27	Joshua	commanders of the army
+Jos 10:25.3-10:25.17	Joshua	commanders of the army
+Jos 11:6.4-11:6.24	God	Joshua
+Jos 13:1.7-13:7.10	God	Joshua
+Jos 14:6.12-14:12.28	Caleb	Joshua
+Jos 15:16.2-15:16.13	Caleb	Israelites
+Jos 15:18.13-15:18.14	Caleb	Achsah
+Jos 15:19.1-15:19.11	Achsah	Caleb
+Jos 17:4.11-17:4.19	daughters of Zelophehad	Eleazar the priest & Joshua
+Jos 17:14.6-17:14.22	people of Joseph	Joshua
+Jos 17:15.3-17:15.20	Joshua	people of Joseph
+Jos 17:16.3-17:16.20	people of Joseph	Joshua
+Jos 17:17.8-17:18.6	Joshua	people of Joseph
+Jos 18:3.5-18:7.24	Joshua	Israelites
+Jos 18:8.11-18:8.24	Joshua	surveyors
+Jos 20:2.0-20:6.27	God	Joshua
+Jos 21:2.6-21:2.15	Levites	Eleazar the priest & Joshua
+Jos 22:2.2-22:5.29	Joshua	Reubenites & Gadites & Manasseh
+Jos 22:8.3-22:8.21	Joshua	Reubenites & Gadites & Manasseh
+Jos 22:16.0-22:20.17	Phinehas & leaders of Israel	Reubenites & Gadites & Manasseh
+Jos 22:22.0-22:29.19	Reubenites & Gadites & Manasseh	Phinehas & leaders of Israel
+Jos 22:31.14-22:31.31	Phinehas	Reubenites & Gadites & Manasseh
+Jos 23:2.10-23:15.29	Joshua	Israelites
+Jos 24:2.5-24:16.7	Joshua	Israelites
+Jos 24:16.8-24:17.2	Israelites	Joshua
+Jos 24:19.4-24:20.15	Joshua	Israelites
+Jos 24:21.4-24:21.8	Israelites	Joshua
+Jos 24:22.4-24:23.13	Joshua	Israelites
+Jos 24:24.5-24:24.9	Israelites	Joshua
+Jos 24:27.5-24:27.26	Joshua	Israelites
+Jdg 1:1.9-1:1.16	Israelites	God
+Jdg 1:2.2-1:2.8	God	Israelites
+Jdg 1:3.4-1:3.13	men of Judah	men of Simeon
+Jdg 1:7.3-1:7.18	Adoni-Bezek	his captors
+Jdg 1:12.2-1:12.13	Caleb	men of Judah
+Jdg 1:14.13-1:14.14	Caleb	Achsah
+Jdg 1:15.2-1:15.12	Achsah	Caleb
+Jdg 1:24.8-1:24.15	spies of the house of Joseph	man of Bethel
+Jdg 2:1.8-2:3.12	angel of the LORD	Israelites
+Jdg 2:20.5-2:22.16	God	self
+Jdg 3:19.8-3:19.12	Eglon	his attendants
+Jdg 3:19.14-3:19.14	Ehud	Eglon
+Jdg 3:20.12-3:20.15	Ehud	Eglon
+Jdg 3:24.11-3:24.16	servants of Eglon	one another
+Jdg 3:28.2-3:28.11	Ehud	Israelites
+Jdg 4:6.10-4:7.15	Deborah	Barak
+Jdg 4:8.3-4:8.12	Barak	Deborah
+Jdg 4:9.1-4:9.20	Deborah	Barak
+Jdg 4:14.4-4:14.17	Deborah	Barak
+Jdg 4:18.6-4:18.11	Jael	Sisera
+Jdg 4:19.2-4:19.7	Sisera	Jael
+Jdg 4:20.2-4:20.15	Sisera	Jael
+Jdg 4:22.10-4:22.16	Jael	Barak
+Jdg 5:2.0-5:31.8	Deborah & Barak	God & Israelites
+Jdg 6:8.9-6:10.15	a prophet	Israelites
+Jdg 6:12.6-6:12.9	angel of the LORD	Gideon
+Jdg 6:13.3-6:13.29	Gideon	God
+Jdg 6:14.4-6:14.13	God	Gideon
+Jdg 6:15.2-6:15.15	Gideon	God
+Jdg 6:16.3-6:16.10	God	Gideon
+Jdg 6:17.2-6:17.12	Gideon	God
+Jdg 6:18.0-6:18.11	God	Gideon
+Jdg 6:18.13-6:18.16	Gideon	God
+Jdg 6:20.4-6:20.15	angel of the LORD	Gideon
+Jdg 6:22.8-6:22.19	Gideon	God
+Jdg 6:23.3-6:23.8	God	Gideon
+Jdg 6:25.6-6:26.18	God	Gideon
+Jdg 6:29.4-6:29.7	people of Ophrah	one another
+Jdg 6:29.11-6:29.16	people of Ophrah	one another
+Jdg 6:30.5-6:30.18	people of Ophrah	Joash
+Jdg 6:31.7-6:32.8	Joash	people of Ophrah
+Jdg 6:36.4-6:37.24	Gideon	God
+Jdg 6:39.4-6:39.26	Gideon	God
+Jdg 7:2.4-7:3.12	God	Gideon
+Jdg 7:4.4-7:4.34	God	Gideon
+Jdg 7:5.9-7:5.26	God	Gideon
+Jdg 7:7.4-7:7.18	God	Gideon
+Jdg 7:9.6-7:11.7	God	Gideon
+Jdg 7:13.8-7:13.26	Midianite soldier	another Midianite soldier
+Jdg 7:14.3-7:14.19	another Midianite soldier	Midianite soldier
+Jdg 7:15.14-7:15.21	Gideon	army of Gideon
+Jdg 7:17.3-7:18.14	Gideon	army of Gideon
+Jdg 7:20.15-7:20.17	army of Gideon	Midianites
+Jdg 7:24.7-7:24.18	messengers of Gideon	Ephraimites
+Jdg 8:1.4-8:1.15	Ephraimites	Gideon
+Jdg 8:2.2-8:3.13	Gideon	Ephraimites
+Jdg 8:5.3-8:5.19	Gideon	officials of Succoth
+Jdg 8:6.4-8:6.11	officials of Succoth	Gideon
+Jdg 8:7.2-8:7.17	Gideon	officials of Succoth
+Jdg 8:9.5-8:9.9	Gideon	men of Penuel
+Jdg 8:15.5-8:15.21	Gideon	officials of Succoth
+Jdg 8:18.5-8:18.9	Gideon	Zebah & Zalmunna
+Jdg 8:18.11-8:18.16	Zebah & Zalmunna	Gideon
+Jdg 8:19.1-8:20.5	Gideon	Zebah & Zalmunna
+Jdg 8:21.3-8:21.9	Zebah & Zalmunna	Gideon
+Jdg 8:22.5-8:22.17	Israelites	Gideon
+Jdg 8:23.3-8:24.10	Gideon	Israelites
+Jdg 8:25.1-8:25.2	Israelites	Gideon
+Jdg 9:2.0-9:2.25	Abimelech son of Gideon	people of Shechem
+Jdg 9:3.18-9:3.19	people of Shechem	one another
+Jdg 9:7.12-9:20.20	Jotham	people of Shechem
+Jdg 9:28.4-9:29.12	Gaal	people of Shechem
+Jdg 9:31.6-9:33.18	Zebul	Abimelech son of Gideon
+Jdg 9:36.7-9:36.11	Gaal	Zebul
+Jdg 9:36.16-9:36.19	Zebul	Gaal
+Jdg 9:37.5-9:37.16	Gaal	Zebul
+Jdg 9:38.3-9:38.17	Zebul	Gaal
+Jdg 9:48.26-9:48.31	Abimelech son of Gideon	army of Abimelech
+Jdg 9:54.8-9:54.15	Abimelech son of Gideon	armor-bearer of Abimelech
+Jdg 10:10.6-10:10.13	Israelites	God
+Jdg 10:11.5-10:14.11	God	Israelites
+Jdg 10:15.5-10:15.16	Israelites	God
+Jdg 10:18.7-10:18.17	elders of Gilead	one another
+Jdg 11:2.13-11:2.21	half-brothers of Jephthah	Jephthah
+Jdg 11:6.2-11:6.8	elders of Gilead	Jephthah
+Jdg 11:7.4-11:7.17	Jephthah	elders of Gilead
+Jdg 11:8.5-11:8.19	elders of Gilead	Jephthah
+Jdg 11:9.5-11:9.19	Jephthah	elders of Gilead
+Jdg 11:10.5-11:10.13	elders of Gilead	Jephthah
+Jdg 11:12.8-11:12.15	messengers of Jephthah	king of the Ammonites
+Jdg 11:13.7-11:13.22	king of the Ammonites	messengers of Jephthah
+Jdg 11:15.2-11:27.19	messengers of Jephthah	king of the Ammonites
+Jdg 11:30.5-11:31.13	Jephthah	God
+Jdg 11:35.7-11:35.21	Jephthah	daughter of Jephthah
+Jdg 11:36.2-11:37.19	daughter of Jephthah	Jephthah
+Jdg 11:38.1-11:38.1	Jephthah	daughter of Jephthah
+Jdg 12:1.7-12:1.20	Ephraimites	Jephthah
+Jdg 12:2.4-12:3.20	Jephthah	Ephraimites
+Jdg 12:5.11-12:5.11	Ephraimites	Gileadites
+Jdg 12:5.16-12:5.17	Gileadites	Ephraimites
+Jdg 12:6.2-12:6.4	Ephraimites	Gileadites
+Jdg 12:6.6-12:6.6	Gileadites	Ephraimites
+Jdg 13:3.7-13:5.23	angel of the LORD	wife of Manoah
+Jdg 13:6.5-13:7.23	wife of Manoah	Manoah
+Jdg 13:8.5-13:8.19	Manoah	God
+Jdg 13:10.7-13:10.14	wife of Manoah	Manoah
+Jdg 13:11.10-13:11.15	angel of the LORD	Manoah
+Jdg 13:11.17-13:12.8	Manoah	angel of the LORD
+Jdg 13:14.15-13:14.18	angel of the LORD	Manoah
+Jdg 13:15.5-13:15.11	Manoah	angel of the LORD
+Jdg 13:16.5-13:16.14	angel of the LORD	Manoah
+Jdg 13:17.5-13:17.10	Manoah	angel of the LORD
+Jdg 13:18.4-13:18.8	angel of the LORD	Manoah
+Jdg 13:22.4-13:22.8	Manoah	wife of Manoah
+Jdg 13:23.3-13:23.20	wife of Manoah	Manoah
+Jdg 14:2.6-14:2.14	Samson	parents of Samson
+Jdg 14:3.4-14:3.16	parents of Samson	Samson
+Jdg 14:3.22-14:3.27	Samson	parents of Samson
+Jdg 14:12.3-14:12.22	Samson	thirty companions of Samson
+Jdg 14:13.0-14:13.12	thirty companions of Samson	Samson
+Jdg 14:13.15-14:14.7	Samson	thirty companions of Samson
+Jdg 14:15.6-14:15.22	thirty companions of Samson	wife of Samson
+Jdg 14:16.6-14:16.15	Samson	thirty companions of Samson
+Jdg 14:16.18-14:16.24	wife of Samson	Samson
+Jdg 14:18.9-14:18.14	Samson	thirty companions of Samson
+Jdg 14:18.17-14:18.22	thirty companions of Samson	Samson
+Jdg 15:1.12-15:1.15	Samson	father-in-law of Samson
+Jdg 15:2.2-15:2.17	father-in-law of Samson	Samson
+Jdg 15:3.3-15:3.10	Samson	father-in-law of Samson
+Jdg 15:6.2-15:6.4	Philistines	one another
+Jdg 15:6.6-15:6.14	Philistines	one another
+Jdg 15:7.3-15:7.11	Samson	Philistines
+Jdg 15:10.3-15:10.5	men of Judah	Philistines
+Jdg 15:10.7-15:10.15	Philistines	men of Judah
+Jdg 15:11.11-15:11.20	men of Judah	Samson
+Jdg 15:11.23-15:11.28	Samson	men of Judah
+Jdg 15:12.2-15:12.6	men of Judah	Samson
+Jdg 15:12.10-15:12.15	Samson	men of Judah
+Jdg 15:13.3-15:13.11	men of Judah	Samson
+Jdg 15:16.2-15:16.10	Samson	self
+Jdg 15:18.6-15:18.19	Samson	God
+Jdg 16:2.2-16:2.4	people of Gaza	one another
+Jdg 16:2.16-16:2.19	people of Gaza	one another
+Jdg 16:5.6-16:5.23	Philistine rulers	Delilah
+Jdg 16:6.4-16:6.12	Delilah	Samson
+Jdg 16:7.3-16:7.14	Samson	Delilah
+Jdg 16:9.6-16:9.8	Delilah	Samson
+Jdg 16:10.5-16:10.15	Delilah	Samson
+Jdg 16:11.2-16:11.15	Samson	Delilah
+Jdg 16:12.8-16:12.10	Delilah	Samson
+Jdg 16:13.4-16:13.24	Samson	Delilah
+Jdg 16:14.12-16:14.14	Delilah	Samson
+Jdg 16:15.2-16:15.18	Delilah	Samson
+Jdg 16:17.7-16:17.26	Samson	Delilah
+Jdg 16:18.13-16:18.19	Delilah	Philistine rulers
+Jdg 16:20.1-16:20.3	Delilah	Samson
+Jdg 16:20.7-16:20.10	Samson	self
+Jdg 16:23.10-16:23.15	Philistine rulers	one another
+Jdg 16:24.8-16:25.7	Philistines	one another
+Jdg 16:26.6-16:26.16	Samson	a servant
+Jdg 16:28.5-16:28.20	Samson	God
+Jdg 16:30.2-16:30.5	Samson	Philistines
+Jdg 17:2.2-17:2.17	Micah	his mother
+Jdg 17:2.20-17:2.22	mother of Micah	Micah
+Jdg 17:3.8-17:3.20	mother of Micah	Micah
+Jdg 17:9.3-17:9.4	Levite of Micah	Micah
+Jdg 17:9.7-17:10.17	Micah	Levite of Micah
+Jdg 17:13.2-17:13.12	Micah	self
+Jdg 18:2.18-18:2.21	Danites	five Danite spies
+Jdg 18:3.14-18:3.23	five Danite spies	Levite of Micah
+Jdg 18:4.3-18:4.10	Levite of Micah	five Danite spies
+Jdg 18:5.2-18:5.10	five Danite spies	Levite of Micah
+Jdg 18:6.3-18:6.9	Levite of Micah	five Danite spies
+Jdg 18:8.8-18:8.9	Danites	five Danite spies
+Jdg 18:9.1-18:10.20	five Danite spies	Danites
+Jdg 18:14.11-18:14.23	five Danite spies	Danites
+Jdg 18:18.15-18:18.17	Levite of Micah	five Danite spies
+Jdg 18:19.2-18:19.24	five Danite spies	Levite of Micah
+Jdg 18:23.8-18:23.11	Danites	Micah
+Jdg 18:24.2-18:24.17	Micah	Danites
+Jdg 18:25.4-18:25.17	Danites	Micah
+Jdg 19:5.12-19:5.17	father-in-law of the Levite	Levite from Ephraim
+Jdg 19:6.10-19:6.14	father-in-law of the Levite	Levite from Ephraim
+Jdg 19:8.8-19:8.10	father-in-law of the Levite	Levite from Ephraim
+Jdg 19:9.11-19:9.28	father-in-law of the Levite	Levite from Ephraim
+Jdg 19:11.10-19:11.18	servant of the Levite	Levite from Ephraim
+Jdg 19:12.3-19:13.9	Levite from Ephraim	servant of the Levite
+Jdg 19:17.11-19:17.14	old man in Gibeah	Levite from Ephraim
+Jdg 19:18.2-19:19.18	Levite from Ephraim	old man in Gibeah
+Jdg 19:20.3-19:20.12	old man in Gibeah	Levite from Ephraim
+Jdg 19:22.23-19:22.30	men of Gibeah	old man in Gibeah
+Jdg 19:23.7-19:24.19	old man in Gibeah	men of Gibeah
+Jdg 19:28.2-19:28.3	Levite from Ephraim	his concubine
+Jdg 19:30.4-19:30.21	Israelites	one another
+Jdg 20:3.11-20:3.15	Israelites	Levite from Ephraim
+Jdg 20:4.8-20:7.8	Levite from Ephraim	Israelites
+Jdg 20:8.6-20:10.22	Israelites	one another
+Jdg 20:12.8-20:13.11	Israelites	Benjamites
+Jdg 20:18.9-20:18.16	God	Israelites
+Jdg 20:18.19-20:18.20	Israelites	God
+Jdg 20:23.12-20:23.17	God	Israelites
+Jdg 20:23.20-20:23.20	Israelites	God
+Jdg 20:28.10-20:28.19	God	Israelites
+Jdg 20:28.22-20:28.26	Israelites	God
+Jdg 20:32.3-20:32.6	Benjamites	one another
+Jdg 20:32.10-20:32.15	Israelites	one another
+Jdg 20:39.15-20:39.20	Benjamites	one another
+Jdg 21:1.5-21:1.11	men of Israel	one another
+Jdg 21:3.1-21:3.12	Israelites	God
+Jdg 21:5.3-21:5.12	Israelites	one another
+Jdg 21:5.24-21:8.10	Israelites	one another
+Jdg 21:10.12-21:11.11	Israelites	soldiers of Israel
+Jdg 21:16.3-21:22.23	elders of Israel	one another & Benjamites
+Rut 1:8.4-1:9.7	Naomi	Ruth & Orpah
+Rut 1:10.3-1:10.5	Ruth & Orpah	Naomi
+Rut 1:11.2-1:13.21	Naomi	Ruth & Orpah
+Rut 1:15.1-1:15.10	Naomi	Ruth
+Rut 1:16.2-1:17.15	Ruth	Naomi
+Rut 1:19.15-1:19.16	women of Bethlehem	one another
+Rut 1:20.2-1:21.15	Naomi	women of Bethlehem
+Rut 2:2.5-2:2.14	Ruth	Naomi
+Rut 2:2.17-2:2.18	Naomi	Ruth
+Rut 2:4.7-2:4.8	Boaz	harvesters
+Rut 2:4.11-2:4.12	harvesters	Boaz
+Rut 2:5.6-2:5.8	Boaz	foreman of the harvesters
+Rut 2:6.6-2:7.16	foreman of the harvesters	Boaz
+Rut 2:8.5-2:9.19	Boaz	Ruth
+Rut 2:10.7-2:10.13	Ruth	Boaz
+Rut 2:11.4-2:12.13	Boaz	Ruth
+Rut 2:13.1-2:13.16	Ruth	Boaz
+Rut 2:14.5-2:14.12	Boaz	Ruth
+Rut 2:15.7-2:16.10	Boaz	harvesters
+Rut 2:19.3-2:19.10	Naomi	Ruth
+Rut 2:19.18-2:19.24	Ruth	Naomi
+Rut 2:20.3-2:20.21	Naomi	Ruth
+Rut 2:21.3-2:21.19	Ruth	Naomi
+Rut 2:22.5-2:22.15	Naomi	Ruth
+Rut 3:1.4-3:4.16	Naomi	Ruth
+Rut 3:9.1-3:9.2	Boaz	Ruth
+Rut 3:9.4-3:9.13	Ruth	Boaz
+Rut 3:10.1-3:13.18	Boaz	Ruth
+Rut 3:14.11-3:15.6	Boaz	Ruth
+Rut 3:16.4-3:16.6	Naomi	Ruth
+Rut 3:17.1-3:17.12	Ruth	Naomi
+Rut 3:18.1-3:18.17	Naomi	Ruth
+Rut 4:1.12-4:1.15	Boaz	nearer redeemer & elders
+Rut 4:2.6-4:5.17	Boaz	nearer redeemer & elders
+Rut 4:6.2-4:6.18	nearer redeemer	Boaz
+Rut 4:8.3-4:8.4	nearer redeemer	Boaz
+Rut 4:9.5-4:10.24	Boaz	elders & people at the gate
+Rut 4:11.6-4:12.16	elders & people at the gate	Boaz
+Rut 4:14.4-4:15.17	women of Bethlehem	Naomi
+Rut 4:17.5-4:17.7	women of Bethlehem	one another
+1Sa 1:8.4-1:8.18	Elkanah	Hannah
+1Sa 1:11.3-1:11.28	Hannah	God
+1Sa 1:14.3-1:14.8	Eli	Hannah
+1Sa 1:15.3-1:16.13	Hannah	Eli
+1Sa 1:17.3-1:17.12	Eli	Hannah
+1Sa 1:18.1-1:18.4	Hannah	Eli
+1Sa 1:20.12-1:20.13	Hannah	self
+1Sa 1:22.6-1:22.17	Hannah	Elkanah
+1Sa 1:23.4-1:23.15	Elkanah	Hannah
+1Sa 1:26.1-2:10.14	Hannah	Eli & God
+1Sa 2:15.11-2:15.22	servant of the priest	people sacrificing
+1Sa 2:16.3-2:16.11	people sacrificing	servant of the priest
+1Sa 2:16.13-2:16.20	servant of the priest	people sacrificing
+1Sa 2:20.7-2:20.18	Eli	Elkanah & Hannah
+1Sa 2:23.2-2:25.12	Eli	sons of Eli
+1Sa 2:27.7-2:36.10	man of God	Eli
+1Sa 3:4.5-3:4.5	Samuel	God
+1Sa 3:5.4-3:5.7	Eli	Samuel
+1Sa 3:5.9-3:5.12	Samuel	Eli
+1Sa 3:6.6-3:6.6	Eli	Samuel
+1Sa 3:6.11-3:6.14	God	Samuel
+1Sa 3:8.10-3:8.13	Samuel	Eli
+1Sa 3:9.3-3:9.14	Eli	Samuel
+1Sa 3:10.6-3:10.7	Samuel	God
+1Sa 3:11.4-3:14.12	God	Samuel
+1Sa 3:16.5-3:16.6	Eli	Samuel
+1Sa 3:16.8-3:16.8	Samuel	Eli
+1Sa 3:17.1-3:17.24	Eli	Samuel
+1Sa 3:18.10-3:18.12	Eli	Samuel
+1Sa 4:3.7-4:3.24	elders of Israel	one another
+1Sa 4:6.6-4:6.12	Philistines	one another
+1Sa 4:7.4-4:9.12	Philistines	one another
+1Sa 4:14.6-4:14.9	Eli	people of Shiloh
+1Sa 4:16.4-4:16.12	messenger from the battle	Eli
+1Sa 4:16.14-4:16.17	Eli	messenger from the battle
+1Sa 4:17.3-4:17.19	messenger from the battle	Eli
+1Sa 4:20.5-4:20.9	women	wife of Phinehas
+1Sa 4:21.5-4:21.7	wife of Phinehas	self
+1Sa 4:22.1-5:1.4	wife of Phinehas	self
+1Sa 5:7.6-5:7.18	men of Ashdod	one another
+1Sa 5:8.8-5:8.18	Philistine rulers & people of Ashdod	one another
+1Sa 5:10.13-5:11.18	people of Ekron	one another
+1Sa 6:2.5-6:2.12	Philistines	priests and diviners of the Philistines
+1Sa 6:3.1-6:9.25	priests and diviners of the Philistines	Philistines
+1Sa 6:20.4-6:20.14	people of Beth-shemesh	one another
+1Sa 6:21.7-6:21.15	people of Beth-shemesh	people of Kiriath-jearim
+1Sa 7:3.7-7:3.29	Samuel	Israelites
+1Sa 7:5.2-7:5.10	Samuel	Israelites
+1Sa 7:6.12-7:6.13	Israelites	God
+1Sa 7:8.5-7:8.14	Israelites	Samuel
+1Sa 7:12.15-7:12.18	Samuel	Israelites
+1Sa 8:5.2-8:6.9	elders of Israel	Samuel
+1Sa 8:7.4-8:7.19	God	Samuel
+1Sa 8:11.1-8:18.13	Samuel	Israelites
+1Sa 8:19.6-8:20.11	Israelites	Samuel
+1Sa 8:22.4-8:22.8	God	Samuel
+1Sa 8:22.14-8:22.15	Samuel	Israelites
+1Sa 9:3.10-9:3.20	Kish	Saul
+1Sa 9:5.9-9:5.17	Saul	servant of Saul
+1Sa 9:6.2-9:6.24	servant of Saul	Saul
+1Sa 9:7.3-9:7.18	Saul	servant of Saul
+1Sa 9:8.6-9:8.18	servant of Saul	Saul
+1Sa 9:10.3-9:10.6	Saul	servant of Saul
+1Sa 9:11.13-9:11.14	Saul & his servant	young women
+1Sa 9:12.3-9:13.29	young women	Saul & his servant
+1Sa 9:16.0-9:17.13	God	Samuel
+1Sa 9:18.7-9:18.13	Saul	Samuel
+1Sa 9:19.5-9:20.20	Samuel	Saul
+1Sa 9:21.4-9:21.19	Saul	Samuel
+1Sa 9:23.3-9:23.12	Samuel	cook
+1Sa 9:24.9-9:24.20	Samuel	Saul
+1Sa 9:26.10-9:26.11	Samuel	Saul
+1Sa 9:27.8-9:27.18	Samuel	Saul
+1Sa 10:1.11-10:8.22	Samuel	Saul
+1Sa 10:11.15-10:11.22	people who had known Saul	one another
+1Sa 10:12.4-10:12.5	man of Gibeah	people who had known Saul
+1Sa 10:14.6-10:14.7	Saul	uncle of Saul
+1Sa 10:14.9-10:15.9	uncle of Saul	Saul
+1Sa 10:16.4-10:16.9	Saul	uncle of Saul
+1Sa 10:18.4-10:19.23	Samuel	Israelites
+1Sa 10:22.4-10:22.5	God	Israelites
+1Sa 10:22.9-10:22.13	Israelites	God
+1Sa 10:24.6-10:24.14	Israelites	Saul
+1Sa 10:24.19-10:24.19	Samuel	Israelites
+1Sa 10:27.3-10:27.5	troublemakers	one another
+1Sa 11:1.13-11:1.16	people of Jabesh	Nahash
+1Sa 11:2.4-11:2.16	Nahash	people of Jabesh
+1Sa 11:3.4-11:3.18	elders of Jabesh	Nahash
+1Sa 11:5.9-11:5.12	Saul	people of Gibeah
+1Sa 11:7.11-11:7.20	messengers of Saul	Israelites
+1Sa 11:9.3-11:9.13	messengers of Saul	people of Jabesh
+1Sa 11:10.3-11:10.9	people of Jabesh	Nahash
+1Sa 11:12.4-11:12.11	Israelites	Samuel
+1Sa 11:13.2-11:13.11	Saul	Israelites
+1Sa 11:14.4-11:14.9	Samuel	Israelites
+1Sa 12:1.6-12:3.28	Samuel	Israelites
+1Sa 12:4.1-12:5.13	Israelites	Samuel
+1Sa 12:6.4-12:14.19	Samuel	Israelites
+1Sa 12:19.5-12:19.20	Israelites	Samuel
+1Sa 12:20.4-12:25.6	Samuel	Israelites
+1Sa 13:3.15-13:3.16	Saul	Israelites
+1Sa 13:9.2-13:9.5	Saul	Israelites
+1Sa 13:11.2-13:11.3	Samuel	Saul
+1Sa 13:11.6-13:12.11	Saul	Samuel
+1Sa 13:13.4-13:14.10	Samuel	Saul
+1Sa 13:19.9-13:19.14	Philistines	one another
+1Sa 14:1.10-14:1.17	Jonathan (son of Saul)	armor-bearer of Jonathan
+1Sa 14:6.6-14:6.23	Jonathan (son of Saul)	armor-bearer of Jonathan
+1Sa 14:7.4-14:7.11	armor-bearer of Jonathan	Jonathan (son of Saul)
+1Sa 14:8.2-14:10.12	Jonathan (son of Saul)	armor-bearer of Jonathan
+1Sa 14:11.7-14:11.13	Philistines	one another
+1Sa 14:12.9-14:12.12	Jonathan (son of Saul)	armor-bearer of Jonathan
+1Sa 14:12.19-14:12.25	Philistines	Jonathan (son of Saul) & his armor-bearer
+1Sa 14:17.5-14:17.10	Saul	army of Saul
+1Sa 14:18.3-14:18.5	Saul	Ahijah the priest
+1Sa 14:19.17-14:19.18	Saul	Ahijah the priest
+1Sa 14:24.10-14:24.18	Saul	army of Saul
+1Sa 14:28.4-14:28.17	Israelite soldier in Saul's army	Jonathan (son of Saul)
+1Sa 14:29.2-14:30.16	Jonathan (son of Saul)	army of Saul
+1Sa 14:33.3-14:33.9	a messenger	Saul
+1Sa 14:33.11-14:34.20	Saul	army of Saul
+1Sa 14:36.2-14:36.14	army of Saul	Saul
+1Sa 14:36.16-14:36.18	Ahijah	Saul
+1Sa 14:37.4-14:39.13	Saul	army of Saul
+1Sa 14:40.4-14:40.13	army of Saul	Saul
+1Sa 14:40.19-14:40.19	Saul	army of Saul
+1Sa 14:41.31-14:42.6	Saul	God
+1Sa 14:43.4-14:43.7	Jonathan (son of Saul)	Saul
+1Sa 14:43.12-14:44.10	Saul	Jonathan (son of Saul)
+1Sa 14:45.5-14:45.25	army of Saul	Saul
+1Sa 15:1.5-15:3.24	Samuel	Saul
+1Sa 15:6.4-15:6.20	Saul	Kenites
+1Sa 15:11.0-15:11.12	God	Samuel
+1Sa 15:12.8-15:12.18	someone	Samuel
+1Sa 15:13.7-15:13.13	Saul	Samuel
+1Sa 15:14.2-15:14.11	Samuel	Saul
+1Sa 15:15.2-15:15.16	Saul	Samuel
+1Sa 15:16.4-15:20.7	Samuel	Saul
+1Sa 15:20.8-15:21.10	Saul	Samuel
+1Sa 15:22.3-15:23.12	Samuel	Saul
+1Sa 15:24.4-15:25.8	Saul	Samuel
+1Sa 15:26.4-15:26.16	Samuel	Saul
+1Sa 15:28.3-15:29.11	Samuel	Saul
+1Sa 15:30.1-15:30.14	Saul	Samuel
+1Sa 15:32.2-15:32.7	Agag	Samuel
+1Sa 15:32.14-15:33.9	Samuel	Agag
+1Sa 16:1.4-16:3.13	God	Samuel
+1Sa 16:4.14-16:4.15	elders of Bethlehem	Samuel
+1Sa 16:5.1-16:5.8	Samuel	elders of Bethlehem
+1Sa 16:6.6-16:6.9	Samuel	self
+1Sa 16:7.4-16:7.24	God	Samuel
+1Sa 16:8.8-16:9.8	Samuel	Jesse
+1Sa 16:10.10-16:10.13	Samuel	Jesse
+1Sa 16:11.5-16:11.5	Jesse	Samuel
+1Sa 16:11.7-16:11.12	Samuel	Jesse
+1Sa 16:12.11-16:12.15	God	Samuel
+1Sa 16:15.4-16:16.18	servants of Saul	Saul
+1Sa 16:17.4-16:17.11	Saul	servants of Saul
+1Sa 16:18.5-16:18.21	servant of Saul	Saul
+1Sa 17:8.7-17:10.13	Goliath	army of Israel
+1Sa 17:17.4-17:18.14	Jesse	David
+1Sa 17:25.4-17:25.29	Israelites	one another
+1Sa 17:26.7-17:26.28	David	soldiers of Israel
+1Sa 17:27.6-17:27.10	soldiers of Israel	David
+1Sa 17:28.12-17:28.33	Eliab	David
+1Sa 17:29.2-17:29.7	David	Eliab
+1Sa 17:32.4-17:32.14	David	Saul
+1Sa 17:33.4-17:33.17	Saul	David
+1Sa 17:34.4-17:36.16	David	Saul
+1Sa 17:37.2-17:37.12	Saul	David
+1Sa 17:37.18-17:37.21	David	Saul
+1Sa 17:39.15-17:39.21	David	Saul
+1Sa 17:43.4-17:43.10	Goliath	David
+1Sa 17:44.4-17:44.11	Goliath	David
+1Sa 17:45.4-17:47.15	David	Goliath
+1Sa 17:55.12-17:55.16	Abner	Saul
+1Sa 17:55.19-17:56.6	Saul	Abner
+1Sa 17:58.3-17:58.6	Saul	David
+1Sa 17:58.9-17:58.11	David	Saul
+1Sa 18:7.4-18:7.8	women of Israel	one another
+1Sa 18:8.8-18:8.17	Saul	self
+1Sa 18:11.5-18:11.7	Saul	self
+1Sa 18:17.4-18:17.28	Saul	David
+1Sa 18:18.4-18:18.14	David	Saul
+1Sa 18:21.2-18:22.18	Saul	servants of Saul & David
+1Sa 18:23.11-18:23.17	David	servants of Saul
+1Sa 18:25.2-18:25.15	Saul	servants of Saul
+1Sa 19:2.4-19:3.16	Jonathan (son of Saul)	David
+1Sa 19:4.9-19:5.22	Jonathan (son of Saul)	Saul
+1Sa 19:6.6-19:6.9	Saul	Jonathan (son of Saul)
+1Sa 19:11.14-19:11.22	Michal	David
+1Sa 19:14.7-19:14.7	Michal	messengers of Saul
+1Sa 19:15.8-19:15.12	Saul	messengers of Saul
+1Sa 19:17.4-19:17.10	Saul	Michal
+1Sa 19:17.15-19:17.20	Michal	Saul
+1Sa 19:19.4-19:19.6	someone	Saul
+1Sa 19:22.12-19:22.14	people at the well of Secu	Saul
+1Sa 19:22.17-19:22.18	Saul	people at the well of Secu
+1Sa 20:1.8-20:1.19	David	Jonathan (son of Saul)
+1Sa 20:2.2-20:2.25	Jonathan (son of Saul)	David
+1Sa 20:3.4-20:3.27	David	Jonathan (son of Saul)
+1Sa 20:4.4-20:4.7	Jonathan (son of Saul)	David
+1Sa 20:5.4-20:8.20	David	Jonathan (son of Saul)
+1Sa 20:9.2-20:9.3	Jonathan (son of Saul)	David
+1Sa 20:10.4-20:10.10	David	Jonathan (son of Saul)
+1Sa 20:11.4-20:16.9	Jonathan (son of Saul)	David
+1Sa 20:18.3-20:23.9	Jonathan (son of Saul)	David
+1Sa 20:26.8-20:26.11	Saul	self
+1Sa 20:27.12-20:27.22	Saul	Jonathan (son of Saul)
+1Sa 20:28.4-20:29.27	Jonathan (son of Saul)	Saul
+1Sa 20:30.6-20:31.20	Saul	Jonathan (son of Saul)
+1Sa 20:32.7-20:32.10	Jonathan (son of Saul)	Saul
+1Sa 20:36.2-20:36.9	Jonathan (son of Saul)	boy
+1Sa 20:37.13-20:38.7	Jonathan (son of Saul)	boy
+1Sa 20:40.10-20:40.12	Jonathan (son of Saul)	boy
+1Sa 20:42.3-20:42.20	Jonathan (son of Saul)	David
+1Sa 21:1.12-21:1.17	Ahimelech	David
+1Sa 21:2.4-21:3.10	David	Ahimelech
+1Sa 21:4.5-21:4.19	Ahimelech	David
+1Sa 21:5.6-21:5.25	David	Ahimelech
+1Sa 21:8.4-21:8.22	David	Ahimelech
+1Sa 21:9.2-21:9.24	Ahimelech	David
+1Sa 21:9.27-21:9.30	David	Ahimelech
+1Sa 21:11.4-21:11.18	servants of Achish	Achish
+1Sa 21:14.4-21:15.11	Achish	servants of Achish
+1Sa 22:3.9-22:3.20	David	king of Moab
+1Sa 22:5.5-22:5.12	Gad	David
+1Sa 22:7.5-22:8.27	Saul	servants of Saul
+1Sa 22:9.9-22:10.11	Doeg	Saul
+1Sa 22:12.2-22:12.5	Ahimelech	Saul
+1Sa 22:12.7-22:13.19	Saul	Ahimelech
+1Sa 22:14.6-22:15.21	Ahimelech	Saul
+1Sa 22:16.2-22:17.22	Saul	Ahimelech & guards of Saul
+1Sa 22:18.3-22:18.6	Saul	Doeg
+1Sa 22:22.3-22:23.15	David	Abiathar
+1Sa 23:1.3-23:1.10	someone	David
+1Sa 23:2.5-23:2.6	David	God
+1Sa 23:2.12-23:2.17	God	David
+1Sa 23:3.4-23:3.14	men of David	David
+1Sa 23:4.8-23:4.16	God	David
+1Sa 23:7.8-23:7.17	Saul	self
+1Sa 23:9.11-23:10.16	David	Abiathar & God
+1Sa 23:11.0-23:11.13	God	David
+1Sa 23:11.17-23:12.9	David	God
+1Sa 23:17.2-23:17.22	Jonathan (son of Saul)	David
+1Sa 23:19.7-23:20.10	Ziphites	Saul
+1Sa 23:21.2-23:23.21	Saul	Ziphites
+1Sa 23:27.5-23:27.11	a messenger	Saul
+1Sa 24:1.10-24:1.11	someone	Saul
+1Sa 24:4.4-24:4.20	men of David	David
+1Sa 24:6.2-24:6.19	David	men of David
+1Sa 24:8.10-24:8.11	David	Saul
+1Sa 24:9.3-24:15.10	David	Saul
+1Sa 24:16.11-24:21.14	Saul	David
+1Sa 25:5.7-25:8.22	David	young men of David
+1Sa 25:10.6-25:11.15	Nabal	young men of David
+1Sa 25:13.3-25:13.6	David	men of David
+1Sa 25:14.8-25:17.17	servant of Nabal	Abigail
+1Sa 25:19.2-25:19.6	Abigail	servants of Abigail
+1Sa 25:21.2-25:22.15	David	self
+1Sa 25:24.4-25:28.3	Abigail	David
+1Sa 25:32.3-25:34.22	David	Abigail
+1Sa 25:35.9-25:35.16	David	Abigail
+1Sa 25:39.6-25:39.24	David	self
+1Sa 25:40.9-25:40.14	servants of David	Abigail
+1Sa 25:41.5-25:41.11	Abigail	servants of David
+1Sa 26:1.7-26:1.13	Ziphites	Saul
+1Sa 26:6.13-26:6.19	Abishai	David
+1Sa 26:6.22-26:6.24	David	Ahimelech the Hittite & Abishai
+1Sa 26:8.4-26:8.19	Abishai	David
+1Sa 26:9.4-26:11.17	David	Abishai
+1Sa 26:14.10-26:14.11	Abner	David
+1Sa 26:14.15-26:20.19	David	Abner & Saul
+1Sa 26:21.2-26:21.22	Saul	David
+1Sa 26:22.3-26:24.13	David	Saul
+1Sa 26:25.4-26:25.13	Saul	David
+1Sa 27:1.4-27:1.28	David	self
+1Sa 27:5.4-27:5.22	David	Achish
+1Sa 27:10.3-27:10.4	Achish	David
+1Sa 27:10.7-27:10.9	David	Achish
+1Sa 27:11.8-27:11.14	David	self
+1Sa 27:12.4-27:12.10	Achish	self
+1Sa 28:1.14-28:2.19	Achish	David
+1Sa 28:7.3-28:7.11	Saul	servants of Saul
+1Sa 28:7.15-28:7.18	servants of Saul	Saul
+1Sa 28:8.15-28:8.24	Saul	medium of Endor
+1Sa 28:9.3-28:9.22	medium of Endor	Saul
+1Sa 28:10.5-28:10.11	Saul	medium of Endor
+1Sa 28:11.3-28:11.5	medium of Endor	Saul
+1Sa 28:11.8-28:11.10	Saul	medium of Endor
+1Sa 28:12.12-28:12.15	medium of Endor	Saul
+1Sa 28:13.3-28:13.7	Saul	medium of Endor
+1Sa 28:13.12-28:13.16	medium of Endor	Saul
+1Sa 28:14.2-28:14.3	Saul	medium of Endor
+1Sa 28:14.5-28:14.10	medium of Endor	Saul
+1Sa 28:15.4-28:15.7	Samuel	Saul
+1Sa 28:15.10-28:15.30	Saul	Samuel
+1Sa 28:16.3-28:19.19	Samuel	Saul
+1Sa 28:21.10-28:22.17	medium of Endor	Saul
+1Sa 28:23.2-28:23.3	Saul	medium of Endor
+1Sa 29:3.3-29:3.5	Achish	Philistine commanders
+1Sa 29:3.12-29:3.33	Philistine commanders	Achish
+1Sa 29:4.8-29:5.11	Philistine commanders	Achish
+1Sa 29:6.6-29:7.8	Achish	David
+1Sa 29:8.4-29:8.23	David	Achish
+1Sa 29:9.5-29:10.12	Achish	David
+1Sa 30:7.7-30:7.10	David	Abiathar
+1Sa 30:8.4-30:8.16	David	God
+1Sa 30:13.3-30:13.7	David	Egyptian servant
+1Sa 30:13.9-30:14.13	Egyptian servant	David
+1Sa 30:15.4-30:15.6	David	Egyptian servant
+1Sa 30:15.8-30:15.20	Egyptian servant	David
+1Sa 30:20.11-30:20.13	men of David	one another
+1Sa 30:22.11-30:22.29	wicked men with David	David
+1Sa 30:23.2-30:24.13	David	men of David
+1Sa 30:26.10-30:26.15	David	elders of Judah
+1Sa 31:4.4-31:4.14	Saul	armor-bearer of Saul
+2Sa 1:3.3-1:3.5	David	Amalekite
+2Sa 1:3.8-1:3.10	Amalekite	David
+2Sa 1:4.3-1:4.8	David	Amalekite
+2Sa 1:4.11-1:4.25	Amalekite	David
+2Sa 1:5.6-1:5.12	David	Amalekite
+2Sa 1:6.4-1:10.22	Amalekite	David
+2Sa 1:13.6-1:13.8	David	Amalekite
+2Sa 1:13.10-1:13.14	Amalekite	David
+2Sa 1:14.3-1:16.14	David	servants of David & Amalekite
+2Sa 1:19.1-1:27.4	David	Israelites
+2Sa 2:1.8-2:1.20	David	God
+2Sa 2:4.14-2:4.19	someone	David
+2Sa 2:5.9-2:7.15	David	people of Jabesh
+2Sa 2:14.4-2:14.8	Abner	Joab
+2Sa 2:14.11-2:14.11	Joab	Abner
+2Sa 2:20.5-2:21.17	Abner	Asahel
+2Sa 2:22.6-2:22.17	Abner	Asahel
+2Sa 2:26.5-2:26.21	Abner	Joab
+2Sa 2:27.2-2:27.14	Joab	Abner
+2Sa 3:7.9-3:7.13	Ish-Bosheth	Abner
+2Sa 3:8.9-3:10.13	Abner	Ish-Bosheth
+2Sa 3:12.7-3:12.20	Abner	David
+2Sa 3:13.1-3:13.16	David	Abner
+2Sa 3:14.9-3:14.19	David	Ish-Bosheth
+2Sa 3:16.12-3:16.12	Abner	Paltiel
+2Sa 3:17.8-3:18.19	Abner	elders of Israel
+2Sa 3:21.4-3:21.20	Abner	David
+2Sa 3:23.9-3:23.17	someone	Joab
+2Sa 3:24.5-3:25.18	Joab	David
+2Sa 3:28.5-3:29.19	David	servants of David
+2Sa 3:31.9-3:31.15	David	Joab & Israelites
+2Sa 3:33.6-3:34.11	David	Abner
+2Sa 3:35.12-3:35.27	David	Israelites
+2Sa 3:38.5-3:39.14	David	servants of David
+2Sa 4:8.11-4:8.29	Rechab & Baanah	David
+2Sa 4:9.12-4:11.20	David	Rechab & Baanah
+2Sa 5:1.9-5:2.27	Israelites	David
+2Sa 5:6.11-5:6.18	Jebusites	David
+2Sa 5:8.4-5:8.15	David	Israelites
+2Sa 5:19.4-5:19.8	David	God
+2Sa 5:19.13-5:19.19	God	David
+2Sa 5:20.8-5:20.14	David	God
+2Sa 5:23.4-5:24.16	God	David
+2Sa 6:9.7-6:9.11	David	self
+2Sa 6:12.4-6:12.16	someone	David
+2Sa 6:20.12-6:20.26	Michal	David
+2Sa 6:21.4-6:22.11	David	Michal
+2Sa 7:2.5-7:2.15	David	Nathan
+2Sa 7:3.4-7:3.10	Nathan	David
+2Sa 7:5.0-7:16.10	God	Nathan
+2Sa 7:18.7-7:29.7	David	God
+2Sa 9:1.3-9:1.13	David	his servants
+2Sa 9:2.12-9:3.10	David	Ziba
+2Sa 9:3.15-9:3.19	Ziba	David
+2Sa 9:4.3-9:4.4	David	Ziba
+2Sa 9:4.9-9:4.14	Ziba	David
+2Sa 9:6.1-9:6.1	David	Mephibosheth
+2Sa 9:6.17-9:6.17	Mephibosheth	David
+2Sa 9:7.3-9:7.25	David	Mephibosheth
+2Sa 9:8.2-9:8.10	Mephibosheth	David
+2Sa 9:9.8-9:10.20	David	Ziba
+2Sa 9:11.4-9:11.13	Ziba	David
+2Sa 10:2.2-10:2.12	David	self
+2Sa 10:3.8-10:3.27	Ammonite nobles	Hanun
+2Sa 10:5.11-10:5.16	David	servants of David
+2Sa 10:11.1-10:12.10	Joab	Abishai
+2Sa 11:3.6-11:3.13	someone	David
+2Sa 11:5.6-11:5.7	Bathsheba	David
+2Sa 11:6.4-11:6.8	David	Joab
+2Sa 11:8.3-11:8.6	David	Uriah
+2Sa 11:10.3-11:10.7	David	Uriah
+2Sa 11:10.13-11:10.20	someone	David
+2Sa 11:11.4-11:11.33	Uriah	David
+2Sa 11:12.4-11:12.9	David	Uriah
+2Sa 11:15.3-11:15.13	David	Joab
+2Sa 11:19.4-11:21.25	Joab	messenger from the battle
+2Sa 11:23.5-11:24.12	messenger from the battle	David
+2Sa 11:25.4-11:25.24	David	messenger from the battle
+2Sa 12:1.10-12:4.20	Nathan	David
+2Sa 12:5.8-12:6.13	David	Nathan
+2Sa 12:7.4-12:11.18	Nathan	David
+2Sa 12:13.4-12:13.4	David	Nathan
+2Sa 12:13.10-12:14.14	Nathan	David
+2Sa 12:18.15-12:18.30	servants of David	one another
+2Sa 12:19.8-12:19.9	David	servants of David
+2Sa 12:21.3-12:21.18	servants of David	David
+2Sa 12:22.1-12:23.15	David	servants of David
+2Sa 12:27.6-12:28.15	Joab	David
+2Sa 13:4.2-13:4.12	Amnon	Jonadab
+2Sa 13:4.17-13:5.26	Jonadab	Amnon
+2Sa 13:6.10-13:6.19	Amnon	David
+2Sa 13:7.6-13:7.13	David	Tamar (daughter of David)
+2Sa 13:9.9-13:9.12	Amnon	his servants
+2Sa 13:10.4-13:10.8	Amnon	Tamar (daughter of David)
+2Sa 13:11.7-13:11.10	Amnon	Tamar (daughter of David)
+2Sa 13:12.2-13:13.18	Tamar (daughter of David)	Amnon
+2Sa 13:15.16-13:15.17	Amnon	Tamar (daughter of David)
+2Sa 13:16.2-13:16.11	Tamar (daughter of David)	Amnon
+2Sa 13:17.5-13:17.13	Amnon	his servant
+2Sa 13:20.5-13:20.18	Absalom	Tamar (daughter of David)
+2Sa 13:24.5-13:24.14	Absalom	David
+2Sa 13:25.4-13:25.12	David	Absalom
+2Sa 13:26.2-13:26.7	Absalom	David
+2Sa 13:26.11-13:26.13	David	Absalom
+2Sa 13:28.5-13:28.28	Absalom	servants of Absalom
+2Sa 13:30.8-13:30.16	someone	David
+2Sa 13:32.7-13:32.19	Jonadab	David
+2Sa 13:35.4-13:35.11	Jonadab	David
+2Sa 14:2.9-14:3.6	Joab	woman from Tekoa
+2Sa 14:4.11-14:5.2	woman from Tekoa	David
+2Sa 14:5.3-14:5.4	David	woman from Tekoa
+2Sa 14:5.6-14:7.31	woman from Tekoa	David
+2Sa 14:8.4-14:8.8	David	woman from Tekoa
+2Sa 14:9.5-14:9.13	woman from Tekoa	David
+2Sa 14:10.3-14:12.8	David	woman from Tekoa
+2Sa 14:13.2-14:17.19	woman from Tekoa	David
+2Sa 14:18.5-14:18.13	David	woman from Tekoa
+2Sa 14:18.16-14:18.19	woman from Tekoa	David
+2Sa 14:19.2-14:19.6	David	woman from Tekoa
+2Sa 14:19.10-14:20.19	woman from Tekoa	David
+2Sa 14:20.20-14:21.4	woman from Tekoa	David
+2Sa 14:21.6-14:21.15	David	Joab
+2Sa 14:22.11-14:22.25	Joab	David
+2Sa 14:30.3-14:30.13	Absalom	servants of Absalom
+2Sa 14:31.8-14:31.15	Joab	Absalom
+2Sa 14:32.4-14:32.31	Absalom	Joab
+2Sa 15:2.22-15:2.25	Absalom	people coming for judgment
+2Sa 15:2.27-15:2.30	people coming for judgment	Absalom
+2Sa 15:3.3-15:4.15	Absalom	people coming for judgment
+2Sa 15:7.8-15:8.15	Absalom	David
+2Sa 15:9.3-15:9.4	David	Absalom
+2Sa 15:10.7-15:10.14	Absalom	Israelites
+2Sa 15:13.5-15:13.10	a messenger	David
+2Sa 15:14.7-15:14.28	David	servants of David
+2Sa 15:19.5-15:20.18	David	Ittai
+2Sa 15:21.5-15:21.25	Ittai	David
+2Sa 15:22.4-15:22.5	David	Ittai
+2Sa 15:25.3-15:28.10	David	Zadok
+2Sa 15:31.3-15:31.6	David	God
+2Sa 15:31.9-15:31.14	someone	David
+2Sa 15:33.3-15:36.15	David	Hushai
+2Sa 16:2.4-16:2.6	David	Ziba
+2Sa 16:2.9-16:2.20	Ziba	David
+2Sa 16:3.2-16:3.4	David	Ziba
+2Sa 16:3.10-16:3.21	Ziba	David
+2Sa 16:4.3-16:4.6	David	Ziba
+2Sa 16:4.11-16:4.16	Ziba	David
+2Sa 16:7.4-16:8.22	Shimei	David
+2Sa 16:9.6-16:9.17	Abishai	David
+2Sa 16:10.2-16:10.19	David	Abishai & servants of David
+2Sa 16:11.7-16:12.11	David	Abishai & servants of David
+2Sa 16:16.13-16:16.16	Hushai	Absalom
+2Sa 16:17.4-16:17.12	Absalom	Hushai
+2Sa 16:18.4-16:19.12	Hushai	Absalom
+2Sa 16:20.4-16:20.8	Absalom	Ahithophel
+2Sa 16:21.4-16:21.23	Ahithophel	Absalom
+2Sa 17:1.4-17:3.13	Ahithophel	Absalom
+2Sa 17:5.2-17:5.10	Absalom	servants of Absalom
+2Sa 17:6.10-17:6.10	Absalom	Hushai
+2Sa 17:7.4-17:13.20	Hushai	Absalom
+2Sa 17:14.5-17:14.10	Absalom & Israelites	one another
+2Sa 17:15.8-17:16.20	Hushai	Zadok & Abiathar
+2Sa 17:20.7-17:20.9	servants of Absalom	woman in Bahurim
+2Sa 17:20.13-17:20.15	woman in Bahurim	servants of Absalom
+2Sa 17:21.12-17:21.21	Jonathan & Ahimaaz	David
+2Sa 17:29.13-17:29.17	Shobi & Machir & Barzillai	one another
+2Sa 18:2.22-18:2.26	David	army of David
+2Sa 18:3.2-18:3.29	army of David	David
+2Sa 18:4.3-18:4.6	David	army of David
+2Sa 18:5.10-18:5.12	David	Joab & Abishai & Ittai
+2Sa 18:10.6-18:10.11	soldier of David	Joab
+2Sa 18:11.6-18:11.18	Joab	soldier of David
+2Sa 18:12.4-18:13.12	soldier of David	Joab
+2Sa 18:14.2-18:14.5	Joab	soldier of David
+2Sa 18:18.12-18:18.17	Absalom	self
+2Sa 18:19.4-18:19.13	Ahimaaz	Joab
+2Sa 18:20.3-18:21.7	Joab	Ahimaaz & Cushite messenger
+2Sa 18:22.9-18:23.2	Joab	Ahimaaz
+2Sa 18:23.5-18:23.5	Ahimaaz	Joab
+2Sa 18:25.6-18:25.9	David	a watchman
+2Sa 18:26.10-18:27.10	David	a watchman
+2Sa 18:27.13-18:27.19	a watchman	David
+2Sa 18:28.5-18:28.23	Ahimaaz	David
+2Sa 18:29.2-18:29.4	David	Ahimaaz
+2Sa 18:29.7-18:29.19	Ahimaaz	David
+2Sa 18:30.2-18:30.4	David	Ahimaaz
+2Sa 18:31.5-18:31.14	Cushite messenger	David
+2Sa 18:32.4-18:32.6	David	Cushite messenger
+2Sa 18:32.9-18:32.17	Cushite messenger	David
+2Sa 18:33.10-18:33.22	David	Absalom
+2Sa 19:4.8-19:4.11	David	Absalom
+2Sa 19:5.6-19:7.27	Joab	David
+2Sa 19:9.8-19:9.8	Israelites	one another
+2Sa 19:11.9-19:13.21	David	Zadok & Abiathar
+2Sa 19:14.11-19:14.14	men of Judah	David
+2Sa 19:19.3-19:19.21	Shimei	David
+2Sa 19:21.5-19:21.13	Abishai	David
+2Sa 19:22.2-19:23.5	David	Abishai & Shimei
+2Sa 19:25.9-19:25.13	David	Mephibosheth
+2Sa 19:26.1-19:29.2	Mephibosheth	David
+2Sa 19:29.3-19:29.12	David	Mephibosheth
+2Sa 19:30.7-19:30.14	Mephibosheth	David
+2Sa 19:33.5-19:33.10	David	Barzillai
+2Sa 19:34.4-19:38.10	Barzillai	David
+2Sa 19:38.11-19:38.16	David	Barzillai
+2Sa 19:41.10-19:41.24	men of Israel	David
+2Sa 19:42.7-19:42.24	men of Judah	men of Israel
+2Sa 19:43.7-19:43.24	men of Israel	men of Judah
+2Sa 20:1.13-20:1.24	Sheba	Israelites
+2Sa 20:4.4-20:4.13	David	Amasa
+2Sa 20:6.4-20:6.25	David	Abishai
+2Sa 20:9.3-20:9.5	Joab	Amasa
+2Sa 20:11.6-20:11.14	soldier of Joab	army of Joab
+2Sa 20:16.5-20:16.15	wise woman of Abel	servants of Joab
+2Sa 20:17.4-20:17.5	Joab	wise woman of Abel
+2Sa 20:17.7-20:17.7	wise woman of Abel	Joab
+2Sa 20:18.2-20:19.12	wise woman of Abel	Joab
+2Sa 20:20.3-20:21.30	Joab	wise woman of Abel
+2Sa 21:1.16-21:1.25	God	David
+2Sa 21:3.4-21:4.21	David	Gibeonites
+2Sa 21:5.3-21:6.14	Gibeonites	David
+2Sa 21:17.15-21:17.23	men of David	David
+2Sa 22:2.1-23:7.9	David	God
+2Sa 23:15.3-23:15.10	David	men of David
+2Sa 23:17.1-23:17.9	David	God
+2Sa 24:1.10-24:1.15	God	David
+2Sa 24:2.8-24:2.22	David	Joab
+2Sa 24:3.5-24:3.22	Joab	David
+2Sa 24:10.13-24:10.26	David	God
+2Sa 24:12.0-24:12.16	God	Gad
+2Sa 24:13.8-24:13.26	Gad	David
+2Sa 24:14.4-24:14.17	David	Gad
+2Sa 24:16.13-24:16.16	God	angel of the LORD
+2Sa 24:17.10-24:17.24	David	God
+2Sa 24:18.8-24:18.14	Gad	David
+2Sa 24:21.2-24:21.7	Araunah	David
+2Sa 24:21.10-24:21.20	David	Araunah
+2Sa 24:22.4-24:23.11	Araunah	David
+2Sa 24:24.4-24:24.15	David	Araunah
+1Ki 1:2.3-1:2.18	servants of David	David
+1Ki 1:5.5-1:5.6	Adonijah	self
+1Ki 1:11.9-1:14.11	Nathan	Bathsheba
+1Ki 1:16.7-1:16.8	David	Bathsheba
+1Ki 1:17.2-1:21.10	Bathsheba	David
+1Ki 1:23.3-1:23.5	someone	David
+1Ki 1:24.2-1:27.16	Nathan	David
+1Ki 1:28.4-1:28.5	David	servants of David
+1Ki 1:29.3-1:30.22	David	Bathsheba
+1Ki 1:31.8-1:31.11	Bathsheba	David
+1Ki 1:32.3-1:35.16	David	Zadok & Nathan & Benaiah
+1Ki 1:36.7-1:37.16	Benaiah	David
+1Ki 1:39.16-1:39.18	people	Solomon
+1Ki 1:41.15-1:41.18	Joab	Adonijah
+1Ki 1:42.10-1:42.16	Adonijah	Jonathan son of Abiathar
+1Ki 1:43.4-1:48.15	Jonathan son of Abiathar	Adonijah
+1Ki 1:51.3-1:51.23	someone	Solomon
+1Ki 1:52.2-1:52.14	Solomon	servants of Solomon
+1Ki 1:53.13-1:53.13	Solomon	Adonijah
+1Ki 2:2.0-2:9.16	David	Solomon
+1Ki 2:13.10-2:13.11	Adonijah	Bathsheba
+1Ki 2:13.13-2:13.13	Bathsheba	Adonijah
+1Ki 2:14.1-2:14.3	Adonijah	Bathsheba
+1Ki 2:14.5-2:14.5	Bathsheba	Adonijah
+1Ki 2:15.1-2:17.15	Adonijah	Bathsheba
+1Ki 2:18.3-2:18.8	Bathsheba	Adonijah
+1Ki 2:20.1-2:20.10	Bathsheba	Solomon
+1Ki 2:20.14-2:20.20	Solomon	Bathsheba
+1Ki 2:21.1-2:21.7	Bathsheba	Solomon
+1Ki 2:22.6-2:24.19	Solomon	Bathsheba
+1Ki 2:26.4-2:26.30	Solomon	Abiathar
+1Ki 2:29.19-2:29.21	someone	Solomon
+1Ki 2:30.7-2:30.10	Benaiah	Joab
+1Ki 2:30.12-2:30.15	Joab	Benaiah
+1Ki 2:31.3-2:33.16	Solomon	Benaiah
+1Ki 2:36.6-2:37.14	Solomon	Shimei
+1Ki 2:38.3-2:38.11	Shimei	Solomon
+1Ki 2:39.18-2:39.19	someone	Shimei
+1Ki 2:42.7-2:45.10	Solomon	Shimei
+1Ki 3:5.9-3:5.12	God	Solomon
+1Ki 3:6.2-3:9.18	Solomon	God
+1Ki 3:11.3-3:13.17	God	Solomon
+1Ki 3:17.3-3:22.16	two prostitutes	Solomon
+1Ki 3:23.2-3:23.6	Solomon	two prostitutes
+1Ki 3:24.2-3:25.13	Solomon	two prostitutes
+1Ki 3:26.13-3:26.22	mother of the living child	Solomon
+1Ki 3:26.25-3:26.31	other prostitute	mother of the living child
+1Ki 3:27.3-3:27.12	Solomon	two prostitutes
+1Ki 5:3.0-5:6.28	Solomon	Hiram
+1Ki 6:12.1-6:13.3	God	Solomon
+1Ki 8:12.3-8:13.7	Solomon	God
+1Ki 8:15.1-8:21.14	Solomon	Israelites
+1Ki 8:23.1-8:54.5	Solomon	God
+1Ki 8:56.0-8:61.11	Solomon	Israelites
+1Ki 9:3.3-9:8.16	God	Solomon
+1Ki 9:13.1-9:13.7	Hiram	Solomon
+1Ki 10:6.3-10:9.20	queen of Sheba	Solomon
+1Ki 11:2.8-11:2.20	God	Israelites
+1Ki 11:11.3-11:13.16	God	Solomon
+1Ki 11:21.17-11:22.17	Hadad	Pharaoh
+1Ki 11:31.2-11:36.10	Ahijah	Jeroboam
+1Ki 12:4.0-12:4.15	Jeroboam & Israelites	Rehoboam
+1Ki 12:5.2-12:5.7	Rehoboam	Jeroboam & Israelites
+1Ki 12:6.15-12:6.22	Rehoboam	elders
+1Ki 12:7.3-12:7.19	elders	Rehoboam
+1Ki 12:9.2-12:9.20	Rehoboam	young men
+1Ki 12:10.7-12:11.17	young men	Rehoboam
+1Ki 12:14.5-12:14.20	Rehoboam	Israelites
+1Ki 12:16.14-12:16.27	Israelites	Rehoboam
+1Ki 12:23.0-12:24.18	God	Shemaiah
+1Ki 12:26.3-12:27.24	Jeroboam	self
+1Ki 12:28.8-12:28.18	Jeroboam	Israelites
+1Ki 13:2.6-13:3.16	man of God from Judah	altar at Bethel
+1Ki 13:4.20-13:4.20	Jeroboam	servants of Jeroboam
+1Ki 13:6.6-13:6.16	Jeroboam	man of God from Judah
+1Ki 13:7.5-13:7.11	Jeroboam	man of God from Judah
+1Ki 13:8.5-13:9.17	man of God from Judah	Jeroboam
+1Ki 13:12.3-13:12.6	old prophet in Bethel	sons of the old prophet
+1Ki 13:13.3-13:13.5	old prophet in Bethel	sons of the old prophet
+1Ki 13:14.10-13:14.15	man of God from Judah	old prophet in Bethel
+1Ki 13:14.17-13:15.6	old prophet in Bethel	man of God from Judah
+1Ki 13:16.1-13:17.17	man of God from Judah	old prophet in Bethel
+1Ki 13:18.2-13:18.19	old prophet in Bethel	man of God from Judah
+1Ki 13:21.8-13:22.20	old prophet in Bethel	man of God from Judah
+1Ki 13:26.7-13:27.7	old prophet in Bethel	sons of the old prophet
+1Ki 13:30.6-13:30.7	old prophet in Bethel	self
+1Ki 13:31.8-13:32.18	old prophet in Bethel	sons of the old prophet
+1Ki 14:2.3-14:3.14	Jeroboam	wife of Jeroboam
+1Ki 14:5.4-14:5.23	God	Ahijah
+1Ki 14:6.9-14:16.11	Ahijah	wife of Jeroboam
+1Ki 15:19.0-15:19.22	Asa	Ben-Hadad
+1Ki 16:2.0-16:4.10	God	Baasha
+1Ki 17:1.7-17:1.22	Elijah	Ahab
+1Ki 17:3.0-17:4.7	God	Elijah
+1Ki 17:9.0-17:9.12	God	Elijah
+1Ki 17:10.16-17:11.10	Elijah	widow of Zarephath
+1Ki 17:12.1-17:12.26	widow of Zarephath	Elijah
+1Ki 17:13.3-17:14.21	Elijah	widow of Zarephath
+1Ki 17:18.3-17:18.15	widow of Zarephath	Elijah
+1Ki 17:19.2-17:19.5	Elijah	widow of Zarephath
+1Ki 17:20.4-17:21.17	Elijah	God
+1Ki 17:23.12-17:23.14	Elijah	widow of Zarephath
+1Ki 17:24.4-17:24.13	widow of Zarephath	Elijah
+1Ki 18:1.11-18:1.19	God	Elijah
+1Ki 18:5.4-18:5.21	Ahab	Obadiah
+1Ki 18:7.11-18:7.14	Obadiah	Elijah
+1Ki 18:8.2-18:8.7	Elijah	Obadiah
+1Ki 18:9.1-18:12.16	Obadiah	Elijah
+1Ki 18:15.2-18:15.11	Elijah	Obadiah
+1Ki 18:17.8-18:17.11	Ahab	Elijah
+1Ki 18:18.1-18:19.22	Elijah	Ahab
+1Ki 18:21.6-18:21.21	Elijah	Israelites
+1Ki 18:22.4-18:25.18	Elijah	Israelites
+1Ki 18:26.15-18:26.15	prophets of Baal	Baal
+1Ki 18:27.6-18:27.23	Elijah	prophets of Baal
+1Ki 18:30.4-18:30.5	Elijah	Israelites
+1Ki 18:36.7-18:37.14	Elijah	God
+1Ki 18:39.7-18:39.12	Israelites	one another
+1Ki 18:40.3-18:40.10	Elijah	Israelites
+1Ki 18:41.3-18:41.9	Elijah	Ahab
+1Ki 18:43.3-18:43.7	Elijah	servant of Elijah
+1Ki 18:43.11-18:43.12	servant of Elijah	Elijah
+1Ki 18:44.3-18:44.9	Elijah	servant of Elijah
+1Ki 18:44.11-18:44.19	servant of Elijah	Elijah
+1Ki 19:2.6-19:2.19	Jezebel	Elijah
+1Ki 19:4.15-19:4.24	Elijah	God
+1Ki 19:5.12-19:5.13	angel of the LORD	Elijah
+1Ki 19:7.7-19:7.12	angel of the LORD	Elijah
+1Ki 19:9.12-19:9.15	God	Elijah
+1Ki 19:10.1-19:10.24	Elijah	God
+1Ki 19:11.1-19:11.5	God	Elijah
+1Ki 19:13.14-19:13.17	God	Elijah
+1Ki 19:14.1-19:14.23	Elijah	God
+1Ki 19:15.3-19:18.15	God	Elijah
+1Ki 19:20.7-19:20.12	Elijah	Elisha
+1Ki 19:20.15-19:20.20	Elisha	Elijah
+1Ki 20:4.4-20:4.11	Ahab	messengers of Ben-Hadad
+1Ki 20:5.3-20:6.20	messengers of Ben-Hadad	Ahab
+1Ki 20:7.7-20:7.23	Ahab	messengers of Ben-Hadad
+1Ki 20:8.6-20:8.9	elders	Ahab
+1Ki 20:9.4-20:9.18	Ahab	messengers of Ben-Hadad
+1Ki 20:10.5-20:10.19	messengers of Ben-Hadad	Ahab
+1Ki 20:11.4-20:11.8	Ahab	messengers of Ben-Hadad
+1Ki 20:12.13-20:12.13	Ben-Hadad	servants of Ben-Hadad
+1Ki 20:13.9-20:13.25	a prophet	Ahab
+1Ki 20:14.2-20:14.2	Ahab	a prophet
+1Ki 20:14.4-20:14.9	a prophet	Ahab
+1Ki 20:17.11-20:17.13	scouts of Ben-Hadad	Ben-Hadad
+1Ki 20:18.1-20:18.10	Ben-Hadad	servants of Ben-Hadad
+1Ki 20:22.7-20:22.19	a prophet	Ahab
+1Ki 20:23.5-20:25.17	officials of Ben-Hadad	Ben-Hadad
+1Ki 20:28.8-20:28.32	man of God	Ahab
+1Ki 20:31.3-20:31.27	officials of Ben-Hadad	Ben-Hadad
+1Ki 20:32.10-20:32.16	Ahab	servants of Ben-Hadad
+1Ki 20:32.18-20:32.21	officials of Ben-Hadad	Ahab
+1Ki 20:33.6-20:33.6	Ahab	servants of Ben-Hadad
+1Ki 20:33.10-20:33.11	officials of Ben-Hadad	Ahab
+1Ki 20:34.2-20:34.16	Ben-Hadad	Ahab
+1Ki 20:34.18-20:34.19	Ahab	Ben-Hadad
+1Ki 20:35.9-20:36.12	a prophet	another man
+1Ki 20:37.4-20:37.5	a prophet	another man
+1Ki 20:39.8-20:39.33	a prophet	Ahab
+1Ki 20:40.0-20:40.5	Ahab	a prophet
+1Ki 20:40.11-20:40.14	a prophet	Ahab
+1Ki 20:42.2-20:42.17	a prophet	Ahab
+1Ki 21:2.5-21:2.31	Ahab	Naboth
+1Ki 21:3.4-21:3.11	Naboth	Ahab
+1Ki 21:4.14-21:4.19	Naboth	Ahab
+1Ki 21:5.6-21:5.11	Jezebel	Ahab
+1Ki 21:6.2-21:6.27	Ahab	Jezebel
+1Ki 21:7.4-21:7.21	Jezebel	Ahab
+1Ki 21:9.3-21:10.13	Jezebel	elders of Jezreel
+1Ki 21:13.15-21:13.18	scoundrels	people of Jezreel
+1Ki 21:14.4-21:14.6	elders of Jezreel	Jezebel
+1Ki 21:15.11-21:15.27	Jezebel	Ahab
+1Ki 21:18.0-21:19.26	God	Elijah
+1Ki 21:20.5-21:20.5	Ahab	Elijah
+1Ki 21:20.7-21:24.9	Elijah	Ahab
+1Ki 21:29.1-21:29.18	God	Elijah
+1Ki 22:3.6-22:4.5	Ahab	servants of Ahab
+1Ki 22:4.14-22:4.18	Ahab	Jehoshaphat
+1Ki 22:5.5-22:5.10	Jehoshaphat	Ahab
+1Ki 22:6.11-22:6.16	Ahab	prophets of Ahab
+1Ki 22:6.18-22:6.22	prophets of Ahab	Ahab
+1Ki 22:7.2-22:7.8	Jehoshaphat	Ahab
+1Ki 22:8.5-22:8.24	Ahab	Jehoshaphat
+1Ki 22:8.27-22:8.30	Jehoshaphat	Ahab
+1Ki 22:9.7-22:9.10	Ahab	an official
+1Ki 22:11.8-22:11.16	Zedekiah	Ahab
+1Ki 22:12.5-22:12.12	prophets of Ahab	Ahab
+1Ki 22:13.8-22:13.24	messenger of Ahab	Micaiah
+1Ki 22:14.2-22:14.11	Micaiah	messenger of Ahab
+1Ki 22:15.6-22:15.13	Ahab	Micaiah
+1Ki 22:15.16-22:15.21	Micaiah	Ahab
+1Ki 22:16.3-22:16.15	Ahab	Micaiah
+1Ki 22:17.1-22:17.21	Micaiah	Ahab
+1Ki 22:18.8-22:18.14	Ahab	Jehoshaphat
+1Ki 22:19.1-22:22.3	Micaiah	Ahab
+1Ki 22:23.0-22:23.13	Micaiah	Ahab
+1Ki 22:24.10-22:24.17	Zedekiah	Micaiah
+1Ki 22:25.2-22:25.10	Micaiah	Zedekiah
+1Ki 22:26.3-22:27.16	Ahab	servants of Ahab
+1Ki 22:28.2-22:28.12	Micaiah	Ahab & Israelites
+1Ki 22:30.5-22:30.10	Ahab	Jehoshaphat
+1Ki 22:31.11-22:31.21	Ben-Hadad	chariot commanders of Aram
+1Ki 22:32.8-22:32.11	chariot commanders of Aram	one another
+1Ki 22:34.14-22:34.20	Ahab	chariot driver
+1Ki 22:36.6-22:36.11	army of Israel	one another
+1Ki 22:49.7-22:49.11	Ahaziah	Jehoshaphat
+2Ki 1:2.12-1:2.20	Ahaziah	messengers of Ahaziah
+2Ki 1:3.6-1:4.13	angel of the LORD	Elijah
+2Ki 1:5.5-1:5.7	Ahaziah	messengers of Ahaziah
+2Ki 1:6.2-1:6.40	messengers of Ahaziah	Ahaziah
+2Ki 1:7.2-1:8.12	Ahaziah	messengers of Ahaziah
+2Ki 1:9.14-1:9.17	a captain	Elijah
+2Ki 1:11.10-1:11.15	a captain	Elijah
+2Ki 1:12.4-1:12.15	Elijah	a captain
+2Ki 1:13.20-1:13.29	a captain	Elijah
+2Ki 1:15.5-1:15.9	angel of the LORD	Elijah
+2Ki 1:16.2-1:16.30	Elijah	Ahaziah
+2Ki 2:2.4-2:2.10	Elijah	Elisha
+2Ki 2:2.15-2:2.20	Elisha	Elijah
+2Ki 2:3.10-2:3.18	company of the prophets	Elisha
+2Ki 2:3.20-2:3.23	Elisha	company of the prophets
+2Ki 2:4.3-2:4.10	Elijah	Elisha
+2Ki 2:4.12-2:4.17	Elisha	Elijah
+2Ki 2:5.10-2:5.17	company of the prophets	Elisha
+2Ki 2:5.19-2:5.22	Elisha	company of the prophets
+2Ki 2:6.3-2:6.9	Elijah	Elisha
+2Ki 2:6.11-2:6.16	Elisha	Elijah
+2Ki 2:9.6-2:9.12	Elijah	Elisha
+2Ki 2:9.16-2:9.20	Elisha	Elijah
+2Ki 2:10.1-2:10.13	Elijah	Elisha
+2Ki 2:12.4-2:12.8	Elisha	Elijah
+2Ki 2:14.11-2:14.14	Elisha	God
+2Ki 2:15.7-2:16.28	company of the prophets	Elisha
+2Ki 2:17.5-2:17.5	Elisha	company of the prophets
+2Ki 2:18.8-2:18.11	Elisha	company of the prophets
+2Ki 2:19.6-2:19.16	men of Jericho	Elisha
+2Ki 2:20.1-2:20.7	Elisha	men of Jericho
+2Ki 2:21.8-2:21.19	Elisha	men of Jericho
+2Ki 2:23.16-2:23.19	boys	Elisha
+2Ki 3:7.7-3:7.15	Joram	Jehoshaphat
+2Ki 3:7.17-3:7.23	Jehoshaphat	Joram
+2Ki 3:8.1-3:8.4	Joram	Jehoshaphat
+2Ki 3:8.6-3:8.8	Jehoshaphat	Joram
+2Ki 3:10.3-3:10.13	Joram	Jehoshaphat & king of Edom
+2Ki 3:11.2-3:11.9	Jehoshaphat	Joram
+2Ki 3:11.16-3:11.25	servant of Joram	Jehoshaphat
+2Ki 3:12.2-3:12.5	Jehoshaphat	Joram
+2Ki 3:13.5-3:13.14	Elisha	Joram
+2Ki 3:13.19-3:13.29	Joram	Elisha
+2Ki 3:14.2-3:15.3	Elisha	Joram
+2Ki 3:16.1-3:19.19	Elisha	Joram & Jehoshaphat & king of Edom
+2Ki 3:23.1-3:23.12	Moabites	one another
+2Ki 4:1.9-4:1.27	widow of a prophet	Elisha
+2Ki 4:2.3-4:2.11	Elisha	widow of a prophet
+2Ki 4:2.13-4:2.20	widow of a prophet	Elisha
+2Ki 4:3.1-4:4.12	Elisha	widow of a prophet
+2Ki 4:6.6-4:6.9	widow of a prophet	son of the widow
+2Ki 4:6.12-4:6.14	son of the widow	widow of a prophet
+2Ki 4:7.5-4:7.14	Elisha	widow of a prophet
+2Ki 4:9.4-4:10.16	woman of Shunem	her husband
+2Ki 4:12.4-4:14.3	Elisha	Gehazi
+2Ki 4:14.6-4:14.11	Gehazi	Elisha
+2Ki 4:15.1-4:16.15	Elisha	woman of Shunem
+2Ki 4:19.3-4:19.4	son of the woman of Shunem	husband of the woman of Shunem
+2Ki 4:19.8-4:19.10	husband of the woman of Shunem	a servant
+2Ki 4:22.4-4:22.16	woman of Shunem	husband of the woman of Shunem
+2Ki 4:23.1-4:23.9	husband of the woman of Shunem	woman of Shunem
+2Ki 4:23.11-4:24.14	woman of Shunem	husband of the woman of Shunem
+2Ki 4:25.18-4:26.13	Elisha	Gehazi
+2Ki 4:27.14-4:27.25	Elisha	Gehazi
+2Ki 4:28.2-4:28.9	woman of Shunem	Elisha
+2Ki 4:29.2-4:29.22	Elisha	Gehazi
+2Ki 4:30.3-4:30.8	woman of Shunem	Elisha
+2Ki 4:31.18-4:31.20	Gehazi	Elisha
+2Ki 4:36.4-4:36.13	Elisha	Gehazi & woman of Shunem
+2Ki 4:38.11-4:38.17	Elisha	Gehazi
+2Ki 4:40.9-4:40.12	company of the prophets	Elisha
+2Ki 4:41.2-4:41.9	Elisha	servant of Elisha
+2Ki 4:42.15-4:43.17	Elisha	servant of Elisha
+2Ki 5:3.3-5:3.12	servant girl of Naaman's wife	Naaman's wife
+2Ki 5:5.3-5:5.9	Ben-Hadad	Naaman
+2Ki 5:6.7-5:6.18	Ben-Hadad	Joram
+2Ki 5:7.10-5:7.28	Joram	servants of Joram
+2Ki 5:8.15-5:8.25	Elisha	Joram
+2Ki 5:10.5-5:10.13	messenger of Elisha	Naaman
+2Ki 5:11.5-5:12.12	Naaman	self
+2Ki 5:13.5-5:13.18	servants of Naaman	Naaman
+2Ki 5:15.12-5:15.27	Naaman	Elisha
+2Ki 5:16.1-5:16.7	Elisha	Naaman
+2Ki 5:17.2-5:18.25	Naaman	Elisha
+2Ki 5:19.2-5:19.3	Elisha	Naaman
+2Ki 5:20.7-5:20.26	Gehazi	self
+2Ki 5:21.13-5:21.13	Naaman	Gehazi
+2Ki 5:22.1-5:22.23	Gehazi	Naaman
+2Ki 5:23.2-5:23.4	Naaman	Gehazi
+2Ki 5:25.11-5:25.15	Gehazi	Elisha
+2Ki 5:26.2-5:27.5	Elisha	Gehazi
+2Ki 6:1.5-6:1.14	company of the prophets	Elisha
+2Ki 6:2.0-6:2.13	Elisha	company of the prophets
+2Ki 6:2.16-6:3.9	company of the prophets	Elisha
+2Ki 6:5.11-6:5.14	one of the prophets	Elisha
+2Ki 6:6.3-6:6.4	Elisha	company of the prophets
+2Ki 6:7.1-6:7.1	Elisha	company of the prophets
+2Ki 6:8.9-6:8.13	Ben-Hadad	servants of Ben-Hadad
+2Ki 6:9.7-6:9.14	Elisha	Joram
+2Ki 6:11.13-6:11.19	Ben-Hadad	servants of Ben-Hadad
+2Ki 6:12.3-6:12.19	servants of Ben-Hadad	Ben-Hadad
+2Ki 6:13.1-6:13.6	Ben-Hadad	servants of Ben-Hadad
+2Ki 6:13.11-6:13.11	servants of Ben-Hadad	Ben-Hadad
+2Ki 6:15.16-6:15.19	servant of Elisha	Elisha
+2Ki 6:16.1-6:17.8	Elisha	servant of Elisha
+2Ki 6:18.7-6:19.15	Elisha	God & soldiers of Aram
+2Ki 6:20.5-6:20.10	Elisha	God
+2Ki 6:21.8-6:21.9	Joram	Elisha
+2Ki 6:22.1-6:22.17	Elisha	Joram
+2Ki 6:26.10-6:26.12	woman in the famine	Joram
+2Ki 6:27.1-6:28.18	Joram	woman in the famine
+2Ki 6:29.0-6:29.14	woman in the famine	Joram
+2Ki 6:31.1-6:31.14	Joram	self
+2Ki 6:32.18-6:32.38	Elisha	elders
+2Ki 6:33.9-6:33.15	Joram	Elisha
+2Ki 7:1.2-7:1.17	Elisha	officer of Joram
+2Ki 7:2.11-7:2.24	Elisha	officer of Joram
+2Ki 7:3.10-7:4.23	four lepers	one another
+2Ki 7:6.16-7:6.28	Aramean soldiers	one another
+2Ki 7:9.4-7:9.26	four lepers	one another
+2Ki 7:10.8-7:10.26	four lepers	gatekeepers
+2Ki 7:12.6-7:12.32	Joram	servants of Joram
+2Ki 7:13.5-7:13.27	servant of Joram	Joram
+2Ki 7:14.10-7:14.11	Joram	servants of Joram
+2Ki 8:1.9-8:1.25	Elisha	woman of Shunem
+2Ki 8:4.8-8:4.16	Joram	Gehazi
+2Ki 8:5.24-8:5.32	Gehazi	Joram
+2Ki 8:6.11-8:6.24	Joram	an official
+2Ki 8:7.11-8:7.15	someone	Ben-Hadad
+2Ki 8:8.4-8:8.18	Ben-Hadad	Hazael
+2Ki 8:9.16-8:9.26	Hazael	Elisha
+2Ki 8:10.3-8:10.12	Elisha	Hazael
+2Ki 8:12.2-8:12.4	Elisha	Hazael
+2Ki 8:12.6-8:12.23	Hazael	Elisha
+2Ki 8:13.3-8:13.10	Elisha	Hazael
+2Ki 8:13.13-8:13.18	Hazael	Elisha
+2Ki 8:14.8-8:14.11	Ben-Hadad	Hazael
+2Ki 8:14.13-8:14.16	Hazael	Ben-Hadad
+2Ki 9:1.8-9:3.18	Elisha	one of the prophets
+2Ki 9:5.6-9:5.9	one of the prophets	Jehu
+2Ki 9:5.12-9:5.14	Jehu	one of the prophets
+2Ki 9:6.9-9:10.7	one of the prophets	Jehu
+2Ki 9:11.7-9:11.12	fellow officers of Jehu	Jehu
+2Ki 9:11.15-9:11.20	Jehu	fellow officers of Jehu
+2Ki 9:12.1-9:12.4	fellow officers of Jehu	Jehu
+2Ki 9:12.7-9:12.17	Jehu	fellow officers of Jehu
+2Ki 9:13.12-9:13.13	army officers	Israelites
+2Ki 9:15.17-9:15.27	Jehu	fellow officers of Jehu
+2Ki 9:17.11-9:17.13	Joram	servants of Joram
+2Ki 9:17.16-9:17.21	watchman in Jezreel	Joram
+2Ki 9:18.5-9:18.8	a horseman	Jehu
+2Ki 9:18.11-9:18.16	Jehu	a horseman
+2Ki 9:19.7-9:19.10	a horseman	Jehu
+2Ki 9:19.13-9:19.18	Jehu	a horseman
+2Ki 9:20.3-9:20.15	watchman in Jezreel	Joram
+2Ki 9:21.2-9:21.2	Joram	servants of Joram
+2Ki 9:22.9-9:23.8	Joram	Jehu & Ahaziah
+2Ki 9:25.4-9:26.23	Jehu	Bidkar
+2Ki 9:27.12-9:27.14	Jehu	soldiers of Jehu
+2Ki 9:31.5-9:31.7	Jezebel	Jehu
+2Ki 9:32.5-9:33.1	Jehu	servants of Jehu
+2Ki 9:34.4-9:34.13	Jehu	servants of Jehu
+2Ki 9:36.4-9:37.2	Jehu	servants of Jehu
+2Ki 10:2.2-10:3.12	Jehu	officials of Samaria
+2Ki 10:4.4-10:4.12	officials of Samaria	one another
+2Ki 10:5.12-10:5.24	officials of Samaria	Jehu
+2Ki 10:6.5-10:6.21	Jehu	officials of Samaria
+2Ki 10:8.5-10:8.8	Jehu	servants of Jehu
+2Ki 10:8.10-10:8.17	a messenger	Jehu
+2Ki 10:9.8-10:10.21	Jehu	people of Samaria
+2Ki 10:13.8-10:13.9	Jehu	relatives of Ahaziah
+2Ki 10:13.11-10:13.19	relatives of Ahaziah	Jehu
+2Ki 10:14.1-10:14.2	Jehu	servants of Jehu
+2Ki 10:15.11-10:15.18	Jehonadab	Jehu
+2Ki 10:15.21-10:16.5	Jehu	Jehonadab
+2Ki 10:18.7-10:19.22	Jehu	people of Samaria
+2Ki 10:20.2-10:20.4	Jehu	servants of Jehu
+2Ki 10:22.4-10:22.8	Jehu	keeper of the wardrobe
+2Ki 10:23.10-10:23.21	Jehu	worshipers of Baal
+2Ki 10:24.11-10:24.23	Jehu	guards
+2Ki 10:25.8-10:25.12	Jehu	guards
+2Ki 10:30.4-10:30.22	God	Jehu
+2Ki 11:5.2-11:8.14	Jehoiada	commanders of the guard
+2Ki 11:12.16-11:12.16	people	Joash
+2Ki 11:14.22-11:14.22	Athaliah	people
+2Ki 11:15.10-11:15.25	Jehoiada	commanders of the guard
+2Ki 12:4.4-12:5.9	Joash	priests
+2Ki 12:7.8-12:7.23	Joash	priests
+2Ki 13:14.16-13:14.20	Jehoash	Elisha
+2Ki 13:15.3-13:16.6	Elisha	Jehoash
+2Ki 13:17.1-13:18.7	Elisha	Jehoash
+2Ki 13:19.6-13:19.13	Elisha	Jehoash
+2Ki 14:8.13-14:8.15	Amaziah	Jehoash
+2Ki 14:9.9-14:10.15	Jehoash	Amaziah
+2Ki 16:7.9-16:7.21	Ahaz	Tiglath-Pileser
+2Ki 16:15.7-16:15.41	Ahaz	Uriah the priest
+2Ki 17:26.4-17:26.29	someone	king of Assyria
+2Ki 17:27.4-17:27.18	Shalmaneser	Assyrians
+2Ki 18:14.9-18:14.16	Hezekiah	king of Assyria
+2Ki 18:19.4-18:25.15	Rabshakeh	Eliakim & Shebna & Joah
+2Ki 18:26.9-18:26.25	Eliakim & Shebna & Joah	Rabshakeh
+2Ki 18:27.5-18:27.25	Rabshakeh	Eliakim & Shebna & Joah
+2Ki 18:28.9-18:35.14	Rabshakeh	people of Jerusalem
+2Ki 18:36.11-18:36.12	Hezekiah	people of Jerusalem
+2Ki 19:3.2-19:4.27	Eliakim & Shebna & Joah	Isaiah
+2Ki 19:6.4-19:7.10	Isaiah	Eliakim & Shebna & Joah
+2Ki 19:9.6-19:9.9	someone	king of Assyria
+2Ki 19:10.0-19:13.9	king of Assyria	Hezekiah
+2Ki 19:15.5-19:19.13	Hezekiah	God
+2Ki 19:20.7-19:34.8	Isaiah	Hezekiah
+2Ki 20:1.13-20:1.22	Isaiah	Hezekiah
+2Ki 20:3.0-20:3.13	Hezekiah	God
+2Ki 20:5.0-20:6.20	God	Isaiah
+2Ki 20:7.2-20:7.4	Isaiah	servants of Hezekiah
+2Ki 20:8.4-20:8.14	Hezekiah	Isaiah
+2Ki 20:9.2-20:9.21	Isaiah	Hezekiah
+2Ki 20:10.2-20:10.13	Hezekiah	Isaiah
+2Ki 20:14.8-20:14.14	Hezekiah	Isaiah
+2Ki 20:14.17-20:14.20	Isaiah	Hezekiah
+2Ki 20:15.1-20:15.3	Hezekiah	Isaiah
+2Ki 20:15.7-20:18.11	Isaiah	Hezekiah
+2Ki 20:19.4-20:19.15	Hezekiah	Isaiah
+2Ki 21:11.0-21:15.17	prophets	people of Judah
+2Ki 22:4.0-22:7.11	Josiah	Shaphan
+2Ki 22:8.7-22:8.11	Hilkiah	Shaphan
+2Ki 22:9.10-22:10.9	Shaphan	Josiah
+2Ki 22:13.0-22:13.35	Josiah	Hilkiah & Shaphan
+2Ki 22:15.2-22:20.19	Huldah	Hilkiah & Shaphan
+2Ki 23:17.1-23:17.6	Josiah	men of Bethel
+2Ki 23:17.11-23:17.24	men of Bethel	Josiah
+2Ki 23:18.1-23:18.6	Josiah	men of Bethel
+2Ki 23:21.6-23:21.14	Josiah	Israelites
+2Ki 23:27.2-23:27.26	God	people of Judah
+2Ki 25:24.6-25:24.16	Gedaliah	commanders of the army
+1Ch 4:9.9-4:9.11	mother of Jabez	self
+1Ch 4:10.5-4:10.17	Jabez	God
+1Ch 10:4.5-10:4.14	Saul	armor-bearer of Saul
+1Ch 11:1.7-11:2.28	Israelites	David
+1Ch 11:5.4-11:5.6	Jebusites	David
+1Ch 11:6.2-11:6.8	David	Israelites
+1Ch 11:17.3-11:17.10	David	men of David
+1Ch 11:19.1-11:19.13	David	men of David
+1Ch 12:17.6-12:17.24	David	men of Benjamin and Judah
+1Ch 12:18.6-12:18.18	Amasai	David
+1Ch 12:19.18-12:19.22	Philistine rulers	one another
+1Ch 13:2.5-13:3.9	David	Israelites
+1Ch 13:12.7-13:12.12	David	self
+1Ch 14:10.5-14:10.8	David	God
+1Ch 14:10.12-14:10.14	God	David
+1Ch 14:11.8-14:11.14	David	God
+1Ch 14:14.7-14:15.17	God	David
+1Ch 15:2.3-15:2.20	David	Levites
+1Ch 15:12.2-15:13.11	David	Levites
+1Ch 16:36.0-16:36.11	people	God
+1Ch 17:1.10-17:1.19	David	Nathan
+1Ch 17:2.4-17:2.9	Nathan	David
+1Ch 17:4.0-17:14.9	God	Nathan
+1Ch 17:16.7-17:27.7	David	God
+1Ch 19:2.2-19:2.12	David	self
+1Ch 19:3.6-19:3.21	Ammonite nobles	Hanun
+1Ch 19:5.14-19:5.20	David	servants of David
+1Ch 19:12.1-19:13.10	Joab	Abishai
+1Ch 21:2.7-21:2.19	David	Joab
+1Ch 21:3.2-21:3.22	Joab	David
+1Ch 21:8.4-21:8.5	David	God
+1Ch 21:10.0-21:10.17	God	Gad
+1Ch 21:11.6-21:12.31	Gad	David
+1Ch 21:13.4-21:13.18	David	Gad
+1Ch 21:15.14-21:15.17	God	angel of the LORD
+1Ch 21:17.4-21:17.29	David	God
+1Ch 21:22.4-21:22.19	David	Araunah
+1Ch 21:23.4-21:23.20	Araunah	David
+1Ch 21:24.4-21:24.18	David	Araunah
+1Ch 22:1.2-22:1.9	David	self
+1Ch 22:5.2-22:5.17	David	self
+1Ch 22:7.3-22:16.10	David	Solomon
+1Ch 22:18.0-22:19.17	David	leaders of Israel
+1Ch 23:4.0-23:5.10	David	Levites
+1Ch 23:25.3-23:26.9	David	Israelites
+1Ch 28:2.6-28:10.9	David	Israelites & Solomon
+1Ch 28:19.1-29:5.13	David	Solomon & Israelites
+1Ch 29:10.9-29:20.8	David	God & Israelites
+2Ch 1:7.7-1:7.10	God	Solomon
+2Ch 1:8.3-1:10.15	Solomon	God
+2Ch 1:11.3-1:12.18	God	Solomon
+2Ch 2:3.7-2:10.18	Solomon	Hiram
+2Ch 2:11.8-2:16.15	Hiram	Solomon
+2Ch 5:13.19-5:13.22	singers	God
+2Ch 6:1.3-6:2.7	Solomon	God
+2Ch 6:4.1-6:11.12	Solomon	Israelites
+2Ch 6:14.1-6:21.3	Solomon	God
+2Ch 7:3.19-7:3.22	Israelites	God
+2Ch 7:12.7-7:21.15	God	Solomon
+2Ch 8:11.13-8:12.7	Solomon	self
+2Ch 9:5.3-9:8.24	queen of Sheba	Solomon
+2Ch 10:4.0-10:4.14	Jeroboam & Israelites	Rehoboam
+2Ch 10:5.2-10:5.6	Rehoboam	Jeroboam & Israelites
+2Ch 10:6.14-10:6.20	Rehoboam	elders
+2Ch 10:7.3-10:7.17	elders	Rehoboam
+2Ch 10:9.2-10:9.20	Rehoboam	young men
+2Ch 10:10.7-10:11.14	young men	Rehoboam
+2Ch 10:14.5-10:14.16	Rehoboam	Israelites
+2Ch 10:16.12-10:16.26	Israelites	Rehoboam
+2Ch 11:3.0-11:4.16	God	Shemaiah
+2Ch 12:5.15-12:5.26	Shemaiah the prophet	Rehoboam & leaders of Judah
+2Ch 12:6.5-12:6.6	Rehoboam & leaders of Judah	God
+2Ch 12:7.10-12:8.7	God	Shemaiah
+2Ch 13:4.9-13:12.19	Abijah	Jeroboam & Israelites
+2Ch 14:7.2-14:7.22	Asa	people of Judah
+2Ch 14:11.6-14:11.30	Asa	God
+2Ch 15:2.5-15:7.7	Azariah son of Oded	Asa
+2Ch 16:3.0-16:3.20	Asa	Ben-Hadad
+2Ch 16:7.11-16:9.18	Hanani the seer	Asa
+2Ch 18:3.8-18:3.9	Ahab	Jehoshaphat
+2Ch 18:3.15-18:4.10	Jehoshaphat	Ahab
+2Ch 18:5.10-18:5.16	Ahab	prophets of Ahab
+2Ch 18:5.18-18:5.22	prophets of Ahab	Ahab
+2Ch 18:6.2-18:6.8	Jehoshaphat	Ahab
+2Ch 18:7.5-18:7.26	Ahab	Jehoshaphat
+2Ch 18:7.29-18:7.32	Jehoshaphat	Ahab
+2Ch 18:8.7-18:8.10	Ahab	an official
+2Ch 18:10.8-18:10.16	Zedekiah	Ahab
+2Ch 18:11.5-18:11.12	prophets of Ahab	Ahab
+2Ch 18:12.8-18:12.22	messenger of Ahab	Micaiah
+2Ch 18:13.2-18:13.10	Micaiah	messenger of Ahab
+2Ch 18:14.6-18:14.13	Ahab	Micaiah
+2Ch 18:14.15-18:14.18	Micaiah	Ahab
+2Ch 18:15.3-18:15.15	Ahab	Micaiah
+2Ch 18:16.1-18:16.21	Micaiah	Ahab
+2Ch 18:17.5-18:17.13	Ahab	Jehoshaphat
+2Ch 18:18.1-18:22.11	Micaiah	Ahab
+2Ch 18:23.10-18:23.18	Zedekiah	Micaiah
+2Ch 18:24.2-18:24.10	Micaiah	Zedekiah
+2Ch 18:25.3-18:26.15	Ahab	servants of Ahab
+2Ch 18:27.2-18:27.12	Micaiah	Ahab & Israelites
+2Ch 18:29.5-18:29.10	Ahab	Jehoshaphat
+2Ch 18:30.9-18:30.19	Ben-Hadad	chariot commanders of Aram
+2Ch 18:31.8-18:31.10	chariot commanders of Aram	one another
+2Ch 18:33.14-18:33.20	Ahab	chariot driver
+2Ch 19:2.12-19:3.13	Jehu son of Hanani	Jehoshaphat
+2Ch 19:6.3-19:7.16	Jehoshaphat	judges of Judah
+2Ch 19:9.3-19:11.24	Jehoshaphat	judges of Judah
+2Ch 20:2.4-20:2.11	someone	Jehoshaphat
+2Ch 20:6.1-20:12.21	Jehoshaphat	God
+2Ch 20:15.1-20:17.21	Jahaziel	Jehoshaphat & people of Judah
+2Ch 20:20.9-20:20.19	Jehoshaphat	people of Judah
+2Ch 20:21.13-20:21.17	singers	God
+2Ch 20:37.8-20:37.14	Eliezer	Jehoshaphat
+2Ch 21:12.6-21:15.12	Elijah	Jehoram
+2Ch 22:9.14-22:9.22	men of Jehu	one another
+2Ch 23:3.10-23:7.15	Jehoiada	people of Judah & priests
+2Ch 23:11.16-23:11.16	people	Joash
+2Ch 23:13.27-23:13.27	Athaliah	people
+2Ch 23:14.10-23:14.24	Jehoiada	commanders of the guard
+2Ch 24:5.6-24:5.22	Joash	priests & Levites
+2Ch 24:6.6-24:6.22	Joash	Jehoiada
+2Ch 24:20.13-24:20.29	Zechariah son of Jehoiada	people of Judah
+2Ch 24:22.15-24:22.16	Zechariah son of Jehoiada	Joash
+2Ch 25:7.6-25:8.16	man of God	Amaziah
+2Ch 25:9.4-25:9.11	Amaziah	man of God
+2Ch 25:9.15-25:9.20	man of God	Amaziah
+2Ch 25:15.9-25:15.19	a prophet	Amaziah
+2Ch 25:16.5-25:16.11	Amaziah	a prophet
+2Ch 25:16.15-25:16.24	a prophet	Amaziah
+2Ch 25:17.14-25:17.16	Amaziah	Jehoash
+2Ch 25:18.9-25:19.17	Jehoash	Amaziah
+2Ch 26:18.6-26:18.26	Azariah son of Oded	Uzziah
+2Ch 26:23.14-26:23.15	people of Judah	one another
+2Ch 28:9.13-28:11.10	Oded	army of Israel
+2Ch 28:13.2-28:13.24	leaders of Ephraim	army of Israel
+2Ch 28:23.6-28:23.15	Ahaz	self
+2Ch 29:5.2-29:11.13	Hezekiah	Levites & priests
+2Ch 29:18.6-29:20.9	priests & Levites	Hezekiah
+2Ch 29:31.3-29:31.12	Hezekiah	people of Judah
+2Ch 30:6.12-30:9.22	Hezekiah	Israelites
+2Ch 30:18.21-30:19.9	Hezekiah	God
+2Ch 31:10.8-31:10.25	Azariah the priest	Hezekiah
+2Ch 32:4.13-32:4.19	people of Judah	one another
+2Ch 32:7.0-32:8.8	Hezekiah	people of Judah
+2Ch 32:10.0-32:15.31	messengers of Sennacherib	people of Jerusalem
+2Ch 32:17.9-32:17.23	Sennacherib	people of Judah
+2Ch 34:15.6-34:15.10	Hilkiah	Shaphan
+2Ch 34:16.12-34:18.9	Shaphan	Josiah
+2Ch 34:21.0-34:21.33	Josiah	Hilkiah & Shaphan
+2Ch 34:23.2-34:28.20	Huldah	Hilkiah & Shaphan
+2Ch 35:3.7-35:6.8	Josiah	Levites
+2Ch 35:21.4-35:21.26	Neco	Josiah
+2Ch 35:23.7-35:23.10	Josiah	servants of Josiah
+2Ch 36:23.0-36:23.29	Cyrus	Israelites
+Ezr 1:2.0-1:4.20	Cyrus	Israelites
+Ezr 3:11.4-3:11.10	priests & Levites	God
+Ezr 4:2.8-4:2.24	enemies of Judah and Benjamin	Zerubbabel & leaders of Israel
+Ezr 4:3.8-4:3.26	Zerubbabel & leaders of Israel	enemies of Judah and Benjamin
+Ezr 4:12.0-4:16.16	Rehum	Artaxerxes
+Ezr 4:18.0-4:19.12	Artaxerxes	Rehum
+Ezr 5:3.14-5:3.22	Tattenai	Zerubbabel & leaders of Israel
+Ezr 5:8.0-5:16.17	Tattenai	Darius
+Ezr 6:6.0-6:11.19	Darius	Tattenai
+Ezr 7:12.0-7:26.22	Artaxerxes	Ezra
+Ezr 9:1.6-9:2.15	leaders of Israel	Ezra
+Ezr 9:7.0-10:2.21	Ezra	God
+Ezr 10:2.22-10:4.6	Shecaniah	Ezra
+Ezr 10:10.5-10:11.13	Ezra	people of Judah
+Ezr 10:12.6-10:13.19	people of Judah	Ezra
+Neh 1:2.11-1:3.3	Hanani	Nehemiah
+Neh 1:3.4-1:3.17	Hanani	Nehemiah
+Neh 1:6.0-1:11.24	Nehemiah	God
+Neh 2:2.3-2:2.14	Artaxerxes	Nehemiah
+Neh 2:4.4-2:5.7	Nehemiah	Artaxerxes
+Neh 2:5.8-2:5.18	Nehemiah	Artaxerxes
+Neh 2:6.6-2:6.11	Artaxerxes	Nehemiah
+Neh 2:7.2-2:8.21	Nehemiah	Artaxerxes
+Neh 2:17.2-2:17.22	Nehemiah	leaders of Jerusalem
+Neh 2:18.16-2:18.17	leaders of Jerusalem	one another
+Neh 2:19.13-2:19.22	Sanballat & Tobiah & Geshem	Nehemiah
+Neh 2:20.5-2:20.19	Nehemiah	Sanballat & Tobiah & Geshem
+Neh 4:10.2-4:10.11	people of Judah	one another
+Neh 4:11.2-4:11.14	enemies of the Jews	one another
+Neh 4:12.11-4:12.14	Jews	Nehemiah
+Neh 4:14.10-4:14.23	Nehemiah	people of Judah & nobles
+Neh 4:19.8-4:20.11	Nehemiah	people of Judah & nobles
+Neh 4:22.5-4:22.15	Nehemiah	people of Judah & nobles
+Neh 5:2.3-5:2.10	poor of Judah	nobles
+Neh 5:3.3-5:3.10	poor of Judah	nobles
+Neh 5:4.3-5:5.22	poor of Judah	nobles
+Neh 5:7.10-5:11.16	Nehemiah	nobles & officials
+Neh 5:12.1-5:12.9	nobles and officials	Nehemiah
+Neh 5:13.4-5:13.21	Nehemiah	nobles & officials
+Neh 5:13.25-5:13.25	Nehemiah	people of Judah
+Neh 6:2.5-6:2.10	Sanballat	Nehemiah
+Neh 6:3.4-6:3.17	Nehemiah	Sanballat
+Neh 6:6.2-6:7.16	Sanballat	Nehemiah
+Neh 6:8.3-6:8.13	Nehemiah	Sanballat
+Neh 6:10.11-6:10.26	Shemaiah	Nehemiah
+Neh 6:11.2-6:11.12	Nehemiah	Shemaiah
+Neh 7:3.2-7:3.23	Nehemiah	Hanani & Hananiah
+Neh 8:6.9-8:6.10	people of Judah	God
+Neh 8:9.14-8:9.21	Nehemiah & Ezra & Levites	people of Judah
+Neh 8:10.2-8:10.22	Nehemiah	people of Judah
+Neh 8:11.5-8:11.10	Levites	people of Judah
+Neh 8:15.8-8:15.24	leaders of Israel	people of Judah
+Neh 9:5.10-9:38.2	Levites	God
+Neh 9:38.3-9:38.10	leaders of Israel	God
+Neh 13:11.4-13:11.7	Nehemiah	officials
+Neh 13:17.6-13:19.6	Nehemiah	nobles of Judah
+Neh 13:21.4-13:21.13	Nehemiah	merchants
+Neh 13:25.9-13:27.12	Nehemiah	people of Judah
+Est 1:15.0-1:15.13	Xerxes	wise men of Persia
+Est 1:16.5-1:20.17	Memucan	Xerxes
+Est 2:2.4-2:4.7	servants of Xerxes	Xerxes
+Est 3:3.7-3:3.12	servants of Xerxes	Mordecai
+Est 3:8.4-3:9.18	Haman	Xerxes
+Est 3:11.3-3:11.10	Xerxes	Haman
+Est 4:11.0-4:11.41	Esther	Mordecai
+Est 4:13.5-4:14.22	Mordecai	Esther
+Est 4:16.0-4:16.31	Esther	Mordecai
+Est 5:3.3-5:3.13	Xerxes	Esther
+Est 5:4.2-5:4.14	Esther	Xerxes
+Est 5:5.2-5:5.8	Xerxes	servants of Xerxes
+Est 5:6.5-5:6.14	Xerxes	Esther
+Est 5:7.3-5:8.26	Esther	Xerxes
+Est 5:12.3-5:13.15	Haman	his wife and friends
+Est 5:14.6-5:14.23	Zeresh & friends of Haman	Haman
+Est 6:3.2-6:3.8	servants of Xerxes	Xerxes
+Est 6:3.13-6:4.3	Xerxes	servants of Xerxes
+Est 6:5.4-6:5.7	servants of Xerxes	Xerxes
+Est 6:5.10-6:5.10	Xerxes	servants of Xerxes
+Est 6:6.5-6:6.10	Xerxes	Haman
+Est 6:6.16-6:6.21	Haman	self
+Est 6:7.4-6:9.28	Haman	Xerxes
+Est 6:10.3-6:10.23	Xerxes	Haman
+Est 6:11.14-6:11.19	Haman	people of Susa
+Est 6:13.15-6:13.29	Zeresh & friends of Haman	Haman
+Est 7:2.8-7:2.19	Xerxes	Esther
+Est 7:3.4-7:5.1	Esther	Xerxes
+Est 7:5.6-7:5.16	Xerxes	Esther
+Est 7:6.3-7:6.7	Esther	Xerxes
+Est 7:8.18-7:8.22	Xerxes	Haman
+Est 7:9.8-7:9.24	Harbona	Xerxes
+Est 7:9.27-7:9.28	Xerxes	servants of Xerxes
+Est 8:5.1-8:6.12	Esther	Xerxes
+Est 8:7.7-8:8.21	Xerxes	Esther & Mordecai
+Est 9:12.4-9:12.28	Xerxes	Esther
+Est 9:13.2-9:13.21	Esther	Xerxes
+Job 1:5.17-1:5.22	Job	self
+Job 1:7.4-1:7.5	God	Satan
+Job 1:7.11-1:7.14	Satan	God
+Job 1:8.5-1:8.19	God	Satan
+Job 1:9.6-1:11.12	Satan	God
+Job 1:12.4-1:12.13	God	Satan
+Job 1:14.5-1:15.13	a messenger	Job
+Job 1:16.6-1:16.20	a messenger	Job
+Job 1:17.6-1:17.24	a messenger	Job
+Job 1:18.6-1:19.19	a messenger	Job
+Job 1:21.1-1:21.15	Job	God
+Job 2:2.4-2:2.6	God	Satan
+Job 2:2.12-2:2.15	Satan	God
+Job 2:3.5-2:3.26	God	Satan
+Job 2:4.5-2:5.13	Satan	God
+Job 2:6.5-2:6.9	God	Satan
+Job 2:9.3-2:9.8	wife of Job	Job
+Job 2:10.2-2:10.15	Job	wife of Job
+Job 3:3.0-3:17.3	Job	God
+Job 4:2.0-5:23.8	Eliphaz	Job
+Job 6:2.0-7:8.6	Job	Eliphaz & God
+Job 8:2.0-8:22.4	Bildad	Job
+Job 9:2.0-10:22.3	Job	Bildad & God
+Job 11:2.1-11:20.7	Zophar	Job
+Job 12:2.0-14:22.5	Job	Zophar & God
+Job 15:2.1-15:35.5	Eliphaz	Job
+Job 16:2.0-17:16.6	Job	Eliphaz
+Job 18:2.0-18:18.2	Bildad	Job
+Job 19:2.0-19:29.8	Job	Bildad
+Job 20:2.1-20:29.6	Zophar	Job
+Job 21:2.0-21:34.4	Job	Zophar
+Job 22:2.1-22:30.4	Eliphaz	Job
+Job 23:2.0-24:25.6	Job	Eliphaz
+Job 25:2.0-25:6.5	Bildad	Job
+Job 26:2.0-26:14.11	Job	Bildad
+Job 27:2.0-28:20.6	Job	Eliphaz & Bildad & Zophar
+Job 29:2.0-31:40.6	Job	Eliphaz & Bildad & Zophar
+Job 32:6.6-32:13.3	Elihu	Job & Eliphaz & Bildad & Zophar
+Job 34:2.0-34:10.6	Elihu	Job & Eliphaz & Bildad & Zophar
+Job 35:2.1-35:16.6	Elihu	Job & Eliphaz & Bildad & Zophar
+Job 36:2.0-36:13.1	Elihu	Job & Eliphaz & Bildad & Zophar
+Job 38:2.0-41:34.8	God	Job
+Job 42:2.0-42:6.5	Job	God
+Job 42:7.14-42:8.32	God	Eliphaz
+Psa 2:3.0-2:3.5	kings of the earth	one another
+Psa 2:6.1-2:9.5	God	kings of the earth
+Psa 3:2.3-3:2.6	enemies of the psalmist	the psalmist
+Psa 4:6.2-4:6.4	enemies of the psalmist	the psalmist
+Psa 12:4.2-12:4.8	flatterers	one another
+Psa 12:5.0-12:5.11	God	the needy
+Psa 13:4.3-13:4.3	enemies of the psalmist	one another
+Psa 22:8.0-22:8.7	mockers	the sufferer
+Psa 35:21.4-35:21.7	enemies of the psalmist	the psalmist
+Psa 35:25.3-35:25.7	enemies of the psalmist	the psalmist
+Psa 35:27.6-35:27.10	friends of the psalmist	God
+Psa 40:15.6-40:15.7	enemies of the psalmist	the psalmist
+Psa 41:5.4-41:5.7	enemies of the psalmist	the psalmist
+Psa 41:8.0-41:8.8	enemies of the psalmist	the psalmist
+Psa 42:3.10-42:3.11	enemies of the psalmist	the psalmist
+Psa 42:9.3-42:9.9	the psalmist	God
+Psa 42:10.8-42:10.9	enemies of the psalmist	the psalmist
+Psa 46:10.0-46:10.8	God	nations
+Psa 50:5.0-50:5.6	God	God's people
+Psa 59:7.6-59:7.7	enemies of the psalmist	one another
+Psa 60:6.3-60:8.9	God	God's people
+Psa 64:5.8-64:6.4	enemies of the psalmist	one another
+Psa 68:12.0-68:12.7	women who bring good news	God's people
+Psa 70:3.5-70:3.6	enemies of the psalmist	one another
+Psa 70:4.7-70:4.8	those who seek God	God
+Psa 71:11.1-71:11.7	enemies of the psalmist	one another
+Psa 73:11.1-73:11.6	the wicked	one another
+Psa 74:8.2-74:8.3	enemies of God	one another
+Psa 75:4.0-75:5.6	God	the wicked
+Psa 78:19.4-78:20.14	Israelites	one another
+Psa 83:4.1-83:4.8	enemies of Israel	one another
+Psa 87:5.2-87:5.5	God	nations
+Psa 87:7.2-87:7.4	musicians	Zion
+Psa 94:7.1-94:7.7	the wicked	one another
+Psa 108:7.3-108:9.9	God	God's people
+Psa 110:1.3-110:1.9	God	David's Lord
+Psa 110:4.4-110:4.8	God	David's Lord
+Psa 132:11.7-132:18.5	God	David
+Psa 137:3.8-137:3.11	captors in Babylon	exiles in Babylon
+Psa 137:7.8-137:7.12	Edomites	one another
+Pro 1:22.0-1:33.5	Wisdom	the simple
+Pro 7:14.0-7:20.6	immoral woman	a young man
+Pro 8:4.0-8:36.5	Wisdom	the simple
+Pro 9:4.0-9:6.5	Wisdom	the simple
+Pro 9:16.0-9:17.5	woman Folly	the simple
+Isa 1:2.7-1:3.11	God	heavens and earth
+Isa 1:11.1-1:20.4	God	Israelites & Judah
+Isa 1:24.7-1:26.12	God	Israelites & Judah
+Isa 3:14.8-3:17.6	God	Israelites & Judah
+Isa 6:3.5-6:3.13	seraphim	one another
+Isa 6:5.1-6:5.22	Isaiah	self
+Isa 6:7.4-6:7.12	seraphim	Isaiah
+Isa 6:8.6-6:8.10	Isaiah	God
+Isa 6:8.12-6:10.16	God	Isaiah
+Isa 6:11.1-6:11.2	Isaiah	God
+Isa 6:11.5-6:13.10	God	Isaiah
+Isa 7:2.4-7:2.7	a messenger	house of David
+Isa 7:3.4-7:4.19	God	Isaiah
+Isa 7:5.0-7:5.9	Isaiah	Ahaz
+Isa 7:8.0-7:11.10	God	Ahaz
+Isa 7:12.2-7:12.7	Ahaz	Isaiah
+Isa 7:13.1-7:17.18	Isaiah	Ahaz & house of David
+Isa 8:1.3-8:2.10	God	Isaiah
+Isa 8:4.0-8:8.12	God	Isaiah
+Isa 8:13.0-8:15.5	God	Isaiah
+Isa 10:12.10-10:12.20	God	people of Zion
+Isa 10:24.6-10:25.8	God	people of Zion
+Isa 14:23.1-14:25.12	God	Assyria
+Isa 16:14.4-17:3.10	God	Moab & Damascus
+Isa 18:4.5-18:4.15	God	Isaiah
+Isa 19:2.1-19:4.9	God	Egypt
+Isa 19:25.5-19:25.11	God	Egypt & Assyria & Israelites
+Isa 20:2.9-20:6.18	God	Isaiah
+Isa 21:6.5-21:7.11	God	Isaiah
+Isa 21:8.2-21:9.16	a watchman	Isaiah
+Isa 21:11.5-21:11.10	someone from Seir	a watchman
+Isa 21:12.2-21:12.9	a watchman	someone from Seir
+Isa 21:16.5-21:17.6	God	Isaiah
+Isa 22:14.4-22:15.14	God	Shebna
+Isa 23:12.1-23:12.16	God	Sidon
+Isa 27:3.0-27:5.8	God	Israelites & Judah
+Isa 28:16.5-28:17.11	God	scoffers in Jerusalem
+Isa 29:12.4-29:12.6	people who cannot read	others
+Isa 29:13.4-29:15.12	God	people of Judah
+Isa 29:22.11-30:5.13	God	people of Judah
+Isa 30:7.7-30:7.9	God	people of Judah
+Isa 30:10.3-30:10.14	God	people of Judah
+Isa 30:12.5-30:16.11	God	people of Judah
+Isa 31:4.5-31:4.31	God	people of Judah
+Isa 31:8.1-31:9.5	God	people of Judah
+Isa 33:10.0-33:13.6	God	people of Judah
+Isa 36:4.4-36:10.15	Rabshakeh	Eliakim & Shebna & Joah
+Isa 36:11.7-36:11.23	Eliakim & Shebna & Joah	Rabshakeh
+Isa 36:12.4-36:20.15	Rabshakeh	people of Jerusalem
+Isa 36:21.10-36:21.11	Hezekiah	people of Jerusalem
+Isa 37:3.2-37:4.26	Eliakim & Shebna & Joah	Isaiah
+Isa 37:6.4-37:7.11	Isaiah	Eliakim & Shebna & Joah
+Isa 37:9.6-37:9.8	someone	king of Assyria
+Isa 37:10.0-37:13.9	king of Assyria	Hezekiah
+Isa 37:16.0-37:20.11	Hezekiah	God
+Isa 37:21.7-37:35.7	Isaiah	Hezekiah
+Isa 38:1.13-38:1.22	Isaiah	Hezekiah
+Isa 38:3.1-38:3.14	Hezekiah	God
+Isa 38:5.0-38:8.12	God	Isaiah
+Isa 38:10.2-38:14.12	Hezekiah	God
+Isa 38:21.2-38:21.8	Isaiah	servants of Hezekiah
+Isa 38:22.2-38:22.6	Hezekiah	Isaiah
+Isa 39:3.8-39:3.14	Isaiah	Hezekiah
+Isa 39:3.17-39:3.21	Hezekiah	Isaiah
+Isa 39:4.1-39:4.3	Isaiah	Hezekiah
+Isa 39:4.7-39:4.17	Hezekiah	Isaiah
+Isa 39:5.4-39:7.11	Isaiah	Hezekiah
+Isa 39:8.4-39:8.8	Hezekiah	Isaiah
+Isa 40:1.0-40:2.17	God	God's messengers
+Isa 40:3.2-40:6.5	a voice crying out	all people
+Isa 40:25.1-40:25.3	God	Israelites
+Isa 41:1.0-41:7.12	God	Israelites
+Isa 41:14.0-41:21.5	God	Israelites
+Isa 41:25.0-41:25.14	God	Israelites
+Isa 41:28.0-42:4.9	God	Israelites
+Isa 42:6.0-42:9.8	God	Servant of the LORD
+Isa 42:14.0-42:17.8	God	Israelites
+Isa 42:22.17-42:22.17	God	Israelites
+Isa 43:9.8-43:15.4	God	Israelites
+Isa 43:18.0-44:8.16	God	Israelites
+Isa 44:12.14-44:12.14	God	Israelites
+Isa 44:21.0-44:22.8	God	Israelites
+Isa 44:24.6-44:28.9	God	Israelites
+Isa 45:2.0-45:14.28	God	Cyrus
+Isa 45:18.18-45:24.5	God	nations
+Isa 46:3.0-47:15.10	God	Israelites & Babylon
+Isa 48:3.0-48:13.11	God	Israelites
+Isa 48:15.0-48:15.7	God	Israelites
+Isa 48:18.0-48:19.11	God	Israelites
+Isa 48:22.0-48:22.1	God	Israelites
+Isa 49:6.1-49:9.5	God	Servant of the LORD
+Isa 49:15.1-50:3.4	God	Israelites
+Isa 51:1.0-51:2.10	God	Israelites
+Isa 51:4.0-51:8.11	God	Israelites
+Isa 51:12.0-51:15.9	God	Israelites
+Isa 51:22.7-51:23.11	God	Israelites
+Isa 52:3.4-52:6.11	God	Israelites
+Isa 54:15.0-55:5.15	God	Israelites
+Isa 55:8.0-56:2.14	God	Israelites
+Isa 56:4.4-56:8.8	God	Israelites
+Isa 57:3.0-57:13.15	God	Israelites
+Isa 57:15.9-58:8.12	God	Israelites
+Isa 58:10.0-58:14.11	God	Israelites
+Isa 59:21.0-59:21.24	God	Israelites
+Isa 60:7.0-60:17.18	God	Israelites
+Isa 60:21.0-60:22.8	God	Israelites
+Isa 62:8.5-62:8.18	God	Israelites
+Isa 62:11.9-62:11.16	God	Israelites
+Isa 63:1.13-63:1.17	God	Israelites
+Isa 63:3.0-63:6.6	God	Israelites
+Isa 63:8.1-63:8.6	God	Israelites
+Isa 65:1.0-66:3.18	God	Israelites
+Isa 66:5.6-66:5.17	God	Israelites
+Isa 66:12.5-66:13.8	God	Israelites
+Isa 66:17.0-66:24.16	God	Israelites
+Jer 1:5.0-1:19.9	God	Jeremiah
+Jer 2:2.0-3:4.7	God	Judah & Jerusalem
+Jer 3:6.7-3:16.26	God	Judah & Jerusalem
+Jer 3:18.0-3:18.17	God	Judah & Jerusalem
+Jer 3:20.0-3:20.8	God	Judah & Jerusalem
+Jer 3:22.0-3:25.6	Israelites	God
+Jer 4:1.0-4:6.12	God	Judah & Jerusalem
+Jer 4:9.1-4:9.13	God	Judah & Jerusalem
+Jer 4:16.0-4:18.11	God	Judah & Jerusalem
+Jer 4:22.0-4:22.17	God	Judah & Jerusalem
+Jer 4:27.4-4:28.14	God	Judah & Jerusalem
+Jer 5:1.0-5:2.6	God	Judah & Jerusalem
+Jer 5:7.0-5:11.7	God	Judah & Jerusalem
+Jer 5:14.6-6:3.11	God	Judah & Jerusalem
+Jer 6:6.5-6:9.13	God	Judah & Jerusalem
+Jer 6:11.6-6:20.2	God	Judah & Jerusalem
+Jer 6:21.5-6:23.18	God	Judah & Jerusalem
+Jer 6:27.0-6:27.7	God	Judah & Jerusalem
+Jer 6:30.0-6:30.1	God	Judah & Jerusalem
+Jer 7:2.0-7:27.12	God	Jeremiah
+Jer 7:28.0-7:31.18	Jeremiah	people of Judah
+Jer 7:32.0-8:6.18	God	Judah & Jerusalem
+Jer 8:11.0-8:13.13	God	Judah & Jerusalem
+Jer 8:17.1-8:17.11	God	Judah & Jerusalem
+Jer 9:5.0-9:9.12	God	Jeremiah
+Jer 9:11.2-9:11.11	God	Judah & Jerusalem
+Jer 9:13.2-9:18.9	God	Judah & Jerusalem
+Jer 9:22.1-9:22.14	Jeremiah	Jerusalem
+Jer 9:23.3-9:26.24	God	Judah & Jerusalem
+Jer 10:2.4-10:5.18	God	Judah & Jerusalem
+Jer 10:11.3-10:11.13	Jeremiah	nations
+Jer 10:19.8-10:19.11	Jeremiah	self
+Jer 11:2.0-11:3.15	God	Jeremiah
+Jer 11:5.0-11:10.3	God	Jeremiah
+Jer 11:11.5-11:15.13	God	Jeremiah
+Jer 11:21.11-11:23.10	God	Jeremiah
+Jer 12:5.0-13:6.17	God	Jeremiah & people of Judah
+Jer 13:9.0-13:14.14	God	Jeremiah & people of Judah
+Jer 13:24.1-13:27.15	God	Jeremiah & people of Judah
+Jer 14:3.0-14:6.11	God	people of Judah
+Jer 14:10.5-14:12.17	God	Jeremiah
+Jer 14:14.3-14:17.20	God	Jeremiah
+Jer 15:1.3-15:9.15	God	Jeremiah
+Jer 15:11.4-15:14.10	God	Jeremiah
+Jer 15:19.4-15:21.4	God	Jeremiah
+Jer 16:2.0-16:2.10	God	Jeremiah
+Jer 16:4.0-16:18.13	God	Jeremiah
+Jer 17:2.0-17:8.24	God	people of Judah
+Jer 17:19.4-17:27.22	God	Jeremiah
+Jer 18:2.0-18:2.7	God	Jeremiah
+Jer 18:6.1-18:11.28	God	Jeremiah
+Jer 18:18.1-18:18.22	enemies of Jeremiah	one another
+Jer 19:1.3-19:13.20	God	Jeremiah
+Jer 19:15.0-19:15.27	Jeremiah	people of Judah
+Jer 20:3.11-20:4.25	Jeremiah	Pashhur the priest
+Jer 20:5.0-20:6.18	God	Pashhur the priest
+Jer 21:2.0-21:2.17	Pashhur son of Malchiah	Jeremiah
+Jer 21:3.3-21:4.30	Jeremiah	Pashhur son of Malchiah
+Jer 21:5.0-21:6.11	God	Zedekiah
+Jer 21:7.0-21:8.15	Jeremiah	Zedekiah
+Jer 21:9.0-21:9.17	God	Zedekiah
+Jer 21:10.0-21:14.10	Jeremiah	Zedekiah
+Jer 22:1.3-22:2.14	God	Jeremiah
+Jer 22:3.0-22:3.22	Jeremiah	king of Judah
+Jer 22:4.0-22:5.13	God	king of Judah
+Jer 22:6.8-22:6.19	Jeremiah	Shallum & Jehoiakim & Coniah
+Jer 22:7.0-22:9.10	God	king of Judah
+Jer 22:11.19-22:14.13	God	Shallum & Jehoiakim & Coniah
+Jer 22:18.10-22:27.10	God	Shallum & Jehoiakim & Coniah
+Jer 22:30.3-23:8.20	God	false prophets & people of Judah
+Jer 23:11.1-23:17.16	God	false prophets & people of Judah
+Jer 23:21.0-23:40.7	God	false prophets & people of Judah
+Jer 24:3.3-24:3.6	God	Jeremiah
+Jer 24:5.0-24:10.14	God	Jeremiah
+Jer 25:5.1-25:6.15	Jeremiah	people of Judah
+Jer 25:7.0-25:16.8	God	Jeremiah
+Jer 25:28.7-25:33.6	God	Jeremiah
+Jer 26:2.0-26:4.13	God	Jeremiah
+Jer 26:5.0-26:6.11	Jeremiah	people of Judah
+Jer 26:8.20-26:9.13	priests & prophets	Jeremiah
+Jer 26:11.9-26:11.20	priests & prophets	officials of Judah
+Jer 26:12.9-26:15.28	Jeremiah	officials of Judah
+Jer 26:16.8-26:16.18	officials of Judah	priests & prophets
+Jer 26:18.0-26:19.27	elders	people of Judah
+Jer 27:2.4-27:2.10	God	Jeremiah
+Jer 27:3.0-27:11.16	God	kings of the nations
+Jer 27:13.0-27:13.17	Jeremiah	Zedekiah
+Jer 27:14.0-27:14.17	God	Zedekiah
+Jer 27:15.0-27:21.15	Jeremiah	priests & people of Judah
+Jer 27:22.0-27:22.13	God	people of Judah
+Jer 28:2.0-28:4.24	Hananiah	Jeremiah & people of Judah
+Jer 28:6.3-28:9.12	Jeremiah	Hananiah
+Jer 28:11.6-28:11.22	Hananiah	Jeremiah & people of Judah
+Jer 28:13.0-28:16.16	God	Jeremiah & Hananiah
+Jer 29:25.0-29:25.26	God	Shemaiah the Nehelamite
+Jer 29:31.0-29:32.31	God	Jeremiah
+Jer 30:2.0-30:3.19	God	Jeremiah
+Jer 30:4.5-30:5.0	Jeremiah	Israelites & Judah
+Jer 30:5.1-30:7.12	God	Israelites & Judah
+Jer 30:8.1-30:8.6	Jeremiah	Israelites & Judah
+Jer 30:9.0-30:10.6	God	Israelites & Judah
+Jer 30:11.1-30:11.4	God	Israelites & Judah
+Jer 30:11.6-30:11.13	Jeremiah	Israelites & Judah
+Jer 30:12.1-30:18.2	God	Israelites & Judah
+Jer 30:18.4-30:18.9	Jeremiah	Israelites & Judah
+Jer 30:19.0-30:22.5	God	Israelites & Judah
+Jer 31:1.0-31:7.6	God	Israelites & Judah
+Jer 31:7.8-31:7.19	Jeremiah	Israelites & Judah
+Jer 31:8.0-31:9.18	God	Israelites & Judah
+Jer 31:13.0-31:18.14	God	Israelites & Judah
+Jer 31:24.0-31:34.27	God	Israelites & Judah
+Jer 31:36.0-31:40.20	God	Israelites & Judah
+Jer 32:3.6-32:5.15	Zedekiah	Jeremiah
+Jer 32:6.2-32:6.6	Jeremiah	Baruch & people of Judah
+Jer 32:7.0-32:7.18	God	Jeremiah
+Jer 32:14.0-32:15.12	Jeremiah	Baruch
+Jer 32:27.0-33:1.2	God	Jeremiah
+Jer 33:2.0-33:2.9	God	Jeremiah
+Jer 33:3.0-33:3.7	God	Jeremiah
+Jer 33:5.0-33:5.19	God	Jeremiah
+Jer 33:6.0-33:26.17	God	Jeremiah
+Jer 34:2.0-34:3.20	God	Jeremiah
+Jer 34:4.0-34:4.9	God	Zedekiah
+Jer 34:13.0-34:13.17	God	Jeremiah
+Jer 34:14.0-34:22.18	God	people of Judah
+Jer 35:2.0-35:2.14	God	Jeremiah
+Jer 35:6.1-35:11.17	Rechabites	Jeremiah
+Jer 35:13.0-35:13.19	Jeremiah	people of Judah
+Jer 35:14.0-35:17.30	God	people of Judah
+Jer 35:18.4-35:19.15	Jeremiah	Rechabites
+Jer 36:2.0-36:3.18	God	Jeremiah
+Jer 36:5.5-36:7.18	Jeremiah	Baruch
+Jer 36:14.14-36:14.22	officials of Judah	Baruch
+Jer 36:15.2-36:15.5	officials of Judah	Baruch
+Jer 36:16.12-36:17.13	officials of Judah	Baruch
+Jer 36:18.3-36:18.13	Baruch	officials of Judah
+Jer 36:19.4-36:19.12	officials of Judah	Baruch
+Jer 36:28.0-36:31.22	God	Jeremiah
+Jer 37:3.16-37:3.21	messengers of Zedekiah	Jeremiah
+Jer 37:7.0-37:7.22	Jeremiah	messengers of Zedekiah
+Jer 37:8.0-37:8.7	God	people of Judah
+Jer 37:10.0-37:10.19	God	people of Judah
+Jer 37:13.18-37:13.21	Irijah	Jeremiah
+Jer 37:14.2-37:14.6	Jeremiah	Irijah
+Jer 37:17.9-37:17.12	Zedekiah	Jeremiah
+Jer 37:17.15-37:17.15	Jeremiah	Zedekiah
+Jer 37:18.5-37:20.16	Jeremiah	Zedekiah
+Jer 38:2.0-38:2.17	Jeremiah	people of Jerusalem
+Jer 38:3.0-38:3.11	God	people of Jerusalem
+Jer 38:4.4-38:4.39	officials of Judah	Zedekiah
+Jer 38:5.3-38:5.11	Zedekiah	officials of Judah
+Jer 38:9.0-38:9.24	Ebed-Melech	Zedekiah
+Jer 38:10.7-38:10.19	Zedekiah	Ebed-Melech
+Jer 38:12.6-38:12.15	Ebed-Melech	Jeremiah
+Jer 38:14.18-38:14.25	Zedekiah	Jeremiah
+Jer 38:15.4-38:15.14	Jeremiah	Zedekiah
+Jer 38:16.7-38:16.24	Zedekiah	Jeremiah
+Jer 38:17.4-38:17.27	Jeremiah	Zedekiah
+Jer 38:18.0-38:18.16	God	Zedekiah
+Jer 38:19.5-38:19.17	Zedekiah	Jeremiah
+Jer 38:20.2-38:23.20	Jeremiah	Zedekiah
+Jer 38:24.4-38:26.11	Zedekiah	Jeremiah
+Jer 39:12.0-39:12.15	Nebuchadnezzar	Nebuzaradan
+Jer 39:16.0-40:1.6	God	Jeremiah
+Jer 40:2.6-40:5.26	Nebuzaradan	Jeremiah
+Jer 40:9.9-40:10.20	Gedaliah	commanders of the army
+Jer 40:14.3-40:14.15	Johanan & commanders	Gedaliah
+Jer 40:15.9-40:15.29	Johanan	Gedaliah
+Jer 40:16.8-41:1.4	Gedaliah	Johanan
+Jer 41:6.15-41:6.18	Ishmael	mourners from the north
+Jer 41:8.5-41:8.17	mourners from the north	Ishmael
+Jer 42:2.4-42:3.12	Johanan & people of Judah	Jeremiah
+Jer 42:4.4-42:4.23	Jeremiah	Johanan & people of Judah
+Jer 42:5.4-42:6.6	Johanan & people of Judah	Jeremiah
+Jer 42:9.2-42:11.21	Jeremiah	Johanan & people of Judah
+Jer 42:15.0-42:15.22	Jeremiah	Johanan & people of Judah
+Jer 42:16.0-42:16.21	God	Johanan & people of Judah
+Jer 42:18.0-42:22.12	Jeremiah	Johanan & people of Judah
+Jer 43:2.13-43:3.16	Azariah & Johanan	Jeremiah
+Jer 43:9.0-43:13.12	God	Jeremiah
+Jer 44:2.0-44:2.25	Jeremiah	Jews in Egypt
+Jer 44:3.0-44:14.26	God	Jews in Egypt
+Jer 44:16.0-44:18.13	Jews in Egypt	Jeremiah
+Jer 44:19.1-44:19.7	Jews in Egypt	Jeremiah
+Jer 44:21.0-44:22.20	Jeremiah	Jews in Egypt
+Jer 44:24.8-44:30.14	Jeremiah	Jews in Egypt
+Jer 45:2.0-45:2.6	Jeremiah	Baruch
+Jer 45:3.0-45:5.24	God	Baruch
+Jer 46:3.0-46:5.13	God	army of Egypt
+Jer 46:8.7-46:8.13	Jeremiah	Egypt
+Jer 46:14.0-46:14.14	God	Egypt
+Jer 46:16.0-46:16.17	Jeremiah	Egypt
+Jer 46:20.0-46:28.25	God	Israelites
+Jer 47:2.3-49:19.25	God	Philistia & Moab & Ammon & Edom
+Jer 49:23.1-49:33.14	God	Damascus & Kedar
+Jer 49:35.4-49:35.10	Jeremiah	Elam
+Jer 49:36.0-49:39.6	God	Elam
+Jer 50:2.0-50:24.13	God	Babylon & Israelites
+Jer 50:30.0-50:33.15	God	Babylon & Israelites
+Jer 50:35.0-50:35.2	God	Babylon & Israelites
+Jer 50:37.0-50:44.26	God	Babylon & Israelites
+Jer 51:1.3-51:4.5	God	Babylon & Israelites
+Jer 51:14.4-51:14.10	God	Babylon & Israelites
+Jer 51:20.0-51:26.10	God	Babylon & Israelites
+Jer 51:33.7-51:33.17	God	Babylon & Israelites
+Jer 51:35.8-51:44.16	God	Babylon & Israelites
+Jer 51:47.0-51:48.12	God	Babylon & Israelites
+Jer 51:52.2-51:53.11	God	Babylon & Israelites
+Jer 51:57.1-51:58.19	God	Babylon & Israelites
+Jer 51:61.4-51:61.11	Jeremiah	Seraiah
+Jer 51:63.0-51:64.12	Jeremiah	Seraiah
+Eze 1:12.5-1:15.2	God	Ezekiel
+Eze 2:1.2-2:1.8	God	Ezekiel
+Eze 2:3.2-2:8.21	God	Ezekiel
+Eze 3:1.2-3:7.19	God	Ezekiel
+Eze 3:10.2-3:11.18	God	Ezekiel
+Eze 3:17.0-3:22.13	God	Ezekiel
+Eze 3:24.10-3:25.11	God	Ezekiel
+Eze 4:1.0-4:13.11	God	Ezekiel
+Eze 4:15.2-5:15.17	God	Ezekiel
+Eze 6:2.0-8:1.18	God	Ezekiel
+Eze 8:5.2-8:5.7	God	Ezekiel
+Eze 8:6.2-8:6.9	God	Ezekiel
+Eze 8:8.2-8:9.10	God	Ezekiel
+Eze 8:12.3-8:13.9	God	Ezekiel
+Eze 8:15.3-8:15.10	God	Ezekiel
+Eze 8:17.3-8:17.26	God	Ezekiel
+Eze 8:18.0-8:18.15	God	Ezekiel
+Eze 9:1.5-9:1.11	God	executioners of the city
+Eze 9:4.3-9:7.9	God	man clothed in linen & executioners of the city
+Eze 9:9.2-9:10.9	God	Ezekiel
+Eze 9:11.10-10:1.4	man clothed in linen	God
+Eze 10:2.6-10:2.21	God	man clothed in linen
+Eze 10:6.7-10:6.12	God	man clothed in linen
+Eze 11:2.2-11:12.15	God	Ezekiel
+Eze 11:15.0-11:21.8	God	Ezekiel
+Eze 12:2.0-12:6.16	God	Ezekiel
+Eze 12:9.0-12:28.15	God	Ezekiel
+Eze 13:2.0-13:23.15	God	Ezekiel
+Eze 14:3.0-14:23.17	God	Ezekiel
+Eze 15:2.0-15:8.6	God	Ezekiel
+Eze 16:2.0-16:63.15	God	Ezekiel
+Eze 17:2.0-17:24.21	God	Ezekiel
+Eze 18:2.0-19:13.5	God	Ezekiel
+Eze 20:3.0-20:48.8	God	Ezekiel
+Eze 21:2.0-21:28.22	God	Ezekiel
+Eze 22:2.0-22:31.8	God	Ezekiel
+Eze 23:2.0-24:17.19	God	Ezekiel
+Eze 24:19.4-24:19.11	people of Judah	Ezekiel
+Eze 24:25.0-25:17.1	God	Ezekiel
+Eze 26:2.0-26:21.7	God	Ezekiel
+Eze 27:2.1-27:36.7	God	Ezekiel
+Eze 28:2.0-28:21.7	God	Ezekiel
+Eze 28:22.0-28:22.18	God	Ezekiel
+Eze 28:23.0-28:26.18	God	Ezekiel
+Eze 29:2.0-30:26.9	God	Ezekiel
+Eze 31:2.0-32:32.13	God	Ezekiel
+Eze 33:2.0-33:20.9	God	Ezekiel
+Eze 33:24.0-33:33.6	God	Ezekiel
+Eze 34:2.0-36:1.12	God	Ezekiel
+Eze 36:2.0-36:2.13	God	Ezekiel
+Eze 36:3.0-37:1.3	God	Ezekiel
+Eze 37:3.8-37:6.16	God	Ezekiel
+Eze 37:9.2-37:9.22	God	Ezekiel
+Eze 37:11.2-37:15.2	God	Ezekiel
+Eze 37:17.0-37:28.10	God	Ezekiel
+Eze 38:2.0-38:11.16	God	Ezekiel
+Eze 38:13.0-39:10.20	God	Ezekiel
+Eze 39:12.0-39:29.11	God	Ezekiel
+Eze 40:4.3-40:4.28	man with the measuring reed	Ezekiel
+Eze 40:45.2-40:46.17	man with the measuring reed	Ezekiel
+Eze 41:4.13-41:4.15	man with the measuring reed	Ezekiel
+Eze 41:22.15-41:22.19	man with the measuring reed	Ezekiel
+Eze 42:13.2-42:14.23	man with the measuring reed	Ezekiel
+Eze 43:7.2-43:27.16	God	Ezekiel
+Eze 44:2.4-44:3.15	God	Ezekiel
+Eze 44:5.3-45:9.17	God	Ezekiel
+Eze 45:16.0-46:18.17	God	Ezekiel
+Eze 46:20.2-46:20.23	man with the measuring reed	Ezekiel
+Eze 46:24.2-46:24.12	man with the measuring reed	Ezekiel
+Eze 47:6.2-47:6.4	man with the measuring reed	Ezekiel
+Eze 47:8.3-47:12.27	man with the measuring reed	Ezekiel
+Eze 47:13.4-48:17.14	God	Ezekiel
+Eze 48:18.16-48:34.15	God	Ezekiel
+Dan 1:10.4-1:10.28	chief official	Daniel
+Dan 1:12.0-1:13.13	Daniel	guard
+Dan 2:3.3-2:3.9	Nebuchadnezzar	wise men of Babylon
+Dan 2:4.4-2:4.11	wise men of Babylon	Nebuchadnezzar
+Dan 2:5.4-2:6.14	Nebuchadnezzar	wise men of Babylon
+Dan 2:7.3-2:7.8	wise men of Babylon	Nebuchadnezzar
+Dan 2:8.3-2:9.25	Nebuchadnezzar	wise men of Babylon
+Dan 2:10.5-2:11.18	wise men of Babylon	Nebuchadnezzar
+Dan 2:15.6-2:15.12	Daniel	Arioch
+Dan 2:20.3-2:23.19	Daniel	God
+Dan 2:24.18-2:24.25	Daniel	Arioch
+Dan 2:25.11-2:25.21	Arioch	Nebuchadnezzar
+Dan 2:26.8-2:26.13	Nebuchadnezzar	Daniel
+Dan 2:27.5-2:45.28	Daniel	Nebuchadnezzar
+Dan 2:47.4-2:47.19	Nebuchadnezzar	Daniel
+Dan 3:4.4-3:6.10	a herald	all peoples
+Dan 3:9.4-3:12.28	Chaldeans	Nebuchadnezzar
+Dan 3:14.5-3:15.39	Nebuchadnezzar	Shadrach & Meshach & Abednego
+Dan 3:16.7-3:18.15	Shadrach & Meshach & Abednego	Nebuchadnezzar
+Dan 3:24.10-3:24.15	advisers of Nebuchadnezzar	Nebuchadnezzar
+Dan 3:24.19-3:26.18	Nebuchadnezzar	advisers of Nebuchadnezzar & Shadrach & Meshach & Abednego
+Dan 3:28.3-3:29.33	Nebuchadnezzar	all peoples
+Dan 4:15.0-4:19.25	Nebuchadnezzar	Daniel
+Dan 4:20.0-4:27.14	Daniel	Nebuchadnezzar
+Dan 4:30.3-4:30.16	Nebuchadnezzar	self
+Dan 4:31.8-4:32.27	voice from heaven	Nebuchadnezzar
+Dan 5:7.12-5:7.29	Belshazzar	wise men of Babylon
+Dan 5:10.11-5:12.24	queen of Babylon	Belshazzar
+Dan 5:13.9-5:16.24	Belshazzar	Daniel
+Dan 5:17.6-5:28.5	Daniel	Belshazzar
+Dan 6:5.5-6:8.14	officials of Darius	Darius
+Dan 6:12.9-6:12.28	Darius	officials of Darius
+Dan 6:12.32-6:13.26	officials of Darius	Darius
+Dan 6:15.8-6:15.22	officials of Darius	Darius
+Dan 6:16.13-6:16.20	Darius	Daniel
+Dan 6:20.10-6:20.23	Darius	Daniel
+Dan 6:21.5-6:22.20	Daniel	Darius
+Dan 6:25.12-6:27.12	Darius	all peoples
+Dan 7:2.3-7:28.14	Daniel	readers
+Dan 8:13.9-8:13.18	holy one	another holy one
+Dan 8:14.2-8:14.9	holy one	Daniel
+Dan 8:16.7-8:16.11	voice by the Ulai	Gabriel
+Dan 8:17.10-8:26.12	Gabriel	Daniel
+Dan 9:22.4-9:27.18	Gabriel	Daniel
+Dan 10:11.2-10:14.11	man in the vision	Daniel
+Dan 10:16.14-10:19.8	Daniel	man in the vision
+Dan 10:19.13-12:4.12	man in the vision	Daniel
+Dan 12:6.8-12:6.11	one by the river	man clothed in linen
+Dan 12:9.1-12:13.7	man clothed in linen	Daniel
+Hos 1:2.8-1:9.11	God	Hosea
+Hos 2:1.4-2:1.4	God	Israelites
+Hos 2:16.6-2:16.11	God	Israelites
+Hos 3:1.3-3:1.22	God	Hosea
+Joe 1:20.0-1:20.0	God	people of Judah
+Joe 2:12.4-2:12.10	God	people of Judah
+Joe 2:19.5-2:20.21	God	people of Judah
+Joe 2:25.1-3:8.12	God	people of Judah
+Amo 1:2.1-1:3.16	Amos	Israelites
+Amo 1:4.0-2:16.6	God	nations
+Amo 3:2.0-3:2.12	God	Israelites
+Amo 3:9.9-3:15.10	God	Israelites
+Amo 4:2.5-4:12.13	God	Israelites
+Amo 5:3.5-5:4.7	God	Israelites
+Amo 5:16.7-5:17.5	God	Israelites
+Amo 5:21.0-5:27.3	God	Israelites
+Amo 6:8.8-6:8.17	God	Israelites
+Amo 7:3.4-7:3.5	God	Amos
+Amo 7:6.4-7:6.7	God	Amos
+Amo 7:8.8-7:9.9	God	Amos
+Amo 7:10.10-7:13.11	Amaziah the priest	Jeroboam II & Amos
+Amo 7:14.5-7:17.22	Amos	Amaziah the priest
+Amo 8:2.6-8:3.12	God	Amos
+Amo 8:7.4-9:4.15	God	Israelites
+Amo 9:7.1-9:15.10	God	Israelites
+Oba 1:2.0-1:18.17	God	Edom
+Jon 1:2.0-1:2.11	God	Jonah
+Jon 1:6.6-1:6.18	captain of the ship	Jonah
+Jon 1:7.4-1:8.19	sailors	Jonah
+Jon 1:9.2-1:9.15	Jonah	sailors
+Jon 1:10.6-1:11.7	sailors	Jonah
+Jon 1:12.2-1:12.17	Jonah	sailors
+Jon 1:14.4-1:14.22	sailors	God
+Jon 2:2.1-2:9.8	Jonah	God
+Jon 3:2.0-3:2.13	God	Jonah
+Jon 3:4.9-3:4.13	Jonah	people of Nineveh
+Jon 3:7.3-3:9.9	king of Nineveh	people of Nineveh
+Jon 4:2.4-4:3.9	Jonah	God
+Jon 4:4.2-4:4.4	God	Jonah
+Jon 4:8.19-4:8.20	Jonah	God
+Jon 4:9.4-4:9.8	God	Jonah
+Jon 4:9.10-4:9.14	Jonah	God
+Jon 4:10.2-4:11.22	God	Jonah
+Mic 2:11.6-2:11.9	God	Israelites & Judah
+Mic 4:6.0-4:7.13	God	Israelites & Judah
+Mic 5:10.1-6:1.12	God	Israelites & Judah
+Mic 6:3.0-6:5.21	God	Israelites & Judah
+Mic 6:9.7-6:16.16	God	Israelites & Judah
+Nam 1:12.3-1:14.14	God	Nineveh & Judah
+Nam 2:13.1-2:13.17	God	Nineveh & Judah
+Nam 3:5.1-3:7.14	God	Nineveh & Judah
+Hab 1:5.0-1:11.7	God	people of Judah
+Hab 2:2.3-2:6.18	God	Habakkuk
+Hab 2:20.0-2:20.5	God	all the earth
+Zep 1:1.3-1:1.3	God	people of Judah
+Zep 1:2.1-1:6.10	God	people of Judah
+Zep 1:10.1-1:11.11	God	people of Judah
+Zep 1:13.6-1:13.12	God	people of Judah
+Zep 3:6.0-3:13.17	God	people of Judah
+Zep 3:18.0-3:20.18	God	people of Judah
+Hag 1:2.0-1:2.13	Haggai	Zerubbabel & Joshua the high priest
+Hag 1:4.1-1:11.22	God	people of Judah
+Hag 1:13.8-1:13.11	Haggai	people of Judah
+Hag 2:2.0-2:9.10	God	Zerubbabel & Joshua the high priest & people of Judah
+Hag 2:11.0-2:11.9	God	Haggai
+Hag 2:12.0-2:12.20	Haggai	priests
+Hag 2:12.24-2:12.24	priests	Haggai
+Hag 2:13.2-2:13.8	Haggai	priests
+Hag 2:13.12-2:13.12	priests	Haggai
+Hag 2:14.3-2:23.16	God	people of Judah & Zerubbabel
+Zec 1:2.0-1:3.5	Zechariah the prophet	people of Judah
+Zec 1:3.11-1:4.18	God	people of Judah
+Zec 1:6.11-1:6.22	God	people of Judah
+Zec 1:9.1-1:10.11	angel who talked with Zechariah	Zechariah the prophet
+Zec 1:11.8-1:11.14	riders among the myrtles	angel of the LORD
+Zec 1:12.4-1:12.20	angel of the LORD	God
+Zec 1:14.5-1:14.15	angel who talked with Zechariah	Zechariah the prophet
+Zec 1:15.0-1:17.17	angel who talked with Zechariah	Zechariah the prophet
+Zec 1:21.1-1:21.4	Zechariah the prophet	angel who talked with Zechariah
+Zec 1:21.7-1:21.30	angel who talked with Zechariah	Zechariah the prophet
+Zec 2:2.1-2:2.13	man with measuring line	Zechariah the prophet
+Zec 2:4.2-2:4.14	angel of the LORD	angel who talked with Zechariah
+Zec 2:5.0-2:5.9	God	Jerusalem & Zion
+Zec 2:6.0-2:6.4	angel of the LORD	Jerusalem & Zion
+Zec 2:6.7-2:6.12	God	Jerusalem & Zion
+Zec 2:7.0-2:13.7	angel of the LORD	Jerusalem & Zion
+Zec 3:4.6-3:4.9	angel of the LORD	those standing by
+Zec 3:4.12-3:4.18	angel of the LORD	Joshua the high priest
+Zec 3:7.0-3:10.13	angel of the LORD	Joshua the high priest
+Zec 4:2.2-4:2.4	angel who talked with Zechariah	Zechariah the prophet
+Zec 4:5.6-4:6.19	angel who talked with Zechariah	Zechariah the prophet
+Zec 4:7.0-4:7.13	God	Zerubbabel
+Zec 4:13.3-4:14.9	angel who talked with Zechariah	Zechariah the prophet
+Zec 5:2.2-5:8.2	angel who talked with Zechariah	Zechariah the prophet
+Zec 5:11.2-5:11.10	angel who talked with Zechariah	Zechariah the prophet
+Zec 6:5.4-6:8.9	angel who talked with Zechariah	Zechariah the prophet
+Zec 6:10.0-6:13.20	God	Zechariah the prophet
+Zec 7:3.11-7:3.17	men of Bethel	priests & prophets
+Zec 7:5.0-7:5.18	God	Zechariah the prophet
+Zec 7:6.0-7:6.8	God	people of Judah
+Zec 7:9.0-7:14.14	God	people of Judah
+Zec 8:2.4-8:23.19	God	people of Judah
+Zec 11:4.4-11:6.6	God	Zechariah the prophet
+Zec 11:13.3-11:13.5	God	Zechariah the prophet
+Zec 11:15.3-11:17.16	God	Zechariah the prophet
+Zec 12:2.0-13:9.23	God	Israelites & Judah
+Mal 1:2.0-1:8.18	God	Israelites & priests
+Mal 1:10.2-1:13.4	God	priests & people of Judah
+Mal 1:14.1-1:14.18	God	priests & people of Judah
+Mal 2:2.0-2:9.15	God	priests & people of Judah
+Mal 2:16.0-2:16.10	God	priests & people of Judah
+Mal 3:1.0-3:1.20	God	people of Judah
+Mal 3:5.0-3:14.14	God	people of Judah
+Mal 3:17.1-4:6.14	God	people of Judah
+Mat 1:20.12-1:21.18	an angel	Joseph (husband of Mary)
+Mat 2:2.1-2:2.19	wise men	people of Jerusalem
+Mat 2:5.4-2:6.23	chief priests & scribes	Herod the Great
+Mat 2:8.6-2:8.21	Herod the Great	wise men
+Mat 2:13.12-2:13.39	an angel	Joseph (husband of Mary)
+Mat 2:20.1-2:20.21	an angel	Joseph (husband of Mary)
+Mat 3:2.2-3:2.8	John the Baptist	crowds
+Mat 3:7.14-3:12.26	John the Baptist	Pharisees & Sadducees & crowds
+Mat 3:14.6-3:14.16	John the Baptist	Jesus
+Mat 3:15.7-3:15.16	Jesus	John the Baptist
+Mat 3:17.7-3:17.16	God	John the Baptist & crowds
+Mat 4:3.6-4:3.17	Satan	Jesus
+Mat 4:4.4-4:4.19	Jesus	Satan
+Mat 4:6.3-4:6.31	Satan	Jesus
+Mat 4:7.4-4:7.11	Jesus	Satan
+Mat 4:9.3-4:9.10	Satan	Jesus
+Mat 4:10.5-4:10.19	Jesus	Satan
+Mat 4:17.8-4:17.14	Jesus	crowds
+Mat 4:19.3-4:19.10	Jesus	Peter & Andrew
+Mat 5:3.0-7:27.24	Jesus	disciples & crowds
+Mat 8:2.7-8:2.12	a leper	Jesus
+Mat 8:3.9-8:3.10	Jesus	a leper
+Mat 8:4.5-8:4.23	Jesus	a leper
+Mat 8:6.2-8:6.12	centurion with great faith	Jesus
+Mat 8:7.5-8:7.8	Jesus	centurion with great faith
+Mat 8:8.6-8:9.30	centurion with great faith	Jesus
+Mat 8:10.9-8:13.11	Jesus	crowds & a centurion
+Mat 8:19.6-8:19.11	a scribe	Jesus
+Mat 8:20.6-8:20.25	Jesus	a scribe
+Mat 8:21.7-8:21.16	disciple who wanted to bury his father	Jesus
+Mat 8:22.5-8:22.14	Jesus	disciple who wanted to bury his father
+Mat 8:25.8-8:25.11	disciples	Jesus
+Mat 8:26.3-8:26.6	Jesus	disciples
+Mat 8:27.5-8:27.16	disciples	one another
+Mat 8:29.4-8:29.17	demons	Jesus
+Mat 8:31.6-8:31.16	demons	Jesus
+Mat 8:32.3-8:32.3	Jesus	demons
+Mat 9:2.18-9:2.24	Jesus	paralyzed man
+Mat 9:3.8-9:3.9	scribes	one another
+Mat 9:4.8-9:6.28	Jesus	scribes & paralyzed man
+Mat 9:9.16-9:9.17	Jesus	Matthew
+Mat 9:11.8-9:11.18	Pharisees	disciples
+Mat 9:12.6-9:13.16	Jesus	Pharisees
+Mat 9:14.7-9:14.20	disciples of John the Baptist	Jesus
+Mat 9:15.5-9:17.31	Jesus	disciples of John the Baptist
+Mat 9:18.13-9:18.26	synagogue ruler Jairus	Jesus
+Mat 9:21.4-9:21.10	woman with a flow of blood	self
+Mat 9:22.8-9:22.14	Jesus	woman with a flow of blood
+Mat 9:24.2-9:24.9	Jesus	mourners at Jairus' house
+Mat 9:27.12-9:27.15	two blind men	Jesus
+Mat 9:28.14-9:28.18	Jesus	two blind men
+Mat 9:28.21-9:28.22	two blind men	Jesus
+Mat 9:29.6-9:29.11	Jesus	two blind men
+Mat 9:30.11-9:30.13	Jesus	blind men
+Mat 9:33.13-9:33.18	crowd after mute healed	one another
+Mat 9:34.4-9:34.11	Pharisees	crowds
+Mat 9:37.5-9:38.12	Jesus	disciples
+Mat 10:5.9-10:42.22	Jesus	disciples
+Mat 11:3.2-11:3.8	disciples of John the Baptist	Jesus
+Mat 11:4.6-11:6.8	Jesus	disciples of John the Baptist
+Mat 11:7.11-11:19.26	Jesus	crowds
+Mat 11:21.0-11:24.12	Jesus	Chorazin & Bethsaida & Capernaum
+Mat 11:25.8-11:30.10	Jesus	God the Father & crowds
+Mat 12:2.6-12:2.16	Pharisees	Jesus
+Mat 12:3.4-12:8.9	Jesus	Pharisees
+Mat 12:10.13-12:10.16	Pharisees	Jesus
+Mat 12:11.4-12:13.7	Jesus	Pharisees & man with a withered hand
+Mat 12:23.8-12:23.12	crowds	one another
+Mat 12:24.5-12:24.17	Pharisees	crowds
+Mat 12:25.9-12:37.11	Jesus	Pharisees
+Mat 12:38.9-12:38.14	scribes & Pharisees	Jesus
+Mat 12:39.5-12:45.32	Jesus	scribes & Pharisees
+Mat 12:47.4-12:47.16	someone in the crowd	Jesus
+Mat 12:48.7-12:48.17	Jesus	disciples & crowds
+Mat 12:49.10-12:50.19	Jesus	disciples & crowds
+Mat 13:3.7-13:9.4	Jesus	crowds
+Mat 13:10.6-13:10.11	disciples	Jesus
+Mat 13:11.6-13:33.22	Jesus	disciples
+Mat 13:36.17-13:36.24	disciples	Jesus
+Mat 13:37.5-13:52.26	Jesus	disciples
+Mat 13:54.17-13:56.13	people of Nazareth	one another
+Mat 13:57.9-13:57.23	Jesus	people of Nazareth
+Mat 14:2.5-14:2.22	Herod Antipas	his servants
+Mat 14:4.5-14:4.9	John the Baptist	Herod Antipas
+Mat 14:8.7-14:8.17	daughter of Herodias	Herod Antipas
+Mat 14:15.9-14:15.28	disciples	Jesus
+Mat 14:16.5-14:16.12	Jesus	disciples
+Mat 14:17.4-14:17.13	disciples	Jesus
+Mat 14:18.3-14:18.6	Jesus	disciples
+Mat 14:26.12-14:26.13	disciples	one another
+Mat 14:27.7-14:27.11	Jesus	disciples
+Mat 14:28.6-14:28.17	Peter	Jesus
+Mat 14:29.3-14:29.3	Jesus	Peter
+Mat 14:30.11-14:30.13	Peter	Jesus
+Mat 14:31.12-14:31.15	Jesus	Peter
+Mat 14:33.9-14:33.12	disciples	Jesus
+Mat 15:2.0-15:2.18	Pharisees & scribes	Jesus
+Mat 15:3.5-15:11.18	Jesus	Pharisees & scribes & crowds
+Mat 15:12.7-15:12.14	disciples	Jesus
+Mat 15:13.4-15:14.14	Jesus	disciples
+Mat 15:15.6-15:15.10	Peter	Jesus
+Mat 15:16.4-15:20.14	Jesus	disciples
+Mat 15:22.12-15:22.21	Canaanite woman	Jesus
+Mat 15:23.14-15:23.19	disciples	Jesus
+Mat 15:24.4-15:24.14	Jesus	Canaanite woman & disciples
+Mat 15:25.6-15:25.8	Canaanite woman	Jesus
+Mat 15:26.4-15:26.15	Jesus	Canaanite woman
+Mat 15:27.3-15:27.20	Canaanite woman	Jesus
+Mat 15:28.7-15:28.15	Jesus	Canaanite woman
+Mat 15:32.8-15:32.33	Jesus	disciples
+Mat 15:33.6-15:33.15	disciples	Jesus
+Mat 15:34.5-15:34.7	Jesus	disciples
+Mat 15:34.11-15:34.14	disciples	Jesus
+Mat 16:2.5-16:4.15	Jesus	Pharisees & Sadducees
+Mat 16:6.5-16:6.14	Jesus	disciples
+Mat 16:7.6-16:7.9	disciples	one another
+Mat 16:8.6-16:11.17	Jesus	disciples
+Mat 16:13.15-16:13.24	Jesus	disciples
+Mat 16:14.3-16:14.17	disciples	Jesus
+Mat 16:15.2-16:15.7	Jesus	disciples
+Mat 16:16.5-16:16.14	Peter	Jesus
+Mat 16:17.7-16:19.32	Jesus	Peter
+Mat 16:22.9-16:22.16	Peter	Jesus
+Mat 16:23.6-16:28.25	Jesus	Peter & disciples
+Mat 17:4.7-17:4.26	Peter	Jesus
+Mat 17:5.15-17:5.26	God	Peter & James (son of Zebedee) & John (apostle)
+Mat 17:7.8-17:7.11	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mat 17:9.11-17:9.23	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mat 17:10.7-17:10.16	Peter & James (son of Zebedee) & John (apostle)	Jesus
+Mat 17:11.6-17:12.26	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mat 17:15.2-17:16.10	father of the boy	Jesus
+Mat 17:17.5-17:17.22	Jesus	disciples & crowds
+Mat 17:19.9-17:19.15	disciples	Jesus
+Mat 17:20.5-17:20.31	Jesus	disciples
+Mat 17:22.10-17:23.7	Jesus	disciples
+Mat 17:24.15-17:24.20	temple tax collectors	Peter
+Mat 17:25.1-17:25.1	Jesus	Peter
+Mat 17:25.13-17:25.34	Peter	Jesus
+Mat 17:26.5-17:26.7	Jesus	Peter
+Mat 17:26.12-17:26.17	Peter	Jesus
+Mat 17:27.0-17:27.31	Jesus	Peter
+Mat 18:1.10-18:1.18	disciples	Jesus
+Mat 18:3.2-18:20.15	Jesus	disciples
+Mat 18:21.6-18:21.18	Peter	Jesus
+Mat 18:22.4-18:35.19	Jesus	Peter
+Mat 19:3.11-19:3.19	Pharisees	Jesus
+Mat 19:4.5-19:6.14	Jesus	Pharisees
+Mat 19:7.2-19:7.11	Pharisees	Jesus
+Mat 19:8.3-19:9.17	Jesus	Pharisees
+Mat 19:10.5-19:10.17	disciples	Jesus
+Mat 19:11.4-19:12.31	Jesus	disciples
+Mat 19:14.4-19:14.21	Jesus	disciples
+Mat 19:16.6-19:16.14	rich young man	Jesus
+Mat 19:17.4-19:17.28	Jesus	rich young man
+Mat 19:18.2-19:18.2	rich young man	Jesus
+Mat 19:18.8-19:19.13	Jesus	rich young man
+Mat 19:20.4-19:20.12	rich young man	Jesus
+Mat 19:21.4-19:21.25	Jesus	rich young man
+Mat 19:23.7-19:24.18	Jesus	disciples
+Mat 19:25.8-19:25.11	disciples	Jesus
+Mat 19:26.6-19:26.15	Jesus	disciples
+Mat 19:27.6-19:27.16	Peter	Jesus
+Mat 19:28.5-20:16.3	Jesus	Peter & disciples
+Mat 20:18.0-20:19.16	Jesus	disciples
+Mat 20:21.4-20:21.5	Jesus	mother of James and John
+Mat 20:21.8-20:21.28	mother of James and John	Jesus
+Mat 20:22.5-20:22.16	Jesus	James (son of Zebedee) & John (apostle) & their mother
+Mat 20:22.26-20:22.26	James (son of Zebedee) & John (apostle)	Jesus
+Mat 20:23.4-20:23.24	Jesus	James (son of Zebedee) & John (apostle) & their mother
+Mat 20:25.6-20:28.17	Jesus	disciples
+Mat 20:30.14-20:30.19	two blind men	Jesus
+Mat 20:31.12-20:31.16	two blind men	Jesus
+Mat 20:32.8-20:32.11	Jesus	two blind men
+Mat 20:33.2-20:33.7	two blind men	Jesus
+Mat 21:2.2-21:3.16	Jesus	two disciples
+Mat 21:9.11-21:9.24	crowds	one another
+Mat 21:10.10-21:10.12	people of Jerusalem	crowds
+Mat 21:11.4-21:11.13	crowds	people of Jerusalem
+Mat 21:13.3-21:13.15	Jesus	sellers in the temple
+Mat 21:16.3-21:16.6	chief priests & scribes	Jesus
+Mat 21:16.12-21:16.22	Jesus	chief priests & scribes
+Mat 21:19.23-21:19.30	Jesus	fig tree
+Mat 21:20.6-21:20.10	disciples	Jesus
+Mat 21:21.6-21:22.9	Jesus	disciples
+Mat 21:23.17-21:23.28	chief priests & elders	Jesus
+Mat 21:24.6-21:25.28	Jesus	chief priests & elders
+Mat 21:26.0-21:27.19	chief priests & elders	one another
+Mat 21:28.0-21:30.15	Jesus	chief priests & elders & Pharisees
+Mat 21:31.0-21:31.8	chief priests & elders	Jesus
+Mat 21:31.11-21:31.12	Jesus	chief priests & elders & Pharisees
+Mat 21:32.0-21:40.11	Jesus	chief priests & elders & Pharisees
+Mat 21:41.2-21:41.20	chief priests & elders	Jesus
+Mat 21:42.4-21:44.14	Jesus	chief priests & elders & Pharisees
+Mat 22:2.0-22:14.6	Jesus	chief priests & Pharisees
+Mat 22:16.10-22:17.11	disciples of the Pharisees & Herodians	Jesus
+Mat 22:18.8-22:19.5	Jesus	disciples of the Pharisees & Herodians
+Mat 22:20.3-22:21.16	Jesus	disciples of the Pharisees & Herodians
+Mat 22:24.1-22:28.12	Sadducees	Jesus
+Mat 22:29.6-22:32.20	Jesus	Sadducees
+Mat 22:36.0-22:36.6	lawyer of the Pharisees	Jesus
+Mat 22:37.5-22:40.11	Jesus	lawyer of the Pharisees & Pharisees
+Mat 22:43.2-22:45.9	Jesus	Pharisees
+Mat 23:2.1-23:13.24	Jesus	crowds & disciples
+Mat 23:15.0-23:39.17	Jesus	scribes & Pharisees
+Mat 24:2.6-24:2.23	Jesus	disciples
+Mat 24:3.15-24:3.31	disciples	Jesus
+Mat 24:4.6-25:46.5	Jesus	disciples
+Mat 26:2.0-26:2.16	Jesus	disciples
+Mat 26:5.2-26:5.12	chief priests & elders	one another
+Mat 26:8.7-26:9.9	disciples	woman who anointed Jesus
+Mat 26:10.6-26:13.20	Jesus	disciples
+Mat 26:15.1-26:15.8	Judas Iscariot	chief priests
+Mat 26:17.12-26:17.18	disciples	Jesus
+Mat 26:18.3-26:18.29	Jesus	disciples
+Mat 26:21.4-26:21.12	Jesus	disciples
+Mat 26:22.9-26:22.12	disciples	Jesus
+Mat 26:23.4-26:25.14	Jesus	disciples
+Mat 26:26.17-26:26.23	Jesus	disciples
+Mat 26:27.9-26:29.30	Jesus	disciples
+Mat 26:31.5-26:32.9	Jesus	disciples
+Mat 26:33.6-26:33.15	Peter	Jesus
+Mat 26:34.4-26:34.17	Jesus	Peter
+Mat 26:35.4-26:35.13	Peter	Jesus
+Mat 26:36.14-26:36.20	Jesus	Peter
+Mat 26:38.5-26:38.17	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mat 26:39.10-26:39.28	Jesus	God the Father
+Mat 26:40.13-26:42.24	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mat 26:45.9-26:46.6	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mat 26:48.8-26:49.7	Judas Iscariot	arresting crowd
+Mat 26:50.5-26:50.8	Jesus	Judas Iscariot
+Mat 26:52.5-26:54.8	Jesus	Peter
+Mat 26:55.9-26:56.9	Jesus	arresting crowd
+Mat 26:61.1-26:61.13	false witnesses	high council
+Mat 26:62.6-26:62.11	Caiaphas	Jesus
+Mat 26:63.10-26:63.28	Caiaphas	Jesus
+Mat 26:64.4-26:64.27	Jesus	Caiaphas & high council
+Mat 26:65.9-26:66.9	Caiaphas	high council
+Mat 26:68.1-26:68.8	members of the high council	Jesus
+Mat 26:69.14-26:69.20	a servant girl	Peter
+Mat 26:70.7-26:70.10	Peter	servants in the courtyard
+Mat 26:71.14-26:71.19	a servant girl	servants in the courtyard
+Mat 26:72.6-26:72.9	Peter	servants in the courtyard
+Mat 26:73.9-26:73.22	servants in the courtyard	Peter
+Mat 26:74.6-26:74.9	Peter	servants in the courtyard
+Mat 27:4.1-27:4.4	chief priests & elders	Judas Iscariot
+Mat 27:4.8-27:4.12	Judas Iscariot	chief priests & elders
+Mat 27:6.7-27:6.17	chief priests	one another
+Mat 27:11.13-27:11.18	Jesus	Pilate
+Mat 27:11.24-27:11.25	Pilate	Jesus
+Mat 27:13.5-27:13.9	Pilate	Jesus
+Mat 27:17.7-27:17.18	Pilate	crowd before Pilate
+Mat 27:19.13-27:19.26	Pilate's wife	Pilate
+Mat 27:20.12-27:20.12	Pilate	crowd before Pilate
+Mat 27:21.6-27:21.12	crowd before Pilate	Pilate
+Mat 27:22.4-27:22.10	crowd before Pilate	Pilate
+Mat 27:22.14-27:22.14	Pilate	crowd before Pilate
+Mat 27:23.4-27:23.7	crowd before Pilate	Pilate
+Mat 27:24.20-27:24.29	Pilate	crowd before Pilate
+Mat 27:25.7-27:25.15	crowd before Pilate	Pilate
+Mat 27:29.23-27:29.27	soldiers	Jesus
+Mat 27:40.3-27:40.22	passers-by	Jesus
+Mat 27:46.11-27:46.14	Jesus	God the Father
+Mat 27:47.8-27:47.10	bystanders at the cross	one another
+Mat 27:49.4-27:49.10	bystanders at the cross	one another
+Mat 27:54.19-27:54.23	centurion at the cross	soldiers
+Mat 27:63.1-27:64.32	chief priests & Pharisees	Pilate
+Mat 27:65.5-27:65.10	Pilate	chief priests & Pharisees
+Mat 28:5.7-28:7.24	angel at the tomb	women at the tomb
+Mat 28:9.14-28:9.14	Jesus	women at the tomb
+Mat 28:10.5-28:10.19	Jesus	women at the tomb
+Mat 28:13.1-28:14.13	chief priests	soldiers
+Mat 28:18.7-28:20.20	Jesus	disciples
+Mrk 1:7.3-1:8.12	John the Baptist	crowds
+Mrk 1:11.6-1:11.15	God	Jesus
+Mrk 1:15.3-1:15.17	Jesus	people of Galilee
+Mrk 1:17.5-1:17.13	Jesus	Peter & Andrew
+Mrk 1:24.2-1:24.18	man with an unclean spirit	Jesus
+Mrk 1:25.6-1:25.10	Jesus	man with an unclean spirit
+Mrk 1:27.8-1:27.28	people of Capernaum	one another
+Mrk 1:37.7-1:37.9	Peter & disciples	Jesus
+Mrk 1:38.3-1:38.16	Jesus	disciples
+Mrk 1:40.14-1:40.18	a leper	Jesus
+Mrk 1:41.12-1:41.13	Jesus	a leper
+Mrk 1:44.3-1:44.24	Jesus	a leper
+Mrk 2:5.11-2:5.15	Jesus	paralyzed man
+Mrk 2:7.0-2:7.13	scribes	one another
+Mrk 2:8.16-2:11.12	Jesus	scribes & paralyzed man
+Mrk 2:12.19-2:12.21	crowds	one another
+Mrk 2:14.14-2:14.15	Jesus	Levi (Matthew)
+Mrk 2:16.20-2:16.26	scribes of the Pharisees	disciples
+Mrk 2:17.7-2:17.22	Jesus	scribes of the Pharisees
+Mrk 2:18.15-2:18.31	people	Jesus
+Mrk 2:19.5-2:22.31	Jesus	people
+Mrk 2:24.5-2:24.13	Pharisees	Jesus
+Mrk 2:25.4-2:28.9	Jesus	Pharisees
+Mrk 3:3.9-3:4.13	Jesus	man with a withered hand & Pharisees
+Mrk 3:5.15-3:5.17	Jesus	man with a withered hand
+Mrk 3:11.14-3:11.19	unclean spirits	Jesus
+Mrk 3:21.11-3:21.11	family of Jesus	one another
+Mrk 3:22.9-3:22.20	scribes	crowds
+Mrk 3:23.7-3:29.19	Jesus	scribes
+Mrk 3:32.9-3:32.23	crowds	Jesus
+Mrk 3:33.4-3:33.12	Jesus	crowds
+Mrk 3:34.8-3:35.16	Jesus	crowds
+Mrk 4:3.0-4:9.7	Jesus	crowds
+Mrk 4:11.3-4:32.24	Jesus	disciples
+Mrk 4:35.9-4:35.12	Jesus	disciples
+Mrk 4:38.16-4:38.21	disciples	Jesus
+Mrk 4:39.9-4:39.10	Jesus	wind and sea
+Mrk 4:40.3-4:40.10	Jesus	disciples
+Mrk 4:41.8-4:41.20	disciples	one another
+Mrk 5:7.5-5:7.21	demons called Legion	Jesus
+Mrk 5:8.3-5:9.5	Jesus	demons called Legion
+Mrk 5:9.10-5:9.15	demons called Legion	Jesus
+Mrk 5:12.7-5:12.15	demons called Legion	Jesus
+Mrk 5:19.10-5:19.28	Jesus	man who had demons
+Mrk 5:23.7-5:23.20	Jairus	Jesus
+Mrk 5:28.3-5:28.9	woman with a flow of blood	self
+Mrk 5:30.17-5:30.21	Jesus	crowds
+Mrk 5:31.6-5:31.15	disciples	Jesus
+Mrk 5:34.4-5:34.19	Jesus	woman with a flow of blood
+Mrk 5:35.10-5:35.17	people from Jairus' house	Jairus
+Mrk 5:36.11-5:36.14	Jesus	Jairus
+Mrk 5:39.4-5:39.13	Jesus	mourners at Jairus' house
+Mrk 5:41.8-5:41.9	Jesus	daughter of Jairus
+Mrk 6:2.14-6:3.27	people of Nazareth	one another
+Mrk 6:4.7-6:4.26	Jesus	people of Nazareth
+Mrk 6:10.3-6:11.22	Jesus	disciples
+Mrk 6:14.14-6:14.27	people	one another
+Mrk 6:15.4-6:15.5	people	one another
+Mrk 6:15.10-6:15.16	people	one another
+Mrk 6:16.6-6:16.13	Herod Antipas	his servants
+Mrk 6:18.7-6:18.15	John the Baptist	Herod Antipas
+Mrk 6:22.22-6:23.15	Herod Antipas	daughter of Herodias
+Mrk 6:24.8-6:24.9	daughter of Herodias	Herodias
+Mrk 6:24.13-6:24.17	Herodias	daughter of Herodias
+Mrk 6:25.10-6:25.21	daughter of Herodias	Herod Antipas
+Mrk 6:31.3-6:31.13	Jesus	disciples
+Mrk 6:35.12-6:36.15	disciples	Jesus
+Mrk 6:37.5-6:37.8	Jesus	disciples
+Mrk 6:37.12-6:37.20	disciples	Jesus
+Mrk 6:38.4-6:38.9	disciples	Jesus
+Mrk 6:38.13-6:38.16	Jesus	disciples
+Mrk 6:50.15-6:50.19	Jesus	disciples
+Mrk 7:5.8-7:5.25	Pharisees & scribes	Jesus
+Mrk 7:6.6-7:8.10	Jesus	Pharisees & scribes
+Mrk 7:9.3-7:15.25	Jesus	Pharisees & scribes
+Mrk 7:18.3-7:19.15	Jesus	disciples
+Mrk 7:20.4-7:21.14	Jesus	disciples
+Mrk 7:23.0-7:23.9	Jesus	Canaanite woman
+Mrk 7:27.5-7:27.22	Jesus	Canaanite woman
+Mrk 7:28.7-7:28.20	Canaanite woman	Jesus
+Mrk 7:29.3-7:29.14	Jesus	Canaanite woman
+Mrk 7:34.9-7:34.9	Jesus	deaf man
+Mrk 7:37.4-7:37.15	people of the Decapolis	one another
+Mrk 8:2.0-8:3.17	Jesus	disciples
+Mrk 8:4.7-8:5.9	disciples	Jesus
+Mrk 8:12.6-8:12.20	Jesus	Pharisees
+Mrk 8:15.4-8:15.14	Jesus	disciples
+Mrk 8:17.6-8:19.15	Jesus	disciples
+Mrk 8:20.0-8:20.11	disciples	Jesus
+Mrk 8:21.3-8:21.5	Jesus	disciples
+Mrk 8:23.24-8:23.25	Jesus	blind man of Bethsaida
+Mrk 8:24.3-8:24.10	blind man	Jesus
+Mrk 8:26.8-8:26.12	Jesus	blind man of Bethsaida
+Mrk 8:27.24-8:27.29	Jesus	disciples
+Mrk 8:28.6-8:28.17	disciples	Jesus
+Mrk 8:29.4-8:29.9	Jesus	disciples
+Mrk 8:29.16-8:29.19	Peter	Jesus
+Mrk 8:33.13-8:33.26	Jesus	Peter
+Mrk 8:34.10-9:1.26	Jesus	crowds & disciples
+Mrk 9:5.7-9:5.24	Peter	Jesus
+Mrk 9:7.12-9:7.20	God	Peter & James (son of Zebedee) & John (apostle)
+Mrk 9:11.4-9:11.12	Peter & James (son of Zebedee) & John (apostle)	Jesus
+Mrk 9:12.5-9:13.15	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mrk 9:16.4-9:16.7	Jesus	crowds
+Mrk 9:17.8-9:18.26	father of the boy	Jesus
+Mrk 9:19.5-9:19.20	Jesus	crowds & disciples
+Mrk 9:21.5-9:21.11	Jesus	father of the boy
+Mrk 9:21.15-9:22.22	father of the boy	Jesus
+Mrk 9:23.6-9:23.12	Jesus	father of the boy
+Mrk 9:24.10-9:24.15	father of the boy	Jesus
+Mrk 9:25.15-9:25.30	Jesus	unclean spirit
+Mrk 9:26.16-9:26.16	crowds	one another
+Mrk 9:28.12-9:28.17	disciples	Jesus
+Mrk 9:29.3-9:29.13	Jesus	disciples
+Mrk 9:31.9-9:31.25	Jesus	disciples
+Mrk 9:33.11-9:33.17	Jesus	disciples
+Mrk 9:35.8-9:35.18	Jesus	disciples
+Mrk 9:37.0-9:37.24	Jesus	disciples
+Mrk 9:38.6-9:38.18	John (apostle)	Jesus
+Mrk 9:39.4-9:43.30	Jesus	disciples
+Mrk 9:45.0-9:45.25	Jesus	disciples
+Mrk 9:47.0-9:50.20	Jesus	disciples
+Mrk 10:2.7-10:2.10	Pharisees	Jesus
+Mrk 10:3.5-10:3.8	Jesus	Pharisees
+Mrk 10:4.3-10:4.9	Pharisees	Jesus
+Mrk 10:5.7-10:9.7	Jesus	Pharisees
+Mrk 10:11.3-10:12.10	Jesus	disciples
+Mrk 10:14.8-10:15.17	Jesus	disciples
+Mrk 10:17.12-10:17.19	rich young man	Jesus
+Mrk 10:18.5-10:19.19	Jesus	rich young man
+Mrk 10:20.5-10:20.11	rich young man	Jesus
+Mrk 10:21.10-10:21.29	Jesus	rich young man
+Mrk 10:23.8-10:23.19	Jesus	disciples
+Mrk 10:24.15-10:25.16	Jesus	disciples
+Mrk 10:26.7-10:26.10	disciples	Jesus
+Mrk 10:27.6-10:27.20	Jesus	disciples
+Mrk 10:28.6-10:28.12	Peter	Jesus
+Mrk 10:29.5-10:31.8	Jesus	disciples
+Mrk 10:33.1-10:34.16	Jesus	disciples
+Mrk 10:35.12-10:35.20	James (son of Zebedee) & John (apostle)	Jesus
+Mrk 10:36.4-10:36.8	Jesus	James (son of Zebedee) & John (apostle)
+Mrk 10:37.4-10:37.20	James (son of Zebedee) & John (apostle)	Jesus
+Mrk 10:38.5-10:40.16	Jesus	James (son of Zebedee) & John (apostle)
+Mrk 10:42.9-10:45.18	Jesus	disciples
+Mrk 10:47.12-10:47.16	Bartimaeus	Jesus
+Mrk 10:48.11-10:48.14	crowds	Bartimaeus
+Mrk 10:49.5-10:49.6	crowds	Bartimaeus
+Mrk 10:49.13-10:49.16	Jesus	crowds
+Mrk 10:51.6-10:51.9	Bartimaeus	Jesus
+Mrk 10:51.15-10:52.11	Jesus	Bartimaeus
+Mrk 11:2.3-11:3.20	Jesus	two disciples
+Mrk 11:5.7-11:5.11	bystanders	two disciples
+Mrk 11:9.8-11:10.14	crowds	Jesus
+Mrk 11:14.7-11:14.14	Jesus	fig tree
+Mrk 11:17.5-11:17.22	Jesus	people in the temple
+Mrk 11:21.6-11:21.12	Peter	Jesus
+Mrk 11:22.6-11:25.14	Jesus	disciples
+Mrk 11:28.3-11:28.17	chief priests & scribes & elders	Jesus
+Mrk 11:29.6-11:30.11	Jesus	chief priests & scribes & elders
+Mrk 11:31.7-11:32.4	chief priests & scribes & elders	one another
+Mrk 11:33.5-11:33.21	chief priests & scribes & elders	Jesus
+Mrk 12:1.6-12:11.9	Jesus	chief priests & scribes & elders
+Mrk 12:14.5-12:15.2	Pharisees & Herodians	Jesus
+Mrk 12:16.6-12:17.16	Jesus	Pharisees & Herodians
+Mrk 12:19.0-12:23.15	Sadducees	Jesus
+Mrk 12:24.6-12:29.19	Jesus	Sadducees & a scribe
+Mrk 12:32.5-12:33.37	a scribe	Jesus
+Mrk 12:34.10-12:34.17	Jesus	a scribe
+Mrk 12:35.9-12:37.10	Jesus	crowds
+Mrk 12:38.7-12:40.13	Jesus	crowds
+Mrk 12:43.7-12:44.20	Jesus	disciples
+Mrk 13:1.12-13:1.18	disciples	Jesus
+Mrk 13:2.6-13:2.21	Jesus	disciples
+Mrk 13:4.0-13:4.13	Peter & James (son of Zebedee) & John (apostle) & Andrew	Jesus
+Mrk 13:5.7-13:35.0	Jesus	Peter & James (son of Zebedee) & John (apostle) & Andrew
+Mrk 14:2.2-14:2.10	chief priests & scribes	one another
+Mrk 14:4.8-14:5.12	some at the table	one another
+Mrk 14:6.4-14:9.21	Jesus	some at the table
+Mrk 14:12.15-14:12.22	disciples	Jesus
+Mrk 14:13.9-14:15.11	Jesus	two disciples
+Mrk 14:18.8-14:18.20	Jesus	disciples
+Mrk 14:19.10-14:19.11	disciples	Jesus
+Mrk 14:20.5-14:21.31	Jesus	disciples
+Mrk 14:22.14-14:22.20	Jesus	disciples
+Mrk 14:24.3-14:25.25	Jesus	disciples
+Mrk 14:27.14-14:28.9	Jesus	disciples
+Mrk 14:29.5-14:29.11	Peter	Jesus
+Mrk 14:30.5-14:30.22	Jesus	Peter
+Mrk 14:31.5-14:31.13	Peter & disciples	Jesus
+Mrk 14:32.13-14:32.16	Jesus	Peter
+Mrk 14:34.3-14:34.13	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mrk 14:36.2-14:36.21	Jesus	God the Father
+Mrk 14:37.10-14:38.15	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mrk 14:41.7-14:42.6	Jesus	Peter & James (son of Zebedee) & John (apostle)
+Mrk 14:44.8-14:45.7	Judas Iscariot	arresting crowd & Jesus
+Mrk 14:48.6-14:49.17	Jesus	arresting crowd
+Mrk 14:58.1-14:58.19	false witnesses	high council
+Mrk 14:60.11-14:60.17	Caiaphas	Jesus
+Mrk 14:61.15-14:61.22	Caiaphas	Jesus
+Mrk 14:62.4-14:62.23	Jesus	Caiaphas & high council
+Mrk 14:63.8-14:64.5	Caiaphas	high council
+Mrk 14:65.16-14:65.16	members of the high council	Jesus
+Mrk 14:67.8-14:67.15	a servant girl	Peter
+Mrk 14:68.4-14:68.10	Peter	servants in the courtyard
+Mrk 14:69.11-14:69.14	a servant girl	servants in the courtyard
+Mrk 14:70.13-14:70.20	servants in the courtyard	Peter
+Mrk 14:71.7-14:71.13	Peter	servants in the courtyard
+Mrk 15:2.5-15:2.10	Jesus	Pilate
+Mrk 15:2.16-15:2.17	Pilate	Jesus
+Mrk 15:4.7-15:4.13	Pilate	Jesus
+Mrk 15:9.6-15:9.12	Pilate	crowd before Pilate
+Mrk 15:12.7-15:12.16	Pilate	crowd before Pilate
+Mrk 15:13.4-15:14.14	crowd before Pilate	Pilate
+Mrk 15:18.4-15:18.8	soldiers	Jesus
+Mrk 15:29.11-15:30.6	passers-by	Jesus
+Mrk 15:31.12-15:32.14	chief priests & scribes	one another
+Mrk 15:34.11-15:34.14	Jesus	God the Father
+Mrk 15:35.6-15:35.8	bystanders at the cross	one another
+Mrk 15:36.13-15:36.19	bystanders at the cross	one another
+Mrk 15:39.14-15:39.20	centurion at the cross	soldiers
+Mrk 16:3.4-16:3.13	women at the tomb	one another
+Mrk 16:6.4-16:7.20	angel at the tomb	women at the tomb
+Mrk 16:15.3-16:18.20	Jesus	disciples
+Luk 1:13.6-1:17.23	Gabriel	Zechariah (father of John)
+Luk 1:18.6-1:18.21	Zechariah (father of John)	Gabriel
+Luk 1:19.6-1:20.25	Gabriel	Zechariah (father of John)
+Luk 1:28.7-1:28.12	Gabriel	Mary (mother of Jesus)
+Luk 1:30.5-1:33.15	Gabriel	Mary (mother of Jesus)
+Luk 1:34.6-1:34.12	Mary (mother of Jesus)	Gabriel
+Luk 1:35.6-1:37.7	Gabriel	Mary (mother of Jesus)
+Luk 1:38.3-1:38.12	Mary (mother of Jesus)	Gabriel
+Luk 1:42.6-1:45.11	Elizabeth	Mary (mother of Jesus)
+Luk 1:46.3-1:55.14	Mary (mother of Jesus)	Elizabeth & God
+Luk 1:60.6-1:60.9	Elizabeth	neighbors and relatives
+Luk 1:61.5-1:61.15	neighbors and relatives	Elizabeth
+Luk 1:66.10-1:66.15	people of Judea	one another
+Luk 1:68.0-1:73.10	Zechariah (father of John)	people of Judea
+Luk 1:75.0-1:79.15	Zechariah (father of John)	John the Baptist
+Luk 2:10.5-2:12.12	an angel	shepherds
+Luk 2:14.0-2:14.10	angels	God
+Luk 2:15.19-2:15.34	shepherds	one another
+Luk 2:29.0-2:32.8	Simeon of Jerusalem	God
+Luk 2:34.11-2:35.14	Simeon of Jerusalem	Mary (mother of Jesus)
+Luk 2:48.11-2:48.23	Mary (mother of Jesus)	Jesus
+Luk 2:49.4-2:49.18	Jesus	Mary (mother of Jesus) & Joseph (husband of Mary)
+Luk 3:7.8-3:9.22	John the Baptist	crowds
+Luk 3:10.6-3:10.8	crowds	John the Baptist
+Luk 3:11.4-3:11.17	John the Baptist	crowds
+Luk 3:12.9-3:12.11	tax collectors	John the Baptist
+Luk 3:13.5-3:14.22	John the Baptist	tax collectors & soldiers
+Luk 3:16.5-3:17.25	John the Baptist	crowds
+Luk 3:22.18-3:22.27	God	Jesus
+Luk 4:3.6-4:3.17	Satan	Jesus
+Luk 4:4.7-4:4.15	Jesus	Satan
+Luk 4:6.5-4:7.8	Satan	Jesus
+Luk 4:8.10-4:8.20	Jesus	Satan
+Luk 4:9.17-4:11.12	Satan	Jesus
+Luk 4:12.7-4:12.13	Jesus	Satan
+Luk 4:18.0-4:19.3	Jesus	people of Nazareth
+Luk 4:21.6-4:21.14	Jesus	people of Nazareth
+Luk 4:22.19-4:22.24	people of Nazareth	one another
+Luk 4:23.4-4:27.19	Jesus	people of Nazareth
+Luk 4:34.1-4:34.18	man with an unclean spirit	Jesus
+Luk 4:35.6-4:35.10	Jesus	unclean spirit
+Luk 4:36.10-4:36.24	people of Capernaum	one another
+Luk 4:41.10-4:41.17	demons	Jesus
+Luk 4:43.6-4:43.20	Jesus	crowds
+Luk 5:4.8-5:4.18	Jesus	Peter
+Luk 5:5.6-5:5.21	Peter	Jesus
+Luk 5:8.10-5:8.17	Peter	Jesus
+Luk 5:10.20-5:10.27	Jesus	Peter
+Luk 5:12.26-5:12.31	a leper	Jesus
+Luk 5:13.7-5:13.8	Jesus	a leper
+Luk 5:14.6-5:14.23	Jesus	a leper
+Luk 5:20.7-5:20.12	Jesus	paralyzed man
+Luk 5:21.9-5:21.23	scribes & Pharisees	one another
+Luk 5:22.11-5:24.29	Jesus	scribes & Pharisees & paralyzed man
+Luk 5:26.13-5:26.15	crowds	one another
+Luk 5:27.16-5:27.17	Jesus	Levi (Matthew)
+Luk 5:30.13-5:30.22	Pharisees & scribes	disciples
+Luk 5:31.7-5:32.7	Jesus	Pharisees & scribes
+Luk 5:33.8-5:33.25	Pharisees & scribes	Jesus
+Luk 5:34.6-5:39.12	Jesus	Pharisees & scribes
+Luk 6:2.6-6:2.14	Pharisees	disciples
+Luk 6:3.7-6:5.12	Jesus	Pharisees
+Luk 6:8.16-6:8.21	Jesus	man with a withered hand
+Luk 6:9.6-6:10.9	Jesus	scribes & Pharisees & man with a withered hand
+Luk 6:20.11-6:38.3	Jesus	disciples
+Luk 6:39.6-6:49.30	Jesus	disciples & crowds
+Luk 7:4.11-7:5.10	elders of the Jews	Jesus
+Luk 7:6.23-7:8.30	friends of the centurion	Jesus
+Luk 7:9.14-7:9.22	Jesus	crowds
+Luk 7:13.11-7:13.12	Jesus	widow of Nain
+Luk 7:14.11-7:14.14	Jesus	widow's dead son
+Luk 7:16.10-7:16.22	crowds	one another
+Luk 7:19.5-7:19.11	John the Baptist	disciples of John the Baptist
+Luk 7:20.7-7:20.21	disciples of John the Baptist	Jesus
+Luk 7:22.6-7:23.8	Jesus	disciples of John the Baptist
+Luk 7:24.12-7:28.22	Jesus	crowds
+Luk 7:31.4-7:35.8	Jesus	crowds
+Luk 7:39.11-7:39.28	Simon the Pharisee	self
+Luk 7:40.7-7:40.11	Jesus	Simon the Pharisee
+Luk 7:40.14-7:40.15	Simon the Pharisee	Jesus
+Luk 7:41.0-7:43.16	Jesus	Simon the Pharisee
+Luk 7:44.8-7:48.6	Jesus	Simon the Pharisee & woman who anointed Jesus
+Luk 7:49.7-7:49.13	guests at Simon's table	one another
+Luk 7:50.6-7:50.12	Jesus	woman who anointed Jesus
+Luk 8:5.0-8:8.20	Jesus	crowds
+Luk 8:10.3-8:18.21	Jesus	disciples
+Luk 8:20.6-8:20.16	people	Jesus
+Luk 8:21.6-8:21.20	Jesus	crowds
+Luk 8:22.20-8:22.25	Jesus	disciples
+Luk 8:24.5-8:24.7	disciples	Jesus
+Luk 8:25.3-8:25.28	disciples	one another
+Luk 8:28.12-8:28.26	demons called Legion	Jesus
+Luk 8:30.6-8:30.9	demons called Legion	Jesus
+Luk 8:30.13-8:30.13	Jesus	demons called Legion
+Luk 8:39.0-8:39.11	Jesus	man who had demons
+Luk 8:45.4-8:45.7	Jesus	crowds & disciples
+Luk 8:45.18-8:45.24	Peter	Jesus
+Luk 8:46.4-8:46.13	Jesus	crowds & disciples
+Luk 8:48.5-8:48.13	Jesus	woman with a flow of blood
+Luk 8:49.11-8:49.18	people from Jairus' house	Jairus
+Luk 8:50.7-8:50.12	Jesus	Jairus
+Luk 8:52.9-8:52.15	Jesus	mourners at Jairus' house
+Luk 8:54.13-8:54.14	Jesus	daughter of Jairus
+Luk 9:3.4-9:5.22	Jesus	disciples
+Luk 9:9.5-9:9.16	Herod Antipas	self
+Luk 9:12.11-9:12.32	disciples	Jesus
+Luk 9:13.4-9:13.7	disciples	Jesus
+Luk 9:13.11-9:13.31	Jesus	disciples
+Luk 9:14.11-9:14.16	Jesus	disciples
+Luk 9:18.17-9:18.22	Jesus	disciples
+Luk 9:19.4-9:19.17	disciples	Jesus
+Luk 9:20.3-9:20.8	Jesus	disciples
+Luk 9:20.14-9:20.17	Peter	Jesus
+Luk 9:22.2-9:27.20	Jesus	disciples
+Luk 9:33.14-9:33.31	Peter	Jesus
+Luk 9:35.7-9:35.15	God	Peter & James (son of Zebedee) & John (apostle)
+Luk 9:38.8-9:40.10	father of the boy	Jesus
+Luk 9:41.6-9:41.22	Jesus	crowds & father of the boy
+Luk 9:44.0-9:44.18	Jesus	disciples
+Luk 9:48.3-9:48.33	Jesus	disciples
+Luk 9:49.5-9:49.21	John (apostle)	Jesus
+Luk 9:50.7-9:50.17	Jesus	disciples
+Luk 9:54.9-9:54.19	James (son of Zebedee) & John (apostle)	Jesus
+Luk 9:57.12-9:57.16	man who wanted to follow Jesus	Jesus
+Luk 9:58.6-9:58.25	Jesus	man who wanted to follow Jesus
+Luk 9:59.4-9:59.5	another man called to follow	Jesus
+Luk 9:59.9-9:60.19	Jesus	another man called to follow
+Luk 9:61.4-9:61.16	a third man who wanted to follow	Jesus
+Luk 9:62.6-9:62.24	Jesus	a third man who wanted to follow
+Luk 10:2.4-10:16.18	Jesus	seventy-two disciples
+Luk 10:17.8-10:17.17	seventy-two disciples	Jesus
+Luk 10:18.3-10:20.20	Jesus	seventy-two disciples
+Luk 10:21.12-10:22.39	Jesus	God the Father
+Luk 10:23.8-10:24.22	Jesus	disciples
+Luk 10:25.9-10:25.14	a lawyer	Jesus
+Luk 10:26.5-10:26.11	Jesus	a lawyer
+Luk 10:27.4-10:27.37	a lawyer	Jesus
+Luk 10:28.3-10:28.8	Jesus	a lawyer
+Luk 10:29.9-10:29.13	a lawyer	Jesus
+Luk 10:30.5-10:36.13	Jesus	a lawyer
+Luk 10:37.3-10:37.8	a lawyer	Jesus
+Luk 10:37.14-10:37.18	Jesus	a lawyer
+Luk 10:40.10-10:40.27	Martha	Jesus
+Luk 10:41.6-10:42.16	Jesus	Martha
+Luk 11:1.19-11:1.29	disciples	Jesus
+Luk 11:2.3-11:4.18	Jesus	disciples
+Luk 11:5.5-11:13.24	Jesus	disciples
+Luk 11:15.5-11:15.13	some in the crowd	one another
+Luk 11:17.8-11:26.22	Jesus	crowds
+Luk 11:27.16-11:27.25	a woman in the crowd	Jesus
+Luk 11:28.3-11:28.12	Jesus	a woman in the crowd
+Luk 11:29.7-11:36.22	Jesus	crowds
+Luk 11:39.6-11:44.20	Jesus	Pharisees
+Luk 11:45.7-11:45.12	a lawyer	Jesus
+Luk 11:46.3-11:52.16	Jesus	lawyers
+Luk 12:1.17-12:12.12	Jesus	disciples
+Luk 12:13.7-12:13.16	a man in the crowd	Jesus
+Luk 12:14.4-12:39.12	Jesus	crowds & disciples
+Luk 12:41.5-12:41.15	Peter	Jesus
+Luk 12:42.5-12:59.12	Jesus	Peter & disciples & crowds
+Luk 13:2.6-13:9.12	Jesus	crowds
+Luk 13:12.9-13:12.13	Jesus	woman bent over
+Luk 13:14.15-13:14.32	synagogue ruler	crowds
+Luk 13:15.7-13:16.24	Jesus	synagogue ruler
+Luk 13:18.2-13:21.14	Jesus	people in the synagogue
+Luk 13:23.4-13:23.8	someone	Jesus
+Luk 13:24.0-13:30.12	Jesus	someone & crowds
+Luk 13:31.9-13:31.17	Pharisees	Jesus
+Luk 13:32.3-13:35.26	Jesus	Pharisees
+Luk 14:3.12-14:3.17	Jesus	lawyers & Pharisees
+Luk 14:5.5-14:5.22	Jesus	lawyers & Pharisees
+Luk 14:8.0-14:14.15	Jesus	guests at the table & host
+Luk 14:15.8-14:15.16	guest at the table	Jesus
+Luk 14:16.4-14:24.13	Jesus	guest at the table
+Luk 14:26.0-14:35.15	Jesus	crowds
+Luk 15:2.10-15:2.15	Pharisees & scribes	one another
+Luk 15:4.0-16:13.27	Jesus	Pharisees & scribes & disciples
+Luk 16:15.3-17:4.18	Jesus	Pharisees & disciples
+Luk 17:5.6-17:5.8	apostles	Jesus
+Luk 17:6.4-17:10.18	Jesus	apostles
+Luk 17:13.5-17:13.8	ten lepers	Jesus
+Luk 17:14.4-17:14.8	Jesus	ten lepers
+Luk 17:17.5-17:19.9	Jesus	healed Samaritan leper
+Luk 17:20.15-17:34.16	Jesus	Pharisees & disciples
+Luk 17:37.4-17:37.5	disciples	Jesus
+Luk 17:37.10-17:37.17	Jesus	disciples
+Luk 18:2.1-18:8.21	Jesus	disciples
+Luk 18:10.0-18:14.22	Jesus	people who trusted in themselves
+Luk 18:16.6-18:17.17	Jesus	disciples
+Luk 18:18.6-18:18.12	rich young man	Jesus
+Luk 18:19.5-18:20.17	Jesus	rich young man
+Luk 18:21.3-18:21.7	rich young man	Jesus
+Luk 18:22.7-18:22.27	Jesus	rich young man
+Luk 18:24.8-18:25.15	Jesus	rich young man & crowds
+Luk 18:26.4-18:26.7	crowds	Jesus
+Luk 18:27.4-18:27.11	Jesus	crowds
+Luk 18:28.4-18:28.11	Peter	Jesus
+Luk 18:29.4-18:32.9	Jesus	Peter & disciples
+Luk 18:37.4-18:37.7	crowds	blind man of Jericho
+Luk 18:38.3-18:38.7	blind man of Jericho	Jesus
+Luk 18:39.12-18:39.15	crowds	blind man of Jericho
+Luk 18:41.1-18:41.4	Jesus	blind man of Jericho
+Luk 18:41.8-18:41.10	blind man of Jericho	Jesus
+Luk 18:42.5-18:42.10	Jesus	blind man of Jericho
+Luk 19:5.15-19:5.26	Jesus	Zacchaeus
+Luk 19:7.6-19:7.10	crowds	one another
+Luk 19:8.7-19:8.23	Zacchaeus	Jesus
+Luk 19:9.7-19:10.10	Jesus	Zacchaeus
+Luk 19:12.2-19:27.18	Jesus	crowds
+Luk 19:33.11-19:33.14	owners of the colt	two disciples
+Luk 19:34.4-19:34.8	two disciples	owners of the colt
+Luk 19:38.1-19:38.15	disciples	God
+Luk 19:39.10-19:39.14	Pharisees	Jesus
+Luk 19:40.4-19:40.12	Jesus	Pharisees
+Luk 19:42.2-19:44.25	Jesus	Jerusalem
+Luk 19:46.2-19:46.15	Jesus	sellers in the temple
+Luk 20:2.5-20:2.20	chief priests & scribes & elders	Jesus
+Luk 20:3.5-20:4.8	Jesus	chief priests & scribes & elders
+Luk 20:5.7-20:6.15	chief priests & scribes & elders	one another
+Luk 20:8.5-20:8.13	Jesus	chief priests & scribes & elders
+Luk 20:9.9-20:18.14	Jesus	crowds & chief priests & scribes
+Luk 20:21.4-20:22.6	spies from the scribes and chief priests	Jesus
+Luk 20:24.0-20:24.7	Jesus	spies from the scribes and chief priests
+Luk 20:24.11-20:24.11	spies from the scribes and chief priests	Jesus
+Luk 20:28.1-20:33.15	Sadducees	Jesus
+Luk 20:34.6-20:38.10	Jesus	
+Luk 20:39.6-20:39.8	scribes	Jesus
+Luk 20:41.4-20:44.9	Jesus	scribes
+Luk 20:46.0-20:47.13	Jesus	disciples
+Luk 21:3.2-21:4.24	Jesus	disciples
+Luk 21:6.0-21:6.15	Jesus	disciples
+Luk 21:7.4-21:7.16	disciples	Jesus
+Luk 21:8.3-21:28.9	Jesus	disciples
+Luk 21:29.4-21:34.22	Jesus	disciples
+Luk 21:36.0-21:36.20	Jesus	disciples
+Luk 22:8.6-22:8.12	Jesus	Peter & John (apostle)
+Luk 22:9.4-22:9.6	Peter & John (apostle)	Jesus
+Luk 22:10.4-22:12.7	Jesus	Peter & John (apostle)
+Luk 22:15.4-22:18.21	Jesus	disciples
+Luk 22:19.9-22:19.23	Jesus	disciples
+Luk 22:20.8-22:22.17	Jesus	disciples
+Luk 22:25.4-22:32.10	Jesus	Peter & disciples
+Luk 22:33.4-22:33.15	Peter	Jesus
+Luk 22:34.3-22:34.16	Jesus	Peter
+Luk 22:35.3-22:35.14	disciples	Jesus
+Luk 22:35.18-22:37.23	Jesus	disciples
+Luk 22:38.3-22:38.7	disciples	Jesus
+Luk 22:38.12-22:38.13	Jesus	disciples
+Luk 22:40.7-22:40.11	Jesus	disciples
+Luk 22:42.1-22:42.18	Jesus	God the Father
+Luk 22:46.3-22:46.11	Jesus	disciples
+Luk 22:48.5-22:48.11	Jesus	Judas Iscariot
+Luk 22:49.9-22:49.13	disciples	Jesus
+Luk 22:51.5-22:51.7	Jesus	disciples
+Luk 22:52.16-22:53.25	Jesus	chief priests & temple officers & elders
+Luk 22:56.13-22:56.17	a servant girl	servants in the courtyard
+Luk 22:57.5-22:57.8	Peter	servants in the courtyard
+Luk 22:58.7-22:58.11	servants in the courtyard	Peter
+Luk 22:58.16-22:58.18	Peter	servants in the courtyard
+Luk 22:59.9-22:59.19	servants in the courtyard	Peter
+Luk 22:60.4-22:60.8	Peter	servants in the courtyard
+Luk 22:64.11-22:64.16	guards	Jesus
+Luk 22:67.1-22:67.7	high council	Jesus
+Luk 22:67.11-22:69.15	Jesus	high council
+Luk 22:70.3-22:70.9	high council	Jesus
+Luk 22:70.15-22:70.19	Jesus	high council
+Luk 22:71.3-22:71.14	high council	one another
+Luk 23:2.5-23:2.21	high council	Pilate
+Luk 23:3.6-23:3.11	Jesus	Pilate
+Luk 23:3.17-23:3.18	Pilate	Jesus
+Luk 23:4.10-23:4.16	Pilate	chief priests & crowd before Pilate
+Luk 23:5.5-23:5.19	chief priests	Pilate
+Luk 23:14.3-23:16.3	Pilate	chief priests & crowd before Pilate
+Luk 23:18.4-23:18.10	crowd before Pilate	Pilate
+Luk 23:21.4-23:21.6	crowd before Pilate	Pilate
+Luk 23:22.6-23:22.20	Pilate	chief priests & crowd before Pilate
+Luk 23:28.7-23:31.12	Jesus	women of Jerusalem
+Luk 23:34.4-23:34.11	Jesus	God the Father
+Luk 23:35.13-23:35.26	rulers	one another
+Luk 23:37.2-23:37.10	soldiers	Jesus
+Luk 23:39.8-23:39.16	first criminal on the cross	Jesus
+Luk 23:40.7-23:42.12	repentant criminal on the cross	first criminal on the cross & Jesus
+Luk 23:43.5-23:43.14	Jesus	repentant criminal on the cross
+Luk 23:46.7-23:46.14	Jesus	God the Father
+Luk 23:47.10-23:47.15	centurion at the cross	God
+Luk 24:5.14-24:7.18	angels at the tomb	women at the tomb
+Luk 24:17.4-24:17.12	Jesus	Cleopas & his companion
+Luk 24:18.12-24:19.3	Cleopas	Jesus
+Luk 24:19.8-24:19.28	Jesus	Cleopas & his companion
+Luk 24:20.0-24:24.20	Cleopas	Jesus
+Luk 24:25.5-24:26.11	Jesus	Cleopas & his companion
+Luk 24:29.4-24:29.15	Cleopas & his companion	Jesus
+Luk 24:32.4-24:32.23	Cleopas & his companion	one another
+Luk 24:34.2-24:34.8	disciples	one another
+Luk 24:36.14-24:36.15	Jesus	disciples
+Luk 24:38.3-24:39.26	Jesus	disciples
+Luk 24:41.11-24:41.14	Jesus	disciples
+Luk 24:44.4-24:44.32	Jesus	disciples
+Luk 24:46.7-24:49.23	Jesus	disciples
+Jhn 1:15.7-1:15.21	John the Baptist	people of Judea
+Jhn 1:19.21-1:19.23	priests & Levites	John the Baptist
+Jhn 1:20.8-1:20.12	John the Baptist	priests & Levites
+Jhn 1:21.3-1:21.7	priests & Levites	John the Baptist
+Jhn 1:21.10-1:21.15	John the Baptist	priests & Levites
+Jhn 1:22.3-1:22.14	priests & Levites	John the Baptist
+Jhn 1:23.1-1:23.15	John the Baptist	priests & Levites
+Jhn 1:25.6-1:25.19	priests & Levites	John the Baptist
+Jhn 1:26.5-1:27.21	John the Baptist	priests & Levites
+Jhn 1:29.12-1:34.10	John the Baptist	people of Judea
+Jhn 1:36.6-1:36.10	John the Baptist	two disciples of John the Baptist
+Jhn 1:38.10-1:38.11	two disciples of John the Baptist	Jesus
+Jhn 1:38.16-1:38.16	Jesus	two disciples of John the Baptist
+Jhn 1:39.2-1:39.4	Jesus	two disciples of John the Baptist
+Jhn 1:41.11-1:41.13	Andrew	Peter
+Jhn 1:42.12-1:42.20	Jesus	Peter
+Jhn 1:43.15-1:43.16	Jesus	Philip
+Jhn 1:45.7-1:45.24	Philip	Nathanael
+Jhn 1:46.4-1:46.9	Nathanael	Philip
+Jhn 1:46.14-1:46.16	Philip	Nathanael
+Jhn 1:47.12-1:48.22	Jesus	Nathanael
+Jhn 1:49.5-1:49.17	Nathanael	Jesus
+Jhn 1:50.5-1:51.25	Jesus	Nathanael
+Jhn 2:3.10-2:3.12	Mary (mother of Jesus)	Jesus
+Jhn 2:4.5-2:4.14	Jesus	Mary (mother of Jesus)
+Jhn 2:5.6-2:5.11	Mary (mother of Jesus)	servants at the wedding
+Jhn 2:7.4-2:7.7	Jesus	servants at the wedding
+Jhn 2:8.3-2:8.8	Jesus	servants at the wedding
+Jhn 2:10.3-2:10.22	master of the feast	bridegroom
+Jhn 2:16.6-2:16.17	Jesus	sellers in the temple
+Jhn 2:18.7-2:18.13	Jews	Jesus
+Jhn 2:19.6-2:19.15	Jesus	Jews
+Jhn 2:20.4-2:20.18	Jews	Jesus
+Jhn 3:2.9-3:2.32	Nicodemus	Jesus
+Jhn 3:3.6-3:3.21	Jesus	Nicodemus
+Jhn 3:4.5-3:4.22	Nicodemus	Jesus
+Jhn 3:5.3-3:8.25	Jesus	Nicodemus
+Jhn 3:9.5-3:9.8	Nicodemus	Jesus
+Jhn 3:10.6-3:21.18	Jesus	Nicodemus
+Jhn 3:26.8-3:26.26	disciples of John the Baptist	John the Baptist
+Jhn 3:27.4-3:30.5	John the Baptist	disciples of John the Baptist
+Jhn 4:7.11-4:7.13	Jesus	Samaritan woman
+Jhn 4:9.7-4:9.17	Samaritan woman	Jesus
+Jhn 4:10.5-4:10.29	Jesus	Samaritan woman
+Jhn 4:11.4-4:12.25	Samaritan woman	Jesus
+Jhn 4:13.6-4:14.31	Jesus	Samaritan woman
+Jhn 4:15.5-4:15.17	Samaritan woman	Jesus
+Jhn 4:16.4-4:18.14	Jesus	Samaritan woman
+Jhn 4:19.4-4:20.19	Samaritan woman	Jesus
+Jhn 4:21.4-4:24.12	Jesus	Samaritan woman
+Jhn 4:25.4-4:25.16	Samaritan woman	Jesus
+Jhn 4:26.4-4:26.8	Jesus	Samaritan woman
+Jhn 4:29.0-4:29.13	Samaritan woman	people of Sychar
+Jhn 4:31.9-4:31.10	disciples	Jesus
+Jhn 4:32.4-4:32.11	Jesus	disciples
+Jhn 4:33.6-4:33.10	disciples	one another
+Jhn 4:34.4-4:35.27	Jesus	disciples
+Jhn 4:37.0-4:38.16	Jesus	disciples
+Jhn 4:42.5-4:42.23	people of Sychar	Samaritan woman
+Jhn 4:48.6-4:48.14	Jesus	royal official
+Jhn 4:49.5-4:49.11	royal official	Jesus
+Jhn 4:50.4-4:50.8	Jesus	royal official
+Jhn 4:52.15-4:52.21	servants of royal official	royal official
+Jhn 5:6.14-5:6.16	Jesus	man healed at Bethesda
+Jhn 5:7.4-5:7.26	man healed at Bethesda	Jesus
+Jhn 5:8.4-5:8.10	Jesus	man healed at Bethesda
+Jhn 5:10.6-5:10.15	Jews	man healed at Bethesda
+Jhn 5:11.4-5:11.16	man healed at Bethesda	Jews
+Jhn 5:12.3-5:12.15	Jews	man healed at Bethesda
+Jhn 5:14.12-5:14.22	Jesus	man healed at Bethesda
+Jhn 5:17.6-5:17.12	Jesus	Jews
+Jhn 5:19.7-5:47.11	Jesus	Jews
+Jhn 6:5.18-6:5.23	Jesus	Philip
+Jhn 6:7.4-6:7.15	Philip	Jesus
+Jhn 6:9.0-6:9.17	Andrew	Jesus
+Jhn 6:10.4-6:10.7	Jesus	disciples
+Jhn 6:12.7-6:12.14	Jesus	disciples
+Jhn 6:14.11-6:14.20	crowds	one another
+Jhn 6:20.4-6:20.7	Jesus	disciples
+Jhn 6:25.8-6:25.11	crowds	Jesus
+Jhn 6:26.6-6:27.27	Jesus	crowds
+Jhn 6:28.4-6:28.11	crowds	Jesus
+Jhn 6:29.6-6:29.16	Jesus	crowds
+Jhn 6:30.3-6:31.18	crowds	Jesus
+Jhn 6:32.5-6:33.15	Jesus	crowds
+Jhn 6:34.4-6:34.10	crowds	Jesus
+Jhn 6:35.5-6:40.28	Jesus	crowds
+Jhn 6:41.8-6:41.16	Jesus	Jews
+Jhn 6:42.2-6:42.25	Jews	one another
+Jhn 6:43.7-6:51.40	Jesus	Jews
+Jhn 6:52.7-6:52.15	Jews	one another
+Jhn 6:53.5-6:58.27	Jesus	Jews
+Jhn 6:60.8-6:60.16	many disciples	one another
+Jhn 6:61.15-6:64.7	Jesus	many disciples
+Jhn 6:65.2-6:65.19	Jesus	many disciples
+Jhn 6:67.6-6:67.10	Jesus	disciples
+Jhn 6:68.5-6:69.13	Peter	Jesus
+Jhn 6:70.4-6:70.15	Jesus	disciples
+Jhn 7:3.7-7:4.18	brothers of Jesus	Jesus
+Jhn 7:6.6-7:8.19	Jesus	brothers of Jesus
+Jhn 7:11.10-7:11.12	Jews	one another
+Jhn 7:12.13-7:12.14	crowds	one another
+Jhn 7:12.18-7:12.22	crowds	one another
+Jhn 7:15.6-7:15.11	Jews	one another
+Jhn 7:16.8-7:19.16	Jesus	Jews
+Jhn 7:20.5-7:20.10	crowds	Jesus
+Jhn 7:21.6-7:24.8	Jesus	crowds
+Jhn 7:25.6-7:27.13	people of Jerusalem	one another
+Jhn 7:28.10-7:29.10	Jesus	crowds
+Jhn 7:31.11-7:31.22	crowds	one another
+Jhn 7:33.5-7:34.13	Jesus	chief priests' officers & crowds
+Jhn 7:35.6-7:36.20	Jews	one another
+Jhn 7:37.15-7:38.15	Jesus	crowds
+Jhn 7:40.11-7:40.15	crowds	one another
+Jhn 7:41.2-7:41.5	crowds	one another
+Jhn 7:41.9-7:42.19	crowds	one another
+Jhn 7:45.13-7:45.17	chief priests & Pharisees	temple officers
+Jhn 7:46.3-7:46.6	temple officers	chief priests & Pharisees
+Jhn 7:47.5-7:49.10	Pharisees	temple officers
+Jhn 7:51.0-7:51.16	Nicodemus	Pharisees
+Jhn 7:52.4-7:52.20	Pharisees	Nicodemus
+Jhn 8:4.3-8:5.13	scribes & Pharisees	Jesus
+Jhn 8:7.10-8:7.18	Jesus	scribes & Pharisees
+Jhn 8:10.14-8:12.27	Jesus	woman caught in adultery
+Jhn 8:13.5-8:13.14	Pharisees	Jesus
+Jhn 8:14.5-8:19.26	Jesus	Pharisees
+Jhn 8:21.6-8:21.23	Jesus	Jews
+Jhn 8:22.5-8:22.15	Jews	one another
+Jhn 8:23.3-8:26.22	Jesus	Jews
+Jhn 8:28.5-8:29.19	Jesus	Jews
+Jhn 8:31.9-8:32.8	Jesus	Jews who believed Jesus
+Jhn 8:33.3-8:33.15	Jews who believed Jesus	Jesus
+Jhn 8:34.4-8:47.20	Jesus	Jews who believed Jesus
+Jhn 8:48.7-8:48.17	Jews	Jesus
+Jhn 8:49.2-8:51.14	Jesus	Jews
+Jhn 8:52.5-8:53.17	Jews	Jesus
+Jhn 8:54.2-8:56.14	Jesus	Jews
+Jhn 8:57.6-8:57.12	Jews	Jesus
+Jhn 8:58.4-8:58.12	Jesus	Jews
+Jhn 9:2.7-9:2.17	disciples	Jesus
+Jhn 9:3.3-9:5.8	Jesus	disciples
+Jhn 9:7.3-9:7.9	Jesus	man born blind
+Jhn 9:8.13-9:8.19	neighbors of the man born blind	one another
+Jhn 9:9.3-9:9.4	man born blind	neighbors of the man born blind
+Jhn 9:9.7-9:9.12	neighbors of the man born blind	man born blind
+Jhn 9:10.3-9:10.8	neighbors of the man born blind	man born blind
+Jhn 9:11.4-9:12.8	man born blind	neighbors of the man born blind
+Jhn 9:15.13-9:15.22	man born blind	Pharisees
+Jhn 9:16.6-9:16.18	Pharisees	man born blind
+Jhn 9:16.22-9:16.28	Pharisees	one another
+Jhn 9:17.5-9:17.14	man born blind	Pharisees
+Jhn 9:17.19-9:17.20	Pharisees	man born blind
+Jhn 9:19.4-9:19.18	Jews	parents of the man born blind
+Jhn 9:20.8-9:21.23	parents of the man born blind	Jews
+Jhn 9:24.12-9:24.23	Jews	man born blind
+Jhn 9:25.5-9:25.16	man born blind	Jews
+Jhn 9:26.4-9:26.11	Jews	man born blind
+Jhn 9:27.2-9:27.18	man born blind	Jews
+Jhn 9:28.8-9:29.12	Jews	man born blind
+Jhn 9:30.7-9:33.9	man born blind	Jews
+Jhn 9:34.4-9:34.12	Jews	man born blind
+Jhn 9:35.12-9:35.18	Jesus	man born blind
+Jhn 9:36.5-9:36.11	man born blind	Jesus
+Jhn 9:37.6-9:37.14	Jesus	man born blind
+Jhn 9:38.3-9:38.4	man born blind	Jesus
+Jhn 9:39.4-9:39.21	Jesus	man born blind & Pharisees
+Jhn 9:40.13-9:40.17	Pharisees	Jesus
+Jhn 9:41.4-10:5.15	Jesus	Pharisees
+Jhn 10:7.6-10:18.28	Jesus	Pharisees
+Jhn 10:20.5-10:20.11	Jews	one another
+Jhn 10:21.3-10:21.14	Jews	one another
+Jhn 10:24.8-10:24.21	Jews	Jesus
+Jhn 10:25.4-10:30.5	Jesus	Jews
+Jhn 10:32.4-10:32.18	Jesus	Jews
+Jhn 10:33.5-10:33.21	Jews	Jesus
+Jhn 10:34.4-10:38.22	Jesus	Jews
+Jhn 10:41.8-10:41.21	crowds	one another
+Jhn 11:3.7-11:3.11	Mary of Bethany & Martha	Jesus
+Jhn 11:4.5-11:4.25	Jesus	disciples
+Jhn 11:7.6-11:7.10	Jesus	disciples
+Jhn 11:8.4-11:8.14	disciples	Jesus
+Jhn 11:9.3-11:11.16	Jesus	disciples
+Jhn 11:12.5-11:12.8	disciples	Jesus
+Jhn 11:14.7-11:15.13	Jesus	disciples
+Jhn 11:16.8-11:16.14	Thomas	disciples
+Jhn 11:21.7-11:22.13	Martha	Jesus
+Jhn 11:23.4-11:23.7	Jesus	Martha
+Jhn 11:24.4-11:24.13	Martha	Jesus
+Jhn 11:25.4-11:26.15	Jesus	Martha
+Jhn 11:27.2-11:27.19	Martha	Jesus
+Jhn 11:28.12-11:28.17	Martha	Mary of Bethany
+Jhn 11:32.18-11:32.27	Mary of Bethany	Jesus
+Jhn 11:34.2-11:34.4	Jesus	Mary of Bethany & Jews
+Jhn 11:34.7-11:34.10	Jews	Jesus
+Jhn 11:36.4-11:36.7	Jews	one another
+Jhn 11:37.5-11:37.19	Jews	one another
+Jhn 11:39.3-11:39.5	Jesus	Jews
+Jhn 11:39.13-11:39.18	Martha	Jesus
+Jhn 11:40.4-11:40.14	Jesus	Martha
+Jhn 11:41.18-11:43.8	Jesus	God the Father
+Jhn 11:44.21-11:44.26	Jesus	Lazarus & Jews
+Jhn 11:47.10-11:48.20	chief priests & Pharisees	one another
+Jhn 11:49.13-11:50.17	Caiaphas	chief priests & Pharisees
+Jhn 11:56.12-11:56.21	Jews	one another
+Jhn 12:5.0-12:5.11	Judas Iscariot	Jesus
+Jhn 12:7.4-12:8.11	Jesus	Judas Iscariot
+Jhn 12:13.12-12:13.23	crowds	Jesus
+Jhn 12:19.6-12:19.17	Pharisees	one another
+Jhn 12:21.13-12:21.17	Greeks	Philip
+Jhn 12:23.6-12:28.15	Jesus	Andrew & Philip & God the Father
+Jhn 12:29.12-12:29.14	crowds	one another
+Jhn 12:30.5-12:32.9	Jesus	crowds
+Jhn 12:34.5-12:34.34	crowds	Jesus
+Jhn 12:35.5-12:36.11	Jesus	crowds
+Jhn 12:44.5-12:50.19	Jesus	crowds
+Jhn 13:6.9-13:6.14	Peter	Jesus
+Jhn 13:7.5-13:8.24	Jesus	Peter & disciples
+Jhn 13:9.4-13:9.16	Peter	Jesus
+Jhn 13:10.4-13:10.24	Jesus	Peter & disciples
+Jhn 13:25.11-13:25.13	John (apostle)	Jesus
+Jhn 13:26.4-13:26.12	Jesus	John (apostle)
+Jhn 13:27.13-13:27.18	Jesus	Judas Iscariot
+Jhn 13:31.6-13:36.20	Jesus	disciples
+Jhn 13:37.4-13:37.17	Peter	Jesus
+Jhn 13:38.5-14:4.7	Jesus	Peter & disciples
+Jhn 14:5.3-14:5.12	Thomas	Jesus
+Jhn 14:6.4-14:7.13	Jesus	Thomas & disciples
+Jhn 14:8.3-14:8.10	Philip	Jesus
+Jhn 14:9.6-14:21.28	Jesus	Philip & disciples
+Jhn 14:22.6-14:22.18	Judas (not Iscariot)	Jesus
+Jhn 14:23.6-16:16.4	Jesus	disciples
+Jhn 16:17.8-16:18.12	disciples	one another
+Jhn 16:19.11-16:28.17	Jesus	disciples
+Jhn 16:29.5-16:30.19	disciples	Jesus
+Jhn 16:31.4-16:33.18	Jesus	disciples
+Jhn 17:1.14-17:26.2	Jesus	God the Father
+Jhn 18:4.12-18:5.10	Jesus	arresting crowd
+Jhn 18:7.4-18:7.5	Jesus	arresting crowd
+Jhn 18:7.9-18:7.11	arresting crowd	Jesus
+Jhn 18:8.3-18:9.14	Jesus	arresting crowd
+Jhn 18:11.6-18:11.22	Jesus	Peter
+Jhn 18:17.8-18:17.17	a servant girl	Peter
+Jhn 18:17.20-18:17.21	Peter	servants in the courtyard
+Jhn 18:20.4-18:21.14	Jesus	Annas
+Jhn 18:22.13-18:22.16	officer of the high priest	Jesus
+Jhn 18:23.4-18:23.16	Jesus	officer of the high priest
+Jhn 18:25.10-18:25.17	servants in the courtyard	Peter
+Jhn 18:25.23-18:25.24	Peter	servants in the courtyard
+Jhn 18:26.14-18:26.22	servants in the courtyard	Peter
+Jhn 18:29.9-18:29.15	Pilate	Jews
+Jhn 18:30.4-18:31.24	Jews	Pilate
+Jhn 18:33.15-18:33.20	Pilate	Jesus
+Jhn 18:34.4-18:34.14	Jesus	Pilate
+Jhn 18:35.3-18:35.18	Pilate	Jesus
+Jhn 18:36.4-18:37.42	Jesus	Pilate
+Jhn 18:38.4-18:38.6	Pilate	Jesus
+Jhn 18:38.18-18:39.18	Pilate	Jews
+Jhn 18:40.5-18:40.9	Jews	Pilate
+Jhn 19:3.6-19:3.10	Roman soldiers	Jesus
+Jhn 19:4.10-19:4.22	Pilate	Jews
+Jhn 19:5.16-19:5.18	Pilate	Jews
+Jhn 19:6.11-19:6.12	chief priests & temple officers	Pilate
+Jhn 19:6.18-19:6.29	Pilate	Jews
+Jhn 19:7.4-19:7.18	Jews	Pilate
+Jhn 19:9.10-19:9.12	Pilate	Jesus
+Jhn 19:10.5-19:10.19	Pilate	Jesus
+Jhn 19:11.3-19:11.23	Jesus	Pilate
+Jhn 19:12.12-19:12.27	Jews	Pilate
+Jhn 19:14.13-19:14.16	Pilate	Jews
+Jhn 19:15.5-19:15.8	Jews	Pilate
+Jhn 19:15.14-19:15.16	Pilate	Jews
+Jhn 19:21.8-19:21.21	chief priests	Pilate
+Jhn 19:22.3-19:22.5	Pilate	chief priests
+Jhn 19:24.4-19:24.11	Roman soldiers	one another
+Jhn 19:26.15-19:27.7	Jesus	Mary (mother of Jesus) & John (apostle)
+Jhn 19:28.14-19:28.14	Jesus	bystanders at the cross
+Jhn 19:30.8-19:30.8	Jesus	God the Father
+Jhn 20:2.19-20:2.30	Mary Magdalene	Peter & John (apostle)
+Jhn 20:13.4-20:13.6	angels at the tomb	Mary Magdalene
+Jhn 20:13.10-20:13.19	Mary Magdalene	angels at the tomb
+Jhn 20:15.4-20:15.8	Jesus	Mary Magdalene
+Jhn 20:15.17-20:15.29	Mary Magdalene	Jesus
+Jhn 20:16.4-20:16.4	Jesus	Mary Magdalene
+Jhn 20:16.10-20:16.10	Mary Magdalene	Jesus
+Jhn 20:17.4-20:17.36	Jesus	Mary Magdalene
+Jhn 20:18.8-20:18.10	Mary Magdalene	disciples
+Jhn 20:19.35-20:19.36	Jesus	disciples
+Jhn 20:21.6-20:23.10	Jesus	disciples
+Jhn 20:25.6-20:25.8	disciples	Thomas
+Jhn 20:25.13-20:25.45	Thomas	disciples
+Jhn 20:26.27-20:27.30	Jesus	Thomas
+Jhn 20:28.8-20:28.13	Thomas	Jesus
+Jhn 20:29.4-20:29.14	Jesus	Thomas
+Jhn 21:3.4-21:3.5	Peter	disciples
+Jhn 21:3.8-21:3.12	disciples	Peter
+Jhn 21:5.5-21:5.9	Jesus	disciples
+Jhn 21:5.12-21:5.12	disciples	Jesus
+Jhn 21:6.4-21:6.14	Jesus	disciples
+Jhn 21:7.11-21:7.13	John (apostle)	Peter
+Jhn 21:10.4-21:10.10	Jesus	disciples
+Jhn 21:12.4-21:12.5	Jesus	disciples
+Jhn 21:15.9-21:15.14	Jesus	Peter
+Jhn 21:15.17-21:15.23	Peter	Jesus
+Jhn 21:16.4-21:16.7	Jesus	Peter
+Jhn 21:16.10-21:16.16	Peter	Jesus
+Jhn 21:17.4-21:17.7	Jesus	Peter
+Jhn 21:18.0-21:18.28	Jesus	Peter
+Jhn 21:19.14-21:19.15	Jesus	Peter
+Jhn 21:21.8-21:21.11	Peter	Jesus
+Jhn 21:22.4-21:22.15	Jesus	Peter
+Act 1:4.14-1:5.15	Jesus	apostles
+Act 1:6.7-1:6.17	apostles	Jesus
+Act 1:7.4-1:8.27	Jesus	apostles
+Act 1:11.3-1:11.30	two men in white	apostles
+Act 1:16.1-1:17.11	Peter	believers
+Act 1:20.0-1:22.20	Peter	believers
+Act 1:24.3-1:25.17	believers	God
+Act 2:7.8-2:11.16	crowds at Pentecost	one another
+Act 2:12.9-2:12.12	crowds at Pentecost	one another
+Act 2:13.5-2:13.7	crowds at Pentecost	one another
+Act 2:14.14-2:36.20	Peter	crowds at Pentecost
+Act 2:37.14-2:37.17	crowds at Pentecost	Peter & apostles
+Act 2:38.4-2:39.20	Peter	crowds at Pentecost
+Act 2:40.9-2:40.15	Peter	crowds at Pentecost
+Act 3:4.9-3:4.11	Peter	man who could not walk
+Act 3:6.3-3:6.24	Peter	man who could not walk
+Act 3:12.8-3:19.9	Peter	crowds in the temple
+Act 3:21.0-3:26.20	Peter	crowds in the temple
+Act 4:7.7-4:7.16	rulers & elders & scribes	Peter & John (apostle)
+Act 4:8.8-4:12.24	Peter	rulers & elders & scribes
+Act 4:16.1-4:17.19	rulers & elders & scribes	one another
+Act 4:19.9-4:20.9	Peter & John (apostle)	rulers & elders & scribes
+Act 4:24.11-4:30.21	believers	God
+Act 5:3.4-5:4.26	Peter	Ananias (husband of Sapphira)
+Act 5:8.6-5:8.12	Peter	Sapphira
+Act 5:8.16-5:8.17	Sapphira	Peter
+Act 5:9.6-5:9.27	Peter	Sapphira
+Act 5:20.0-5:20.14	an angel	apostles
+Act 5:23.2-5:23.22	temple officers	high council
+Act 5:25.7-5:25.23	someone	high council
+Act 5:28.2-5:28.28	high priest	apostles
+Act 5:29.8-5:32.20	Peter & apostles	high council
+Act 5:35.4-5:39.12	Gamaliel	high council
+Act 6:2.9-6:4.9	apostles	disciples
+Act 6:11.5-6:11.14	men stirred up against Stephen	crowds
+Act 6:13.6-6:14.20	false witnesses	high council
+Act 7:1.6-7:1.8	high priest	Stephen
+Act 7:2.4-7:53.9	Stephen	high council
+Act 7:56.2-7:56.16	Stephen	high council
+Act 7:59.7-7:60.13	Stephen	Jesus
+Act 8:10.8-8:10.16	people of Samaria	one another
+Act 8:19.1-8:19.14	Simon the sorcerer	Peter & John (apostle)
+Act 8:20.6-8:23.9	Peter	Simon the sorcerer
+Act 8:24.5-8:24.18	Simon the sorcerer	Peter
+Act 8:26.7-8:26.20	an angel	Philip the evangelist
+Act 8:29.6-8:29.11	Holy Spirit	Philip the evangelist
+Act 8:30.14-8:30.16	Philip the evangelist	Ethiopian official
+Act 8:31.3-8:31.11	Ethiopian official	Philip the evangelist
+Act 8:34.7-8:34.20	Ethiopian official	Philip the evangelist
+Act 8:36.14-8:36.19	Ethiopian official	Philip the evangelist
+Act 9:4.9-9:5.14	Jesus	Paul
+Act 9:6.15-9:6.29	Jesus	Paul
+Act 9:10.16-9:10.16	Ananias of Damascus	Jesus
+Act 9:10.20-9:12.14	Jesus	Ananias of Damascus
+Act 9:13.4-9:14.13	Ananias of Damascus	Jesus
+Act 9:15.6-9:16.11	Jesus	Ananias of Damascus
+Act 9:17.15-9:17.35	Ananias of Damascus	Paul
+Act 9:21.7-9:21.30	people of Damascus	one another
+Act 9:34.5-9:34.14	Peter	Aeneas
+Act 9:38.20-9:38.24	two disciples	Peter
+Act 9:40.17-9:40.18	Peter	Tabitha
+Act 10:3.19-10:3.19	an angel	Cornelius
+Act 10:4.8-10:6.10	an angel	Cornelius
+Act 10:13.5-10:13.9	Holy Spirit	Peter
+Act 10:14.4-10:14.12	Peter	God
+Act 10:15.7-10:15.13	Holy Spirit	Peter
+Act 10:19.11-10:20.12	Holy Spirit	Peter
+Act 10:21.15-10:21.24	Peter	men sent by Cornelius
+Act 10:22.3-10:22.33	men sent by Cornelius	Peter
+Act 10:26.6-10:26.11	Peter	Cornelius
+Act 10:28.4-10:29.10	Peter	Cornelius
+Act 10:30.4-10:33.25	Cornelius	Peter
+Act 10:34.6-10:43.16	Peter	Cornelius & his household
+Act 10:47.1-10:47.18	Peter	believers
+Act 11:3.2-11:3.9	circumcised believers	Peter
+Act 11:5.0-11:17.25	Peter	circumcised believers
+Act 11:18.9-11:18.20	circumcised believers	God
+Act 12:7.20-12:7.22	an angel	Peter
+Act 12:8.6-12:8.24	an angel	Peter
+Act 12:11.7-12:11.30	Peter	self
+Act 12:15.5-12:15.5	people at Mary's house	Rhoda
+Act 12:15.15-12:15.17	people at Mary's house	Rhoda
+Act 12:17.18-12:17.23	Peter	people at Mary's house
+Act 12:22.4-12:22.8	people of Tyre and Sidon	Herod Agrippa I
+Act 13:2.12-13:2.26	Holy Spirit	prophets and teachers at Antioch
+Act 13:15.16-13:15.27	synagogue rulers	Paul & Barnabas
+Act 13:16.8-13:41.23	Paul	people in the synagogue
+Act 13:46.8-13:47.19	Paul & Barnabas	Jews
+Act 14:10.4-14:10.9	Paul	man who could not walk
+Act 14:11.14-14:11.20	crowd in Lystra	one another
+Act 14:15.2-14:17.19	Paul & Barnabas	crowds
+Act 14:22.11-14:22.21	Paul & Barnabas	disciples
+Act 15:1.10-15:1.19	men from Judea	believers
+Act 15:5.12-15:5.20	believers who were Pharisees	apostles & elders
+Act 15:7.10-15:11.13	Peter	apostles & elders
+Act 15:13.9-15:21.17	James (brother of Jesus)	apostles & elders
+Act 15:36.8-15:36.25	Paul	Barnabas
+Act 16:9.18-16:9.22	man of Macedonia	Paul
+Act 16:15.9-16:15.21	Lydia	Paul & Silas
+Act 16:17.8-16:17.21	slave girl with a spirit	crowds
+Act 16:18.15-16:18.24	Paul	spirit of divination
+Act 16:20.6-16:21.10	owners of the slave girl	magistrates of Philippi
+Act 16:28.7-16:28.14	Paul	jailer in Philippi
+Act 16:30.5-16:30.11	jailer in Philippi	Paul & Silas
+Act 16:31.3-16:31.15	Paul & Silas	jailer in Philippi
+Act 16:35.9-16:35.12	officers of the magistrates	jailer in Philippi
+Act 16:36.11-16:36.21	jailer in Philippi	Paul
+Act 16:37.6-16:37.27	Paul	officers of the magistrates
+Act 17:3.14-17:3.23	Paul	Jews
+Act 17:6.16-17:7.15	mob in Thessalonica	city officials
+Act 17:18.14-17:18.20	philosophers in Athens	one another
+Act 17:18.23-17:18.27	philosophers in Athens	one another
+Act 17:19.9-17:20.15	philosophers in Athens	Paul
+Act 17:22.10-17:31.21	Paul	people of Athens
+Act 17:32.10-17:32.15	people of Athens	Paul
+Act 18:6.12-18:6.26	Paul	Jews
+Act 18:9.10-18:10.20	Jesus	Paul
+Act 18:13.2-18:13.11	Jews	Gallio
+Act 18:14.13-18:15.21	Gallio	Jews
+Act 18:21.15-18:21.22	Paul	Jews
+Act 19:2.5-19:2.8	disciples in Ephesus	Paul
+Act 19:2.14-19:2.20	Paul	disciples in Ephesus
+Act 19:3.4-19:3.7	disciples in Ephesus	Paul
+Act 19:3.11-19:4.23	Paul	disciples in Ephesus
+Act 19:13.22-19:13.29	seven sons of Sceva	evil spirit
+Act 19:15.10-19:15.19	evil spirit	seven sons of Sceva
+Act 19:21.20-19:21.29	Paul	self
+Act 19:25.9-19:27.36	Demetrius the silversmith	craftsmen
+Act 19:28.8-19:28.11	crowds in Ephesus	one another
+Act 19:34.15-19:34.18	crowds in Ephesus	one another
+Act 19:35.7-19:40.20	city clerk of Ephesus	crowds in Ephesus
+Act 20:10.9-20:10.17	Paul	believers
+Act 20:18.7-20:35.25	Paul	elders of Ephesus
+Act 21:11.19-21:11.42	Agabus	Paul
+Act 21:13.4-21:13.29	Paul	believers
+Act 21:14.6-21:14.10	companions of Paul	one another
+Act 21:20.9-21:25.25	James (brother of Jesus) & elders	Paul
+Act 21:28.1-21:28.35	Jews from Asia	crowds in Jerusalem
+Act 21:36.7-21:36.8	crowds in Jerusalem	Roman commander
+Act 21:37.12-21:37.17	Roman commander	Paul
+Act 21:37.21-21:37.22	Paul	Roman commander
+Act 21:38.0-21:38.21	Roman commander	Paul
+Act 21:39.4-21:39.24	Paul	Roman commander
+Act 22:1.1-22:1.10	Paul	crowds in Jerusalem
+Act 22:3.0-22:12.13	Paul	crowds in Jerusalem
+Act 22:14.0-22:21.11	Paul	crowds in Jerusalem
+Act 22:22.13-22:22.23	crowds in Jerusalem	Roman commander
+Act 22:25.14-22:25.20	Paul	a centurion
+Act 22:26.10-22:26.18	a centurion	Roman commander
+Act 22:27.6-22:27.11	Roman commander	Paul
+Act 22:27.15-22:27.15	Paul	Roman commander
+Act 22:28.4-22:28.10	Roman commander	Paul
+Act 22:28.15-22:28.18	Paul	Roman commander
+Act 23:1.8-23:1.19	Paul	high council
+Act 23:3.6-23:3.25	Paul	high priest Ananias
+Act 23:4.5-23:4.8	bystanders	Paul
+Act 23:5.4-23:5.19	Paul	bystanders
+Act 23:6.19-23:6.31	Paul	high council
+Act 23:9.15-23:9.28	scribes of the Pharisees	high council
+Act 23:11.9-23:11.25	Jesus	Paul
+Act 23:14.8-23:15.32	men who plotted against Paul	chief priests & elders
+Act 23:17.9-23:17.19	Paul	a centurion
+Act 23:18.11-23:18.26	a centurion	Roman commander
+Act 23:19.12-23:19.17	Roman commander	nephew of Paul
+Act 23:20.3-23:21.32	nephew of Paul	Roman commander
+Act 23:22.8-23:24.11	Roman commander	nephew of Paul & centurions
+Act 23:35.0-23:35.8	Felix	Paul
+Act 24:2.8-24:6.8	Tertullus	Felix
+Act 24:8.7-24:8.19	Tertullus	Felix
+Act 24:10.9-24:21.18	Paul	Felix
+Act 24:22.14-24:22.22	Felix	Jews
+Act 24:25.19-24:25.26	Felix	Paul
+Act 25:8.5-25:8.19	Paul	Festus
+Act 25:9.12-25:9.21	Festus	Paul
+Act 25:10.4-25:11.27	Paul	Festus
+Act 25:12.8-25:12.12	Festus	Paul
+Act 25:14.16-25:22.17	Festus	Herod Agrippa II
+Act 25:24.4-25:27.12	Festus	Herod Agrippa II & Bernice
+Act 26:1.6-26:1.10	Herod Agrippa II	Paul
+Act 26:2.0-26:23.17	Paul	Herod Agrippa II
+Act 26:24.10-26:24.18	Festus	Paul
+Act 26:25.3-26:27.7	Paul	Festus & Herod Agrippa II
+Act 26:28.7-26:28.12	Herod Agrippa II	Paul
+Act 26:29.4-26:29.33	Paul	Herod Agrippa II
+Act 26:31.7-26:32.13	Herod Agrippa II & Festus & Bernice	one another
+Act 27:10.2-27:10.25	Paul	sailors and passengers
+Act 27:21.12-27:26.6	Paul	sailors and passengers
+Act 27:31.8-27:31.18	Paul	a centurion & soldiers
+Act 27:33.13-27:34.19	Paul	sailors and passengers
+Act 28:4.15-28:4.30	people of Malta	one another
+Act 28:17.19-28:20.19	Paul	Jewish leaders in Rome
+Act 28:21.5-28:22.18	Jewish leaders in Rome	Paul
+Act 28:25.12-28:25.25	Paul	Jewish leaders in Rome
+Act 28:27.0-28:28.15	Paul	Jewish leaders in Rome
+Rom 4:7.0-4:8.7	David	all people
+Rom 4:9.15-4:9.21	David	all people
+1Co 11:24.7-11:24.21	Jesus	disciples
+1Co 11:25.8-11:25.27	Jesus	disciples
+Heb 2:12.1-2:13.18	Jesus	God the Father
+Rev 1:8.0-1:8.6	God	John (apostle)
+Rev 1:8.16-1:8.24	Jesus	John (apostle)
+Rev 1:11.14-1:11.46	Jesus	John (apostle)
+Rev 1:17.21-2:27.11	Jesus	seven churches
+Rev 2:29.0-3:22.9	Jesus	seven churches
+Rev 4:1.23-4:1.32	Jesus	John (apostle)
+Rev 4:8.25-4:8.40	four living creatures	God
+Rev 4:11.0-4:11.31	twenty-four elders	God
+Rev 5:2.8-5:2.18	mighty angel	all creation
+Rev 5:5.7-5:5.31	one of the elders	John (apostle)
+Rev 5:9.5-5:10.13	four living creatures & twenty-four elders	Jesus
+Rev 5:12.3-5:12.24	angels	Jesus
+Rev 5:13.29-5:13.52	every creature	God & Jesus
+Rev 5:14.6-5:14.6	four living creatures	God
+Rev 6:1.22-6:1.22	living creature	John (apostle)
+Rev 6:3.12-6:3.12	living creature	John (apostle)
+Rev 6:5.12-6:5.12	living creature	John (apostle)
+Rev 6:6.10-6:6.25	voice from the living creatures	rider on the black horse
+Rev 6:7.13-6:7.13	living creature	John (apostle)
+Rev 6:10.5-6:10.26	souls under the altar	God
+Rev 6:16.7-6:17.12	people of the earth	mountains and rocks
+Rev 7:3.1-7:3.22	angel with the seal	four angels
+Rev 7:10.6-7:10.17	multitude from all nations	God
+Rev 7:12.1-7:12.30	angels	God
+Rev 7:13.8-7:17.26	one of the elders	John (apostle)
+Rev 8:13.12-8:13.31	eagle	people of the earth
+Rev 9:14.8-9:14.19	voice from the altar	sixth angel
+Rev 10:4.19-10:4.28	voice from heaven	John (apostle)
+Rev 10:6.33-10:7.24	mighty angel	John (apostle)
+Rev 10:8.14-10:8.33	voice from heaven	John (apostle)
+Rev 10:9.14-10:9.31	angel standing on sea and land	John (apostle)
+Rev 10:11.3-10:11.16	angel standing on sea and land	John (apostle)
+Rev 11:1.7-11:3.13	angel or messenger	John (apostle)
+Rev 11:12.9-11:12.10	voice from heaven	two witnesses
+Rev 11:15.13-11:15.31	voices in heaven	all heaven
+Rev 11:17.1-11:18.43	twenty-four elders	God
+Rev 12:10.8-12:12.31	voices in heaven	all heaven
+Rev 13:4.15-13:4.24	worshipers of the beast	one another
+Rev 14:7.4-14:7.33	an angel	people of the earth
+Rev 14:8.6-14:8.25	an angel	people of the earth
+Rev 14:9.10-14:11.33	an angel	people of the earth
+Rev 14:13.8-14:13.18	voice from heaven	John (apostle)
+Rev 14:13.22-14:13.34	Holy Spirit	John (apostle)
+Rev 14:15.16-14:15.34	angel from the temple	one seated on the cloud
+Rev 14:18.24-14:18.42	angel from the temple	one seated on the cloud
+Rev 15:3.15-15:4.27	those who conquered the beast	God
+Rev 16:1.11-16:1.23	voice from the temple	seven angels
+Rev 16:5.7-16:6.13	angel over waters	God
+Rev 16:7.7-16:7.18	voice from the altar	God
+Rev 16:15.0-16:15.19	Jesus	believers
+Rev 16:17.24-16:17.24	voice from the throne	all heaven
+Rev 17:1.18-17:2.18	an angel	John (apostle)
+Rev 17:7.5-17:9.21	an angel	John (apostle)
+Rev 17:11.0-17:18.17	an angel	John (apostle)
+Rev 18:2.7-18:3.32	angel from heaven	all nations
+Rev 18:4.8-18:8.25	voice from heaven	God's people & Babylon
+Rev 18:10.10-18:10.28	kings of the earth	Babylon
+Rev 18:14.1-18:14.26	merchants of the earth	Babylon
+Rev 18:16.2-18:16.23	voice from heaven	God's people & Babylon
+Rev 18:17.0-18:17.6	merchants of the earth	Babylon
+Rev 18:18.9-18:18.14	sea captains and sailors	Babylon
+Rev 18:19.14-18:19.38	sea captains and sailors	Babylon
+Rev 18:20.0-18:20.21	voice from heaven	God's people & Babylon
+Rev 18:21.15-18:24.14	mighty angel	Babylon
+Rev 19:1.13-19:3.13	voices in heaven	God
+Rev 19:4.22-19:4.23	four living creatures & twenty-four elders	God
+Rev 19:5.7-19:5.24	voice from the throne	God's servants
+Rev 19:6.17-19:7.19	voices in heaven	God
+Rev 19:9.3-19:9.23	an angel	John (apostle)
+Rev 19:10.11-19:10.38	an angel	John (apostle)
+Rev 19:17.21-19:18.29	angel standing in the sun	birds
+Rev 21:3.8-21:4.28	voice from the throne	John (apostle)
+Rev 21:5.7-21:8.37	God	John (apostle)
+Rev 21:9.26-21:9.34	an angel	John (apostle)
+Rev 22:6.3-22:6.30	an angel	John (apostle)
+Rev 22:7.1-22:7.13	Jesus	believers
+Rev 22:9.3-22:11.19	an angel	John (apostle)
+Rev 22:12.1-22:13.16	Jesus	believers
+Rev 22:16.0-22:16.26	Jesus	believers
+Rev 22:17.7-22:17.7	Holy Spirit & the bride	Jesus
+Rev 22:20.4-22:20.6	Jesus	believers

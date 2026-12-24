@@ -1,0 +1,57 @@
+Lantern is a personal, non-commercial Bible study app. It contains no ESV text: each reader
+loads that from Crossway with their own key.
+
+Hebrew and Greek texts, lexicons, names and word tags: STEPBible-Data, Tyndale House, Cambridge
+  (CC BY 4.0; the ESV word tags, which hold positions only, are CC BY-NC 4.0). stepbible.org
+Berean Standard Bible, KJV, ASV, YLT: public domain
+Cross references and place data: OpenBible.info (CC BY 4.0)
+Speakers in the text: MACULA Quotation and Speaker Data, Clear Bible (CC BY 4.0), based on Glyssen,
+  SIL and Faith Comes By Hearing (MIT). Names simplified and listeners added for Lantern by Claude, an AI.
+Word meanings and their groups: UBS Dictionary of the Greek New Testament and UBS Dictionary of
+  Biblical Hebrew, copyright United Bible Societies (CC BY-SA 4.0), github.com/ubsicap/ubs-open-license.
+  Shortened and joined to the verses for Lantern; data/more.zip, folder senses, is shared under CC BY-SA 4.0.
+Word origins: Strong's Greek and Hebrew dictionaries, 1890 (public domain), from the files of Open
+  Scriptures (CC BY-SA), github.com/openscriptures/strongs. Reworded in plainer English for Lantern, with
+  notes on about 400 words by Claude, an AI; data/more.zip, folder origins, is shared under CC BY-SA 4.0.
+Search by meaning: numbers made with all-MiniLM-L6-v2, sentence-transformers (Apache 2.0),
+  from the Berean Standard Bible and texts written for Lantern
+Greek Old Testament: Brenton, 1851 (public domain), with his English as updated by Adam Boyd (CC0)
+Map relief: Natural Earth (public domain) and Terrain Tiles (Mapzen and its sources)
+Robertson's Word Pictures: copyrighted, free non-commercial distribution. Other commentaries and
+  dictionaries: public domain, from the CrossWire Bible Society's modules
+Early church writers: English translations printed from 1838 to 1921 (public domain): Ante-Nicene Fathers,
+  Nicene and Post-Nicene Fathers, Library of the Fathers, Newman's Catena Aurea and others, as sorted by verse
+  by the Historical Christian Faith project (public domain), github.com/HistoricalChristianFaith.
+  Shortened for Lantern. The lines about the writers were written by Claude, an AI.
+Creeds, confessions and catechisms (data/confessions.zip): old printings in the public domain, named with each document.
+  Texts of the creeds, the Westminster Standards, the 1689 Confession, the Three Forms of Unity and the Augsburg Confession from
+  github.com/iandbuchanan/confessions-corpus; the New Hampshire Confession from Schaff's Creeds of Christendom, by way of
+  github.com/eve-coda/open-christian-data; Luther's catechisms, the Smalcald Articles and the Apology from Project Gutenberg's texts
+  (the Small Catechism as translated by Robert E. Smith, who placed it in the public domain); the Baptist catechisms and the Abstract
+  of Principles from github.com/NonlinearFruit/Creeds.json (public domain). Where the proofs stand: Creeds.json,
+  github.com/reformed-standards/compendium (Apache License 2.0) and github.com/BaptistSymbolics/1689Confession (CC0).
+  The lines about the documents were written by Claude, an AI.
+Spurgeon's sermons (data/spurgeon.zip): gathered by lyteword, github.com/lyteword/chspurgeon-sermons (CC0), with dates and places from
+  github.com/elcafe7/spurgeon-json (CC0). Of 3,534 sermons, 603 have the original wording (public domain). The others are the
+  modern-English edition by Emmett O'Donnell for Spurgeon Gems, www.spurgeongems.org, passed on unchanged and free of charge as that
+  site allows. They may not be sold or changed. Each sermon says which wording it has.
+The Berean Bible read aloud: Bob Souer, Barry Hays and Jordan Gilbert (CC0), openbible.com/audio.
+  Lantern plays it from there; it is not part of this program.
+Open Study Notes and Open Bible Dictionary (library: openstudy, opendict): adapted in 2026 by Mission Mutual from
+  Tyndale Open Study Notes and Tyndale Open Bible Dictionary, copyright 2023 Tyndale House Publishers (CC BY-SA 4.0).
+Open Translator's Notes (silnotes): copyright 2024 SIL International (CC BY-SA 4.0).
+Biblica Study Notes (biblica): copyright 2023 Biblica, Inc. (CC BY-SA 4.0).
+  These four come from github.com/BibleAquifer. Converted for Lantern without pictures, and shared under CC BY-SA 4.0.
+Sentence grammar (data/grammar.zip): MACULA Greek and MACULA Hebrew Linguistic Datasets, copyright 2022-2024 Biblica,
+  Inc. (CC BY 4.0), github.com/Clear-Bible, with Westminster Hebrew Syntax, copyright 1991-2018 J. Alan Groves Center,
+  and Cherith Glosses, copyright 2022 Cherith Analytics (both CC BY 4.0). Simplified for Lantern.
+Greek Old Testament and Vulgate (data/ancient.zip): Brenton's Greek text, 1851 (public domain; typed text CC0), with
+  dictionary forms from STEPBible (CC BY 4.0) and Swete's Septuagint analyzed by Morpheus, github.com/QuantForgeSoftware/lxx
+  (CC BY-SA 4.0). Clementine Vulgate and Douay-Rheims Bible (public domain), github.com/mborders/vulgata.
+  data/ancient.zip is shared under CC BY-SA 4.0.
+Fonts: Literata, Figtree, Noto Serif Hebrew (SIL Open Font License, in web/fonts)
+Word definitions, the passage guide, the timeline, the notes on quotations, manuscripts and
+  the Gospels, the subject pages, what connecting words do, illustrations, discussion questions, courses and
+  the lines on where commentators stand were written by Claude, an AI.
+
+Because of the non-commercial parts, this may not be sold.

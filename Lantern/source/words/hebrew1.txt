@@ -1,0 +1,252 @@
+@H853
+d: Et has no meaning of its own. It is a marker placed before the thing an action is done to. Phoenician, Moabite and Aramaic inscriptions have the same kind of marker.
+w him|her|them|me|you|it|us: Hebrew hangs the pronoun on this little marker. English simply uses “him” or “them”.
+w .: There is no English word for it. It shows which noun receives the action, and the translation does that by word order.
+@H3068
+d: YHWH is the personal name of Israel's God. It appears outside the Bible on the Moabite Stone (9th century BC) and in letters from Lachish and Arad. In Exodus 3 it is linked with the verb “to be”. Later Jews avoided saying it and read adonai, “Lord”, instead.
+w lord: The capitals in LORD stand for the name. English versions follow the Jewish custom of saying “Lord”, which the Greek translation also did.
+w god: Where the Hebrew has “Lord” right beside the name, GOD in capitals avoids “Lord LORD”.
+w he|him|his: The name is replaced by a pronoun only for smoother English.
+@H3069
+d: This is the name YHWH, marked in the Hebrew text to be read as elohim, “God”, because the word adonai, “Lord”, stands next to it.
+w god|lord: GOD in capitals shows that the personal name stands here, while avoiding “Lord LORD”.
+@H136
+d: Adonai means “my lord”, a respectful address raised to a form kept for God. The root idea is a master or owner.
+w lord|god: “Lord” with small letters shows that this is the title and not the personal name.
+@H113
+d: An adon was a master: of slaves, a household or a land. Related words are found in Phoenician, and “Adonis” comes from it. People also used it as a polite address.
+w lord|master|sir|owner|husband: The relation of the speakers decides. To a stranger it can be no more than “sir”.
+@H430
+d: Elohim is plural in form. Neighbors used similar words, such as Canaanite el, for their gods. For Israel's God it takes singular verbs, a plural of fullness or majesty. It can also mean gods, and in a few places judges or heavenly beings.
+w ^god$|god : The word is plural in form, but the verb beside it is singular or the setting speaks of Israel's God, so it is “God” and not “gods”.
+w gods|divine|heavenly|angel|judge|mighty: The word is used here for others than Israel's God, and what kind of being is meant depends on the verse.
+@H410
+d: El was the general Semitic word for a god, and in Canaan the name of the chief god, father of the others. In the Bible it often comes with a title, such as El Shaddai or El Elyon.
+w god: “God” is the plain equivalent, and the titles give it its color.
+w power|might|high: The word seems to carry an older idea of strength in this phrase.
+@H5921
+d: Al comes from “going up” and means on or over. It widened to “about”, “against”, “beside” and “because of”.
+w on|upon|over|above|in|to|at|by|for: Position over something is the basic picture, though English uses many different words for it.
+w against|because|concerning|about|account: The weight of one thing on another becomes opposition, reason or topic.
+w .: Hebrew uses “upon” in a phrase of its own here, and English gives the sense of the whole phrase.
+@H413
+d: El points toward something, a direction of movement, speech or attention.
+w to|toward|into|unto|for|at|on|with|against|in|about: “To” is the usual choice. After verbs of anger or attack it becomes “against”.
+w .: English has folded “to” into the phrase around it.
+@H834
+d: Asher joins a clause to what comes before, “who, which, that”. It may once have meant “place”. It does not change for person or number.
+w who|which|that|what|when|where|as|whom|whose|because|if|how: Hebrew uses one linking word for all of these, so English picks the one that fits.
+w .: The linking word is absorbed into the English sentence here.
+@H3605
+d: Kol comes from “to be complete” and means the whole of something. It can be a round expression for “very many”.
+w all|every|whole|any|entire|each|no|total: With one thing it is “the whole”, with several “all” or “every”, and with a negative “none”.
+w .: The idea of the whole, with nothing left out, is worked into the phrase.
+@H559
+d: Amar was to say. It usually introduces the actual words spoken. It can also mean to think, that is, to say in one's heart.
+w report|add|proclaim|continu|claim|sa[iy]|t[eo]l[ld]|ask|repl|answer|spoke|speak|declar|call|respond: Hebrew uses “said” over and over. English often varies it to suit a question, answer or order.
+w think|thought|intend|plan|command|order|promis: Hebrew says “said in his heart” for thinking, and a king's “saying” is an order, so English names what kind of saying it is.
+@H1696
+d: Davar as a verb was to speak, looking at the act of speaking, where amar looks at the words.
+w sp[eo]|sa[iy]|t[eo]l[ld]|talk|declar|utter|promis|proclaim|command|instruct: What God “speaks” he will do, so “promised” can be a fair translation.
+@H1697
+d: Davar is a word, and also a matter, event or thing. In Hebrew thinking a word that is spoken has weight and gets something done.
+w word|message|command|saying|answer|said|speech|promis|decree|instruct: Something spoken is meant. “The word of the LORD” is the regular phrase for a prophet's message.
+w thing|matter|act|event|affair|deed|case|record|chronicle|anything|nothing|way|reason: What is talked about is meant, so “word” would be odd in English.
+@H3808
+d: Lo is the plain “not”. In commands it gives a lasting ban, as in the Ten Commandments.
+w not|no|never|n't|nor|neither|without|un|none|nothing|fail: This is Hebrew's flat “not”. In a command it makes a standing rule, which is why the old wording “thou shalt not” sounds so absolute.
+w .: The denial is folded into another English word here, such as “refused” or “must not”.
+@H408
+d: Al is the “do not” of the moment, a request or warning, and not the standing ban expressed by lo.
+w not|no|never|n't|nor|neither|let: The difference between the two kinds of “do not” cannot be heard in English.
+@H1121
+d: Ben is son. It also marks belonging: a “son of” strength is a strong man, a “son of” ninety years is ninety years old. The same word is found in all neighboring languages.
+w son|child|boy: Family descent is meant, so the word keeps its first sense. In the plural it can include daughters, and versions then say “children”.
+w israelite|descend|people|men|ammonite|offspring|grandson|members: Hebrew says “sons of” for the members of a group. A literal “sons of Israel” would sound as if only men or only Jacob's own sons were meant.
+w old|year|young|age|worthy|deserv: Hebrew counts age and states qualities with “son of”.
+w .: Hebrew says “sons of”. English names the group that they belong to.
+@H3588
+d: Ki is a small word with many uses: “that”, “because”, “when”, “but”, “surely”. It points the listener to what follows.
+w for|because|since: The words that follow explain or give the reason, so the word is read as “for” or “because” and not as “that” or “when”.
+w that|when|if|but|though|surely|indeed|even|how|yes|unless|instead|whenever: The link between the two statements shows which sense fits. In poetry it can be hard to choose, and versions differ.
+w .: The small link word is worked into the English sentence.
+@H1961
+d: Hayah was to happen, become or be. Hebrew often leaves “is” out, so when the verb is used it tends to say more: something comes about.
+w was|be|were|is|are|been|am|had|have|has|remain|exist|belong: Hebrew often leaves “is” unsaid. Where it does use this verb, English still needs only a form of “to be”.
+w became|become|came|come|happen|turn: The verb is about something coming about, and here there is a change or a new event, so “became” or “happened” says more than “was”.
+w .: Hebrew says that something “was” or “came to be”. English has chosen a more exact verb for this setting.
+@H6213
+d: Asah was to do or make, the most general word for getting something done, from making a boat to keeping a law. Unlike bara, “create”, people do it as well as God.
+w ma[dk]e|built|build|prepar|produc|creat|fashion|craft: One Hebrew verb serves for making and doing. The object here is a thing, so English says “make”.
+w d[io]|done|did|act|perform|carr|work|keep|commit|show|deal|execut|obey|follow|exercis|observ|treat: One Hebrew verb serves for making and doing. The object here is a deed or a duty, so English says “do” or “keep”.
+w .: Hebrew simply says “do” or “make”. The object tells what kind of doing it is, and English names it.
+@H1254
+d: Bara was to create, bring something new into being. In this form only God is ever its subject, and the material used is never mentioned. Neighboring stories spoke of gods making the world by battle or out of older stuff.
+w creat|ma[dk]e|bring|brought|do|form: Hebrew has an ordinary verb for making. This one is kept for God's work alone, and “create” marks the difference.
+@H3335
+d: Yatsar was to form with the hands. As a noun it is the regular word for a potter, and the Assyrian relative also means to shape.
+w form|fashion|mold|shape|ma[dk]e|potter|creat|plan|maker: In Genesis 2 God is pictured as working clay, close to his material.
+@H935
+d: Bo was to come in, enter, arrive. Of the sun it means to set, and it is a polite word for sexual union.
+w c[ao]me|coming|enter|arriv|reach|invad|return: Hebrew has one verb for coming and going in. The scene is told from the place people arrive at, so “come” or “enter”.
+w went|go|brought|bring|t[ao]k|took|put|gather|set|sle[ep]|carr|led|lay: English sees the direction differently, or someone is made to come.
+@H4428
+d: Melek was king, the common word across Israel's neighbors, from city rulers to the emperor of Assyria. There a king was thought of as the god's son or agent. In Israel he stood under God's law.
+w king|royal|reign|rul: The title is the ordinary one. The Bible also gives it to God, so that every human king is measured against him.
+@H4427
+d: Malakh was to be or become king.
+w reign|king|rul|queen: English distinguishes becoming king from ruling. Hebrew can mean either, a point debated in “the LORD reigns”.
+@H4467
+d: Mamlakhah is kingship and the land it covers.
+w kingdom|reign|roy|rul|king: Hebrew does not separate the king's rule from the land he rules, and “kingdom” can hold both.
+@H3478
+d: Yisrael is explained in Genesis 32 as one who struggles with God. The name appears on the stone of Pharaoh Merneptah, about 1208 BC. It is the man Jacob, the whole nation, or the northern kingdom.
+w israel: The one name is kept for all three, so the reader must see from the context which is meant.
+@H776
+d: Erets is earth, ground or land, in contrast to sky. Assyrian ertsetu also means the underworld. How large an area is meant is left open.
+w earth|world: The word can be one country or the whole world. The view here is wide, or sky and earth are paired, so “earth” is chosen.
+w land|countr|territor|region|district|nation: A particular country, often the promised land. In some passages either is possible.
+w ground|soil|field|dust: Here it is simply what is underfoot, so “ground” is right and “land” or “earth” would be too large.
+@H127
+d: Adamah is the reddish soil that can be farmed. It sounds like adam, “man”, who in Genesis is made from it and returns to it.
+w ground|soil|dust|earth|clay|dirt: The soil itself is meant. The echo of “man” is lost in English.
+w land|countr|homeland|field: The word means soil that is farmed. It is used here for the soil a people calls its own, so “land” fits.
+@H8064
+d: Shamayim, plural in form, is the sky, thought of as a high dome with water above it, and the place where God or the gods lived. Assyrian has the same word.
+w heaven: Hebrew has one word for the sky and for the place where God dwells. God or the whole creation is in view here, so “heaven”.
+w sk[iy]|air: Hebrew has one word for the sky and for God's dwelling. Birds, clouds or stars are in view here, so “sky” or “air”.
+@H3117
+d: Yom is the daylight hours, a full day, or a period of time. In the Bible's world a day was often reckoned from evening.
+w today|now|this day: “The day” in Hebrew means the present one, so English says “today” or “now”.
+w day|daily|daylight|annual: The ordinary day, or “the day of the LORD”, a time when he acts.
+w time|year|when|reign|life|long|age|period|while|season|always|forever|chronicle: A day in Hebrew can be any stretch of time, a reign or a lifetime, so “day” would be too narrow here.
+@H3915
+d: Laylah is night. In Canaan's language it could be spoken of almost as a power of its own.
+w night|midnight|even: The word is plain. In the Psalms night is also the time of danger and of prayer.
+@H6440
+d: Panim, always plural, is the face. To see a king's face was to be let into his presence. The face shows a person's mood, so God's shining face is his favor.
+w face|facedown|countenance|expression: English also speaks of a face turned toward or away from someone, so the picture of favor and its loss can be kept.
+w before|presence|front|ahead|sight|to|in|from|because|against: Hebrew says “to the face of” a person. English simply says “before” or “in the presence of”.
+w surface|toward|east|former|over|across: The part of a thing that is turned toward you is its “face” in Hebrew. For land or water English says “surface”.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@H1004
+d: Bayit is a house, and by extension the family living in it, a dynasty or a temple. An inscription from Tel Dan (9th century BC) calls Judah's kings the “house of David”.
+w house$|houses|home|building|quarters: A building is meant here and not the family in it, which the same word can also name.
+w temple|sanctuary|shrine: Hebrew has no special word here. It says “the house of” God, and English readers expect “temple” for a god's house.
+w household|family|dynasty|palace|famil|people|descend: The people under one roof or line are meant. Second Samuel 7 plays on both senses.
+w inside|inner|within|inward: The word for house serves in Hebrew for the inner side of anything.
+@H5414
+d: Natan was to give, and also to put, set or allow.
+w g[ia]v|grant|pa[iy]|provid|offer|bestow: Something passes from one person to another, so the verb has its first and plainest sense.
+w put|set|ma[dk]e|plac|appoint|allow|let|deliver|hand|turn|la[iy]|deliver|send|sent|bring|caus|yield: Hebrew stretches “give” over actions for which English needs other verbs.
+@H5971
+d: Am is a people seen as kin, since a related word means a father's relative. Goy looks at a nation as a political body.
+w people|nation|kin|tribe|folk: The word looks at people as kin. “People” keeps that, and in “my people” God speaks almost as a relative.
+w troop|army|men|soldier|crowd: The setting is war, and the “people” are the men called up to fight, so English says “troops” or “army”.
+@H1471
+d: Goy is a nation with land and government. It has a relative in the Mari letters. Israel is called one too, but the plural came to mean the other nations.
+w nation|people|kingdom: “Nation” suits the neutral use.
+w gentile|heathen|pagan: The word is heard from Israel's side, as those outside the covenant.
+@H376
+d: Ish is a man, a husband, or simply each person.
+w -one|each|every|any|one|another|person|who|no one|everyone: Hebrew says “a man” where English says “each” or “anyone”. The word does not limit the statement to males.
+w husband: Hebrew has no separate common word for husband. Beside a word for “wife”, “man” means just that.
+w man|men|people|human|warrior|soldier: The word is used of a male person, or of someone of standing. When it only means “anyone”, versions word it differently.
+@H802
+d: Ishshah is woman or wife. Hebrew has no separate word for wife. Genesis 2:23 links its sound with ish, “man”.
+w wi[fv]e|married|marriage|marr: A man is named with her, so marriage is meant.
+w wom[ae]n|widow|female|girl|each: No marriage is in view, or the word serves for “each” with feminine things.
+@H120
+d: Adam is a human being, humankind. It sounds like adamah, the red soil. In early Genesis it slides from “the man” to the name Adam.
+w adam: The word is used as a personal name.
+w man|men|human|people|person|mankind|one|anyone|mortal|someone|everyone: People in general are meant, of either sex. Recent versions often say so.
+@H582
+d: Enosh is man, often with the thought that he is weak and will die.
+w man|men|people|mortal|human|warrior|husband|person|some|they|friend: In poetry the weakness is often the point. In stories its plural is just “men”.
+@H1167
+d: Baal is an owner or master, of a house, an ox or a wife. It became the title of the Canaanite storm god who gave rain and crops.
+w baal: The god is meant, as known also from the tablets of Ugarit.
+w husband|owner|master|man|citizen|leader|men|ally|lord|people|who: The ordinary sense, one who has something, is meant.
+@H1
+d: Av is father, and also any forefather, founder or protector. The word is shared by all Semitic languages.
+w father|parent: The head of the family is meant, who owned its goods and answered for its members.
+w forefather|ancest|famil|grandfather: The same word covers a father and all earlier generations. People long dead are meant, so “fathers” is made plainer.
+@H517
+d: Em is mother, and also grandmother or ancestress.
+w mother|grandmother|fork|parent: The queen mother held a recognized office in Judah, which explains why the kings' mothers are named.
+@H251
+d: Ach is brother, and widely a kinsman, fellow Israelite or ally. Kings in the Amarna letters call each other “brother”.
+w brother: The word can reach beyond the family. “Brother” keeps the warmth and the duty that came with the tie.
+w relativ|kin|fellow|countr|associat|companion|nephew|friend: “Brother” reached as far as cousins, clansmen and all Israel. The wider circle is meant, so English says so.
+w another|other: “A man and his brother” is Hebrew for “one another”.
+@H1323
+d: Bat is daughter. As with “son”, it marks belonging. A city's “daughters” are its villages.
+w daughter|granddaughter|girl|wom[ae]n: “Daughter of Zion” is a picture of the city itself as a young woman.
+w village|town|settlement|surround: Small places that depend on a larger city.
+@H5288
+d: Naar is a boy or a youth not yet married, and also a servant or a soldier's attendant. An Egyptian text uses the word for young Canaanite troops.
+w boy|lad|child|youth|young|son: The word runs from a baby to a young man of fighting age, so “boy”, “lad” or “young man” is judged from the story.
+w servant|attendant|men|worker|aide|steward: The word means a young man, but here his job is the point and not his age: he waits on someone.
+@H5650
+d: Eved is one who works for another: a slave, but also a king's minister. Seals of officials read “servant of the king”.
+w menserv|manserv|maidserv|slave|bond|slavery: Someone owned by another is meant. Israelite law limited the time for fellow Israelites.
+w servant|official|minister|subject|officer|court|attendant: The standing may be high. “Servant of the LORD” is a title of honor.
+@H5647
+d: Avad was to work, to till soil, to serve a master, and to serve a god.
+w worship|serv|minister: Worship was seen as service given to a lord. The same verb serves for Pharaoh and for God in Exodus, which is the point.
+w work|labor|till|cultivat|plow|slave|enslav|subject|perform|do: The verb covers work, slavery and worship. Ordinary labor is meant here, often on the land.
+@H3027
+d: Yad is the hand and forearm, and so power, control, side or share.
+w hand|arm|wrist|finger: The body word is kept, and usually the power of the person is meant.
+w power|control|possess|care|custod|through|by|from|author|command|side|charge|next|direct|rule: Hebrew lets the hand stand for what it can do. English says it plainly: power, care or control.
+@H7272
+d: Regel is the foot, with the leg. It is also a polite cover word for private parts.
+w f[eo][eo]t|leg|step|pace|time|toe|follow: The body word is kept, because English also speaks of being at someone's feet or under them.
+@H7218
+d: Rosh is the head, and anything first or highest: a mountaintop, a chief, a beginning, a total.
+w head|hair: The body is meant, not the chief or the top, which Hebrew calls by the same word.
+w chief|leader|ruler|captain|first|top|beginning|peak|summit|corner|choice|sum|compan|cap|lead|new: Whatever is highest or first is the “head” in Hebrew, so English chooses “chief”, “top” or “beginning” to suit.
+@H5869
+d: Ayin is an eye, and also a spring of water, perhaps because it looks like an eye in the ground.
+w eye|sight|see|look|watch|view|appearance|think|please|presence|before|seem: “In the eyes of” is Hebrew for someone's opinion.
+w spring|fountain|well: Hebrew uses one word for an eye and a spring of water. Water is in view here.
+@H6310
+d: Peh is the mouth, also of a well, a cave or a sword.
+w mouth|lip|word|speech|command|order|according|said|say|testimony|jaw|speak: The body word is kept, though what comes out of the mouth, words or an order, is usually the point.
+w edge|opening|end|entrance|portion|collar|sword: The mouth of a sword is its cutting edge and the mouth of a well its opening, so English uses its own terms.
+@H6963
+d: Qol is any sound: a voice, thunder, an animal's cry.
+w voice|obey|listen|word|say|proclaim|speak: To “hear the voice” of someone is to do what they say.
+w sound|noise|thunder|cr[iy]|roar|blast|loud|rumble|bleat|shout|call|crackling: The source of the sound chooses the English word. In Psalm 29 God's voice is a storm.
+@H3820
+d: Lev is the heart, the seat of thinking, choosing and planning as well as of feeling. The Hebrews located feeling also in the kidneys and bowels. Egyptians thought of the heart in a similar way.
+w heart: “Heart” is kept, but in English it leans to emotion. In Hebrew it is mostly where one thinks and decides.
+w mind|understand|sense|think|attention|judgment|wis|self|will|courage|intent|consider|skill: Hebrews thought and decided with the heart. English does so with the mind, so translators switch the organ to keep the meaning.
+@H3824
+d: Levav is another form of lev, heart, the inner person who thinks and decides.
+w heart: To love God “with all your heart” is to give him one's whole mind and will.
+w mind|understand|self|think|conscience|will: Hebrews thought and decided with the heart. English does so with the mind, so translators switch the organ to keep the meaning.
+@H5315
+d: Nefesh was first the throat or breath. Assyrian napishtu is also throat and life. It came to mean the living being, a person with needs and desires. It is not a separate part that leaves the body, as in Greek thought.
+w soul: “Soul” is traditional and suits prayer. The Hebrew means the whole self.
+w life|lives|live|alive|kill|dead: What can be saved, risked or lost is meant, and English calls that “life” and not “soul”.
+w person|people|anyone|being|creature|self|selves|he|me|i$|them|her|you|us|one: The word stands for the whole person, so English uses “person” or just “I” or “me”. Nothing separate from the body is meant.
+w appetite|desire|throat|heart|hungry|greed|breath|neck|want|mind: The oldest sense, the throat that hungers and thirsts, shows through, so English speaks of appetite or desire.
+@H7307
+d: Ruach is moving air: wind, breath, and then the life or drive in someone. Neighboring languages have the same word for wind.
+w spirit: The unseen power in a person or from God is meant. Hebrew does not have capitals, so whether God's Spirit is meant is the translator's judgment.
+w wind|breeze|storm|air: The word means moving air, and weather is in view here, so “wind” and not “spirit”.
+w breath|blast: Air moving in a living being is breath. English must choose, though a Hebrew reader would hear “spirit” in it too.
+w anger|temper|mind|courage|side|heart|motive|rage: A person's “spirit” can be their mood, and the four “winds” are the four sides, so English uses its own word.
+@H5397
+d: Neshamah is breath, mostly that which God gives to people.
+w breath|spirit|life|blast|breathe: It stresses that life is borrowed from God.
+@H1320
+d: Basar is flesh: meat, the body, kin, and living things as weak and passing.
+w flesh|skin: Human weakness beside God is often in view. It does not mean sinful, as it can in Paul.
+w meat: Flesh that is eaten or offered is “meat” in English. Hebrew has no separate word.
+w body|bodies|creature|people|himself|relativ|mankind|living|everyone: The word stands for the body or for all living things, so “flesh” would sound strange in English.
+@H1818
+d: Dam is blood. All the neighbors used blood in rituals, but only Israel tied it so firmly to life and to atonement, and forbade eating it.
+w bloodshed|bloodguilt|murder|guilt|violen: The word is often plural here, which in Hebrew points to blood spilled by violence, so the guilt for it is meant.
+w blood|bled: “Blood” is kept because in the law it stands for life, and life belongs to God.

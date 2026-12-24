@@ -1,0 +1,288 @@
+@G2532
+d: Kai was the common joining word, “and”, and also “even” or “too”. Greek stylists varied their connectives, but the New Testament strings sentences with kai much as Hebrew strings them with “and”.
+w ^and$: The simple link is kept. Following each “and” preserves the pace of the story, at the cost of sounding repetitive in English.
+w also|even|too|likewise: The word adds emphasis to one item here instead of joining two.
+w then|so|but|yet|when|now: Kai leaves the relation between events open. English prefers to say what it is, so the translator reads it from the sense.
+w .: The simple “and” is recast here to fit the flow of the English sentence.
+@G1161
+d: De marks a new step: sometimes a contrast, more often just the next stage of a story or argument. It never stands first in its clause.
+w but|yet|however|rather: The two statements pull against each other, so the contrast is brought out.
+w and|now|then|so|when|also|moreover: There is a change of speaker, scene or topic and no real contrast, so “but” would mislead.
+w .: The small mark of a new step is worked into the English sentence.
+@G1063
+d: Gar gives the reason or explanation for what has just been said.
+w for|because|since|indeed|after all: “For” signals that a reason follows. It is worth noticing, since it shows how the argument is built. Modern English often drops it.
+@G3754
+d: Hoti introduces what someone says or knows, or gives a reason. It also works as Greek's opening quotation mark.
+w because|for|since: The words that follow give the ground for what was just said, so the word is read as “because” and not as “that”.
+w that: What follows is the content of what someone says, knows or believes, so “that” simply introduces it.
+@G2443
+d: Hina points to the aim of an action. In later Greek it had widened to cover result and simple content too.
+w order|so that|in order|that|to|so: Purpose is the usual sense. Whether a verse means “in order that” or “with the result that” can matter a good deal, and only the context decides.
+@G1722
+d: En meant in, within or among, and by this period it had become a do-everything preposition, also “by”, “with” and “at”. Contact with Hebrew widened it further.
+w ^in$|within|inside: The basic sense of being inside is kept. In Paul's “in Christ” it speaks of belonging to him and sharing what is his, so the literal word is safest.
+w by|with|through: “In” would be odd English here. The word marks the means or power by which something is done.
+w among|at|on|when|while|during: Greek uses one word where English needs a different one for people, places and times.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@G1519
+d: Eis meant into, toward, movement that ends inside something, and from that, purpose.
+w into|to|in|unto|toward|among|on: The motion or the point reached decides the English word. After “believe” it pictures trust that goes to a person and rests there.
+w for|as|so that|against: The motion in this word has become purpose: not the place someone reaches but the aim they have.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@G1537
+d: Ek meant out of, from inside, and so origin or cause.
+w from|out|of|by|because: The word points to the source. English “of” is weak, so “from” or “out of” is used where origin matters.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@G575
+d: Apo meant away from, a point of departure.
+w from|of|by|off|since|because|away: Separation or starting point is in view. It overlaps with ek, but does not stress coming from inside.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@G1223
+d: Dia with one case means through, by means of. With another it means because of.
+w through|by|via|with|after|during: The form of the next word shows the sense “through”, the channel or means.
+w because|for|sake|account|reason|therefore: The same preposition means “through” or “because of”. The case of the word that follows settles it here: it is the reason.
+w .: The phrase as a whole decides the English here, since the two languages divide up these relations differently.
+@G1909
+d: Epi meant on or upon, and stretched to “at”, “over”, “against” and “on the basis of”.
+w on|upon|over|to|at|in|against|before|by|for|with: The core picture is one thing resting on another. The English word follows from what is resting on what: place, authority, ground or time.
+@G4314
+d: Pros meant toward, facing, and so in the company of someone.
+w to|toward|with|against|for|at|in: With a person it suggests being face to face, which is why “with” can translate it in John 1:1.
+@G5228
+d: Hyper meant over, and so on behalf of, as one stands over someone to protect them. In papyri a person signed hyper another who could not write.
+w for|behalf|sake|about: “For” is broad. It can mean for someone's benefit and, in places about Christ's death, also in their place.
+w above|beyond|more|than|over: The picture is of passing over a limit, so “above” or “beyond” is used and not “on behalf of”.
+@G473
+d: Anti meant facing or opposite, and so in exchange for, in place of.
+w for|instead|in place|because: Exchange is the idea, one thing given where another was due.
+@G2596
+d: Kata meant down, along or according to.
+w according|as|by|in|after|like|with: One thing lines up with another as its standard, so English says “according to”.
+w against|down: The picture is of something coming down on a person. In speech and in court that is opposition, so “against”.
+@G3326
+d: Meta meant among or with, and with another case, after.
+w with|among: The case of the next word shows the sense “together with”: company, not sequence.
+w after|later: The case of the next word shows the sense “after”, so this is about time and not company.
+@G4012
+d: Peri meant around, and so about, concerning.
+w about|concerning|for|of|on|around|regarding: The topic is what the speech goes round, so “about” fits. With “sins” the phrase was a set term for a sin offering in the Greek Old Testament.
+@G5259
+d: Hypo meant under, and with a passive verb it names who did the deed.
+w by|from|of: After a passive verb this word names the one who really does the action, which English marks with “by”.
+w under|below: The literal sense, “beneath”, is used for being in someone's power, just as English says “under authority”.
+@G235
+d: Alla sets one thing firmly against another. It is stronger than de.
+w but|instead|rather|yet|no|however|nevertheless|except: The contrast is sharp: not this, but that.
+@G3767
+d: Oun draws a conclusion or picks up a thread. John uses it often just to move the story on.
+w therefore|so|then|consequently|now: In letters it usually rests a conclusion or command on what came before, so it is worth asking what it looks back to.
+@G3756
+d: Ou is the plain “no” of fact.
+w not|no|never|n't|nothing: It denies a statement outright. Greek uses a different word, mē, for wishes, commands and suppositions.
+@G3361
+d: Mē is the “not” of commands, wishes and conditions. In a question it expects the answer “no”.
+w not|no|never|lest|unless|n't|without: The setting is a command, a purpose or something supposed, not a flat statement of fact.
+@G3956
+d: Pas meant all, every or the whole, depending on whether “the” is present and whether the noun is singular.
+w all|every|whole|any|always|entire|each|everything|full: Greek has one word. English must choose between “every”, taking things one at a time, and “all” or “whole”, taking them together.
+@G1510
+d: Eimi is the verb “to be”. The phrase egō eimi, “I am”, is an ordinary way to say “it is I”, but also the wording by which God speaks in the Greek of Isaiah and Exodus.
+w am|is|are|was|were|be|been|being|exist|belong: The verb is plain. In John the bare “I am” is often left as it stands so the reader can hear the echo of God's own words.
+@G1096
+d: Ginomai meant to come into being, to happen, to become or to be born. It is about change, while eimi is about simply being.
+w became|become|made|turned: Something passes into a new state. In John 1:14 the choice of this verb and not “was” is important.
+w happen|came|came to pass|took place|done|arose|occur: An event takes place. The older “it came to pass” copies a Hebrew way of telling a story.
+w be|was|were|is|are|been: English does not always mark the change that this verb implies.
+@G2192
+d: Echō meant to have or hold, and with adverbs to be in a certain state.
+w ha[vds]|hold|keep|with|own|possess|contain: English “have” is close. Many Greek phrases such as “to have badly” (be ill) have to be recast.
+@G3004
+d: Legō originally meant to gather or count, and then to say, to mean or to name.
+w replied|declar|claim|words|sa[iy]|tell|told|speak|spoke|call|ask|answer|mean|talk: It is the everyday verb of speaking. Greek repeats it freely, while English varies between “said”, “asked” and “told” to suit the speech.
+@G2036
+d: Eipon is the past-tense partner of legō, simply “said”.
+w replied|declar|said|sa[iy]|tell|told|speak|spoke|ask|answer|repl|command|order|call: The kind of speech in the verse, a question, an order or a reply, decides the English verb.
+@G2980
+d: Laleō was first to chatter or babble, and then simply to talk, with the stress on the act of speaking and not the content.
+w told|sp[eo]|sa[iy]|talk|t[eo]ll|utter|preach: “Speak” matches the stress on the act. By this time the older sense of chatter had mostly gone.
+@G611
+d: Apokrinomai meant to answer, also in court. Biblical Greek uses “answering, he said” even where nobody has asked anything, copying a Hebrew idiom.
+w answer|repl|respond|said|spoke: Where no question came first, the word means speaking up in response to a situation.
+@G191
+d: Akouō meant to hear, to listen, to learn of something, to be a pupil and to obey.
+w hear|heard|hearing: The act of hearing is plain, but in the Bible true hearing is expected to lead to doing.
+w listen|obey|pay|heed|understand: More than sound reaching the ear is meant, so a stronger verb is used.
+@G3708
+d: Horaō meant to see, to perceive and to experience. In the passive it means to appear, and it is used for visions.
+w s[ea][ew]|look|perceiv|watch|beheld: The everyday verb “see” fits because the word covers both what the eyes take in and what the mind grasps from it.
+w appear: The passive shifts the action to the one who lets himself be seen.
+@G991
+d: Blepō was to have sight, to look, to watch out.
+w s[ea][ew]|look|sight: This verb puts the eyes to the front, having sight as opposed to being blind, so plain “see” or “look” fits.
+w beware|careful|watch|heed|take care: As a command it means keep your eyes open.
+@G2334
+d: Theōreō was to be a spectator, to look on with attention, as at a festival. It is the source of our “theory”.
+w s[ea][ew]|watch|look|perceiv|behold|observ: The word suggests watching for a while and not a quick glance.
+@G1492
+d: Oida is a form of an old verb “to see”: I have seen, and so I know. It is knowledge already held.
+w kn[eo]|understand|aware|recogni|realiz|tell: English uses “know” for this and for ginōskō. The difference, having knowledge and coming to know, is real in older Greek but often fades in the New Testament.
+@G1097
+d: Ginōskō was to come to know, to recognize, to find out. Through Hebrew yada it can also mean close personal knowledge and is a polite word for sexual union.
+w kn[eo]|understand|recogni|learn|realiz|found out|perceiv|aware: Knowledge gained by experience is often in view. With a person as object it means relationship, not information.
+w union|relations|intimate|virgin: The Hebrew idiom is explained so that modern readers will understand it.
+@G1108
+d: Gnōsis was knowledge or inquiry. Some religious groups prized special gnōsis, a claim Paul answers in his letters.
+w knowledge|understand: “Knowledge” is the plain equivalent, whether it is being praised or put in its place.
+@G4678
+d: Sophia was skill in a craft, then good judgment, then the philosopher's grasp of the deepest things. In Jewish writing wisdom is a gift of God that shows in right living.
+w wisdom|wise: “Wisdom” is the clear choice. In Corinth it also points to clever public speaking, which people paid to hear.
+@G5426
+d: Phroneō meant to think, but with an attitude: to have a mind set in a certain direction, to be on someone's side.
+w mind|think|thought|attitude|view|feel|concern|minded|set: No single English verb covers thought, attitude and intention together, so versions differ here.
+@G3340
+d: Metanoeō was to change one's mind, often with regret. Jewish writers used it for the prophets' call to turn back to God, which made it a change of direction for the whole life.
+w repent: “Repent” is used because it includes turning. It should not be reduced to feeling sorry, for which Greek has another word.
+@G3341
+d: Metanoia was a change of mind, an afterthought. In Jewish and Christian use it is turning round to God.
+w repent: “Repentance” in English leans on sorrow. The Greek leans on the change itself.
+@G1994
+d: Epistrephō was to turn round or turn back, the word used in Greek for Hebrew shuv.
+w turn|return|came back|convert|restor|bring back: The physical turn is the picture, even where turning to God is meant.
+@G907
+d: Baptizō was to dip or plunge. It was used of ships sinking, of cloth in dye and of a person overwhelmed by debt. Jews washed themselves in immersion pools for purity.
+w bapti: The Greek word is carried over because by then it named a particular rite. “Immerse” gives the picture, but English translators long ago left the word as it was, partly because churches differ on how it is done.
+w wash: Ordinary Jewish washing before meals or worship is meant and not the Christian rite.
+@G4043
+d: Peripateō was to walk about, to stroll. Hebrew spoke of one's conduct as a walk, and Paul took this over in Greek.
+w walk: The picture is kept: life as a road taken step by step.
+w liv|conduct|behav|lead: The meaning of the picture is given, how one lives.
+@G2476
+d: Histēmi was to stand, or make something stand, set it up.
+w st[ao]|set|put|establish|stop|appear|present|place|uphold: Whether the person stands or something is set up depends on the form of the verb.
+@G3306
+d: Menō was to stay put, to remain in a place, to last.
+w abid: John uses this ordinary verb for a lasting union with Christ. “Abide” is old-fashioned English, kept because it holds both living in and staying with.
+w remain|stay|liv|dwell|continue|last|endur|reside: The verb's everyday sense, staying put or lasting, is given in ordinary English. In John the same verb is also the word for “abide”.
+@G2064
+d: Erchomai means both come and go, seen from where the speaker stands.
+w c[ao]me|coming|go|went|arriv|return|enter|brought: English has to choose a direction which the Greek leaves to the context.
+@G4198
+d: Poreuomai was to travel, to make a journey.
+w go|went|gone|walk|depart|journey|way|left|travel|come|follow|proceed: It often starts a scene, and in “go and make disciples” it takes its force from the command that follows.
+@G1831
+d: Exerchomai was to go or come out.
+w out|went|c[ao]me|left|go|depart|leave|forth|proceed|gone|spread: The word adds “out of” to the common verb of coming and going.
+@G1525
+d: Eiserchomai was to go or come in.
+w enter|c[ao]me|went|go|in: “Enter” is the compact English form. It is used for the kingdom of God as well as for houses.
+@G1325
+d: Didōmi was to give, grant, allow or put.
+w g[ia]v|grant|gift|allow|put|offer|pay|produc|bestow|provid|perform|show|let|yield: The basic act is giving. Where the thing given is permission, signs or judgment, English needs another verb.
+@G2983
+d: Lambanō was to take hold of and also to receive. Greek does not separate the two as English does.
+w receiv|accept|obtain|get|got|collect: Greek has one verb for taking and receiving. Here something is given to the person, so “receive” is the right half.
+w t[ao]k|took|seiz|caught|grab|pick: Greek has one verb for taking and receiving. Here the person acts to get hold of something, so “take” is the right half.
+@G3860
+d: Paradidōmi was to hand over: a prisoner to a guard, a city to an enemy, a teaching to a pupil.
+w betray: “Betray” names the treachery, which the Greek leaves to the context. The same verb is used of Judas, of the priests, of Pilate and of God giving up his Son.
+w deliver|hand|g[ia]v|turn|commit|entrust|pass|commend|surrender|arrest: The plain act of handing over is meant, and keeping it plain lets readers see the chain of hands.
+@G863
+d: Aphiēmi was to send away, let go, leave alone, and in business to cancel a debt.
+w forg[ai]v|remit|pardon|cancel: Sin is being treated as a debt that is let go. “Forgive” is the English word for that release.
+w left|leave|leaving|abandon|forsak|neglect|gave up|yield: The basic sense, to let go of or walk away from, is meant. It is the same verb used for forgiving, which is letting a debt go.
+w let|allow|permit|suffer|tolerat|alone: Not holding something back amounts to permitting it, so English says “let” or “allow”.
+@G859
+d: Aphesis was release: of a prisoner, from a duty, from a debt. The Greek Old Testament uses it for the year of jubilee, when slaves went free.
+w forgiv|remission: What people are released from is the debt of sin, and English calls that release “forgiveness”.
+w liber|free|releas: The older picture is in front here, captives being let go, so “freedom” or “release” is used and not “forgiveness”.
+@G2919
+d: Krinō was to separate, and so to decide, to judge in court.
+w judg|decid|consider|conclud|determin|think|pass|resolv: The range runs from an ordinary decision to a judge's sentence, so the setting has to guide.
+w condemn|sentence|punish|sue|trial|court|law: The outcome or the legal setting is brought out. In John 3 “judge” and “condemn” are both possible, since the word itself is neutral.
+@G2920
+d: Krisis was a decision, a turning point or a trial.
+w judg|condemn|verdict|charge|accus|sentence: Legal judgment is meant, though the idea of a dividing line is always near.
+w justice: The outcome of good judgment is meant, what is right being done, as with Hebrew mishpat.
+@G2917
+d: Krima was the verdict a judge gives.
+w judg|condemn|sentence|verdict|punish|lawsuit|decision: The result of judging is in view and not the process. When it goes against someone, English says “condemnation”.
+@G2631
+d: Katakrima was a sentence against someone, with its penalty. It is rare and legal in tone.
+w condemn|punish|penalty: “Condemnation” should be heard as sentence and penalty together, not just disapproval.
+@G3709
+d: Orgē was strong natural feeling, then anger, often settled anger, in contrast with thymos, a sudden blaze. Greek gods were known for moods, but the prophets spoke of God's anger as his steady stand against evil.
+w wrath: “Wrath” is kept for God because “anger” can suggest losing one's temper.
+w anger|angry|retribut|punish: Human anger is meant, or the plain word is thought clear enough.
+@G2372
+d: Thymos was the seat of passion, courage or temper, and then hot anger.
+w wrath|rage|fury|anger|passion|furious|outburst: It is the hotter of the two main words for anger, so translators often reach for a stronger term.
+@G3107
+d: Makarios was used of the gods, who had no cares, of the fortunate dead, and of people others would envy. It described a happy state, not a mood. In Jewish Greek it stands for ashre, “how fortunate”.
+w blessed: “Blessed” ties the happiness to God's favor. Its weakness is that another Greek word means “blessed” in the sense of receiving a blessing.
+w happ|fortunate: This is closer to the plain sense, though “happy” in English is mostly about feeling.
+@G2127
+d: Eulogeō was to speak well of someone. In the Bible it stands for Hebrew barakh: God blesses by giving good, people bless God by praising him.
+w bless|prais|thank|spoke: English “bless” keeps both directions. Before meals it means giving thanks to God, not doing something to the food.
+@G2168
+d: Eucharisteō was to be grateful and to say so. Inscriptions use it for thanks to benefactors and gods.
+w thank|grateful: The word gave the church its name “Eucharist” for the Lord's Supper.
+@G4352
+d: Proskyneō was to bow down or fall before someone, kissing the ground or the feet, as Persians did to their king. Greeks thought it fit only for gods.
+w worship|ador: The honor given is what belongs to God, so “worship” is used.
+w bow|kn[ee]l|homage|prostrat|fell: The physical act is meant, which could be offered to a king or a master. How much the person intends has to be judged from the story.
+@G4336
+d: Proseuchomai was to pray to a god.
+w pray: The word is used only of speaking to God, never of asking another person.
+@G154
+d: Aiteō was to ask for something, to request or demand.
+w ask|request|beg|demand|requir|call|petition: The person wants something given, as distinct from asking for information.
+@G2212
+d: Zēteō was to look for, to inquire into, to try to get.
+w s[eo][eu]|look|search|try|want|demand|ask|desire|requir|strive|attempt: Whether the search is for a lost thing, for an answer or for a goal decides the verb.
+@G2309
+d: Thelō was to wish, to want, to be willing.
+w want|wish|will|desire|would|like|intend|willing|delight|choos|refus: English must decide between a wish (“want”) and a decision (“will”), which the Greek can hold together.
+@G2307
+d: Thelēma is a rare word outside the Bible. It means what someone wants, or their act of willing.
+w will|desire|want|wish: “Will” points to God's purpose, which includes both his plan and what he wants people to do.
+@G5399
+d: Phobeomai was first to run in fright, then to be afraid, and with gods or rulers to respect.
+w fear|afraid|terrif|frighten: Fright is in view, or the deep respect due to God. “Fear” can cover both.
+w rever|respect|awe|worship: The setting shows someone who honors God, not someone running away, so a word for respect is used.
+@G5401
+d: Phobos was panic and flight in Homer, later fear, awe or respect.
+w fear|terror|dread|afraid: The word covers fright and holy awe, and the setting shows which.
+w rever|respect|awe: The setting shows deep respect and not fright, so “fear” would mislead a modern reader.
+@G5281
+d: Hypomonē was staying behind or holding one's ground, in battle or in hardship. Greeks admired it as manly courage.
+w endur|persever|stead|patien|bear: “Patience” sounds passive. The word is active, standing firm under a load, so “endurance” or “steadfastness” comes closer.
+@G3115
+d: Makrothymia was long temper, the opposite of a short one. It is rare outside biblical Greek and describes God in the Greek Old Testament.
+w patien|longsuffer|forbear: “Patience” with people is meant, being slow to anger, where hypomonē is patience with circumstances.
+@G5012
+d: Tapeinophrosynē was lowliness of mind. To Greeks and Romans “low” was a term of contempt, fit for slaves. Christians made it a virtue.
+w humil|lowl: “Humility” is praised in English, so readers may miss how surprising it was to praise it then.
+@G4239
+d: Praus was gentle or mild, used of tame animals, soothing words and rulers who held back their power.
+w meek|gentle|humble: “Meek” now suggests weakness. The Greek describes strength under control, and in Matthew 5 it echoes Psalm 37 about the humble poor.
+@G1656
+d: Eleos was pity, the feeling stirred by someone's undeserved suffering. Some philosophers called it a weakness. In the Greek Old Testament it translates chesed, loyal love.
+w merc|pity|compassion: “Mercy” is help to those in need, and it also carries the covenant loyalty of the Hebrew word behind it.
+@G1653
+d: Eleeō was to feel pity and act on it. Beggars called it out in the street.
+w merc|pity|compassion: “Have mercy” asks for help and not just for sympathy.
+@G4697
+d: Splanchnizomai comes from splanchna, the inner organs, where strong feeling was located. It is hardly found outside Jewish and Christian writing.
+w compassion|pity|moved: “Moved with compassion” tries to give both the feeling and its physical force. In the Gospels it is nearly always said of Jesus or of God in a parable.
+@G3870
+d: Parakaleō was to call someone to your side, and so to ask for help, to urge or to comfort.
+w urg|exhort|appeal|encourag|plead: The word pictures calling someone to your side. Here the call presses them to act, so “urge” or “encourage”.
+w comfort|consol: The word pictures being called to someone's side. Here the one who comes near brings relief to a person in grief, so “comfort”.
+w beg|implor|invit|ask|plead|request: The one who calls is in need and asks for help, so “beg” or “plead” fits better than “encourage”.
+@G3874
+d: Paraklēsis was a call to one's side: an appeal, encouragement or comfort.
+w comfort|encourag|exhort|consol|appeal|urg: English has to choose between urging and consoling, though the Greek covers both.
+@G3875
+d: A paraklētos was someone called in to help, especially a friend who spoke for you in court. It was not a paid lawyer.
+w help|counsel|comfort|advocat: No English word fits exactly. “Helper” is broad, “Advocate” gives the court setting, and “Comforter” in old English meant one who strengthens. Versions differ for this reason.

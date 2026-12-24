@@ -1,0 +1,417 @@
+G2145 | Euparedros is known first from Paul: sitting well beside. | “Devotion” is direct.
+G2146 | Euprosōpeō was to look good. | “Make a good showing” is direct.
+G2149 | Eurychōros was roomy. | “Broad” is direct.
+G2154 | Eusēmos was easy to recognize. | “Intelligible” is direct.
+G2157 | Euschēmosynē was good form. | “Modesty” is direct.
+G2160 | Eutrapelia was quick wit, which Aristotle praised. | “Crude joking” is the bad side Paul has in mind.
+G2162 | Euphēmia was good report. | “Praise” is direct.
+G2163 | Euphēmos was of good sound. | “Commendable” is direct.
+G2164 | Euphoreō was to bear well. | “Produced plentifully” is direct.
+G2170 | Eucharistos was thankful. | =
+G2174 | Eupsycheō was to be of good heart. “Eupsychi!” stood on graves. | “Cheered” is direct.
+G2177 | Ephallomai was to leap on. | “Leaped on” is direct.
+G2182 | Epheuretēs was an inventor. | “Inventors of evil” is direct.
+G2184 | Ephēmeros was for a day. | “Daily” food is direct.
+G2188 | Ephphatha is Aramaic, “be opened”. | Mark keeps Jesus' own word and translates it.
+G2202 | Zeuktēria was a band or rope. | “Ropes” of the rudders is direct.
+G2231 | Hēgemonia was rule. | “Reign” is direct.
+G2239 | Ēthos was custom, character. “Ethics” comes from it. | “Good morals” is direct, a line from the poet Menander.
+G2253 | Hēmithanēs was half dead. | =
+G2256 | Hēmiōrion was half an hour. | =
+G2260 | Ēper is a stronger “than”. | =
+G2261 | Ēpios was gentle, as a parent. | “Kind” is direct.
+G2263 | Ēremos was calm. | “Peaceful” is direct.
+G2273 | Ētoi was “either”. | “Either” is direct.
+G2278 | Ēcheō was to sound. | “Noisy” or “roaring” is direct.
+G2286 | Thanasimos was deadly. | “Deadly poison” is direct.
+G2287 | Thanatēphoros was bringing death. | “Deadly” is direct.
+G2294 | Tharsos was courage. | =
+G2297 | Thaumasios was wonderful. | “Wonderful things” is direct.
+G2299 | Thea was a goddess. | =
+G2301 | Theatrizō was to put on show. | “Publicly exposed” is direct.
+G2305 | Theiotēs was what makes a god a god. | “Divine nature” is direct.
+G2306 | Theiōdēs was of sulfur. | “Sulfur” is direct.
+G2308 | Thelēsis was a wish. | “Will” is direct.
+G2312 | Theodidaktos is known first from Paul. | “Taught by God” is direct.
+G2314 | Theomachos was fighting against a god. | “Opposing God” is direct.
+G2315 | Theopneustos is hardly known before Paul. | “Breathed out by God” is exact. “Inspired” came through Latin.
+G2317 | Theosebeia was reverence for God. | “Godliness” or “worship of God” is direct.
+G2318 | Theosebēs was one who worships God. | “Worshiper of God” is direct.
+G2319 | Theostygēs was in older Greek “hated by the gods”. | “Haters of God” fits a list of sins better.
+G2320 | Theotēs was being God. | “Deity” is right, stronger than “divine”.
+G2324 | Therapōn was a servant by choice, an attendant. | “Servant” is direct, said of Moses in Numbers 12.
+G2329 | Thermē was heat. | =
+G2335 | Theōria was a looking on. “Theory” comes from it. | “Spectacle” is direct.
+G2336 | Thēkē was a case. | “Sheath” is direct.
+G2339 | Thēra was a hunt or snare. | “Trap” is direct, from Psalm 69.
+G2340 | Thēreuō was to hunt. | “Catch” is direct.
+G2341 | Thēriomacheō was to fight with beasts in the arena. | “Fought with beasts” is most likely a picture, since citizens were spared this.
+G2352 | Thrauō was to shatter. | “Oppressed” is direct, from Isaiah 58.
+G2353 | Thremma was an animal raised at home. | “Livestock” is direct.
+G2357 | Thrēskos is known first from James. | “Religious” is direct.
+G2361 | Thrombos was a clot. | “Drops” is direct.
+G2366 | Thyella was a storm. | “Tempest” is direct, that of Sinai.
+G2367 | Thyïnos was of a scented North African wood. | “Scented” or “citron” wood is direct. Rich Romans paid fortunes for tables of it.
+G2369 | Thymiatērion was a stand or altar for incense. | “Altar of incense” is direct.
+G2370 | Thymiaō was to burn incense. | =
+G2371 | Thymomacheō was to be furious with. | “Very angry” is direct.
+G2373 | Thymoō was to make angry. | “Furious” is direct.
+G2375 | Thyreos was the soldier's long shield, shaped like a door. | “Shield” is direct. It was covered with leather against fire arrows.
+G2397 | Eidea was the look of a thing. “Idea” is the same word. | “Appearance” is direct.
+G2402 | Hidrōs was sweat. | =
+G2407 | Hierateuō was to be priest. | “Serving as priest” is direct.
+G2412 | Hieroprepēs was fit for a holy place. | “Reverent” is direct.
+G2416 | Hierosyleō was to rob temples. | =
+G2417 | Hierosylos was a temple robber. | “Sacrilegious” is wider. The crime carried death.
+G2418 | Hierourgeō was to do holy rites. | “Priestly service” is direct.
+G2426 | Hikanotēs was fitness. | “Sufficiency” is direct.
+G2428 | Hiketēria was the olive branch of one who begs for safety. | “Supplications” is direct.
+G2429 | Ikmas was moisture. | =
+G2431 | Hilaros was cheerful. “Hilarious” comes from it. | “Cheerful” is direct.
+G2432 | Hilarotēs was cheerfulness. | =
+G2442 | Homeiromai is a rare word for longing, found on a child's grave. | “Affectionately desirous” is direct.
+G2450 | Ioudaïzō was to live by Jewish ways. | “Live like Jews” is direct.
+G2452 | Ioudaïkōs was “in the Jewish way”. | “Like a Jew” is direct.
+G2461 | Hippikos was of horsemen. | “Mounted troops” is direct.
+G2465 | Isangelos is known first from Luke. | “Equal to angels” is direct.
+G2472 | Isotimos was of equal honor. | “Of equal standing” is direct.
+G2473 | Isopsychos was of the same soul. | “Like him” is weaker than the Greek.
+G2477 | Historeō was to visit in order to learn. “History” is related. | “Visit” or “get to know” is direct.
+G2481 | Isōs was “perhaps”. | =
+G2503 | Iōta was the smallest Greek letter, here for the Hebrew yod. | “Iota” or “jot” is direct.
+G2505 | Katha was “just as”. | =
+G2508 | Kathairō was to clean, also to trim plants. | “Prune” hides the link with “clean” in the next verse.
+G2510 | Kathaptō was to fasten on. | “Fastened” is direct.
+G2514 | Katharotēs was being clean. | “Purification” is direct.
+G2522 | Kathēmerinos was daily. | =
+G2527 | Katholou was “altogether”. “Catholic” is related. | “At all” is direct.
+G2528 | Kathoplizō was to arm fully. | =
+G2529 | Kathoraō was to see clearly. | “Clearly perceived” is direct.
+G2544 | Kaitoige was “although indeed”. | =
+G2550 | Kakoētheia was taking everything in a bad sense. | “Malice” is direct.
+G2552 | Kakopatheia was bearing hardship. | “Suffering” is direct.
+G2561 | Kakōsis was bad treatment. | “Oppression” is direct, from Exodus 3.
+G2562 | Kalamē was a straw stalk. | “Straw” is direct.
+G2565 | Kallielaios was a garden olive. | “Cultivated olive tree” is direct.
+G2566 | Kallion was “better, quite well”. | “Very well” is direct.
+G2567 | Kalodidaskalos is known first from Paul. | “Teach what is good” is direct.
+G2569 | Kalopoieō was to do what is right. | “Doing good” is direct.
+G2585 | Kapēleuō was to be a small trader, often one who waters the wine. | “Peddlers” is direct.
+G2593 | Karpophoros was bearing fruit. | “Fruitful” is direct.
+G2594 | Kartereō was to hold out. | “Endured” is direct.
+G2600 | Katabasis was a way down. | =
+G2603 | Katabrabeuō was to rule against someone as umpire. | “Disqualify” is direct.
+G2604 | Katangeleus was one who announces. | “Preacher” is direct.
+G2610 | Katagōnizomai was to defeat. | “Conquered” is direct.
+G2611 | Katadeō was to bind up. | =
+G2612 | Katadēlos was quite clear. | “Evident” is direct.
+G2614 | Katadiōkō was to hunt down. | “Searched for” is direct.
+G2624 | Kataklēronomeō is a Jewish-Greek word, to give as an inheritance. | “Gave as an inheritance” is direct, from Joshua.
+G2626 | Kataklyzō was to flood. | “Deluged” is direct.
+G2629 | Katakoptō was to cut up. | “Cutting himself” is direct.
+G2630 | Katakrēmnizō was to throw from a cliff. | “Throw down the cliff” is direct.
+G2637 | Katalalos was one who speaks evil. | “Slanderer” is direct.
+G2639 | Katalegō was to put on a list, as soldiers. | “Enrolled” is direct.
+G2642 | Katalithazō is known only from Christian use. | “Stone to death” is direct.
+G2645 | Kataloipos was left over. | “Remnant” is direct, from Amos 9.
+G2648 | Katamanthanō was to study closely. | “Consider” is direct.
+G2650 | Katamenō was to stay. | =
+G2652 | Katathema is known first from Revelation. | “Accursed” is direct, from Zechariah 14.
+G2653 | Katathematizō is known first from Matthew. | “Invoke a curse on himself” is direct.
+G2654 | Katanaliskō was to use up. | “Consuming” is direct, from Deuteronomy 4.
+G2656 | Kataneuō was to nod to. | “Signaled” is direct.
+G2659 | Katanyxis is a Jewish-Greek word. | “Stupor” is direct, from Isaiah 29.
+G2660 | Katanyssō was to stab. | “Cut to the heart” is direct.
+G2668 | Katapleō was to sail to land. | “Sailed” is direct.
+G2674 | Katarithmeō was to count among. | “Numbered” is direct.
+G2676 | Katartisis was being made complete. | “Restoration” is direct.
+G2677 | Katartismos was a doctors' word for setting a joint. | “Equip” is direct.
+G2683 | Kataskiazō was to shade. | “Overshadowing” is direct.
+G2684 | Kataskopeō was to spy out. | =
+G2685 | Kataskopos was a spy. | =
+G2686 | Katasophizomai was to outwit. | “Dealt shrewdly” is direct, from Exodus 1.
+G2688 | Katastēma was bearing, the way one holds oneself. | “Behavior” is direct.
+G2689 | Katastolē was dress, or a quiet manner. | “Apparel” is direct.
+G2691 | Katastrēniaō is known first from Paul. | “Drawn away by desire” is direct.
+G2693 | Katastrōnnymi was to strew over the ground. | “Overthrown” or “scattered” is direct, from Numbers 14.
+G2694 | Katasyrō was to drag off. | =
+G2695 | Katasphazō was to slaughter. | =
+G2696 | Katasphragizō was to seal up. | “Sealed” is direct.
+G2699 | Katatomē was a cutting in pieces. | “Mutilate” is direct. Paul plays on the word for circumcision.
+G2701 | Katatrechō was to run down to. | =
+G2704 | Kataphtheirō was to ruin. | “Corrupted” is direct.
+G2707 | Kataphronētēs was one who looks down on things. | “Scoffers” is direct, from Habakkuk 1.
+G2709 | Katachthonios was under the earth, of the gods of the dead. | “Under the earth” is direct.
+G2711 | Katapsychō was to cool. | =
+G2712 | Kateidōlos is known only from Acts. | “Full of idols” is direct.
+G2721 | Katephistamai is known only from Acts. | “Made an attack” is direct.
+G2726 | Katēpheia was looking down in shame. | “Gloom” is direct.
+G2728 | Katioomai was to rust. | “Corroded” is direct.
+G2731 | Katoikēsis was a dwelling. | “Lived” is direct.
+G2733 | Katoikia was a settlement. | “Dwelling place” is direct.
+G2734 | Katoptrizomai was to look in a mirror. | “Beholding” and “reflecting” are both possible.
+G2737 | Katōteros was lower. | =
+G2740 | Kausis was burning. | “Burned” is direct.
+G2743 | Kaustēriazō was to brand with a hot iron. | “Seared” is direct.
+G2750 | Keiria was a strip of cloth. | “Linen strips” is direct.
+G2752 | Keleusma was a shouted order, to rowers, troops or dogs. | “Cry of command” is direct.
+G2754 | Kenodoxia was empty opinion of oneself. | “Conceit” is direct.
+G2755 | Kenodoxos was vain. | “Conceited” is direct.
+G2761 | Kenōs was “in vain”. | “To no purpose” is direct.
+G2764 | Keramikos was of a potter. | “Earthen” is direct, from Psalm 2.
+G2766 | Keramos was clay, a roof tile. | “Tiles” is direct.
+G2769 | Keration was “little horn”, the pod of the carob tree. | “Pods” is direct, food for animals and the very poor.
+G2772 | Kerma was small change. | “Coins” is direct.
+G2773 | Kermatistēs was a money changer. | =
+G2775 | Kephalioō is known only from Mark. | “Struck on the head” is direct.
+G2777 | Kephalis was the knob of a scroll's rod. | “Scroll” is direct, from Psalm 40.
+G2780 | Kēpouros was a gardener. | =
+G2785 | Kētos was any sea monster. | “Great fish” follows the book of Jonah, whale is a guess.
+G2792 | Kinnamōmon was cinnamon. | “Cinnamon” is the same word. It came from the far East.
+G2809 | Klemma was a thing stolen. | “Theft” is direct.
+G2811 | Kleos was fame, what Homer's heroes lived for. | “Credit” is direct.
+G2820 | Klēroō was to choose by lot, to give a share. | “Obtained an inheritance” or “chosen” are both possible.
+G2828 | Klisia was a place to lie, a group at a meal. | “Groups” is direct.
+G2831 | Klydōnizomai is known first from Jewish use. | “Tossed by the waves” is direct.
+G2833 | Knēthō was to scratch or itch. | “Itching ears” is direct, for people who want only new or pleasant things.
+G2838 | Koimēsis was sleep. | “Taking rest in sleep” is direct.
+G2843 | Koinōnikos was ready to share. | “Generous” is direct.
+G2846 | Koitōn was a bedroom, its keeper a trusted servant. | “Chamberlain” is direct.
+G2850 | Kolakeia was flattery, a favorite topic of moral writers. | “Flattery” is direct.
+G2854 | Kollyrion was a small roll of eye medicine. | “Salve” is direct. Laodicea had a medical school.
+G2860 | Kolymbaō was to swim or dive. | “Swim” is direct.
+G2862 | Kolōnia is the Latin for a settlement of Roman citizens. | “Roman colony” is exact for Philippi.
+G2864 | Komē was hair. | “Hair” is direct.
+G2866 | Kompsoteron was “more finely”. | “Began to get better” is direct, an everyday way to speak of the sick.
+G2870 | Kopetos was mourning with beating of the breast. | “Lamentation” is direct.
+G2871 | Kopē was a cutting down. | “Slaughter” is direct, from Genesis 14.
+G2876 | Korax was a raven. | “Raven” is direct, an unclean bird that God feeds all the same.
+G2884 | Koros is Hebrew, a dry measure of about ten bushels. | “Measure” hides a very large debt.
+G2888 | Kosmokratōr was “world ruler”, a word of star lore. | “Cosmic powers” is direct.
+G2891 | Koum is Aramaic, “stand up”. | Mark keeps Jesus' own words to the girl.
+G2893 | Kouphizō was to make light. | “Lightened” is direct.
+G2897 | Kraipalē was a drunken headache. | “Dissipation” is direct.
+G2900 | Krataios was mighty. | “Mighty” hand is from the exodus story.
+G2915 | Krithē was barley. | =
+G2924 | Kritikos was able to judge. “Critic” comes from it. | “Discerning” is direct.
+G2926 | Kryptē was a hidden place. “Crypt” comes from it. | “Cellar” is direct.
+G2929 | Krystallizō is known only from Revelation. | “Clear as crystal” is direct.
+G2931 | Kryphē was “in secret”. | =
+G2935 | Ktētōr was an owner. | =
+G2939 | Ktistēs was the founder of a city. | “Creator” is direct for God.
+G2940 | Kybeia was dice playing. | “Cunning” is direct: the dice are loaded.
+G2941 | Kybernēsis was the steering of a ship. | “Administrating” is direct.
+G2946 | Kylismos was rolling. | “Wallow” is direct.
+G2947 | Kylioō was to roll. | “Rolled about” is direct.
+G2950 | Kymbalon was a metal cymbal. | “Cymbal” is direct, used in wild rites and also in the temple.
+G2951 | Kyminon was cumin. | “Cumin” is direct.
+G2966 | Kōlon was a limb. | “Bodies” is direct, from Numbers 14.
+G2969 | Kōmopolis was a village as large as a town. | “Town” is direct.
+G2971 | Kōnōps was a gnat. | “Gnat” is direct, the smallest unclean creature.
+G2979 | Laktizō was to kick. | =
+G2987 | Lamprotēs was brightness. | =
+G2988 | Lamprōs was “brilliantly”. | “Sumptuously” is direct.
+G2991 | Laxeutos is a Jewish-Greek word. | “Cut in stone” is direct.
+G2995 | Larynx was the throat. | “Throat” is direct, from Psalm 5.
+G2997 | Laskō was to crack with a noise. | “Burst open” is direct.
+G3005 | Leimma was what is left. | “Remnant” is the prophets' word for those God keeps.
+G3006 | Leios was smooth. | “Level” is direct, from Isaiah 40.
+G3010 | Leitourgikos was for service in worship. | “Ministering” is direct.
+G3013 | Lepis was a scale or flake. | “Scales” is direct.
+G3024 | Lēthē was forgetting, also a river of the dead. | “Forgotten” is direct.
+G3026 | Lēros was silly talk. | “Idle tale” or “nonsense” is direct.
+G3028 | Lēmpsis was receiving, a word from account books. | “Giving and receiving” is Paul's business phrase for friendship.
+G3038 | Lithostrōton was a floor laid with stones. | “Stone Pavement” is direct.
+G3045 | Liparos was oily, rich. | “Delicacies” or “luxury” is direct.
+G3047 | Lips was the southwest wind. | “Southwest” is direct.
+G3052 | Logios was well read, or good at speaking. | “Eloquent” is direct, “learned” is just as possible.
+G3054 | Logomacheō is known first from Paul. | “Quarrel about words” is direct.
+G3055 | Logomachia is known first from Paul. | “Quarrels about words” is direct.
+G3057 | Lonchē was a spear. | =
+G3072 | Lykaonisti was “in the Lycaonian language”. | “In Lycaonian” explains why the apostles did not see at once what was going on.
+G3075 | Lymainomai was to do outrage to. | “Ravaging” is direct.
+G3080 | Lysis was a loosing. | “To be free” or divorce is meant.
+G3081 | Lysitelei was “it pays”. | “It would be better” is direct.
+G3086 | Lytrōtēs is a Jewish-Greek word. | “Redeemer” is direct, said of God in the Psalms.
+G3095 | Mageia was the craft of the magi. | “Magic” is the same word.
+G3096 | Mageuō was to practice magic. | =
+G3102 | Mathētria was a female pupil. | “Disciple” is direct, the only place with the woman's form.
+G3111 | Makellon was a meat market. | “Meat market” is direct. Some of its meat came from sacrifices.
+G3116 | Makrothymōs was “patiently”. | =
+G3118 | Makrochronios was living long. | “Live long” is direct, from the Ten Commandments.
+G3125 | Mammē was a child's word for mother, later grandmother. | “Grandmother” is direct.
+G3130 | Mania was madness. | “Out of your mind” is direct.
+G3132 | Manteuomai was to tell the future for a god. | “Fortune-telling” is direct. The Bible uses it only for pagans.
+G3133 | Marainō was to die down, of fire or flowers. | “Fade away” is direct.
+G3139 | Marmaros was marble. | =
+G3145 | Masaomai was to chew. | “Gnawed” is direct.
+G3147 | Mastizō was to whip. | “Flog” is direct.
+G3150 | Mataiologia was empty talk. | “Vain discussion” is direct.
+G3151 | Mataiologos was one who talks emptily. | “Empty talker” is direct.
+G3154 | Mataioō is a Jewish-Greek word, used of idol worshipers. | “Became futile” is direct.
+G3166 | Megala aucheō was to boast greatly. | “Boasts of great things” is direct.
+G3167 | Megaleios was great. | “Mighty works” is direct.
+G3169 | Megaloprepēs was fitting for the great. | “Majestic” is direct.
+G3171 | Megalōs was “greatly”. | =
+G3174 | Megethos was greatness. | =
+G3200 | Membrana is the Latin for parchment, used for notebooks. | “Parchments” is direct.
+G3202 | Mempsimoiros was one who complains of his lot. | “Malcontents” is direct.
+G3312 | Meristēs was one who divides. | “Arbitrator” is direct.
+G3315 | Mesiteuō was to act as go-between. | “Guaranteed” is direct.
+G3320 | Mesotoichon was a wall between. | “Dividing wall” recalls the one that kept others out of the inner temple.
+G3322 | Mesoō was to be halfway. | “Middle” is direct.
+G3325 | Mestoō was to fill up. | “Filled with new wine” is direct.
+G3328 | Metaballomai was to change one's mind. | =
+G3334 | Metakineō was to move away. | “Shifting” is direct.
+G3336 | Metalēmpsis was taking a share. | “Received” is direct.
+G3347 | Metepeita was “afterward”. | =
+G3349 | Meteōrizomai was to be lifted up, to hang in the air. “Meteor” is related. | “Worried” is direct.
+G3352 | Metochē was having a share. | “Partnership” is direct.
+G3355 | Metrētēs was a measure of about nine gallons. | “Gallons” turns it into our measure.
+G3356 | Metriopatheō was to keep one's feelings in measure. | “Deal gently” is direct.
+G3357 | Metriōs was “moderately”. | “Not a little” is a way of saying very much.
+G3368 | Mēdepote was “never”. | =
+G3369 | Mēdepō was “not yet”. | =
+G3373 | Mēkynō was to make long. | “Grows” is direct.
+G3374 | Mēlōtē was a sheepskin. | “Sheepskin” is direct, Elijah's cloak in the Greek Bible.
+G3375 | Mēn was “truly”. | “Surely” is direct, the start of an oath.
+G3379 | Mēpote was “lest”. | It says “no” politely: there may not be enough.
+G3382 | Mēros was the thigh. | =
+G3386 | Mētige was “not to speak of”. | “How much more” is direct.
+G3389 | Mētrolōas was one who hits or kills a mother. | “Those who strike their mothers” is direct.
+G3393 | Miasma was a stain of guilt, feared in Greek tragedy. | “Defilements” is direct.
+G3394 | Miasmos was defilement. | “Defiling” is direct.
+G3395 | Migma was a mixture. | =
+G3400 | Milion was a Roman mile, about 1,620 yards. | “Mile” is direct, as far as a soldier could make one carry his pack.
+G3406 | Misthapodotēs is known only from Christian writers. | “Rewards” is direct.
+G3410 | Misthōma was a rent or a thing rented. | “At his own expense” and “rented house” are both possible.
+G3420 | Mnēmē was memory. | “Recall” is direct.
+G3424 | Mogilalos is a rare word from the Greek Isaiah 35. | “Speech impediment” is direct, and shows Mark thinking of the prophecy.
+G3425 | Mogis was “hardly”. | =
+G3436 | Molysmos was a stain. | “Defilement” is direct.
+G3437 | Momphē was a complaint. | =
+G3443 | Monoō was to leave alone. | “Left all alone” is direct.
+G3445 | Morphoō was to give form. | “Formed” is direct, as a child in the womb.
+G3447 | Moschopoieō is known only from Acts. | “Made a calf” is direct.
+G3451 | Mousikos was skilled in the arts of the Muses. | “Musicians” is direct.
+G3452 | Myelos was marrow. | =
+G3453 | Myeō was to bring into secret rites. | “Learned the secret” is direct.
+G3455 | Mykaomai was to bellow. | “Roaring” is direct.
+G3456 | Myktērizō was to turn up the nose. | “Mocked” is direct.
+G3457 | Mylikos was of a mill. | “Millstone” is direct.
+G3462 | Myrizō was to rub with perfume. | “Anointed” is direct.
+G3467 | Myōpazō is known first from Peter. | “Nearsighted” is direct.
+G3468 | Mōlōps was the mark of a blow. | “Wounds” is direct, from Isaiah 53.
+G3470 | Mōmos was blame. | “Blemishes” is direct.
+G3473 | Mōrologia was silly talk. | “Foolish talk” is direct.
+G3490 | Nauklēros was an owner or master of a ship. | “Owner of the ship” is direct.
+G3491 | Naus was a ship, the old Homeric word. | =
+G3502 | Neossos was a young bird. | “Young” pigeons is direct, the offering of the poor.
+G3504 | Neophytos was newly planted. | “Recent convert” is direct.
+G3509 | Nephos was a mass of cloud, and so a crowd. | “Cloud” of witnesses is direct.
+G3510 | Nephros was a kidney, for Hebrews the seat of secret feeling. | “Mind” gives the sense of the organ.
+G3511 | Neōkoros was a temple keeper, a title cities were proud of. | “Temple keeper” is direct. Coins of Ephesus show it.
+G3512 | Neōterikos was youthful. | =
+G3513 | Nē was used in oaths. | “I swear by” or “as surely as” is direct.
+G3515 | Nēpiazō was to be like a baby. | “Be infants” is direct.
+G3519 | Nēsion was a small island. | =
+G3529 | Nikē was victory, also a goddess. | “Victory” is direct.
+G3537 | Niptēr is known mainly from John. | “Basin” is direct.
+G3541 | Nothos was born outside lawful marriage. | “Illegitimate” is direct.
+G3546 | Nomisma was a coin, money by law. | “Coin” is direct.
+G3548 | Nomothesia was lawgiving. | “Giving of the law” is direct.
+G3550 | Nomothetēs was a lawgiver. | =
+G3552 | Noseō was to be sick. | “Unhealthy craving” is direct.
+G3555 | Nossia was a brood. | “Brood” is direct.
+G3556 | Nossion was a chick. | “Brood” or “chicks” is direct.
+G3561 | Noumēnia was the first day of the lunar month. | “New moon” is direct, a small feast.
+G3562 | Nounechōs was “sensibly”. | “Wisely” is direct.
+G3572 | Nyssō was to stab. | “Pierced” is direct.
+G3574 | Nychthēmeron was a night and a day together. | “A night and a day” is direct.
+G3577 | Nōtos was the back. | “Backs” is direct, from Psalm 69.
+G3580 | Xenodocheō was to take in guests. | “Shown hospitality” is direct.
+G3582 | Xestēs is from the Latin for a pint. | “Pots” is direct.
+G3591 | Onkos was bulk, weight. | “Weight” is direct, which a runner puts off.
+G3593 | Hodeuō was to travel. | “Journeyed” is direct.
+G3596 | Hodoiporeō was to be on a journey. | =
+G3605 | Ozō was to smell. | “Odor” is softer than the blunt Greek.
+G3612 | Oikēma was a room, and a polite word for prison. | “Cell” is direct.
+G3616 | Oikodespoteō was to run a household. | “Manage their households” is direct, a strong word for a wife's authority.
+G3621 | Oikonomeō was to be manager. | =
+G3626 | Oikourgos was working at home. | “Working at home” is direct.
+G3632 | Oinophlygia was drinking oneself full. | “Drunkenness” is direct.
+G3635 | Okneō was to hang back. | “Delay” is direct.
+G3637 | Oktaēmeros is known first from Paul. | “On the eighth day” is direct, from Genesis 17.
+G3642 | Oligopsychos is a Jewish-Greek word, small of soul. | “Fainthearted” is direct.
+G3643 | Oligōreō was to think little of. | “Regard lightly” is direct, from Proverbs 3.
+G3644 | Olothreutēs is known only from Paul. | “Destroyer” is direct.
+G3645 | Olothreuō is a Jewish-Greek word. | “Destroyer” is direct, from Exodus 12.
+G3647 | Holoklēria was being whole. | “Perfect health” is direct.
+G3649 | Ololyzō was a loud cry of women to the gods. The word sounds like it. | “Howl” or “wail” is direct.
+G3651 | Holotelēs was quite complete. | “Completely” is direct.
+G3653 | Olynthos was a summer fig that grows in winter and falls unripe. | “Winter fruit” or “late figs” is direct.
+G3655 | Ombros was a heavy rain. | “Shower” is direct.
+G3657 | Homilia was being together. | “Company” is direct, from a line of Menander.
+G3669 | Homoiōsis was a likeness. | “Likeness” is direct, from Genesis 1.
+G3672 | Homologoumenōs was “as all agree”. | “Great indeed, we confess” is direct.
+G3673 | Homotechnos was of the same trade. | =
+G3675 | Homophrōn was of one mind. | “Unity of mind” is direct.
+G3678 | Onarion was a little donkey. | “Young donkey” is direct.
+G3681 | Oneidos was a disgrace. | “Reproach” is direct, that of having no child.
+G3685 | Oninamai was to have good of. | “Benefit” is direct. Paul plays on the name Onesimus.
+G3695 | Hoplizō was to arm. | =
+G3700 | Optanomai was to be seen. | “Appearing” is direct.
+G3702 | Optos was roasted. | “Broiled” is direct.
+G3703 | Opōra was late summer and its fruit. | “Fruit” is direct.
+G3707 | Horatos was able to be seen. | “Visible” is direct.
+G3711 | Orgilos was given to anger. | “Quick-tempered” is direct.
+G3715 | Orexis was appetite. | “Passion” is direct.
+G3716 | Orthopodeō is known first from Paul. | “In step with” is direct: walking straight.
+G3718 | Orthotomeō is from the Greek Proverbs, to cut a straight road. | “Rightly handling” keeps the sense and drops the road.
+G3719 | Orthrizō is a Jewish-Greek word. | “Early in the morning” is direct.
+G3720 | Orthrinos was early. | “Early in the morning” is direct.
+G3731 | Hormēma was a rush. | “Violence” is direct.
+G3734 | Horothesia was the fixing of borders. | “Boundaries” is direct.
+G3743 | Hosiōs was “in a holy way”. | =
+G3750 | Osphrēsis was the sense of smell. | =
+G3758 | Oua was a cry of scorn. | “Aha!” is direct.
+G3760 | Oudamōs was “by no means”. | =
+G3766 | Oukoun was “so then?”. | “So” is direct. Pilate seems to ask with irony.
+G3790 | Ophrys was the eyebrow, the edge of a hill. | “Brow” is direct in both senses.
+G3791 | Ochleō was to trouble. | “Afflicted” is direct.
+G3792 | Ochlopoieō is known only from Acts. | “Formed a mob” is direct.
+G3794 | Ochyrōma was a fortress. | “Stronghold” is direct.
+G3797 | Opsimos was late. | “Late rains” are those of spring, which fill out the grain.
+G3802 | Pagideuō is a Jewish-Greek word, to set a trap. | “Entangle” is direct.
+G3805 | Pathētos was able or bound to suffer. | “Must suffer” is direct.
+G3808 | Paidarion was a little boy. | “Boy” is direct.
+G3812 | Paidiothen was “from childhood”. | =
+G3815 | Paizō was to play, to dance. | “Play” is mild. In Exodus 32 it hints at wild worship.
+G3821 | Palaiotēs was being old. | “Old way” is direct.
+G3823 | Palē was wrestling. | “Wrestle” is direct.
+G3826 | Pamplēthei was “all together”. | =
+G3829 | Pandocheion was a house that takes in all. | “Inn” is direct. This is Luke's word for a public inn.
+G3830 | Pandocheus was an innkeeper. | =
+G3831 | Panēgyris was a national festival. | “Festal gathering” is direct.
+G3832 | Panoikei was “with the whole household”. | =
+G3835 | Panourgos was ready for anything. | “Crafty” is direct. Paul repeats what others say of him.
+G3839 | Pantē was “in every way”. | =
+G3846 | Paraballō was to cross over to. “Parable” is related. | “Touched at” is direct.
+G3851 | Paraboleuomai was to put at stake. | “Risking” is direct.
+G3856 | Paradeigmatizō was to make an example of. | “Holding him up to contempt” is direct.
+G3859 | Diaparatribē was a constant rubbing together. | “Constant friction” is direct.
+G3861 | Paradoxos was against what one expects. “Paradox” is the same word. | “Extraordinary” is direct.
+G3864 | Parathalassios was by the sea. | =
+G3865 | Paratheōreō was to look past. | “Neglected” is direct.
+G3869 | Parakathezomai was to sit beside. | “Sat” is direct. Pupils sat at a teacher's feet.
+G3871 | Parakalyptō was to hide. | “Concealed” is direct.
+G3882 | Paralios was by the sea. | “Seacoast” is direct.
+G3883 | Parallagē was a change, a word also used of stars. | “Variation” is direct.
+G3889 | Paramythia was kind encouragement. | “Consolation” is direct.
+G3890 | Paramythion was a comfort. | =
+G3891 | Paranomeō was to act against the law. | “Contrary to the law” is direct.
+G3892 | Paranomia was breaking the law. | “Transgression” is direct.
+G3893 | Parapikrainō is a Jewish-Greek word, to embitter. | “Rebelled” is direct, from Psalm 95.
+G3895 | Parapiptō was to fall beside the way. | “Fallen away” is direct.
+G3896 | Parapleō was to sail past. | =
+G3897 | Paraplēsion was “coming close to”. | “Near to death” is direct.

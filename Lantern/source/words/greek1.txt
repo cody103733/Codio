@@ -1,0 +1,208 @@
+@G25
+d: In everyday Greek agapaō meant to be fond of, to welcome, to prize, or to be content with something. It was a common, rather plain verb, less heated than eraō (desire) and less tied to friendship than phileō. Jews translating the Old Testament into Greek chose it for Hebrew ahav, so by New Testament times it already carried the weight of “love the LORD your God”.
+w love|loving|beloved: English has one ordinary verb, “love”, that can cover both affection and committed choice, and agapaō needs both. The word can be commanded and can be shown to enemies, so a word of feeling alone, such as “like” or “be fond of”, would be too small.
+@G26
+d: Agapē is rare in Greek outside Jewish and Christian writing. The Greek Old Testament uses it for all sorts of love, even romantic love in Song of Songs. Christians took this little-used noun and filled it with their own meaning: love seen in what God did and in how believers treat one another.
+w love: The KJV often had “charity”, from Latin caritas, which once meant this kind of love but now means giving to the poor. “Love” is the plain word left, and the passage itself has to define it.
+w feast: In the plural the word names the shared meals of the early churches, so “love feasts” is needed for sense.
+@G27
+d: Agapētos described someone held dear. Greek writers used it especially of an only child, the one on whom all a parent's love rests.
+w beloved|love|dear: “Beloved” keeps the link with agapē, love, which a word like “dear friends” would hide. In the words from heaven at Jesus' baptism it also carries the older note of the one and only dear son.
+@G5368
+d: Phileō was the normal verb for the warmth between friends and family, for liking something, and for greeting with a kiss.
+w love: It overlaps heavily with agapaō, and John uses both for the Father's love for the Son, so most versions put “love” for both. The shade here is personal affection.
+w kiss: A kiss was the ordinary outward sign of this affection, and in the arrest scene the act is meant, not the feeling.
+@G5384
+d: A philos was a friend, but friendship in that world also carried duty. Allies, patrons and their clients were “friends”, and “friend of Caesar” was a mark of political favor.
+w friend: “Friend” is the natural word. The reader should hear loyalty in it as well as liking.
+@G2316
+d: Theos was the general Greek word for any god, and a word that could be used loosely of divine power. Greek speakers lived among many theoi. Jews and Christians used the same noun, usually with “the”, for the one Creator.
+w god: The capital letter in English does what the setting did in Greek: it shows whether the one God or a god of the nations is meant.
+w godly|of god: The noun stands in the “of” form. English can turn “of God” into an adjective when it describes a quality.
+@G2962
+d: A kyrios was someone with rightful authority over people or property: the master of slaves, the owner of a vineyard, the head of a house. It was also a polite “sir”, a title for gods such as Serapis, and increasingly a title for the emperor. Jews reading the Scriptures in Greek said Kyrios where the Hebrew has God's name.
+w lord: “Lord” holds the whole span from respected master to the God of Israel. That breadth matters, because calling Jesus Kyrios could draw on every one of these senses.
+w master|owner: The passage is about someone who owns slaves or property, so the social meaning is in front and “Lord” would sound religious.
+w sir: A stranger is being addressed politely. “Lord” would make the speaker say more than they yet know.
+@G5547
+d: To a Greek ear christos meant “smeared with oil” and was not a title at all. Jews used it to translate Hebrew mashiach, the anointed one, for kings and priests, and then for the promised king.
+w christ: “Christ” carries the Greek word straight into English. Paul often uses it almost as a name, while in the Gospels the title is stronger, which is why some versions put “Messiah” there.
+w messiah: “Messiah” is the Hebrew form of the same title. It is chosen where Jews are speaking about the expected king and the word is a title, not a name.
+@G2424
+d: Iēsous is the Greek form of Yeshua or Joshua, a very common Jewish name of the time. It means “the LORD saves”.
+w jesus: Names are carried over by sound. “Jesus” came through the Latin spelling of the Greek.
+w joshua: The Greek is the same for both men. The passage is about Moses' successor, so his usual English name is used.
+@G4151
+d: Pneuma is air in motion: wind, a breath, the breath that keeps a body alive. Doctors and philosophers used it for a life-giving force in the body and the world. The Greek Old Testament uses it for Hebrew ruach, and so for the Spirit of God.
+w spirit: English lost the link that Greek hears between breath and spirit. “Spirit” is right where a person or a power is meant. A capital letter is the translator's judgment that the Holy Spirit is in view, since Greek did not mark it.
+w wind: The setting is weather or moving air, so the physical sense is used, though Greek readers would still hear “spirit”.
+w breath: Life or the act of breathing is in view, so the bodily sense fits.
+@G40
+d: Hagios meant set apart for a god: a shrine, a rite, an object no longer for ordinary use. Greeks used the word sparingly. In the Greek Old Testament it became the main word for Hebrew qadosh, so it took on Israel's sense of God as utterly distinct, and of a people who belong to him.
+w holy: “Holy” keeps both halves, belonging to God and sharing his character. “Pure” or “moral” would give only the second.
+w saint: Used as a noun for people, it means “the holy ones”, all who belong to God. “Saints” is traditional, but in the New Testament it means every believer, not a special few.
+w sanctuary|place: The neuter form is used as a noun for the holy part of the temple or tent.
+@G4102
+d: Pistis was the trust that holds people together: confidence in someone, a person's own reliability, a pledge or guarantee, and in speeches a proof. Soldiers, traders and allies all lived by it. It describes a relationship before it describes an opinion.
+w faith$|^faith|faith : “Faith” is chosen because it can mean trust in someone. “Belief” in modern English leans toward holding an idea to be true, which is only part of pistis.
+w faithful: The word can equally describe the one who is trusted. Here reliability is in view, so “faithfulness” fits better than “faith”.
+@G4100
+d: Pisteuō meant to trust, to rely on, to believe what someone says, and also to hand something over to a person you trust.
+w believ: Greek has one family of words here, but English has no verb “to faith”. “Believe” is the closest verb. When it is followed by “in” or “on”, the Greek often has “into”, which pictures leaning on a person and not only accepting a fact.
+w entrust|commit: Here something is being placed in someone's hands, which is the word's other everyday use.
+@G4103
+d: Pistos described a person or a thing that could be relied on: a loyal friend, a trustworthy witness, a sound message.
+w faithful|trustworthy|sure: The sense here is reliability, someone who keeps their word.
+w believ: The word can also describe the one who trusts, so in church settings it means a believer.
+@G5485
+d: Charis was charm, then favor, then the gift that favor gives, and then the thanks that comes back. Greek and Roman society ran on this circle of gifts and gratitude, with benefactors praised for their charis. Paul's surprise is that God gives to people who had nothing to offer.
+w grace: “Grace” is kept because it still suggests a gift that is not owed. “Favor” is accurate but can sound like mere approval.
+w thank|grateful: This is the return half of the circle: the same word names the gratitude that answers a gift.
+w favor|credit|gracious: The everyday sense is meant, goodwill or approval from someone.
+@G5463
+d: Chairō meant to be glad. It was also the everyday hello and goodbye of the Greek world, and the standard opening of letters.
+w rejoice|glad|joy: The feeling itself is in view, so the full verb is translated.
+w greet|hail: Here it is the ordinary word of greeting, not a call to be happy. “Hail” is used where the greeting is to a king, or a mockery of one.
+@G5479
+d: Chara was gladness or delight, and also the thing or person that causes it. It shares a root with charis, grace.
+w joy: “Joy” runs deeper than “happiness”, which in English depends more on circumstances. In the New Testament it is often found beside suffering.
+@G1515
+d: For Greeks eirēnē was chiefly the time between wars, and Rome boasted of the peace it had imposed on the world. For Jews it translated shalom, wholeness and well-being, and was used as a greeting.
+w peace: “Peace” is the only English word near both senses. When it is a blessing, hear the Hebrew sense: may everything be well with you.
+@G1680
+d: Elpis was expectation of what is coming, good or bad. Greek writers often treated it as uncertain, even foolish. In the Greek Old Testament it became confident waiting for God.
+w hope: English “hope” can sound like a wish. In the New Testament it is firm expectation resting on a promise, but no other single word does better.
+@G1679
+d: Elpizō meant to expect, look forward to or count on.
+w hope|expect|trust: The object decides the tone. When God is the one hoped in, it is close to “trust” and much firmer than a wish.
+@G3056
+d: Logos is one of the widest words in Greek. It came from counting and giving an account, and covered a statement, a story, a reason, a calculation and the power of reasoning. Stoics used it for the reason that orders the universe. Jews heard in it the word by which God made the world and spoke through prophets.
+w ^(the )?words?$: “Word” is the most open choice. In John 1 it lets the reader hear both God's speech in Genesis and the Greek idea of reason behind the world, where “message” or “reason” would shut one door.
+w message|saying|teaching|statement: A whole spoken message is meant, not a single word, so English needs a broader noun.
+w account|reckon|reason: This is the old bookkeeping sense, giving a reckoning of what you have done or a ground for it.
+@G4487
+d: Rhēma was a thing said, an utterance. Through Hebrew davar it could also mean the matter spoken about.
+w word|saying|statement|message: It overlaps with logos, but the stress falls on something actually spoken. The old claim that rhēma is always a personal word and logos the written one does not hold up in use.
+w thing|event|matter: This copies the Hebrew habit of using “word” for the event it describes.
+@G225
+d: Alētheia was truth as opposed to a lie, and reality as opposed to appearance. Many Greeks heard in it “not hidden”. In the Greek Old Testament it translates emet, which adds reliability.
+w truth|true: “Truth” covers both a true statement and reality itself. In John the second is often in front, what is finally real and dependable.
+@G227
+d: Alēthēs meant true, real, honest, not concealing anything.
+w true|valid|real|honest: The statement or person is being measured against reality and found to hold.
+@G228
+d: Alēthinos meant genuine, the real thing as opposed to a copy or something that only shares the name.
+w true|real|genuine: “True” here has the sense of “true gold”. John uses it for the full reality to which earlier things pointed.
+@G281
+d: Amen is not Greek but Hebrew, from a root meaning firm or sure. Jews said it to add their agreement at the end of a prayer or oath. Putting it at the start of one's own words, as Jesus does, is very unusual.
+w truly|verily|assure|tell: English has no habit of opening with “amen”, so its force is put into a word like “truly”. Doubling it in John makes it stronger still.
+w amen: At the end of a prayer or praise the Hebrew word itself has become English.
+@G266
+d: Hamartia began as a miss, as when a spear misses its mark, and in ordinary Greek it was a mistake or failure. Aristotle used it for the error of a tragic hero. The Greek Old Testament used it for Israel's words for sin, so it became guilt before God, and in Paul almost a power that rules people.
+w sin: “Error” would give the old Greek sense but lose what the Bible adds, that the failure is against God. The picture of missing a target explains the origin of the word, not its whole meaning here.
+@G264
+d: Hamartanō meant to miss, to go wrong or to do wrong.
+w sin: Since the New Testament sees wrongdoing as done before God, “sin” is used and not “make a mistake”.
+@G268
+d: Hamartōlos was a label for someone devoted to sin. Among strict Jews it could also be a social label for those who did not keep the law as they did, and for non-Jews.
+w sin: “Sinner” keeps both uses. In the Gospels it is often what others call these people, so there can be an edge of contempt in it.
+@G93
+d: Adikia was injustice, a wrong done to someone, the opposite of dikē, right or justice.
+w unright|wicked|iniq|injust|wrong|evil: The word is built from “not” and “right”. “Unrighteousness” shows its link with righteousness, while “wrong” or “injustice” suits a wrong done to another person.
+@G458
+d: Anomia was life without law, either because there is no law or because it is ignored.
+w lawless|iniq|wicked|transg: “Lawlessness” shows the parts of the word, “no law”. It describes an attitude of rejecting God's rule, not only single acts.
+@G3900
+d: Paraptōma was a slip or false step, falling beside the path.
+w trespass|transg|offen|sin|fail: “Trespass” pictures stepping over a line. A different word is used from “sin” so the reader can tell the Greek has changed terms.
+@G3847
+d: Parabasis was stepping across, and so breaking a law or an oath.
+w transgr|break|viol: “Transgression” comes from the same picture in Latin, stepping across. It assumes a known command that has been crossed.
+@G1343
+d: Dikaiosynē was the great civic virtue of the Greeks: giving everyone their due, living as a good citizen should. In the Greek Old Testament it translates tsedeqah, being true to a relationship, and is used of God putting things right for his people.
+w righteous: “Righteousness” is broad enough for right conduct, right standing with God and God's own rightness. “Justice” would pull it toward law courts, though Greek readers would hear that too.
+w justice|right$: Fair treatment is in the foreground, which is the ordinary Greek sense.
+@G1342
+d: Dikaios described a person who did what custom, law and the gods required, a decent and fair person.
+w righteous|upright: Before God the word means being in the right with him, so “righteous” is used and not simply “fair”.
+w just|right|fair: Here the point is what is fair or proper, the everyday sense of the word.
+@G1344
+d: Dikaioō meant to hold something right, or to give someone their legal due. In the Greek Old Testament it is what a judge does in finding someone innocent.
+w justif: The setting is a verdict. “Justify” means to declare in the right, not to make excuses, and not first of all to make a person behave better. English unluckily loses the family likeness with “righteous”, which is the same root in Greek.
+w vindicat|acquit|right: The sense is being shown or declared to be in the right, and a plainer verb makes that clear here.
+w freed: A verdict in one's favor ends the claim against a person, so the result of the verdict is expressed.
+@G2435
+d: Greeks used hilastērion for a gift meant to win back an offended god. In the Greek Old Testament it is the name of the gold cover of the ark, where blood was sprinkled on the Day of Atonement.
+w propitiat: “Propitiation” means turning away anger, which is what the word meant to Greek readers. It keeps God's wrath, a theme of the passage, in view.
+w atone|sacrifice: This wording stresses dealing with the sin itself and points to the temple ritual, leaving the idea of anger to the context.
+w mercy|cover: Here the actual object is meant, the cover of the ark.
+@G2434
+d: Hilasmos was the act of appeasing a god, or the offering that did it.
+w propitiat|aton|sacrifice: The choice depends on whether the stress is on God's anger being turned away (“propitiation”) or on sin being removed (“atoning sacrifice”). The word can hold both.
+@G629
+d: Apolytrōsis was release on payment of a ransom, used of prisoners of war and of slaves.
+w redem|redeem|ransom|releas: “Redemption” means buying back. It keeps the picture of someone set free at a cost, which “deliverance” would leave out. For Jewish readers it also recalls the rescue from Egypt.
+@G3083
+d: Lytron was the price paid to free a slave or prisoner, a common term in legal documents.
+w ransom: “Ransom” is exactly this: a price that sets someone else free.
+@G2643
+d: Katallagē began as exchange, as of money, and came to mean the change from hostility to friendship between two sides.
+w reconcil: “Reconciliation” is about enemies becoming friends again. Paul's use is striking because the injured party, God, is the one who acts.
+@G4991
+d: Sōtēria was safety: rescue in battle, a safe voyage, recovery from illness. Rulers were praised for bringing it to their people.
+w salvation|sav: “Salvation” is used where rescue from sin and judgment is meant. The older, concrete idea of being kept safe is still inside the word.
+w deliver|safe|surviv|preserv|strength: The passage is about physical safety, so the religious word would mislead.
+@G4982
+d: Sōzō meant to keep safe, to rescue from danger or to bring through an illness.
+w sav: “Save” works for both body and soul, as the Greek does. The tense often matters: people have been, are being and will be saved.
+w heal|well|recover|cure: A sick person has been restored, so the physical sense is given. In the Gospels the same word is heard at both levels.
+@G4990
+d: Sōtēr was a rescuer. Zeus and Asclepius had the title, and cities gave it to kings and to the emperor as bringers of peace.
+w sav: “Savior” is the same title. Used of Jesus it both continues what the Old Testament says of God and quietly answers the claims made for Caesar.
+@G2098
+d: Euangelion was good news, first the reward given to the messenger who brought it. Announcements of an emperor's birth or victory were called “good news”. In Isaiah the related verb announces that God has come to rescue his people.
+w gospel: “Gospel” is Old English for “good story” and has become the name of the Christian message. It is used where the message itself is the subject.
+w good news: This gives the plain sense of the parts of the word and lets it sound like an announcement, as it did then.
+@G2097
+d: Euangelizō meant to bring good news, such as word of a victory or a wedding.
+w preach|proclaim: Greek has one verb for “bring the good news”. English needs both the action and the content, so “preach the gospel” or “proclaim good news” is used.
+w news|gospel: Here the content of the announcement is kept in the wording.
+@G2784
+d: Kēryssō was the work of a herald, who cried out an official message in public. The herald did not write the message. His authority came from the one who sent him.
+w preach|proclaim: “Preach” now suggests a sermon in church. “Proclaim” is closer to the herald in the street, but both mean announcing a message that is not one's own.
+@G932
+d: Basileia was first the power and reign of a king, and then the land he ruled.
+w kingdom: “Kingdom” makes most English readers think of a place. The Greek, like the Hebrew behind it, leans toward God's active rule, but “kingdom” is the word that can cover both.
+w reign|kingship|rule: The act of ruling is meant here and not a territory.
+@G935
+d: Basileus was a king. In the eastern provinces people used it of the Roman emperor too.
+w king: The word is direct. Calling Jesus “king” was a political claim, which is why it could be used as a charge against him.
+@G1577
+d: An ekklēsia was a gathering of citizens called to decide the affairs of their city. The Greek Old Testament uses it for Israel assembled before God. It always means people, never a building.
+w church: “Church” is the established word for the Christian community, but today it can suggest a building or an institution, which the first readers would not have thought of.
+w assembl|congregat: The meaning is a gathering of people, either Israel or the citizens of a town, so “church” would be wrong.
+@G652
+d: An apostolos was someone or something sent out, often a naval expedition. The Jewish idea of an agent who fully represents the one who sent him lies nearer to the New Testament use.
+w apostle: The Greek word is carried over because it had become the title of those Jesus sent with his authority.
+w messenger|sent: This person is a delegate of a church and not one of the Twelve, so the general meaning is given.
+@G649
+d: Apostellō meant to send someone off with a commission, to act for the sender.
+w send|sent: “Send” is natural. The sender's authority goes with the person, which is the point when the Father sends the Son.
+@G3101
+d: A mathētēs was a learner, a pupil attached to a teacher. Followers of philosophers and rabbis lived with their master and copied his way of life as well as his ideas.
+w disciple: “Disciple” comes from the Latin for learner. “Student” would sound like classroom study and miss the shared life.
+@G32
+d: An angelos was any messenger. Greeks used it of human envoys and of gods such as Hermes who carried messages.
+w angel: Here the messenger comes from God, so the word that English reserves for heavenly messengers is used.
+w messenger|spies|envoy: A human being carries the message, so the ordinary sense applies.
+@G1140
+d: For Greeks a daimonion was a lesser divine power, not always evil. Socrates spoke of his as an inner guide. Jews used the word for the false gods of the nations and for harmful spirits.
+w demon: The New Testament follows Jewish usage, where these are hostile spirits, so “demon” is right.
+w divinit|god: The speakers are Greeks using the word in their own neutral sense, a new divinity.
+@G1228
+d: A diabolos was a slanderer, someone who makes false accusations. The Greek Old Testament chose it for Hebrew satan, the accuser.
+w devil: With “the” it is a title, and English has its own word for that figure, which itself comes from this Greek one.
+w slander|gossip: Ordinary people are being described, so the everyday meaning is used.
+@G4567
+d: Satanas comes from Hebrew satan, an opponent or an accuser in court.
+w satan: The Hebrew title is carried over as a name, as the Greek itself did.

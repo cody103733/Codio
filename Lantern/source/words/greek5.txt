@@ -1,0 +1,294 @@
+@G5117
+d: Topos was a place, a position, or a passage in a book.
+w place|room|region|where|position|passage|opportun|site|spot|area: “Place” covers the literal spot. The same word can mean room to act, in which case English says “opportunity”.
+@G3598
+d: Hodos was a road, a journey, and a way of doing something. Philosophers spoke of the way of virtue, and Jews of the way of the LORD.
+w way|path: “Way” holds both the road and the manner of life. Early believers called their movement “the Way”.
+w road|journey|street|side|travel: A real road or trip is meant here, though readers knew the same word as a picture for a way of life.
+@G5456
+d: Phōnē was any sound, and then a voice or language.
+w voice|sound|cr[yi]|noise|shout|loud|blast|call|language|word: The source of the sound decides between “voice” and “sound”.
+@G5495
+d: Cheir was the hand, and what the hand stands for: power, control, action.
+w hand|arm|power|grasp|custody|clutch|wrist|finger|by: “Hand” is kept in most cases, since the picture of power works in English too.
+@G3788
+d: Ophthalmos was the eye. An “evil eye” meant envy or stinginess.
+w eye|sight|envy|envious: The bodily word is often a picture for understanding.
+@G4383
+d: Prosōpon was the face, a mask in the theater, and so a role or person.
+w face|presence|appearance|before|facedown|person|surface|sight|favorit|outward: Many phrases copy Hebrew, where “the face of” someone means their presence.
+@G2776
+d: Kephalē was the head. As a picture it could mean the top, the most prominent part, or a source of life for the body. Its exact sense in Paul is much argued over.
+w head|corner|hair|crown: “Head” leaves the picture as it stands, which lets readers weigh the question for themselves.
+@G4228
+d: Pous was the foot. To sit at someone's feet was to be their student, and to be under their feet was to be defeated.
+w f[oe][oe]t|leg|step: The body word carries these social meanings with it.
+@G4750
+d: Stoma was the mouth, and also the edge of a sword, its “mouth”.
+w mouth|lip|face|word|testimony|edge|speech: What comes out of the mouth is often meant.
+@G1100
+d: Glōssa was the tongue and so a language. Grammarians used it for a strange word needing explanation.
+w tongue|language|speak: “Tongue” keeps the range open between the organ, a foreign language and the gift Paul discusses.
+@G3650
+d: Holos was whole, with nothing missing.
+w all|whole|entire|through|full|complete: It looks at the thing as one unbroken piece.
+@G4183
+d: Polys was much or many.
+w many|much|great|large|deep|more|long|lot|abundan|plent|greatly|crowd|severe|strong|repeated: In Jewish speech “the many” could mean the whole group and not just a large part, as in Isaiah 53.
+@G3173
+d: Megas was large, loud, important.
+w great|large|loud|big|high|mighty|severe|huge|violent|old|strong|intense|special|rich|grown: One Greek adjective is matched to whatever noun it goes with in English.
+@G4413
+d: Prōtos was first in time, place or rank.
+w first|leading|chief|before|prominent|foremost|earlier|outer|former|begin|old|most important|worst|best: Rank or order is decided by the setting.
+@G2078
+d: Eschatos was last, farthest or lowest.
+w last|end|final|lowest|least|latest: “The last days” is a prophetic phrase for the time when God acts, and the New Testament says it has begun.
+@G3441
+d: Monos was alone, single, only.
+w only|alone|by himself|by themselves|private: The word sets someone apart, whether as lonely or as unique.
+@G1520
+d: Heis was one, a single thing. By this time it could be almost “a certain”.
+w one|single|a|an|same|unity|each|first|individual|alone|another: In John 10:30 the form is neuter, one thing and not one person, a point English cannot show.
+@G243
+d: Allos was another, originally another of the same sort.
+w other|another|else|different|more|some: The old distinction from heteros, another of a different sort, is only sometimes kept in the New Testament.
+@G2087
+d: Heteros was the other of two, or a different one.
+w other|another|different|next|else|neighbor|more|strange|new: In Galatians 1:6-7 the change from this word to allos is usually seen as deliberate.
+@G2398
+d: Idios was one's own, private, separate.
+w own|private|himself|themselves|respective|home|personal|proper|belong|alone|his: It stresses that the thing belongs to that person in particular.
+@G3686
+d: Onoma was a name, and also reputation. In the ancient world a name stood for the person and their authority.
+w name|call|reputation|title|people|person: “In the name of” meant acting with someone's authority, or in business to someone's account.
+@G2564
+d: Kaleō was to call, to invite to a meal, to summon or to give a name.
+w call|nam|invit|summon|bid: In Paul God's call is not just an invitation but one that brings about what it says.
+@G1586
+d: Eklegomai was to pick out for oneself, as one chooses troops.
+w ch[oe]|elect|select|pick: The form of the verb says “for himself”, a choice made because the chooser wants it.
+@G1588
+d: Eklektos was picked out, choice, the best of its kind.
+w elect|chosen|choice: “Elect” comes from the Latin for chosen. “Chosen” says the same in plain English.
+@G4309
+d: Proorizō was to mark out beforehand. It is rare in Greek before the New Testament.
+w predestin|foreordain|decid|destin|determin|appoint: “Predestined” matches the parts of the word, “before” and “set a boundary”.
+@G4267
+d: Proginōskō was to know in advance. With Hebrew “know” behind it, it can mean to choose in love beforehand.
+w fore|before|already|know: “Foreknew” keeps open whether knowledge ahead of time or prior choice is meant.
+@G5293
+d: Hypotassō was to arrange under, used of troops placed under a commander.
+w subject|submit|subordinat|obey|under|put: The form often means to place oneself under. “Submit” suggests that willingness, “be subject” states the order.
+@G5219
+d: Hypakouō was to listen from below: to answer the door, to heed, to obey.
+w obey|obed|answer|heed|submit: Hearing is still inside the word, so obedience is pictured as real listening.
+@G5218
+d: Hypakoē was attentive hearing that acts. It is rare outside biblical Greek.
+w obed|obey: The word is built on hearing, so this is not blind submission but listening that acts. “Obedience” is the settled English term.
+@G71
+d: Agō was to lead or bring, as one leads an animal or a prisoner.
+w l[ei][ea]|bring|brought|go|t[ao]k|took|carr|led|arrest|hold: The person or animal goes along on foot, which is why “lead” is often best.
+@G5342
+d: Pherō was to carry, bear, bring or put up with.
+w b[eor][aoi][rtu]|bring|carr|produc|endur|driv|prod|reach|lead|move|put|swept: A load, a crop or a hardship can all be borne, so the object picks the English verb.
+@G142
+d: Airō was to lift, pick up, carry or take away.
+w t[ao]k|took|lift|pick|carr|remov|rais|away|bear|up|loud|destroy: In John 1:29 both lifting up and taking away are possible, and the Lamb may do both.
+@G906
+d: Ballō was to throw, but had worn down to just “put” or “place”.
+w thr[eo]w|cast|put|pour|plac|lay|laid|lying|bring|sow|drop|swung|shoot|toss: The force depends on what is thrown. A person “thrown” on a bed is simply lying there.
+@G1544
+d: Ekballō was to throw out, drive out or send off.
+w dr[io]v|cast|thr[eo]w|out|send|sent|remov|expel|t[ao]k|took|put|brought: Of demons it shows force. Of workers sent to the harvest it is a strong push.
+@G5087
+d: Tithēmi was to put, lay down, set in place.
+w put|la[yi]|plac|set|appoint|ma[dk]e|assign|kn[ee]l|destin|establish|bow|bur|give: In John 10 to “lay down” one's life is to give it of one's own will.
+@G622
+d: Apollymi was to destroy, to lose, or to be lost or ruined.
+w perish|destroy|die|ruin|kill|waste|end|demis: Total loss is meant, not simply coming to an end. Set against eternal life it is final ruin.
+w lost|los: A thing or person has gone missing, but the same word reminds the reader what is at stake.
+@G3089
+d: Lyō was to untie, release or break up.
+w loos|unt|releas|free|destroy|break|broke|dissolv|remov|abolish|unlace|relax|tear|dismiss|divorc: The picture is of a knot undone, whether a sandal strap, a law or a bond.
+@G1210
+d: Deō was to tie or put in chains.
+w b[io]u?nd|t[iy]|chain|imprison|prison|compel|wrap: With “loose” it was a rabbis' phrase for forbidding and allowing.
+@G5083
+d: Tēreō was to watch over, guard, keep safe or observe.
+w keep|kept|obey|guard|observ|reserv|preserv|hold|watch|protect: Commands are “kept” as one guards something precious, which is more than bare compliance.
+@G5442
+d: Phylassō was to stand guard, to protect or to observe a law.
+w guard|keep|kept|watch|protect|obey|observ|abstain|beware|avoid: The soldier on watch is the picture.
+@G2902
+d: Krateō was to be strong, to get hold of, to hold on to.
+w arrest|seiz|took|take|hold|held|keep|kept|grasp|grab|cling|retain|restrain|clasp|caught: The core idea is a firm grip. In an official setting that is an arrest, and with a belief it is holding on.
+@G1377
+d: Diōkō was to chase, in hunting, in war or in court.
+w persecut: The word means to chase. Here people are hunted for their faith, which English calls persecution.
+w pursu|press|seek|strive|follow|practic|run: The word means to chase. Here the thing chased is good, so “pursue” keeps its energy.
+@G2744
+d: Kauchaomai was to boast, usually a fault in Greek eyes, though public honor was loudly claimed.
+w boast|glor|exult|rejoic|brag|proud: Paul turns the word round. Boasting in God is confidence resting on him, so some versions prefer “rejoice”.
+@G3049
+d: Logizomai was to count or calculate, to put to someone's account.
+w count|credit|reckon|imput|charg|record: The bookkeeping sense is in view, an entry made in someone's favor or against them.
+w consider|think|thought|regard|suppos|reason|believ|maintain|view|class|expect|number: Beyond bookkeeping, the word means to weigh something up and reach a conclusion, so “consider” or “reckon” fits.
+@G3982
+d: Peithō was to persuade, and in other forms to be convinced, to trust or to obey.
+w persuad|convinc|assur|sure|certain|confident|urg|appeas|satisf: Someone is being won over by argument or evidence, so “persuade” is used and not “trust”.
+w trust|rel[iy]|depend|confiden|obey|follow|heed: The form of the verb describes someone who has already been won over, which in English is trusting or being confident.
+@G1381
+d: Dokimazō was to test metals and coins, and to examine candidates for office, and so to approve.
+w test|examin|prov|tr[yi]|discern|approv|evaluat|interpret|worth|fit|see|determin: The test expects a good result, unlike a test meant to make one fail.
+@G4893
+d: Syneidēsis was knowing something together with oneself, awareness of what one has done.
+w conscience|conscious|aware: “Conscience” is the Latin twin of the word. At the time it was mainly the inner witness that accuses, not a guide for the future.
+@G3954
+d: Parrēsia was free speech, the right of a citizen of Athens to say anything.
+w bold|confiden|plain|open|public|courage|free: It moves from speaking openly to the confidence of someone allowed to approach God freely.
+@G2842
+d: Koinōnia was sharing: a business partnership, a marriage, a common life.
+w fellowship|commun|shar|particip|partner|contribut|associat: “Fellowship” now sounds like friendly company. The Greek means having a real share in something together.
+@G3622
+d: Oikonomia was running a household, and then any administration or plan. It gives us “economy”.
+w steward|manag|administrat|plan|commission|dispensat|job|task: The picture is a manager trusted with someone else's goods.
+@G4052
+d: Perisseuō was to be more than enough, to be left over.
+w abound|overflow|increas|exce|left|abundan|plent|more|lavish|surpass|surplus|spare: Paul favors the word because grace, for him, always goes past what is needed.
+@G3528
+d: Nikaō was to win, in battle, a contest or a lawsuit.
+w overc|conquer|victor|prevail|triumph|overpower: In Revelation the one who conquers does so by staying faithful, even to death.
+@G5449
+d: Physis was nature, the way a thing is or grows.
+w natur|birth|instinct|kind|physical|creature: It points to what something is by origin and not by training.
+@G5179
+d: A typos was the mark of a blow, then a mold, a statue and a pattern.
+w example|pattern|type|model|form|mark|image|idol: In Paul it can be an earlier event that has the same shape as a later one.
+@G1504
+d: An eikōn was a likeness, such as a statue or the emperor's head on a coin, and it made the person present in a way.
+w image|likeness|portrait: “Image” keeps the link with Genesis 1, where people are made in God's image.
+@G3444
+d: Morphē was the form or shape by which something is recognized.
+w form|nature: Greek philosophers used it for what a thing truly is. Versions in Philippians 2 choose between “form”, which is literal, and “nature”, which explains.
+@G2758
+d: Kenoō was to empty, or to make useless.
+w empt|void|nothing|depriv|meaning: “Emptied himself” is literal. Freer wordings such as “made himself nothing” avoid the question of what he gave up.
+@G5011
+d: Tapeinos was low, low-lying, and of people humble in rank, even servile.
+w humbl|lowl|low|poor|depress|downcast|timid: The word was not a compliment in Greek society, which gives it an edge when God favors such people.
+@G5013
+d: Tapeinoō was to bring low, to level or to humiliate.
+w humbl|low|need|humiliat: What others feared as shame is presented as a path chosen freely.
+@G4434
+d: Ptōchos was a beggar, one who crouches. The working poor had another name, penēs.
+w poor|beggar|poverty|worthless|bankrupt|miserabl: Complete dependence is meant, which explains why it can be a picture for the heart before God.
+@G4145
+d: Plousios was rich, able to live without working.
+w rich|wealth: In a world of limited goods, wealth was often assumed to come at the cost of others.
+@G770
+d: Astheneō was to lack strength, and so to be sick.
+w sick|ill|disabl|ailing: To be “without strength” was the normal way to say someone was ill, and the setting speaks of illness.
+w weak|powerless|feeble: Illness is not the point here. The word keeps its wider sense of lacking strength, in body, resources or faith.
+@G769
+d: Astheneia was lack of strength, whether from illness or by nature.
+w weak|infirm|sick|illness|disease|disab|ailment: Paul keeps the word open enough to cover both illness and human limits.
+@G2323
+d: Therapeuō was to serve or attend, and of a doctor to treat a patient.
+w heal|cur|treat|serv: The word could mean only to give treatment. The Gospels report that people got well, so “heal” is right and “treat” would be too little.
+@G2390
+d: Iaomai was to heal, the doctor's verb.
+w heal|cur|well: It can also be used for the healing of a broken people, as in Isaiah.
+@G5457
+d: Phōs was light, and also a picture of life, safety and understanding.
+w light|fire|daylight: Many religions of the time spoke of light and darkness. John ties it to a person.
+@G4655
+d: Skotos was darkness, gloom and the dark of death.
+w dark|gloom: It stands for ignorance and evil as well as for night.
+@G4442
+d: Pyr was fire, used in sacrifice, in refining metal and in war.
+w fire|fier|burn|flam|blaz: It can stand for judgment, for testing or for God's presence.
+@G5204
+d: Hydōr was water, a daily concern in a dry land.
+w water|stream|sea: It is a picture for cleansing and, with “living”, for fresh running water as opposed to a cistern.
+@G740
+d: Artos was a loaf, usually wheat or barley, the main food of ordinary people.
+w bread|loa[fv]|food|meal|eat: It can mean one loaf or food in general.
+@G3631
+d: Oinos was wine, normally drunk mixed with water.
+w wine|drunk: Unmixed wine was thought uncivilized, a detail behind some of the warnings.
+@G2590
+d: Karpos was fruit or a harvest, and also profit.
+w fruit|crop|harvest|grain|result|benefit|descend|proceeds: The result of a life is pictured as what grows from it naturally.
+@G4690
+d: Sperma was seed, of plants and of people, and so descendants.
+w seed: The single form can mean one or many, and Paul's argument in Galatians 3 depends on it.
+w descend|offspring|child|line|heir: The picture is explained for modern readers.
+@G721
+d: Arnion was a little lamb. In Revelation it is the regular name for Christ, slain and yet ruling.
+w lamb: The contrast between a lamb and its throne is the point.
+@G4263
+d: Probaton was a grazing animal, usually a sheep.
+w sheep|flock: People as a flock is an old picture for a nation and its king.
+@G2362
+d: A thronos was a high seat of honor for a god, king or judge.
+w throne|seat: It stands for the power of the one who sits there.
+@G4735
+d: A stephanos was a wreath, given to winners at the games and worn at feasts. A king's crown was a diadēma.
+w crown|wreath: “Crown” suggests royalty to us. In Paul's sporting pictures it is the victor's wreath.
+@G3404
+d: Miseō was to hate, and also to refuse to have to do with someone.
+w hat|detest|despis: In Hebrew style love and hate can express preferring one over another, which helps with sayings such as Luke 14:26.
+@G2190
+d: Echthros was hated or hostile, a personal enemy, where polemios was an enemy in war.
+w enem|foe|hostil: The word is personal, which makes the command to love enemies harder.
+@G4139
+d: Plēsion was near, the one close by.
+w neighbor|near|next|another|other|each: Jews debated how far the word reached. Jesus' story of the Samaritan answers by turning the question round.
+@G5273
+d: A hypokritēs was an actor, who answered on stage from behind a mask.
+w hypocrit: English borrowed the Greek word. The idea of playing a part comes straight from the theater.
+@G3474
+d: Mōros was dull or foolish, the root of “moron”.
+w fool|stupid: In the Bible foolishness is a moral failing, living as if God did not matter.
+@G3144
+d: A martys was a witness in court.
+w witness|testif|martyr: Because many witnesses to Christ were killed, the word later came to mean “martyr”. In the New Testament it is still mostly the legal term.
+@G3140
+d: Martyreō was to give evidence, to vouch for someone.
+w testif|witness|commend|testimon|bear|attest|spoke|approv|reputation|vouch|affirm: John uses the court word steadily, as if presenting a case to the reader.
+@G3141
+d: Martyria was evidence given by a witness.
+w testimon|witness|evidence|reputation: The legal sense stands behind it, a statement on which others can rely.
+@G3670
+d: Homologeō was to say the same thing, to agree, to admit in court or to declare openly.
+w confess|acknowledg|declar|profess|admit|prais|promis|state: It means open agreement with what is true, whether about one's sin or about Christ.
+@G720
+d: Arneomai was to say no, to refuse or to disown.
+w den[iy]|disown|reject|renounc|refus: Of a person it means saying you do not belong to them.
+@G987
+d: Blasphēmeō was to speak evil of anyone, to slander.
+w blasphem: Against God the word is stronger, so English uses the Greek term itself.
+w slander|insult|revil|malign|abus|speak|defam|hurl|curs|denounc|discredit|dishonor: People and not God are the target here, so “slander” or “insult” is used and “blaspheme” is kept for speech against God.
+@G4624
+d: Skandalizō comes from skandalon, the trigger of a trap. It is found almost only in biblical Greek.
+w stumbl|fall|sin|offen|astray|scandal|cause: “Offend” in English has shrunk to hurt feelings. The word means tripping someone so that they fall.
+@G4105
+d: Planaō was to lead off the path, to make someone wander. The planets were “wanderers”.
+w deceiv|astray|wander|mistak|err|mislead|led|delud|wrong: The picture is of a lost traveler or a stray sheep.
+@G2296
+d: Thaumazō was to wonder, to be struck by something.
+w amaz|marvel|wonder|astonish|surpris|admir|flatter: The reaction can be admiration or simple shock, and it is not yet faith.
+@G3850
+d: A parabolē was putting one thing beside another, a comparison. Behind it is Hebrew mashal, which covers proverbs and riddles too.
+w parabl|proverb|illustrat|figur|symbol|lesson: “Parable” now means a story, but in the Gospels it can be a single saying.
+@G2400
+d: Idou was once a form of “see!” and had become a call for attention.
+w behold: “Behold” is old-fashioned but it is the one English word that asks the reader to look.
+w look|see|here|suddenly|listen|now|just|yes|indeed: A modern attention word is used, or the force is worked into the sentence.
+@G3483
+d: Nai was yes, a firm agreement.
+w yes|indeed|yea|truly|even so|so: It confirms what has been said.
+@G3759
+d: Ouai was a cry of grief or warning. It comes from Jewish Greek and echoes the prophets' cry over the doomed.
+w woe|alas|miserabl: “Woe” is not a curse so much as a lament over what is coming.

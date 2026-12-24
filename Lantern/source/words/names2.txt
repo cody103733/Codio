@@ -1,0 +1,493 @@
+G67 | Agrippas is a Roman family name. Herod Agrippa II, great-grandson of Herod the Great, ruled small lands in the north and heard Paul in about the year 59.
+G1057 | A Galilaios was a person from Galilee. People in Jerusalem knew them by their accent, and some linked them with revolt.
+G2197 | Zacharias means “the LORD has remembered”. He was the priest who was John the Baptist's father, and also a man killed in the temple.
+G2469 | Iskariōtēs probably means “man of Kerioth”, a town in Judah. That would make Judas the one southerner among the Twelve.
+G2381 | Thōmas is Aramaic for “twin”. John gives the Greek for it, Didymus.
+G4540 | Samareia was the district between Judea and Galilee, and its old capital, which Herod had renamed Sebaste.
+G912 | Barabbas is Aramaic for “son of the father”. Some old copies call him Jesus Barabbas.
+G367 | Ananias means “the LORD has been gracious”. It is a man in Jerusalem, a believer in Damascus, and the high priest of about 47 to 59.
+G5184 | Turos was the rich port on the Phoenician coast, north of Galilee. Its own silver coins were used for the temple tax.
+G625 | Apollōs is short for Apollonios, “of Apollo”. He was a learned Jew from Alexandria, the great center of study.
+G2448 | Iouda is Judah in Greek letters, the land and tribe.
+G2445 | Ioppē was a port on the coast, today Jaffa.
+G882 | Achaia was the Roman province of southern Greece, governed from Corinth.
+G5344 | Antonius Felix was governor of Judea from about 52 to 59. He was a freed slave. Tacitus says he used the power of a king with the mind of a slave.
+G4670 | Sodoma is Sodom, the town of Genesis 19, a byword for sin and for sudden judgment.
+G4605 | Sidōn was an old Phoenician port north of Tyre.
+G76 | Adam is the Hebrew word for “human being”, used as the name of the first man. Paul sets him beside Christ.
+G2475 | Israēlitēs was a member of God's people Israel. It was a title of honor.
+G2495 | Iōnas is Jonah, “dove”. It is the prophet, and also the name of Peter's father.
+G4541 | Samareitai lived between Judea and Galilee. They kept the five books of Moses and worshiped on Mount Gerizim. Jews and Samaritans had been apart for centuries.
+G4549 | Saoul is the Hebrew form of Saul. The voice near Damascus calls Paul by it.
+G2786 | Kēphas is Aramaic for “rock”, the name Jesus gave to Simon. Peter is the Greek for it.
+G2533 | Kaiaphas was high priest from about 18 to 36. A bone box with the name Joseph son of Caiaphas was found in Jerusalem in 1990.
+G1665 | Elisabet is Hebrew Elisheva, “my God is an oath”. Aaron's wife had it, which suits a priest's wife.
+G4947 | Suria was the big Roman province north of Judea, governed from Antioch.
+G2883 | Kornēlios was a very common Roman name. He was a centurion in Caesarea.
+G3138 | Markos is the Roman name Marcus. His Hebrew name was John.
+G3198 | Melchisedek means “my king is righteousness”. He was king of Salem and priest in Genesis 14. A Dead Sea scroll sees him as a heavenly judge.
+G4516 | Rhōmē was the capital of the empire, with perhaps a million people. Tens of thousands of Jews lived there.
+G965 | Bēthleem means “house of bread” in Hebrew. It was David's village, south of Jerusalem.
+G2791 | Kilikia was the region on the southeast coast of today's Turkey. Tarsus was its main city.
+G2207 | A zēlōtēs was a person full of zeal, ready to fight for God's Law. In the revolt of 66 it became the name of a party. | zealot :: “Zealot” keeps the Greek word as a byname | “Zealous” is the plain meaning of the word.
+G3575 | Nōe is Noah in Greek letters.
+G4622 | Siōn was first David's fort in Jerusalem, then a holy name for the city and its people.
+G2410 | Hierichō was the oasis town near the Jordan. Herod had a winter palace there.
+G966 | Bēthsaida means “house of fishing”. It lay at the north end of the lake and was the home of Peter, Andrew and Philip.
+G954 | Beelzeboul probably means “Baal the prince” or “lord of the high house”. Jews of the time used it for the head of the demons.
+G4736 | Stephanos means “crown”. He was a Greek-speaking Jew and the first to die for Jesus.
+G4826 | Sumeōn is Simeon, close to the Hebrew sound. It is an old man in the temple, and once Peter's name.
+G2993 | Laodikeia was a rich city in the Lycus valley, known for banks, black wool and eye medicine. Its water came by pipe and was lukewarm.
+G2956 | A Kurēnaios was a person from Cyrene in today's Libya, which had many Jews.
+G3082 | Lustra was a small Roman colony in inland Asia Minor, Timothy's home. People there still spoke Lycaonian.
+G2430 | Ikonion was a city in inland Asia Minor, today Konya.
+G2882 | Korinthos was a rich trade city between two seas, rebuilt by Julius Caesar in 44 BC as a Roman colony.
+G3482 | Nathanaēl means “God has given”. He is perhaps the same man as Bartholomew.
+G2266 | Hērōdias was a granddaughter of Herod the Great. She left one uncle to marry another, Herod Antipas.
+G207 | Akulas is the Roman name Aquila, “eagle”. He was a Jewish tentmaker who had to leave Rome in 49.
+G223 | Alexandros means “defender of men”. After Alexander the Great it was common, among Jews too.
+G5174 | Trōas was a port near old Troy, the crossing point from Asia to Europe.
+G5328 | Pharaō was the title of Egypt's kings, in Greek letters.
+G2914 | Krētē is Crete, a large island south of Greece.
+G2954 | Kupros is Cyprus, known for copper. The metal is named after it. It was the home of Barnabas.
+G2 | Aarōn is Aaron, the first high priest. Only his descendants could be priests.
+G1050 | Gaios is the Roman first name Gaius, one of the most common.
+G3017 | Leui is Levi, Jacob's son and the tribe of priests.
+G3828 | Pamphulia was the coast land in the south of Asia Minor.
+G2421 | Iessai is Jesse, David's father.
+G3156 | Matthaios is short for Hebrew Mattityahu, “gift of the LORD”.
+G3110 | A Makedōn was a person from Macedonia, in the north of Greece.
+G2394 | Iasōn was a common Greek name, also used by Jews for Joshua. He took Paul in at Thessalonica.
+G2332 | Thessalonikē was the capital of Macedonia, a big port on the Via Egnatia, named after a sister of Alexander the Great.
+G3530 | Nikodēmos means “victory of the people”, a Greek name also used by Jews. He was a Pharisee on the council.
+G708 | Aristarchos means “best ruler”. He was from Thessalonica and traveled with Paul.
+G735 | Artemis was the Greek goddess of the hunt. At Ephesus she was an old mother goddess, and her temple was one of the seven wonders.
+G256 | Alphaios is probably Aramaic Chalphay. It is the father of Levi and the father of James.
+G5190 | Tuchikos means “lucky”. He carried Paul's letters to Ephesus and Colossae.
+G5375 | Philippoi was named by Philip, Alexander's father. It was a Roman colony full of old soldiers and proud of its Roman rights.
+G4610 | Silouanos is the Latin name Silvanus, from “forest”. He is the Silas of Acts.
+G4614 | Sina is Mount Sinai, where the Law was given.
+G452 | Annas was high priest from 6 to 15. Five sons and his son-in-law Caiaphas had the office after him, so he kept great power.
+G6 | Abel is Hebrew Hevel, “breath”. He was the first person killed.
+G1053 | Galatia was inland Asia Minor, named for Celts who came there about 278 BC. The Roman province reached further south.
+G1445 | A Hebraios was a Hebrew, and above all a Jew who spoke Hebrew or Aramaic at home.
+G689 | Aram is Ram, an ancestor of David.
+G697 | Areios Pagos means “hill of Ares”, the god of war, whom Romans called Mars. It was also the name of the old council of Athens that met there. | mars :: Mars is the Roman name of Ares, so “Mars Hill” is a translation | “Areopagus” keeps the Greek name.
+G3091 | Lōt is Lot, Abraham's nephew, who was saved from Sodom.
+G2482 | Italia is Italy.
+G2331 | A Thessalonikeus was a person from Thessalonica.
+G2363 | Thuateira was a town of craft guilds in Asia, known for dyed cloth. Lydia came from there.
+G4564 | Sarra is Sarah, “princess”.
+G1116 | Gomorra is Gomorrah, the town destroyed with Sodom.
+G958 | Beniamin is Benjamin. Paul was of this tribe.
+G918 | Bartholomaios is Aramaic for “son of Talmay”. He is one of the Twelve.
+G2580 | Kana was a village in Galilee, probably north of Nazareth.
+G707 | Arimathaia was a town in Judea, perhaps the Ramathaim of Samuel.
+G116 | Athēnai was Athens. Its great days were 500 years back, but it was still the home of philosophy.
+G5329 | Phares is Perez, son of Judah and Tamar.
+G4611 | Silōam was a pool in Jerusalem at the end of Hezekiah's tunnel. Its Hebrew name is tied to “send”. Its steps were dug up in 2004.
+G2037 | Erastos means “beloved”. He was the city treasurer of Corinth. A paving stone there names an Erastus who paid for it, perhaps the same man.
+G2074 | Esrōm is Hezron, an ancestor of David.
+G2953 | A Kuprios was a person from Cyprus.
+G4011 | Pergē was a main city of Pamphylia. Large ruins remain.
+G1324 | Didumos means “twin” in Greek, the same as Aramaic Thomas.
+G1214 | Dēmas is probably short for Demetrios. He later left Paul.
+G1216 | Dēmētrios means “of Demeter”, the grain goddess. It is a silversmith in Ephesus and a good man in 3 John.
+G5601 | Ōbēd is Obed, “servant”, David's grandfather.
+G7 | Abia is Abijah, “the LORD is my father”. It is a king, and a division of priests.
+G1003 | Booz is Boaz, the husband of Ruth.
+G1082 | Gennēsaret was a rich plain on the northwest shore, and another name for the Sea of Galilee.
+G1086 | The Gerasēnoi were the people of Gerasa, or of the land near the lake. Copies differ between Gerasa, Gadara and Gergesa.
+G1058 | Lucius Junius Gallio was governor of Achaia in 51 to 52 and a brother of the thinker Seneca. An inscription at Delphi fixes the date, and with it Paul's life.
+G4194 | Pontios is Pilate's family name, Pontius, from central Italy.
+G2195 | Zakchaios is Hebrew Zakkay, “clean, innocent”. He was a chief tax collector.
+G2194 | Zaboulōn is Zebulun, a tribe in Galilee.
+G3065 | Loukas is short for a Latin name such as Lucius. He was a doctor and Paul's companion.
+G3018 | Leuis is Levi, the name Mark and Luke give the tax collector who followed Jesus.
+G3019 | A Leuitēs was a member of the tribe of Levi who helped the priests in the temple as singer, guard or servant.
+G3069 | Ludda was a town on the way to the coast, today Lod.
+G2459 | Ioustos is the Latin name Justus, “just”. Jews often used it as a second name.
+G2408 | Hieremias is Jeremiah, the prophet.
+G2804 | Klaudios is emperor Claudius, who ruled 41 to 54 and sent the Jews out of Rome, and also the officer Claudius Lysias.
+G3128 | Manassēs is Manasseh: Joseph's son with his tribe, and the king of Judah.
+G5435 | Phrugia was an old region in inland Asia Minor.
+G5403 | Phoinikē was the coast of today's Lebanon, with Tyre and Sidon.
+G4528 | Salathiēl is Shealtiel, “I asked God”, father of Zerubbabel.
+G4554 | Sardeis was once the rich capital of king Croesus of Lydia. Twice its fort was taken while the guards slept.
+G4545 | Samouēl is Samuel the prophet.
+G1191 | Derbē was a small town in inland Asia Minor.
+G1115 | Golgotha is Aramaic for “skull”. The Latin for it, calvaria, gave the word Calvary.
+G1179 | Dekapolis means “ten cities”. They were cities of Greek style, mostly east of the Jordan.
+G967 | Bēthphagē is Aramaic for “house of unripe figs”, a village on the Mount of Olives.
+G903 | Balaam was the seer of Numbers 22. He became the picture of a teacher who misleads for money.
+G959 | Bernikē means “bringing victory”. She was Agrippa II's sister and lived with him. Later the emperor's son Titus loved her.
+G4734 | Stephanas is a form of a Greek name with “crown”. His house were Paul's first converts in Achaia.
+G301 | Amōs stands in the family line where the king's name is Amon. Old copies differ.
+G2535 | Kain is Cain, who killed his brother Abel.
+G2500 | Iōsēs is short for Joseph. One of Jesus' brothers had it.
+G3476 | Naassōn is Nahshon, a leader of Judah in the desert.
+G1889 | Epaphras is short for Epaphroditus. He started the church at Colossae.
+G1802 | Enōch is the man who walked with God. Jude quotes a well-known Jewish book under his name.
+G2269 | Ēsau is Esau, Jacob's twin.
+G2216 | Zorobabel is Zerubbabel, governor after the exile.
+G2265 | The Hērōdianoi were supporters of Herod's family, who held power through Rome.
+G3536 | A Nineuitēs was a person of Nineveh, capital of Assyria.
+G3508 | Nephthaleim is Naphtali, a tribe in Galilee.
+G3399 | Milētos was an old port south of Ephesus.
+G284 | Aminadab is Amminadab, an ancestor of David.
+G5161 | Trophimos means “foster child”. He was a Gentile from Ephesus. The charge that Paul took him into the temple led to Paul's arrest.
+G4251 | Priska is a Roman name from “old, honorable”. Paul uses it for Aquila's wife.
+G4252 | Priskilla is the friendly short form of Prisca. Luke uses it. She is often named before her husband.
+G5546 | A Christianos was “one of Christ's people”. The ending is Latin, as in Caesarianus, a supporter of Caesar. Outsiders in Antioch made the word.
+G5019 | Tarsos was the main city of Cilicia, known for its schools and its goat-hair cloth.
+G5085 | Tiberias was the new city on the lake that Herod Antipas built about the year 20 and named after the emperor. The lake got the name too.
+G1662 | Eliakeim is Eliakim, “God raises up”.
+G1675 | A Hellēnistēs was one who spoke Greek, here mostly Jews who lived with Greek and not Aramaic.
+G5359 | Philadelpheia means “brotherly love”, named after a king who was loyal to his brother. The town suffered many earthquakes.
+G4681 | Spania is Spain, the western end of the world Paul knew.
+G4606 | A Sidōnios was a person from Sidon.
+G4667 | Smurna was a rich port, today Izmir. It had a temple to Rome from 195 BC on.
+G2060 | Hermēs was the messenger of the Greek gods, good with words. A Christian in Rome had the name too.
+G2096 | Eua is Eve, in Hebrew Chavvah, close to “life”.
+G2912 | A Krēs was a person from Crete.
+G2921 | Krispos is the Roman name Crispus, “curly”. He led the synagogue at Corinth.
+G4010 | Pergamos was the old royal capital of Asia, with a huge altar of Zeus, a famous library, and the first temple in Asia for emperor worship.
+G4099 | Pisidia was the hill country in the south of Asia Minor.
+G1393 | Dorkas is Greek for “gazelle”, the same as Aramaic Tabitha.
+G13 | Agabos was a prophet from Jerusalem who foretold a famine and Paul's arrest.
+G10 | Abioud is Hebrew Avihud, “my father is majesty”.
+G28 | Agar is Hagar, Sarah's maid. Paul uses her as a picture of slavery.
+G1043 | Gabriēl means “man of God” or “God is my strength”. He is the angel who explains visions in Daniel.
+G1059 | Gamaliēl means “God is my reward”. He was the leading Pharisee teacher of the time, a grandson or son of Hillel, and Paul's teacher.
+G1054 | Galatikos is “belonging to Galatia”.
+G1068 | Gethsēmanē is Aramaic for “oil press”. It lay among the olive trees across the Kidron.
+G1478 | Ezekias is Hezekiah, king of Judah.
+G4988 | Sōsthenēs was a leader of the synagogue in Corinth. A co-writer of 1 Corinthians has the same name.
+G4966 | Suchem is Shechem, the town and the man of Genesis 34.
+G4195 | Pontos was the land on the south coast of the Black Sea.
+G4196 | Poplios is the Roman name Publius. “First man of the island” was a real title on Malta.
+G688 | Arabia was the desert land south and east of Judea. In Paul's day it was the Nabatean kingdom, with Petra.
+G2166 | Euphratēs is the great river of Mesopotamia. It was the eastern border of the empire, with the feared Parthians beyond.
+G3066 | Loukios is the Roman name Lucius.
+G3070 | Ludia means “the Lydian woman”. She sold purple cloth in Philippi, and hers was the first Christian house in Europe we know of.
+G3079 | Lusias was the Roman officer in Jerusalem who saved Paul. He had bought his citizenship.
+G2489 | Iōanna is the female form of John, “the LORD has been gracious”. Her husband managed Herod Antipas' house.
+G2457 | Ioulios was a Roman officer who brought Paul to Rome and treated him well.
+G2415 | A Hierosolumitēs was a person from Jerusalem.
+G2498 | Iōsaphat is Jehoshaphat, king of Judah.
+G2496 | Iōram is Joram, king of Judah.
+G2488 | Iōatham is Jotham, king of Judah.
+G2423 | Iechonias is Jeconiah, also called Jehoiachin, the king taken to Babylon in 597 BC.
+G2454 | Ioudaismos was the Jewish way of life. The word was coined in 2 Maccabees, for those who fought to keep it.
+G5211 | Humenaios was a teacher who said that the resurrection had already happened. The name comes from the wedding god.
+G2881 | A Korinthios was a person from Corinth.
+G3158 | Matthat is short for “gift of the LORD”.
+G3197 | Melchi means “my king”.
+G3161 | Mattathias means “gift of the LORD”. The father of the Maccabees made it popular.
+G3159 | Matthias is short for Mattathias, “gift of the LORD”. He took the place of Judas.
+G3157 | Matthan means “gift”.
+G5488 | Charran is Haran in northern Mesopotamia, where Abraham stopped.
+G5477 | Chanaan is Canaan, the land.
+G2321 | Theophilos means “friend of God”. Luke's “most excellent” was used for people of high rank.
+G2383 | Iaeiros is Jair, “he gives light”. He led a synagogue.
+G4504 | Rhouphos is the Latin name Rufus, “red-haired”. He was a son of Simon of Cyrene.
+G4527 | Sala is Shelah, or in another place Salmon.
+G4532 | Salēm is probably Jerusalem. Hebrews hears shalom, “peace”, in it.
+G4542 | A Samareitis was a Samaritan woman.
+G4539 | Salōmē comes from “peace”. It was one of the most common names of Jewish women.
+G4533 | Salmōn was the father of Boaz.
+G4524 | Sadōk is Zadok, “righteous”.
+G3974 | Paphos was the seat of the Roman governor of Cyprus, near a famous temple of Aphrodite.
+G978 | Bithunia was the land by the Black Sea and the Bosporus. About 112 Pliny wrote to the emperor about the many Christians there.
+G923 | Barsabas may mean “son of the Sabbath” or “son of the old man”.
+G960 | Beroia was a town in Macedonia, today Veria.
+G2747 | Kenchreai was Corinth's eastern port.
+G2587 | Kappadokia was the high plain in the east of Asia Minor.
+G2536 | Kainan is Kenan, an ancestor before the flood, and another after it.
+G2581 | Kananaios is from Aramaic for “zealous one”. It says the same as Greek “zealot” and has nothing to do with Canaan or Cana. | zealot :: “Zealot” translates the Aramaic byname | “Cananaean” keeps the Aramaic byname.
+G2502 | Iōsias is Josiah, king of Judah.
+G3413 | Michaēl means “who is like God?”. Jews saw him as the chief angel, guard of Israel.
+G3465 | Musia was the northwest of Asia Minor.
+G1891 | Epaphroditos means “favored by Aphrodite”, a common Greek name. He brought Paul a gift from Philippi and almost died.
+G3682 | Onēsimos means “useful”, a common slave name. Paul plays on it in his letter to Philemon.
+G3683 | Onēsiphoros means “bringing profit”. He searched for Paul in Rome.
+G3604 | Ozias is Uzziah, king of Judah.
+G2203 | Zeus was the highest of the Greek gods, lord of the sky. A story told near Lystra has him and Hermes visit in disguise.
+G2280 | Thaddaios is one of the Twelve in Matthew and Mark. Luke has Judas son of James.
+G3531 | The Nikolaitai were a group in Asia who seem to have eaten food from idol meals. Little is known of them.
+G751 | Archippos means “master of horses”. He was a Christian at Colossae.
+G768 | Asēr is Asher, “happy”, a northern tribe.
+G789 | Assos was a port on a steep hill in northwest Asia Minor.
+G760 | Asa was king of Judah. Old copies write Asaph here.
+G3318 | Mesopotamia means “between the rivers”, the Tigris and the Euphrates.
+G221 | An Alexandreus was a person from Alexandria in Egypt, a city with several hundred thousand Jews.
+G222 | Alexandrinos is “from Alexandria”. Large ships from there carried Egypt's grain to Rome.
+G128 | An Aithiops came from the land south of Egypt, today's Sudan. The Greek word means “burnt face”.
+G132 | Aineas is the name of the hero of Troy. Here it is a man in Lydda who could not walk.
+G107 | Azōr is a short form of a name with “help”.
+G5523 | Chorazin was a town of black stone just north of Capernaum.
+G881 | Achaz is Ahaz, king of Judah.
+G885 | Acheim is probably short for “the LORD raises up”.
+G5018 | A Tarseus was a person from Tarsus.
+G5000 | Tabitha is Aramaic for “gazelle”.
+G5061 | Tertullos is a Roman name. He was the trained speaker hired against Paul.
+G4460 | Rhaab is Rahab, the woman of Jericho who hid the spies.
+G4497 | Rhoboam is Rehoboam, Solomon's son.
+G1674 | Hellēnis was a Greek or Gentile woman.
+G1664 | Elioud may mean “God is majesty”.
+G1648 | Eleazar means “God has helped”.
+G5393 | Phlegōn means “burning”. He was a Christian in Rome.
+G5378 | Philologos means “fond of words”, a common slave name. He was a Christian in Rome.
+G5323 | Phanouēl is Penuel, “face of God”.
+G5317 | Phalek is Peleg, “division”.
+G5371 | Philēmōn comes from “to love”. He was a slave owner at Colossae, and a church met in his house.
+G5372 | Philētos means “worthy of love”. He taught that the resurrection had already happened.
+G5374 | A Philippēsios was a person from Philippi.
+G4658 | The Skuthai lived north of the Black Sea. For Greeks they were the wildest of foreigners.
+G4677 | Sousanna is Hebrew for “lily”. She helped Jesus with her own money.
+G4630 | Skeuas was called a Jewish chief priest. His sons tried to drive out spirits by Jesus' name.
+G2057 | Hermas is a short form of a name with Hermes. He was a Christian in Rome.
+G2069 | Esli is a name in Luke's family line of Jesus. Nothing more is known of him.
+G2061 | Hermogenēs means “born of Hermes”. He turned away from Paul.
+G2994 | A Laodikeus was a person from Laodicea.
+G2958 | Kurēnios is Publius Sulpicius Quirinius. Josephus dates his census to the year 6, which makes Luke's date a much discussed question.
+G2973 | Kōsam is a name in Luke's family line of Jesus. Nothing more is known of him.
+G2984 | Lamech was Noah's father.
+G2913 | Krēskēs is the Latin name Crescens, “growing”.
+G2957 | Kurēnē was a Greek city in today's Libya with many Jews.
+G2972 | Kōs is an island known for the doctor Hippocrates.
+G2996 | Lasaia was a town on the south coast of Crete.
+G408 | Andronikos means “victor over men”. He was a relative or fellow Jew of Paul in Rome.
+G451 | Anna is Hebrew Channah, “grace”. She was a prophet in the temple, 84 years old or a widow for so long.
+G493 | Antipas is short for Antipatros. He died for his faith at Pergamum.
+G491 | An Antiocheus was a person from Antioch.
+G494 | Antipatris was a town Herod named after his father, on the road from Jerusalem to Caesarea.
+G4069 | Persis means “Persian woman”, a common slave name. She was a Christian in Rome.
+G1946 | The Epikoureioi followed Epicurus (341 to 270 BC). For them the gods did not care about people, the soul died with the body, and calm pleasure was the good.
+G1361 | Diotrephēs means “fed by Zeus”. He would not accept John's messengers.
+G1354 | Dionusios means “of Dionysus”, the wine god. He was a member of the council in Athens.
+G1359 | The Dioskouroi, “sons of Zeus”, were the twins Castor and Pollux, helpers of sailors. They were the ship's figurehead. | twin|brother :: “Twin Brothers” says who they were | “Castor and Pollux” gives their names.
+G5617 | Hōsēe is Hosea the prophet.
+G9 | Abilēnē was a small district near Damascus, ruled by Lysanias.
+G78 | Addi is a name in Luke's family line of Jesus. Nothing more is known of him.
+G3 | Abaddōn is Hebrew for “destruction”, in the Old Testament the place of the dead.
+G98 | Adramuttēnos is “from Adramyttium”, a port in northwest Asia Minor.
+G99 | Adrias then meant the open sea between Italy, Greece and Crete, more than today's Adriatic.
+G8 | Abiathar was David's priest. Mark names him where Samuel has his father Ahimelech.
+G1045 | Gad is Gad, one of the tribes.
+G1007 | Bosor or Beōr is the father of Balaam. The best copies have Bosor.
+G1066 | Gedeōn is Gideon, the judge.
+G1048 | Gaza was the last town before the desert on the road to Egypt.
+G1042 | Gabbatha is an Aramaic word, perhaps “high place”, for the paved court where Pilate judged.
+G1046 | The Gadarēnoi were the people of Gadara, a Greek city southeast of the lake.
+G1052 | A Galatēs was a person from Galatia.
+G3773 | Ourbanos is the Latin name Urbanus, “of the city”.
+G3774 | Ourias is Uriah, Bathsheba's husband.
+G1443 | Eber is Eber, an ancestor of Abraham.
+G1409 | Drousilla was the youngest daughter of Agrippa I. She was Jewish and left her husband for Felix.
+G4989 | Sōsipatros means “saving his father”. He was a relative or fellow Jew of Paul.
+G4948 | A Suros was a person from Syria.
+G4941 | Suntuchē means “good luck” or “meeting”. Paul asks her to agree with Euodia.
+G4986 | Sōpatros is short for Sosipatros. He was from Berea.
+G4950 | Surtis was the name of two shallow bays on the coast of Libya, feared by sailors for their moving sandbanks. | sand :: “Sandbanks” says what they were | “Syrtis” keeps the name.
+G4946 | Surakousai was the main city of Sicily.
+G4999 | Tabernai is Latin for “inns”. Three Taverns was a stop on the Appian Way, some 50 km from Rome.
+G4965 | Suchar was a village near Shechem, by Jacob's well.
+G4949 | A Surophoinissa was a woman from the Phoenician part of Syria.
+G682 | Apphia was a Christian woman at Colossae, perhaps Philemon's wife. The name is Phrygian.
+G623 | Apolluōn is Greek for “destroyer”. It hints at the god Apollo, whom some emperors claimed as theirs.
+G690 | An Araps was a person from Arabia.
+G624 | Apollōnia was a town between Philippi and Thessalonica.
+G698 | An Areopagitēs was a member of the old council of Athens.
+G675 | Appios is in “Forum of Appius”, a market town on the Appian Way, some 65 km from Rome.
+G2131 | Eunikē means “good victory”. She was Timothy's Jewish mother.
+G2103 | Euboulos means “good counsel”.
+G2136 | Euodia means “good journey”. She had worked for the gospel beside Paul.
+G2161 | Eutuchos means “lucky”, which fits: he fell from a window and lived.
+G2148 | Eurokludōn or eurakulōn was a sailor's word for the storm wind from the northeast. | “Northeaster” translates the sailors' word.
+G2187 | Ephraim was a small town at the edge of the desert, northeast of Jerusalem.
+G2196 | Zara is Zerah, the twin of Perez.
+G3078 | Lusanias ruled Abilene. An inscription names him.
+G3092 | Maath is a name in Luke's family line of Jesus.
+G3098 | Magōg is in Ezekiel the land of Gog. In Revelation the two stand for all nations against God.
+G3090 | Lōis was Timothy's grandmother. The name may mean “better”.
+G3044 | Linos was a Christian in Rome. Old lists name him as the first bishop after Peter.
+G3020 | Leuitikos is “belonging to Levi”.
+G3033 | Libuē was the coast of Africa west of Egypt.
+G3032 | A Libertinos was a freed slave or his child. Many Jews taken to Rome by Pompey in 63 BC had been set free. | “Freedmen” translates the Latin word. “Libertines” is an older way to keep it.
+G3099 | Madian is Midian, where Moses fled.
+G3071 | Lukaonia was a plain in inland Asia Minor with its own language.
+G3073 | Lukia was the coast in the southwest of Asia Minor.
+G3093 | Magadan was a place on the lake. Many copies have Magdala.
+G2437 | Illurikon was the land on the east side of the Adriatic, from today's Albania north.
+G2458 | Iounia is a common Roman woman's name. The man's name Junias is not known from the time. Early readers took her as a woman.
+G2456 | Ioulia is a Roman name, Julia, common among people freed by the emperor's family.
+G2492 | Iōb is Job, known for holding out in suffering.
+G2484 | Itouraia was a hill district north of Galilee, home of Arab archers.
+G2490 | Iōannas is a form of John, “the LORD has been gracious”.
+G2497 | Iōreim is a name in Luke's family line of Jesus.
+G2494 | Iōnan is a name in Luke's family line of Jesus.
+G2403 | Iezabēl was Ahab's queen who brought in Baal. Here it is a name of scorn for a woman prophet in Thyatira.
+G2466 | Isachar is Issachar, one of the tribes.
+G2451 | Ioudaikos is “Jewish”.
+G2422 | Iephthae is Jephthah, the judge.
+G2493 | Iōēl is the prophet Joel.
+G2483 | Italikos is “from Italy”. The Italian cohort was a unit of Roman citizens. Inscriptions name it in Syria.
+G2401 | Idoumaia was the land south of Judea, settled by Edomites. Herod's family came from there.
+G2890 | Kouartos is the Latin name Quartus, “fourth”.
+G2857 | Kolossai was a small town in the Lycus valley. An earthquake struck the area about the year 60.
+G2810 | Kleopas is short for Kleopatros. He met Jesus on the way to Emmaus.
+G2879 | Kore is Korah, who led a revolt against Moses.
+G2803 | Klaudia was a Christian woman in Rome.
+G2815 | Klēmēs is the Latin name Clemens, “mild”.
+G2834 | Knidos was a port at the southwest tip of Asia Minor.
+G2802 | Kauda is a small island south of Crete, today Gavdos.
+G2832 | Klōpas is probably an Aramaic name. His Mary stood at the cross.
+G3190 | Meleas is a name in Luke's family line of Jesus.
+G3104 | Menna is a name in Luke's family line of Jesus.
+G3160 | Mattatha was a grandson of David in Luke's family line of Jesus.
+G3103 | Mathousala is Methuselah, who lived 969 years in Genesis.
+G3121 | Maleleēl is Mahalalel, “praise of God”.
+G3127 | Manaēn is Hebrew Menachem, “comforter”. He grew up with Herod Antipas.
+G3194 | Melitē is Malta, an island with a good harbor on the way to Rome.
+G3124 | Malchos is from “king”. He was the high priest's servant who lost an ear.
+G5402 | Phoibē means “bright”. She served the church at Cenchreae and most likely carried the letter to Rome.
+G5415 | Phortounatos is the Latin name Fortunatus, “blessed by luck”.
+G5436 | Phugellos came from Asia and turned away from Paul.
+G5466 | The Chaldaioi were the people of southern Babylonia, Abraham's old home.
+G5405 | Phoinix was a harbor on the south coast of Crete. The word also means “palm tree”.
+G5478 | Chanaanaios is “Canaanite”. Matthew picks the old biblical word for a Gentile woman near Tyre.
+G2388 | Iannai is a short form of John or Jonathan.
+G2391 | Iared is Jared, father of Enoch.
+G2389 | Iannēs is one of Pharaoh's magicians. The name is not in Exodus but in Jewish tradition, also in the Dead Sea scrolls.
+G2387 | Iambrēs is the second of Pharaoh's magicians in Jewish tradition.
+G2333 | Theudas led a failed revolt. Josephus tells of a Theudas about the year 45, which is later than this speech, so there may have been two.
+G4584 | Semein is a name in Luke's family line of Jesus, from “hear”.
+G4562 | Serouch is Serug, an ancestor of Abraham.
+G4590 | Sēm is Shem, Noah's son.
+G4589 | Sēth is Seth, Adam's third son.
+G4558 | Sarepta is Zarephath, a coast town near Sidon.
+G4502 | Rhoubēn is Reuben, one of the tribes.
+G4546 | Sampsōn is Samson, the judge.
+G4551 | Sappheirē is Aramaic for “beautiful”. The name was found on bone boxes in Jerusalem.
+G4565 | Sarōn is the plain of Sharon on the coast.
+G4581 | Seleukeia was the port of Antioch, named after king Seleucus.
+G4529 | Salamis was a port in the east of Cyprus.
+G4588 | Sergios is a Roman family name. Sergius Paulus was governor of Cyprus.
+G4543 | Samothrakē is a mountain island in the north Aegean.
+G4580 | Sekoundos is the Latin name Secundus, “second”.
+G4544 | Samos is an island across from Ephesus.
+G4534 | Salmōnē is the cape at the east end of Crete.
+G4530 | Saleim was a place near Aenon where John baptized. The spot is not sure.
+G4503 | Rhouth is Ruth, the woman from Moab.
+G1136 | Gōg is in Ezekiel the leader of armies from the north. In Revelation he stands for all nations against God.
+G1149 | Dalmatia was the coast of today's Croatia.
+G1152 | Damaris was a woman of Athens who believed.
+G1148 | Dalmanoutha was a place on the lake, not known from anywhere else.
+G1158 | Daniēl is the prophet Daniel.
+G3969 | Patrobas is a short name, “life of the father”. He was a Christian in Rome.
+G3963 | Patmos is a small rocky island off Asia Minor. Rome sent people away to such islands.
+G3934 | The Parthoi ruled the east from the Euphrates to India, Rome's great rival.
+G3937 | Parmenas was one of the seven who cared for the widows.
+G3959 | Patara was a port in Lycia with an oracle of Apollo.
+G904 | Balak was the king of Moab who hired Balaam.
+G955 | Belial is Hebrew beliyyaal, “worthlessness”. Jews of the time used it as a name for the devil, often in the Dead Sea scrolls.
+G913 | Barak was the leader who fought with Deborah.
+G986 | Blastos was the man in charge of king Agrippa's bedroom, a post of influence.
+G919 | Bariēsous is Aramaic for “son of Jesus”, that is Joshua. He was a magician.
+G964 | Bēthesda may be “house of mercy”. The pool with two basins and five porches has been dug up north of the temple.
+G993 | Boanērges is a nickname from Aramaic. Mark explains it as “sons of thunder”.
+G924 | Bartimaios is “son of Timaeus”, half Aramaic and half Greek.
+G920 | Bariōna is Aramaic for “son of Jonah”. | jonah|john|jona|son :: “Son of” translates the Aramaic bar | “Bar-Jonah” keeps the Aramaic, where bar means “son”.
+G914 | Barachias means “the LORD has blessed”.
+G4720 | Stachus means “ear of grain”. He was a Christian in Rome.
+G2797 | Kis is Kish, Saul's father.
+G2748 | Kedrōn is the valley between Jerusalem and the Mount of Olives. It has water only after rain.
+G2591 | Karpos means “fruit”. Paul left his cloak at his house.
+G2582 | Kandakē was the title of the queen mothers of Meroe in today's Sudan, not a personal name.
+G3488 | Narkissos is the name of a flower and a Greek myth. A freedman of emperor Claudius with the name was very powerful.
+G3486 | Naoum means “comfort”.
+G3477 | Nangai is a name in Luke's family line of Jesus.
+G3481 | Natham is Nathan, a son of David. Luke's line runs through him, Matthew's through Solomon.
+G3493 | Nachōr is Nahor, Abraham's grandfather.
+G3497 | Naiman is Naaman, the Syrian healed by Elisha.
+G3484 | Nain was a village in southern Galilee.
+G3434 | Moloch is Molek, a god to whom children were burned.
+G3412 | Mitulēnē was the main town of the island Lesbos.
+G3416 | Mnasōn was an early disciple from Cyprus who took Paul in.
+G3460 | Mura was a port in Lycia where grain ships stopped. Later Nicholas was bishop there.
+G1866 | Epainetos means “praised”. He was the first believer in Asia.
+G1800 | Enōs is Enosh, son of Seth.
+G3652 | Olumpas was a Christian in Rome.
+G2267 | Hērōdiōn was a relative or fellow Jew of Paul. The name points to Herod's household.
+G2242 | Hēli is Eli. Luke names him in Joseph's line.
+G2262 | Ēr means “awake”.
+G2291 | Thara is Terah, Abraham's father.
+G2211 | Zēnas is short for “gift of Zeus”. He was a lawyer.
+G2283 | Thamar is Tamar, “date palm”, Judah's daughter-in-law.
+G3517 | Nēreus is the name of a sea god. He was a Christian in Rome.
+G3564 | Numpha is a woman's name, from “bride”. Copies differ on “her” or “his” house. The best have “her”.
+G3518 | Nēri is from “lamp”.
+G3533 | Nikopolis means “city of victory”. Augustus built it in western Greece after his win at Actium in 31 BC.
+G3527 | Nikanōr means “conqueror”. He was one of the seven.
+G3532 | Nikolaos means “victory of the people”. He was a convert to Judaism from Antioch, one of the seven.
+G3526 | Niger is Latin for “black”. It was the second name of a Simeon at Antioch, who may have come from Africa.
+G711 | Aristoboulos means “best adviser”. The name was common in Herod's family.
+G799 | Asunkritos means “beyond compare”. He was a Christian in Rome.
+G742 | Arphaxad was Shem's son.
+G717 | Harmagedōn is Hebrew for “mountain of Megiddo”, near the old battlefield. No mountain has that name, so it may be a picture.
+G734 | Artemas is short for “gift of Artemis”.
+G702 | Aretas IV was king of the Nabatean Arabs at Petra, 9 BC to 40.
+G775 | The Asiarchai were leading rich men of the province of Asia who paid for games and temples. | “Officials of Asia” or “Asiarchs” names their rank.
+G774 | An Asianos was a person from the province of Asia.
+G745 | Archelaos means “leader of the people”. Herod's son ruled Judea so badly that Rome removed him in the year 6.
+G3370 | A Mēdos was a Mede, from northwest Iran.
+G291 | Ampliatos means “enlarged”, a common slave name in Rome.
+G295 | Amphipolis was a large town in Macedonia with a river on both sides.
+G184 | Hakeldamach is Aramaic for “field of blood”.
+G108 | Azōtos is the old Ashdod.
+G137 | Ainōn means “springs”.
+G5170 | Truphaina means “dainty”. She worked hard for the Lord in Rome.
+G5173 | Truphōsa means “living in luxury”. She was perhaps Tryphaena's sister.
+G5139 | Trachōnitis was the rough lava land south of Damascus, ruled by Philip.
+G5183 | A Turios was a person from Tyre.
+G5181 | Turannos means “ruler”. Paul taught in his lecture hall at Ephesus. One group of copies adds: from eleven to four, in the heat of the day.
+G4227 | Poudēs is the Latin name Pudens, “modest”.
+G4201 | Porkios is the Roman family name of Festus.
+G4223 | Potioloi is Puteoli near Naples, then Italy's main port for ships from the east.
+G5529 | Chouzas managed the property of Herod Antipas.
+G5514 | Chloē means “young green shoot”. Her people brought Paul the news from Corinth.
+G5502 | Cheroubim were winged guards of God's throne. Their figures stood on the ark. In the ancient world such beings were part lion or bull, part human. | The Hebrew word is kept. The ending -im is a Hebrew plural.
+G5508 | Chios is an island off Asia Minor, one of those that claimed Homer.
+G896 | Baal is the Canaanite storm god.
+G828 | Augoustos means “to be honored”, the title given to Octavian in 27 BC. He ruled until 14.
+G883 | Achaikos means “from Achaia”.
+G825 | Attaleia was a port in Pamphylia, today Antalya.
+G5060 | Tertios is Latin for “third”. He wrote down the letter to the Romans.
+G5086 | Tiberios was emperor from 14 to 37. His 15th year was 28 or 29.
+G5096 | Timōn comes from “honor”. He was one of the seven.
+G5090 | Timaios is the father of the blind man at Jericho.
+G4479 | Rhebekka is Rebekah, Isaac's wife.
+G4488 | Rhēsa is a name in Luke's family line of Jesus.
+G4466 | Rhagau is Reu, an ancestor of Abraham.
+G4402 | Prochoros means “leader of the dance”. He was one of the seven.
+G4481 | Rhaiphan is a star god. Stephen quotes Amos from the Greek Bible, where the Hebrew has Kiyyun, Babylon's name for Saturn.
+G4498 | Rhodē means “rose”. She was the servant girl who left Peter at the door.
+G4499 | Rhodos is the island Rhodes. Its bronze giant, one of the seven wonders, had already fallen.
+G4424 | Ptolemais was a port north of Carmel, the old Acco.
+G4484 | Rhēgion is Reggio, at the toe of Italy.
+G4477 | Rhachab is Rahab of Jericho, in Matthew's family line of Jesus.
+G4471 | Rhama is Ramah, north of Jerusalem, where captives were gathered for exile.
+G4478 | Rhachēl is Rachel. Jeremiah hears her weep for her children.
+G1678 | Elmadam is a name in Luke's family line of Jesus.
+G1663 | Eliezer means “my God is help”.
+G1666 | Elissaios is the prophet Elisha.
+G1695 | Emmaous was a village some 11 km from Jerusalem. The name is tied to warm springs.
+G1673 | Hellēnikos is “Greek”.
+G1638 | Elaiōn is an olive grove. The Mount of Olives lies east of Jerusalem, across the Kidron. | The word is translated, not kept as a name, because it says what grew on the hill.
+G1639 | An Elamitēs was a person from Elam, in the southwest of today's Iran.
+G1697 | Hemmōr is Hamor, ruler of Shechem.
+G1681 | Elumas is explained as “magician”. It may come from an Arabic or Aramaic word for a wise man.
+G1671 | Hellas is Greece.
+G1694 | Emmanouēl is Hebrew for “God with us”, from Isaiah 7.
+G559 | Apellēs was a common Greek name. He was a Christian in Rome.

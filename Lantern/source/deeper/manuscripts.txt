@@ -1,0 +1,808 @@
+# Where ancient copies differ. Written by Claude for Lantern, from general knowledge of the evidence; not checked by a scholar.
+# @ref | title | size (3 = whole passage or meaning at stake, 2 = noticeable, 1 = small)
+# then: what differs / who has what / why it probably happened / what it changes
+@Mat 1:7 | Asa or Asaph | 1
+Some copies call the king Asa, others Asaph.
+The oldest copies, Sinaiticus and Vaticanus among them, have Asaph. Most later copies have Asa.
+Asa is the king's name in Kings. Copyists would more likely correct Asaph to Asa than spoil it. Asaph may simply be another spelling.
+Nothing changes: the same king is meant.
+@Mat 1:25 | "A son" or "her firstborn son" | 1
+Later copies say "her firstborn son". The oldest say "a son".
+Sinaiticus and Vaticanus have the short form. Most later copies have the longer one.
+Luke 2:7 has "her firstborn son", and copyists often made one Gospel match another.
+Little changes, because Luke says it in any case.
+@Mat 5:22 | "Angry" or "angry without cause" | 2
+Many copies add "without cause" to the warning about being angry with a brother.
+The oldest copies, including Papyrus 64 and Vaticanus, leave it out. It was known by the second century and is in most later copies.
+It softens a hard saying. It is easier to see why someone would add it than remove it.
+It decides how absolute the warning sounds.
+@Mat 5:44 | "Bless those who curse you" | 2
+Later copies have a longer list: bless those who curse you, do good to those who hate you.
+Sinaiticus and Vaticanus have only "love your enemies and pray for those who persecute you".
+The extra lines are in Luke 6:27-28 and were probably copied from there.
+Nothing is lost: Jesus says all of it in Luke.
+@Mat 6:13 | The end of the Lord's Prayer | 3
+"For Yours is the kingdom and the power and the glory forever, amen" is in most later copies but not in the oldest.
+Sinaiticus, Vaticanus, Bezae and the older Latin copies end at "deliver us from evil". An early Christian handbook, the Didache, already has a short form of the ending.
+Jews and Christians closed prayers with praise. The words were used in worship and then written into the text. They are close to 1 Chronicles 29:11.
+Most modern Bibles put the line in a footnote. It is a true and ancient prayer, but probably not written by Matthew.
+@Mat 8:28 | Gadarenes, Gerasenes or Gergesenes | 1
+The place name differs from copy to copy in all three Gospels that tell the story.
+In Matthew the best copies have Gadarenes; in Mark and Luke they have Gerasenes.
+Gadara was near the lake, and Gerasa was a bigger city further away. Copyists tried to fix the geography and to make the Gospels agree.
+The story happens on the east side of the lake in every version.
+@Mat 11:19 | "Her deeds" or "her children" | 1
+Wisdom is shown to be right by "her deeds" or by "her children".
+Sinaiticus and Vaticanus have "deeds". Most later copies have "children".
+Luke 7:35 has "children", and Matthew was probably changed to match.
+The sense is close: you know wisdom by what comes from it.
+@Mat 12:47 | A verse missing by accident | 1
+"Someone told Him, 'Your mother and brothers are standing outside'" is missing from some important copies.
+Sinaiticus and Vaticanus do not have it, but most others do.
+The verses before and after end with the same Greek word. A copyist's eye probably jumped from one to the other.
+Without it, the next verse has nobody for Jesus to answer, so most Bibles keep it.
+@Mat 16:2-3 | Red sky at evening | 2
+The saying about reading the weather in the sky is missing from some of the oldest copies.
+Sinaiticus and Vaticanus leave it out. Bezae and most later copies have it.
+It may have been added from a saying like Luke 12:54-56. Or it was dropped in Egypt, where a red morning sky does not mean rain.
+Most Bibles keep it, often with a note.
+@Mat 17:21 | "This kind comes out only by prayer and fasting" | 2
+The whole verse is missing from the oldest copies.
+Sinaiticus and Vaticanus do not have it. Most later copies do.
+It was very likely copied in from Mark 9:29.
+Modern Bibles skip the number 21 or put it in a footnote.
+@Mat 18:11 | "For the Son of Man came to save the lost" | 2
+The verse is missing from the oldest copies.
+Sinaiticus and Vaticanus do not have it. Most later copies do.
+It was probably borrowed from Luke 19:10, as a link to the parable of the lost sheep.
+The saying is still in Luke.
+@Mat 18:15 | "Sins" or "sins against you" | 2
+Some copies say "if your brother sins", others "if your brother sins against you".
+Sinaiticus and Vaticanus have the short form. Most copies have "against you".
+The two endings sounded alike in Greek, so the words could be dropped by accident, or added because of verse 21.
+The short form is about any sin. The long form is about a personal wrong.
+@Mat 19:9 | Divorce and remarriage | 1
+Some copies add "and whoever marries a divorced woman commits adultery".
+The line is in Vaticanus and most later copies, but not in Sinaiticus and Bezae.
+It probably came from Matthew 5:32, where it is certain.
+The teaching stands in 5:32 either way.
+@Mat 19:17 | "Why do you ask Me about what is good?" | 1
+Later copies have "Why do you call Me good?", as in Mark and Luke.
+Sinaiticus, Vaticanus and Bezae have "Why do you ask Me about what is good?"
+Copyists tended to make Matthew match Mark 10:18 and Luke 18:19.
+Matthew words the question differently from the others.
+@Mat 21:44 | "He who falls on this stone" | 1
+Bezae and some old Latin copies do not have this verse.
+Sinaiticus, Vaticanus and most copies do.
+It could have been added from Luke 20:18, but it does not come at the same point there, so many think it is original.
+Most Bibles keep it.
+@Mat 23:14 | The woe about widows' houses | 2
+"You devour widows' houses" is missing from the oldest copies. Later copies put it before or after verse 13.
+Sinaiticus, Vaticanus and Bezae do not have it.
+A line that moves about is usually an addition. It is in Mark 12:40 and Luke 20:47.
+Without it there are seven woes in the chapter, not eight.
+@Mat 24:36 | "Nor the Son" | 2
+Many copies leave out "nor the Son" when Jesus says that no one knows the day.
+Sinaiticus (first copyist), Vaticanus and Bezae have it. Most later copies do not.
+Copyists may have found it hard that the Son did not know. It is certain in Mark 13:32.
+Mark says the same thing in any case.
+@Mat 27:16 | Jesus Barabbas | 1
+A few copies give the prisoner's name as Jesus Barabbas.
+It is in a small group of Greek copies and in Syriac. The church teacher Origen, about AD 240, knew copies with it and did not like it.
+Jesus was a common name. Christians are more likely to have removed it from a criminal than to have added it.
+If it is original, Pilate's question is sharper: which Jesus do you want?
+@Mat 27:49 | The spear, in Matthew | 1
+Some early copies say here that someone pierced Jesus' side with a spear, before He died.
+Sinaiticus and Vaticanus have it. Most copies do not.
+It looks like John 19:34 written in the margin and then copied into the wrong place.
+Almost all Bibles leave it out.
+@Mrk 1:1 | "Son of God" | 2
+A few copies of Mark's first line do not have "the Son of God".
+The first copyist of Sinaiticus left it out, and a corrector added it. Vaticanus, Bezae and most copies have it.
+The words were written in short forms that look alike, so they were easy to skip. They might also have been added as a title.
+Mark calls Jesus Son of God later in any case, for example at 15:39.
+@Mrk 1:2 | "In Isaiah" or "in the prophets" | 2
+The oldest copies say "in Isaiah the prophet". Later copies say "in the prophets".
+Sinaiticus, Vaticanus and Bezae name Isaiah.
+The quotation begins with Malachi before it reaches Isaiah. A copyist noticed and made the line more exact.
+Naming only the better known prophet was normal at the time.
+@Mrk 1:41 | Moved with compassion, or angry | 2
+Almost all copies say that Jesus was moved with compassion for the leper. A few say that He was angry.
+Only Bezae and some old Latin copies have "angry".
+Some scholars think "angry" is original, because nobody would invent it. Others think the evidence is too thin.
+If it is right, His anger may be at the disease, or at the way the man was shut out.
+@Mrk 6:3 | "The carpenter" or "the carpenter's son" | 1
+Most copies say "Is this not the carpenter?" A few say "the carpenter's son".
+Papyrus 45, from the third century, seems to have the second form. Sinaiticus, Vaticanus and most others have "the carpenter".
+Matthew 13:55 has "the carpenter's son", and copyists may have made Mark match.
+Only Mark says that Jesus Himself was a carpenter.
+@Mrk 7:16 | "If anyone has ears to hear" | 1
+The verse is missing from the oldest copies.
+Sinaiticus and Vaticanus do not have it. Most later copies do.
+It was probably added from Mark 4:23 as a fitting close.
+The same saying stands elsewhere in Mark.
+@Mrk 9:29 | "Prayer" or "prayer and fasting" | 2
+Many copies add "and fasting".
+Sinaiticus (first copyist) and Vaticanus have only "prayer". Almost all other copies have both.
+Fasting was important in the early church, and the word may have been added for that reason.
+It affects whether fasting is part of the lesson here.
+@Mrk 9:44 | Two repeated verses | 1
+"Where their worm never dies" is said three times in later copies, at verses 44, 46 and 48. The oldest have it once.
+Sinaiticus and Vaticanus have it only at verse 48.
+Repeating a refrain is an easy way for a text to grow.
+Nothing is lost, because verse 48 is certain.
+@Mrk 9:49 | "Salted with fire" | 1
+Later copies add "and every sacrifice will be salted with salt".
+Sinaiticus and Vaticanus have only the first half.
+The line comes from Leviticus 2:13. Someone probably wrote it in the margin to explain a hard saying.
+It shows how early readers understood the verse.
+@Mrk 10:24 | "How hard it is to enter" | 1
+Later copies say how hard it is "for those who trust in riches" to enter the kingdom.
+Sinaiticus and Vaticanus have only "how hard it is to enter".
+The addition softens the saying and fits it to the verses around it.
+The shorter form is about everybody.
+@Mrk 11:26 | "If you do not forgive" | 1
+The verse is missing from the oldest copies.
+Sinaiticus and Vaticanus do not have it. Bezae and most later copies do.
+It was probably added from Matthew 6:15. It could also have been skipped, since verses 25 and 26 end alike.
+Matthew has the same teaching.
+@Mrk 15:28 | "He was numbered with the transgressors" | 2
+The verse is missing from the oldest copies.
+Sinaiticus, Vaticanus, Alexandrinus and Bezae do not have it. Most later copies do.
+It was probably added from Luke 22:37.
+Luke has the same quotation, spoken by Jesus.
+@Mrk 16:9-20 | The end of Mark | 3
+The two oldest complete copies end at 16:8, with the women running away afraid. Most later copies go on with twelve more verses. A few have a different, short ending of one or two sentences.
+Sinaiticus and Vaticanus stop at verse 8, and so do some early translations. Alexandrinus, Bezae and nearly all later copies have verses 9 to 20. Irenaeus quoted from them about AD 180, so they are very old. Eusebius and Jerome, in the fourth century, said that most copies they knew did not have them.
+The style and words are unlike the rest of Mark. Verse 9 introduces Mary Magdalene as if for the first time. The contents mostly repeat Matthew, Luke, John and Acts. Many think someone added them because verse 8 felt unfinished. Mark may have meant to stop there, or his last page may have been lost.
+Most modern Bibles print the verses with a note. The resurrection does not depend on them, since verses 1 to 8 announce it. The lines about snakes and poison are found only here.
+@Luk 1:28 | "Blessed are you among women" | 1
+Many copies add this line to the angel's greeting.
+Sinaiticus and Vaticanus do not have it. Alexandrinus, Bezae and most later copies do.
+Elizabeth says it in verse 42, and it was probably copied back from there.
+Nothing is lost, because verse 42 is certain.
+@Luk 2:14 | "Good will toward men" or "people He is pleased with" | 3
+One Greek letter makes the difference between "good will toward men" and "on earth peace among those on whom His favor rests".
+The oldest copies, Sinaiticus (first copyist), Vaticanus, Alexandrinus and Bezae, have the letter. Later copies do not.
+A final s was easy to miss, and the shorter form is simpler Greek. The phrase "people of God's favor" is also found in Hebrew among the Dead Sea Scrolls.
+The peace is for those God has chosen to favor, not a general wish for kindness.
+@Luk 2:33 | "His father" or "Joseph" | 2
+Later copies say "Joseph and His mother". The oldest say "His father and mother".
+Sinaiticus, Vaticanus and Bezae have "father".
+Copyists seem to have changed it to protect the teaching that Jesus was born of a virgin.
+Luke has already told of the virgin birth, and uses "father" in the everyday sense.
+@Luk 4:4 | "But by every word of God" | 1
+Later copies finish the quotation from Deuteronomy.
+Sinaiticus and Vaticanus stop at "not by bread alone".
+The rest was probably added from Matthew 4:4.
+Matthew has the whole line.
+@Luk 4:44 | Judea or Galilee | 1
+The oldest copies say that Jesus preached in the synagogues of Judea. Later copies say Galilee.
+Papyrus 75, Sinaiticus and Vaticanus have Judea.
+The story is set in Galilee, so copyists corrected it. Luke may mean the whole land of the Jews.
+It affects only how the place is described.
+@Luk 6:1 | "The second-first Sabbath" | 1
+Many copies have a strange word, "second-first", before Sabbath.
+Papyrus 75, Sinaiticus and Vaticanus have only "a Sabbath". Alexandrinus, Bezae and most later copies have the odd word.
+Nobody knows what it means. It may be two notes in the margin, "first" and "second", run together.
+Most Bibles leave it out.
+@Luk 8:43 | "She had spent all she had on doctors" | 1
+Some copies do not say that the woman had spent her money on doctors.
+Papyrus 75 and Vaticanus leave it out. Sinaiticus and most copies have it.
+It may have come from Mark 5:26, or Luke's own words may have been cut short.
+Mark tells the detail in any case.
+@Luk 9:54-56 | "You do not know what spirit you are of" | 2
+Later copies add "as Elijah did", and Jesus' words "You do not know what kind of spirit you are of. For the Son of Man did not come to destroy men's lives, but to save them."
+Papyrus 45, Papyrus 75, Sinaiticus and Vaticanus do not have these lines. Bezae has part of them.
+They look like explanations that grew over time. The last line is like Luke 19:10.
+In the oldest text Jesus simply turns and rebukes them.
+@Luk 10:1 | Seventy or seventy-two | 1
+Jesus sends out seventy others, or seventy-two.
+Papyrus 75, Vaticanus and Bezae have seventy-two. Sinaiticus, Alexandrinus and most copies have seventy.
+Genesis 10 lists seventy nations in Hebrew and seventy-two in Greek. The same doubt appears there.
+Either way the number probably hints at all the nations.
+@Luk 10:41-42 | "One thing is needed" | 1
+Some copies say "few things are needed, or only one".
+Papyrus 45 and Papyrus 75 have "one thing is needed". Sinaiticus and Vaticanus have the longer form.
+A practical reader may have thought "one" too strict and allowed a few dishes.
+The point is the same: Mary chose what matters.
+@Luk 11:2-4 | A shorter Lord's Prayer | 3
+In the oldest copies Luke's form is shorter than Matthew's. It has "Father", not "Our Father in heaven", and does not have "Your will be done" or "deliver us from the evil one".
+Papyrus 75 and Vaticanus have the short form. Most later copies fill in the missing lines.
+People knew Matthew's form by heart from worship, and copied it into Luke.
+Jesus probably taught the prayer more than once. Luke gives a shorter form.
+@Luk 17:36 | "Two men will be in the field" | 1
+The verse is missing from most copies, old and later.
+Papyrus 75, Sinaiticus and Vaticanus do not have it. Bezae and some Latin copies do.
+It was probably added from Matthew 24:40.
+Matthew has the same line.
+@Luk 22:19-20 | The cup and the bread at the Last Supper | 2
+A few copies stop at "This is My body" and leave out "given for you; do this in remembrance of Me", with the second cup.
+Only Bezae and some old Latin copies have the short form. Papyrus 75, Sinaiticus, Vaticanus and all other Greek copies have the long one.
+Luke mentions a cup before and after the bread. A copyist may have cut the second to make it simpler. A few scholars think the long form was filled in from 1 Corinthians 11.
+The long form is in nearly all Bibles.
+@Luk 22:43-44 | The angel and the sweat like blood | 3
+Some of the oldest copies do not have the angel who strengthened Jesus, or His sweat like drops of blood.
+Papyrus 75, Vaticanus and Alexandrinus leave the verses out. The first copyist of Sinaiticus has them, and so do Bezae and most later copies. Justin and Irenaeus knew them in the second century.
+They may be an early true memory added to Luke. Or they were removed by people who thought they made Jesus look weak.
+Most Bibles keep them with a note. Every Gospel but John describes His distress in the garden.
+@Luk 23:17 | The custom of releasing a prisoner | 1
+The verse that explains the custom is missing from the oldest copies.
+Papyrus 75, Vaticanus and Alexandrinus do not have it. Bezae puts it after verse 19.
+It was probably added from Matthew 27:15 and Mark 15:6 to explain the shouting.
+The custom is certain in the other Gospels.
+@Luk 23:34 | "Father, forgive them" | 3
+Some early copies do not have the prayer "Father, forgive them, for they do not know what they are doing."
+Papyrus 75, Vaticanus and Bezae (first copyist) leave it out. The first copyist of Sinaiticus has it, and so do Alexandrinus and most copies. Christian writers quoted it in the second century.
+Some think it is a true saying of Jesus that found a home in Luke. Others think it was removed by people who thought it was about the Jews, or that the fall of Jerusalem showed it was not answered.
+Most Bibles keep it with a note. Stephen's prayer in Acts 7:60 is like it.
+@Luk 24:3 | "Of the Lord Jesus" | 1
+A small group of copies has shorter forms of several verses in this chapter, such as verses 3, 6, 12, 36, 40, 51 and 52.
+Bezae and old Latin copies are the ones with the short forms. Papyrus 75 and nearly all others have the long ones.
+In the 1800s many scholars trusted the short forms. The discovery of Papyrus 75 made most change their minds.
+Some older modern Bibles leave out verses 12 and 40 for this reason.
+@Luk 24:51 | "And was carried up into heaven" | 2
+A few copies say only that Jesus left them.
+The first copyist of Sinaiticus, Bezae and some old Latin copies have the short form. Papyrus 75 and Vaticanus have the full line.
+A copyist's eye may have jumped between two similar groups of letters. Or the line was cut to fit Acts 1, where He goes up after forty days.
+The ascension is certain in Acts 1:9.
+@Jhn 1:18 | "The only Son" or "the only God" | 3
+The oldest copies call Jesus "the one and only God" here. Most later copies say "the one and only Son".
+Papyrus 66, Papyrus 75, Sinaiticus and Vaticanus have "God". Alexandrinus and most later copies have "Son".
+The two words were written as two-letter short forms, one letter apart. "Only Son" is the usual phrase in John (3:16), so copyists may have slipped into it.
+Both agree with what John says elsewhere: 1:1 calls the Word God, and 3:16 calls Him the only Son.
+@Jhn 1:28 | Bethany or Bethabara | 1
+The place where John baptized is called Bethany in the oldest copies and Bethabara in some others.
+Papyrus 66, Papyrus 75, Sinaiticus (first copyist) and Vaticanus have Bethany.
+Origen, in the third century, could not find a Bethany by the Jordan and preferred Bethabara.
+It is not the Bethany near Jerusalem.
+@Jhn 1:34 | "The Son of God" or "the Chosen One of God" | 1
+A few early copies have "the Chosen One of God" in John the Baptist's words.
+The first copyist of Sinaiticus and some old Latin and Syriac copies have "Chosen One". Papyrus 66, Papyrus 75 and Vaticanus have "Son".
+"Chosen One" is rare in John, so some think that it is original and was changed to the usual title.
+Isaiah 42:1 stands behind it.
+@Jhn 3:13 | "Who is in heaven" | 1
+Many copies add "who is in heaven" after "the Son of Man".
+Papyrus 66, Papyrus 75, Sinaiticus and Vaticanus do not have it. Most later copies do.
+It may be an early comment, or it may have been dropped because it was hard to understand while Jesus was on earth.
+Most modern Bibles leave it in a note.
+@Jhn 5:3-4 | The angel who stirred the water | 3
+The explanation that an angel came down and stirred the pool, and that the first one in was healed, is missing from the oldest copies.
+Papyrus 66, Papyrus 75, Sinaiticus, Vaticanus and Bezae do not have verse 4. Alexandrinus and most later copies do.
+Verse 7 mentions the stirring of the water without explaining it. Someone wrote the popular belief in the margin, and it moved into the text.
+Modern Bibles skip from verse 3 to 5. John does not say that the belief was true.
+@Jhn 6:69 | "The Holy One of God" | 1
+Later copies have "the Christ, the Son of the living God" in Peter's words.
+Papyrus 75, Sinaiticus and Vaticanus have "the Holy One of God".
+Copyists changed it to match Peter's words in Matthew 16:16.
+The title is rare. In Mark 1:24 an unclean spirit uses it.
+@Jhn 7:8 | "Not going" or "not yet going" | 2
+Jesus says "I am not going up to this feast", or "I am not yet going up".
+Sinaiticus and Bezae have "not". Papyrus 66, Papyrus 75, Vaticanus and most copies have "not yet".
+He does go in verse 10. "Not yet" removes the difficulty, so some think that "not" is original.
+Either way He refuses to go at the time and in the way His brothers want.
+@Jhn 7:53-8:11 | The woman caught in adultery | 3
+The whole story is missing from the oldest copies of John.
+Papyrus 66, Papyrus 75, Sinaiticus and Vaticanus do not have it, and almost no Greek church writer comments on it for about a thousand years. Bezae is the oldest Greek copy with it. Most later copies have it here, often marked with signs of doubt. Some put it after John 7:36, after 21:25, or in Luke after 21:38.
+Its words are more like Luke than John, and it breaks the flow from 7:52 to 8:12. But the story was known early, and Augustine said that some removed it because it seemed too soft on adultery.
+Most scholars think it was not part of John's Gospel, and many think it is a true story about Jesus. Bibles print it in brackets or with a note.
+@Jhn 8:59 | "Going through the midst of them" | 1
+Later copies add that He passed through the middle of them.
+Papyrus 66, Papyrus 75, Sinaiticus (first copyist) and Vaticanus end at "went out of the temple".
+The words probably come from Luke 4:30.
+It makes the escape sound more like a miracle.
+@Jhn 9:35 | "Son of Man" or "Son of God" | 1
+Jesus asks the man born blind if he believes in the Son of Man, or in the Son of God.
+Papyrus 66, Papyrus 75, Sinaiticus, Vaticanus and Bezae have "Son of Man". Most later copies have "Son of God".
+"Son of God" is what the church asked people to confess at baptism, so it is the likely change.
+John uses both titles.
+@Jhn 13:10 | "Except his feet" | 1
+A few copies leave out "except his feet".
+Sinaiticus has the short form. Most copies, including Vaticanus, have the longer one.
+The words may have been skipped by accident, or added to explain the foot washing.
+The short form makes the washing a picture of being wholly clean.
+@Jhn 14:14 | "Ask Me" | 1
+Some copies have "if you ask Me for anything in My name", others leave out "Me".
+Papyrus 66, Sinaiticus and Vaticanus have "Me". Alexandrinus, Bezae and others do not.
+It is odd to ask Jesus in Jesus' name, so the word was probably dropped.
+If it is right, this is a prayer spoken to Jesus.
+@Jhn 17:12 | Protected "in Your name" | 1
+Some copies say that Jesus protected "those You gave Me", others that He protected them "by Your name, which You gave Me".
+Vaticanus and other early copies connect the giving to the name. Most later copies connect it to the people.
+The change is one small Greek word.
+In the older form the Father gives His own name to the Son.
+@Jhn 19:14 | The sixth or the third hour | 1
+A few copies change "about the sixth hour" to "the third".
+Almost all copies have the sixth. A few, and some correctors, have the third.
+Mark 15:25 says the crucifixion was at the third hour, and the change makes them agree.
+The difference between John and Mark is discussed in many commentaries.
+@Jhn 20:31 | "That you may believe" | 2
+One Greek letter decides between "come to believe" and "go on believing".
+Papyrus 66 (probably), Sinaiticus (first copyist) and Vaticanus have the second. Alexandrinus, Bezae and most copies have the first.
+The two forms sounded almost the same.
+It bears on the question of whether John wrote mainly for new readers or for believers. Even so, the grammar alone cannot settle it.
+@Act 2:30 | "To raise up the Christ" | 1
+Later copies add "according to the flesh He would raise up the Christ".
+Sinaiticus, Vaticanus and Alexandrinus have only the promise that one of David's descendants would sit on his throne.
+The addition makes the promise explicit.
+The next verse says it anyway.
+@Act 8:37 | The Ethiopian's confession | 3
+"I believe that Jesus Christ is the Son of God" is missing from almost all early copies.
+Papyrus 45, Sinaiticus, Vaticanus and Alexandrinus do not have the verse, and neither do most later Greek copies. It is in some Latin copies and a few Greek ones. Irenaeus quoted it about AD 180.
+It answers the question of verse 36 with the words used at baptism in the church.
+Erasmus included it in his printed Greek text, and it came into the older English Bibles from there.
+@Act 13:18 | "Put up with" or "cared for" | 1
+God "put up with" Israel in the wilderness, or "carried them like a nurse".
+The two Greek words differ by one letter. Both forms are in early copies.
+The same difference is found in the Greek copies of Deuteronomy 1:31, which Paul has in mind.
+Both are true to the story.
+@Act 15:20 | The four rules | 2
+Some copies turn the rules for Gentiles into moral ones, by leaving out "what is strangled" and adding a form of the golden rule.
+Bezae and some Latin copies have that form. Papyrus 74, Sinaiticus, Vaticanus and most others have the usual four.
+Later Western readers no longer thought about food laws, and read "blood" as murder.
+The usual form is about eating together with Jewish believers.
+@Act 15:34 | "Silas decided to stay" | 1
+The verse is missing from the oldest copies.
+Papyrus 74, Sinaiticus, Vaticanus and Alexandrinus do not have it.
+In verse 40 Paul chooses Silas in Antioch, and the line explains how he came to be there.
+Silas could simply have come back.
+@Act 20:28 | "The church of God" and "His own blood" | 3
+Some copies have "the church of the Lord", others "the church of God, which He bought with His own blood".
+Sinaiticus and Vaticanus have "God". Papyrus 74, Alexandrinus and Bezae have "the Lord".
+"God" is the harder reading, since it seems to speak of God's blood. The Greek can also mean "the blood of His own", that is, of His own Son.
+Both say that the church was bought at the cost of blood.
+@Act 24:6-8 | Lysias takes Paul away | 1
+Later copies add that Lysias came and took Paul by force.
+Papyrus 74, Sinaiticus, Vaticanus and Alexandrinus do not have these lines.
+They fill in a gap in the lawyer's speech.
+The event itself is told in Acts 21 to 23.
+@Act 28:29 | "The Jews left, arguing" | 1
+The verse is missing from the oldest copies.
+Papyrus 74, Sinaiticus, Vaticanus and Alexandrinus do not have it.
+It smooths the step from verse 28 to verse 30.
+Verse 25 has already said that they left disagreeing.
+@Rom 1:7 | "In Rome" | 1
+A few copies leave out "in Rome" here and in verse 15.
+One Greek copy with a Latin side, and a few notes, have the short form.
+The letter was probably shortened for use in all churches.
+Nobody doubts that it was sent to Rome.
+@Rom 5:1 | "We have peace" or "let us have peace" | 2
+One Greek letter, a long or a short o, makes the difference.
+The first copyists of Sinaiticus and Vaticanus have "let us have". Correctors and many others have "we have".
+The two sounded the same when read aloud to a copyist. Paul is stating what is true, so most prefer "we have".
+One is a fact, the other an encouragement to enjoy it.
+@Rom 8:1 | "Who do not walk according to the flesh" | 2
+Later copies add "who do not walk according to the flesh but according to the Spirit".
+Sinaiticus (first copyist), Vaticanus and others end at "in Christ Jesus".
+The words are in verse 4, and were probably copied up from there.
+Without them, "no condemnation" has no condition attached.
+@Rom 8:28 | "God works all things" | 1
+Some copies have "God works all things together", others "all things work together".
+Papyrus 46, Vaticanus and Alexandrinus name God. Sinaiticus and most others do not.
+Naming God makes the sense clearer, so it was probably added.
+Paul means God's work either way.
+@Rom 9:5 | "God over all" | 2
+The words are the same in all copies, but the oldest ones have almost no punctuation.
+Editors choose between "Christ, who is God over all, forever blessed" and "Christ. God, who is over all, be forever blessed".
+The first is the more natural Greek. The second is defended because Paul seldom calls Christ God so directly.
+This is a choice of punctuation, not a different text. Many translations print one and note the other.
+@Rom 11:6 | "But if it is by works" | 1
+Later copies add a second half: "But if it is by works, it is no longer grace".
+Papyrus 46, Sinaiticus (first copyist) and Alexandrinus do not have it. A form of it is in Vaticanus.
+It completes the thought from the other side.
+It adds nothing that Paul does not say.
+@Rom 14:23 | Where the last praise belongs | 1
+The praise at Romans 16:25-27 stands here in many copies. In others it is after chapter 15, in both places, or missing.
+Papyrus 46 has it after chapter 15. Sinaiticus and Vaticanus have it at the end of 16. Most later copies have it here.
+Shorter forms of Romans, without the last chapters, were in use early, and each needed an ending.
+The words are the same wherever they stand.
+@Rom 16:24 | "The grace of our Lord Jesus Christ" | 1
+The verse is missing from the oldest copies.
+Papyrus 46, Sinaiticus, Vaticanus and Alexandrinus do not have it.
+The same blessing is at verse 20, and copies place it differently.
+Nothing is lost.
+@1Co 2:1 | "Mystery" or "testimony" | 1
+Paul came proclaiming "the mystery of God", or "the testimony of God".
+Papyrus 46 (probably), Sinaiticus (first copyist) and Alexandrinus have "mystery". Vaticanus and most later copies have "testimony".
+The Greek words look alike. Each could have been drawn from nearby: "testimony" in 1:6, "mystery" in 2:7.
+Both describe the good news.
+@1Co 7:5 | "Prayer" or "fasting and prayer" | 1
+Later copies add fasting to the reasons for a couple to be apart for a time.
+Papyrus 46, Sinaiticus (first copyist), Vaticanus and Alexandrinus have only prayer.
+As at Mark 9:29, fasting was probably added later.
+It does not change the advice.
+@1Co 11:24 | "Broken for you" | 1
+The oldest copies have "This is My body, which is for you". Later copies have "broken for you".
+Papyrus 46, Sinaiticus (first copyist), Vaticanus and Alexandrinus have the short form.
+The short form is abrupt, and copyists filled it in from the breaking of the bread.
+John 19:36 stresses that none of His bones were broken.
+@1Co 13:3 | "Burned" or "boast" | 2
+"If I give up my body to be burned" and "so that I may boast" differ by one or two Greek letters.
+Papyrus 46, Sinaiticus, Vaticanus and Alexandrinus have "boast". Many others have "burned".
+Dying by fire became a known kind of martyrdom only later, which speaks for "boast".
+Either way, a great sacrifice without love is worth nothing.
+@1Co 14:34-35 | Women keeping silent | 2
+These two verses stand after verse 40 in some copies.
+Bezae's sister copy (Claromontanus) and some Latin copies have them there. Papyrus 46, Sinaiticus, Vaticanus and most have them here. No copy leaves them out.
+Because they move, a few scholars think that they began as a note in the margin. Most keep them as Paul's.
+Paul speaks of women praying and prophesying in 11:5, so readers discuss what kind of speaking is meant.
+@1Co 15:47 | "The Lord from heaven" | 1
+Later copies say "the second man is the Lord from heaven".
+Sinaiticus (first copyist), Vaticanus and others have "the second man is from heaven".
+"The Lord" was added to make it plain who is meant.
+The sense is the same.
+@1Co 15:51 | "We will not all sleep" | 1
+The copies place the word "not" differently: "we will not all sleep, but we will all be changed", or "we will all sleep, but not all be changed".
+Vaticanus and most copies have the first. Sinaiticus has a form of the second.
+After Paul and his readers had died, "we will not all sleep" seemed wrong, and some changed it.
+Verse 52 shows that the first fits.
+@Gal 2:12 | "They came" or "he came" | 1
+Some early copies have "when he came" where the sense needs "when they came".
+Papyrus 46, Sinaiticus and Vaticanus have "he". Most others have "they".
+A small slip early on, probably influenced by "when Cephas came" in verse 11.
+All Bibles have "they".
+@Gal 4:14 | "Your trial" | 1
+Paul's illness was "a trial to you", or "my trial".
+Papyrus 46 has "my". Sinaiticus, Vaticanus and Alexandrinus have "your".
+"Your" is the harder form: the illness tested them.
+It affects only one word.
+@Eph 1:1 | "In Ephesus" | 2
+The words "in Ephesus" are missing from the oldest copies.
+Papyrus 46 and the first copyists of Sinaiticus and Vaticanus do not have them. Most later copies do.
+Paul had lived in Ephesus for years, but the letter greets no one by name. It may have been a letter for several churches, with a gap for the name.
+This may be the letter "from Laodicea" of Colossians 4:16.
+@Eph 5:9 | "Fruit of the light" | 1
+Later copies have "fruit of the Spirit".
+Papyrus 49, Sinaiticus, Vaticanus and Alexandrinus have "light". Papyrus 46 and most later copies have "Spirit".
+Galatians 5:22 was well known, and copyists slipped into it.
+"Light" fits the verses around it.
+@Php 1:14 | "The word of God" | 1
+Some copies have "speak the word of God", others only "speak the word".
+Papyrus 46 and most later copies have the short form. Sinaiticus, Vaticanus and Alexandrinus have "of God".
+Short phrases like this were often filled out.
+The sense is the same.
+@Col 1:14 | "Through His blood" | 1
+Later copies add "through His blood".
+All the oldest copies end at "redemption, the forgiveness of sins".
+The words come from the twin verse, Ephesians 1:7.
+Verse 20 speaks of the blood of His cross.
+@Col 2:2 | "God's mystery, Christ" | 1
+There are more than ten different forms of the end of this verse.
+Papyrus 46 and Vaticanus have "the mystery of God, Christ". Others have "God the Father and Christ" and similar phrases.
+The short form is hard to follow, and each of the others seems to be an attempt to explain it.
+The mystery is Christ Himself, as in 1:27.
+@1Th 2:7 | "Gentle" or "infants" | 2
+Paul and his friends were "gentle among you", or "infants among you".
+Papyrus 65, Sinaiticus (first copyist), Vaticanus and Bezae's sister copy have "infants". Alexandrinus and most later copies have "gentle".
+The words differ by one letter, and the word before ends with that same letter.
+Editors are divided, and so are translations.
+@1Ti 3:16 | "He" or "God" was revealed in the flesh | 3
+Later copies have "God was revealed in the flesh". The oldest have "who", or "He who".
+Sinaiticus and Alexandrinus (first hands) have "who". Most later copies have "God".
+In the short forms copyists used, "who" and "God" look almost the same: a small stroke turns one into the other. All the early translations have "who" or "which".
+The line is about Christ either way. That He is God rests on other verses, such as John 1:1.
+@2Ti 4:22 | "The Lord be with your spirit" | 1
+Some copies have "the Lord", others "the Lord Jesus" or "the Lord Jesus Christ".
+Sinaiticus (first copyist) has the short form.
+Names of Jesus tended to grow longer as they were copied.
+The sense is the same.
+@Heb 1:3 | "Purification for sins" | 1
+Some copies have "by Himself" before "made purification for sins".
+Papyrus 46 and later copies have it. Sinaiticus, Vaticanus and Alexandrinus do not.
+It may have been added to stress that He did it alone.
+The sense is the same.
+@Heb 2:9 | "By the grace of God" or "apart from God" | 2
+A few copies say that Jesus tasted death "apart from God".
+Only a few Greek copies have it, but Origen knew it in the third century. Papyrus 46, Sinaiticus, Vaticanus and almost all others have "by the grace of God".
+The Greek words look alike. It may have started as a note on verse 8, "everything except God".
+Almost all Bibles have "by the grace of God".
+@Heb 11:11 | Sarah's faith or Abraham's | 1
+The copies and the grammar leave it open whether Sarah or Abraham is the one who received power to have a child.
+The word "barren" is in some copies and not in others.
+The Greek phrase is normally used of a father.
+Translations differ. Both of them trusted the promise.
+@Jas 2:20 | Faith "useless" or "dead" | 1
+Faith without works is "useless" in some copies and "dead" in others.
+Vaticanus and a few others have "useless". Sinaiticus, Alexandrinus and most have "dead".
+"Dead" is in verses 17 and 26. "Useless" makes a play on the Greek word for works.
+The point is the same.
+@Jas 4:4 | "Adulteresses" | 1
+Later copies have "adulterers and adulteresses". The oldest have only "adulteresses".
+Sinaiticus (first copyist), Vaticanus and Alexandrinus have the short form.
+James speaks as the prophets did, with God's people as an unfaithful wife. Copyists took it literally and added the men.
+The short form keeps the picture.
+@1Pe 2:2 | "Grow up in your salvation" | 1
+Later copies leave out "in your salvation" (or "to salvation").
+Papyrus 72, Sinaiticus, Vaticanus and Alexandrinus have it.
+It may have been dropped by accident, or because it sounded as if salvation had to be earned by growing.
+Peter speaks of salvation as something still to be fully revealed, as in 1:5.
+@1Pe 3:15 | "Christ as Lord" or "the Lord God" | 2
+The oldest copies have "set apart Christ as Lord in your hearts". Later copies have "the Lord God".
+Papyrus 72, Sinaiticus, Vaticanus and Alexandrinus have "Christ".
+Peter is using Isaiah 8:13, and copyists went back to a more usual phrase.
+In the older form, words about the LORD in Isaiah are used of Christ.
+@2Pe 3:10 | "Laid bare" or "burned up" | 2
+The last word of the verse differs: the earth and its works will be "found", "burned up", "not be found", or "disappear".
+Sinaiticus and Vaticanus have "will be found". Alexandrinus and most later copies have "will be burned up". Papyrus 72 has "will be found dissolved".
+"Found" is strange, and the others look like attempts to mend it. It probably means exposed, laid open before God.
+The day of the Lord is a judgment on all that has been done, either way.
+@1Jn 1:4 | "Our joy" or "your joy" | 1
+The copies are divided between "our joy" and "your joy".
+Sinaiticus and Vaticanus have "our". Alexandrinus and many others have "your".
+The two Greek words were pronounced almost the same.
+The joy is shared.
+@1Jn 4:3 | "Does not confess" or "breaks up" Jesus | 1
+A few witnesses have "every spirit that breaks up Jesus".
+It is known from the Latin and from notes in Greek writers. Every main Greek copy has "does not confess".
+It may be an early comment against teachers who split the man Jesus from the Christ.
+The test is the same as in verse 2.
+@1Jn 5:7-8 | The three witnesses in heaven | 3
+"In heaven: the Father, the Word, and the Holy Spirit, and these three are one" is missing from every early Greek copy.
+Of several thousand Greek copies, only about ten have the words, all late, and some only in the margin. They come from Latin, where they are first found about the fourth century. No Greek writer used them in the long debates about the Trinity.
+They began as a Latin comment on "the Spirit, the water and the blood". Erasmus left them out of his first printed Greek text, then added them after pressure and once a Greek copy was shown to him. From there they entered the King James Version.
+Modern Bibles leave them out. The teaching about the Trinity rests on other passages, such as Matthew 28:19 and 2 Corinthians 13:14.
+@Jud 1:5 | "Jesus" or "the Lord" saved a people from Egypt | 2
+Some of the oldest copies say that it was Jesus who saved the people out of Egypt.
+Vaticanus and Alexandrinus have "Jesus". Sinaiticus and most later copies have "the Lord". Papyrus 72 has "God Christ".
+"Jesus" is a surprise, and copyists would more likely change it to "the Lord". The short forms also look alike.
+If it is right, Jude says that Christ was at work in the time of Moses, like Paul in 1 Corinthians 10:4.
+@Jud 1:22-23 | Two groups or three | 1
+The copies differ over how many groups of people Jude has in mind: two or three.
+Sinaiticus and Alexandrinus have three. Vaticanus and Papyrus 72 have different, shorter forms.
+The Greek verb can mean both "doubt" and "argue", which made the lines hard to follow.
+The advice is the same: rescue people, with mercy and with care.
+@Rev 1:5 | "Freed" or "washed" | 1
+Christ "freed us from our sins", or "washed us from our sins".
+Papyrus 18, Sinaiticus and Alexandrinus have "freed". Most later copies have "washed".
+The two Greek words differ by one letter and sounded alike.
+Washing is found at 7:14.
+@Rev 5:9-10 | "Us" or "them" | 1
+Some copies say "You purchased us for God", others "You purchased people for God". In verse 10 they differ between "us" and "them".
+Alexandrinus has no "us" in verse 9, and has "them" in verse 10. Sinaiticus and most have "us" in verse 9.
+The sentence has no object in the oldest form, and "us" was a natural way to supply one.
+It affects whether the singers count themselves among those bought.
+@Rev 13:18 | 666 or 616 | 2
+A few copies have 616 as the number of the beast.
+Papyrus 115, from about AD 300, and one early large-letter copy have 616. Irenaeus knew it about AD 180 and rejected it. Nearly all others have 666.
+Letters served as numbers. The name Nero Caesar in Hebrew letters gives 666 in its Greek form and 616 in its Latin form.
+That may be how both numbers came to be.
+@Rev 22:14 | "Wash their robes" or "do His commandments" | 2
+Blessed are those "who wash their robes", or "who do His commandments".
+Sinaiticus and Alexandrinus have "wash their robes". Most later copies have the other.
+The two Greek phrases look and sound alike.
+Washed robes are found at 7:14, washed in the blood of the Lamb.
+@Rev 22:19 | "Tree of life" or "book of life" | 1
+Nearly all Greek copies made before printing have "tree of life" here.
+"Book of life" is in Latin copies.
+Erasmus had no Greek copy of the last verses, and translated them back from Latin for his printed text. His mistake went into the King James Version.
+The tree of life is in verses 2 and 14.
+@Gen 1:9 | "The waters gathered to their places" | 1
+The Greek adds after "it was so" that the waters gathered and the dry land appeared.
+The Greek has the longer form, and a piece of a Dead Sea Scroll seems to support it. The traditional Hebrew does not have it.
+Other days in the chapter tell both the command and what happened, so the line may have been lost, or added to match.
+Nothing changes in the story.
+@Gen 2:2 | The seventh or the sixth day | 1
+God finished His work "on the seventh day" in Hebrew and "on the sixth day" in the Greek, Syriac and Samaritan texts.
+The traditional Hebrew has "seventh".
+"Sixth" avoids any idea that God worked on the Sabbath, so it is probably a correction.
+In Hebrew the work is complete once He rests.
+@Gen 4:8 | "Let us go out to the field" | 2
+In the traditional Hebrew, Cain speaks to Abel but his words are not given.
+The Greek, Syriac, Latin and Samaritan texts have "Let us go out to the field".
+A copyist's eye may have jumped from one "field" to the next. Or the line was supplied because the Hebrew seemed to have a gap.
+Many translations add it with a note. It shows that Cain planned the killing.
+@Gen 5:3 | The ages before the flood | 2
+The ages at which each father had his son are often a hundred years higher in the Greek.
+The Hebrew gives 1,656 years from Adam to the flood. The Greek gives about 2,242, and the Samaritan text 1,307.
+Somebody changed the numbers on purpose in at least two of the three, perhaps to fit a plan of history. Scholars do not agree on who.
+This is one reason why dates for creation worked out from these lists differ so much.
+@Gen 47:31 | "Bed" or "staff" | 1
+Jacob bowed at the head of his "bed" in Hebrew, or on the top of his "staff" in Greek.
+Hebrew was written without vowels, and both words have the same letters.
+The Greek translators read "staff", and Hebrews 11:21 quotes it. The later Hebrew vowel signs give "bed".
+An old man might well do either.
+@Gen 49:10 | "Shiloh" | 2
+The Hebrew of this promise to Judah can be read "until Shiloh comes", "until he comes to whom it belongs", or "until tribute comes to him".
+The traditional Hebrew has a spelling like the place name Shiloh. The Greek and Syriac read "what is stored up for him" or "to whom it belongs".
+The words can be divided and spelled in more than one way.
+Jews and Christians have long read it as a promise of the Messiah.
+@Exo 1:5 | Seventy or seventy-five | 1
+Jacob's family in Egypt numbers seventy in the Hebrew and seventy-five in the Greek.
+A Dead Sea Scroll of Exodus also has seventy-five. Stephen uses that number in Acts 7:14.
+The higher number counts more descendants of Joseph, as the Greek of Genesis 46 does.
+They are two ways of counting the same family.
+@Exo 12:40 | Four hundred and thirty years | 2
+The Hebrew counts 430 years in Egypt. The Greek and Samaritan texts count the 430 years for Egypt and Canaan together.
+The traditional Hebrew has only Egypt.
+The longer form may be an attempt to fit the short family list of Moses. Galatians 3:17 seems to follow it, counting from Abraham to the law.
+It decides whether Israel was in Egypt for about four centuries or about two.
+@Exo 20:17 | The order of the last commandments | 1
+Some Greek copies put adultery before murder, and the wife before the house.
+The Nash Papyrus, a Hebrew sheet from about 150 BC, has a similar order. So have Deuteronomy's Greek text and Luke 18:20.
+The list was known by heart in slightly different orders.
+The commandments are the same.
+@Deu 27:4 | Mount Ebal or Mount Gerizim | 2
+Moses tells Israel to set up the stones on Mount Ebal, or on Mount Gerizim.
+The traditional Hebrew and the Greek have Ebal. The Samaritan text and one old Latin copy have Gerizim.
+Samaritans worshiped on Gerizim, and Jews in Jerusalem, so either side had a reason to change it.
+The dispute is the one behind the woman's question in John 4:20.
+@Deu 32:8 | "Sons of Israel" or "sons of God" | 3
+God set the borders of the peoples by the number of "the sons of Israel", or "the sons of God".
+The traditional Hebrew has "sons of Israel". A Dead Sea Scroll has "sons of God", and most Greek copies have "angels of God".
+"Sons of God" means heavenly beings. A copyist may have changed it because it could sound like many gods. Israel did not exist when the nations were divided, which also speaks for the older form.
+In the older form each nation is given to a heavenly being, while verse 9 says that the LORD keeps Israel for Himself.
+@Deu 32:43 | A longer end to Moses' song | 2
+The Greek and a Dead Sea Scroll have a longer last verse, with a line that calls heavenly beings to bow down to Him.
+The traditional Hebrew has four lines, the Dead Sea Scroll six, and the Greek eight.
+Lines about heavenly beings may have been cut for the same reason as in verse 8.
+Hebrews 1:6 quotes a line that is only in the longer form.
+@Jos 21:36-37 | Two missing verses | 1
+The towns given by the tribe of Reuben are missing from some important Hebrew copies.
+The Aleppo and Leningrad copies do not have them. Many other Hebrew copies, the Greek and 1 Chronicles 6 do.
+A copyist's eye jumped between verses that begin alike.
+The total of forty-eight towns in verse 41 needs them.
+@Jdg 16:13-14 | A gap in Samson's third story | 1
+In the traditional Hebrew the story of the loom breaks off in the middle.
+The Greek has the missing lines: Delilah wove his hair while he slept and fastened it with the pin.
+A copyist jumped from one "with the pin" to the next.
+Many translations fill in the lines from the Greek, with a note.
+@Jdg 18:30 | Moses or Manasseh | 2
+The priest of the idol at Dan is a grandson of "Moses" or of "Manasseh".
+In many Hebrew copies the letter n, which turns Moses into Manasseh, is written small and raised above the line. Some Greek and Latin copies have Moses.
+Copyists were ashamed that Moses' grandson should serve an idol, and raised a letter to protect his name.
+It is a sad comment on how fast faith was lost.
+@1Sa 1:24 | "Three bulls" or "a three-year-old bull" | 1
+Hannah brings "three bulls", or "a three-year-old bull".
+The traditional Hebrew has three bulls. The Greek, the Syriac and a Dead Sea Scroll have one bull, three years old.
+The Hebrew letters were divided in the wrong place. The next verse has only "the bull".
+Most modern Bibles follow the scroll.
+@1Sa 10:27 | Why Nahash attacked | 2
+A Dead Sea Scroll has a paragraph here that tells how Nahash had been putting out the right eyes of the Israelites east of the Jordan.
+It is in the scroll 4QSam(a). The historian Josephus also knew it. The traditional Hebrew and the Greek do not have it.
+It may have been lost by accident, or added to explain the next chapter.
+Some Bibles print it in the text, others in a note.
+@1Sa 13:1 | Saul's age | 2
+The Hebrew says "Saul was a year old when he became king, and he reigned two years over Israel".
+Numbers have dropped out. Most Greek copies leave out the whole verse, and a few say thirty years old.
+No surviving Hebrew copy has the full numbers. Acts 13:21 gives forty years for his reign.
+Translations fill the gap in different ways, or leave dots.
+@1Sa 14:41 | Asking by the Urim and Thummim | 2
+The Greek has a much longer prayer: if the guilt is in me or in Jonathan, give Urim; if it is in the people, give Thummim.
+The traditional Hebrew has only a few words, "Give a perfect lot" or "Give Thummim".
+A copyist jumped from one "Israel" to a later one and lost the lines between.
+It is the clearest description of how the sacred lots were used.
+@1Sa 17:4 | How tall was Goliath? | 3
+The traditional Hebrew gives six cubits and a span, about 9 feet 9 inches. Older witnesses give four cubits and a span, about 6 feet 9 inches.
+The Dead Sea Scroll 4QSam(a), most early Greek copies and Josephus have four. The traditional Hebrew has six.
+The word for "six hundred" stands near by in verse 7, and a copyist's eye may have slipped. Stories of giants also tend to grow.
+At 6 feet 9 he would still have been a giant when most men were around 5 feet 5.
+@1Sa 17:12 | A shorter story of David and Goliath | 2
+One of the oldest Greek copies, Vaticanus, does not have 17:12-31, 17:55-18:5 and some other verses.
+The traditional Hebrew has them all, and later Greek copies add them.
+Either the Greek translator had a shorter Hebrew scroll, or the lines were cut because Saul seems not to know David, though he met him in chapter 16.
+Two accounts of how David came to Saul may have been put side by side.
+@2Sa 21:19 | Who killed Goliath? | 3
+The Hebrew says here that Elhanan killed Goliath of Gath. 1 Chronicles 20:5 says that Elhanan killed Lahmi, the brother of Goliath.
+The traditional Hebrew and the Greek of Samuel agree on the hard reading.
+Most think the line in Samuel was damaged: "oregim", weavers, appears twice, and the letters for "Lahmi the brother of" look like "the Bethlehemite". Others think Chronicles smoothed it out.
+1 Samuel 17 says plainly that David killed Goliath.
+@1Ki 6:1 | 480 or 440 years | 1
+The temple is begun 480 years after the exodus in the Hebrew, and 440 in the Greek.
+Both numbers are found in good copies.
+Four hundred and eighty is twelve times forty, and some take it as a round number for twelve generations.
+It matters for the date of the exodus.
+@1Ki 12:24 | Another story of Jeroboam | 1
+The Greek has a long extra passage here that tells Jeroboam's story in a different way.
+It is only in the Greek.
+It gives his mother another name and moves the story of the sick child. It is probably an old Jewish retelling.
+It is printed only in Greek Bibles.
+@2Ch 22:2 | Forty-two or twenty-two | 1
+The Hebrew says that Ahaziah was forty-two when he became king. That would make him older than his father.
+2 Kings 8:26 has twenty-two. Some Greek and Syriac copies have twenty-two here as well.
+Numbers were easily miscopied.
+Most modern Bibles print twenty-two with a note.
+@Est 4:14 | Where God is named | 2
+The Greek book of Esther has six extra passages, with prayers and dreams, and names God many times.
+The Hebrew book never mentions God. The additions are only in Greek.
+Readers were troubled by the silence, and filled it.
+Catholic and Orthodox Bibles include the additions. Protestant Bibles put them in the Apocrypha.
+@Job 13:15 | "I will hope in Him" or "I have no hope" | 3
+The Hebrew text as written says "He will kill me; I have no hope". The note for reading aloud says "I will hope in Him".
+The two words, "not" and "to him", sound exactly the same in Hebrew. The scribes kept one in the text and the other in the margin.
+The old translations follow the hopeful form.
+The famous line "Though He slay me, I will hope in Him" depends on it.
+@Job 42:17 | A longer end to Job | 1
+The Greek adds that Job will rise again with those whom the Lord raises, and says that he lived near Edom and was a king called Jobab.
+It is only in the Greek. A piece of an Aramaic Job from the Dead Sea ends before this verse.
+Readers wanted to know who Job was and when he lived.
+The Hebrew book ends with his death, old and full of days.
+@Psa 22:16 | "They pierced" or "like a lion" | 3
+The traditional Hebrew has "like a lion, my hands and my feet". The Greek has "they dug", or pierced, "my hands and my feet".
+Most Hebrew copies have "like a lion". A scroll from near the Dead Sea has a word that looks like "they dug", and so do a few later Hebrew copies. The Greek is older than Christianity.
+The two words differ only in the length of the last stroke. "Like a lion" has no verb and is hard to understand.
+Christians have read it of the crucifixion. The New Testament quotes other verses of this psalm there, but not this one.
+@Psa 100:3 | "And we are His" or "and not we ourselves" | 2
+God made us "and we are His", or "and not we ourselves".
+The scribes' reading note has "we are His", and the written text has "not". The words sound the same in Hebrew, as in Job 13:15.
+Both forms are very old.
+Most modern Bibles have "we are His", which fits the next line.
+@Psa 145:13 | A missing line in an alphabet psalm | 2
+Each verse of this psalm begins with the next Hebrew letter, but the letter N is missing in the traditional text.
+The Greek, the Syriac and a Dead Sea Scroll have the line: "The LORD is faithful in all His words and kind in all His actions."
+It was lost by accident in the traditional Hebrew.
+Most modern Bibles print it as the second half of verse 13.
+@Pro 31:10 | The order of Proverbs | 1
+The Greek arranges chapters 24 to 31 in a different order.
+The Hebrew keeps the sayings of Agur and Lemuel near the end. The Greek puts them earlier.
+These small collections were once separate, and were put together in more than one way.
+The poem about the excellent wife ends the book in both.
+@Isa 7:14 | "Virgin" or "young woman" | 3
+The copies agree; the question is what the word means. Hebrew almah is a young woman old enough to marry. The Greek translated it as parthenos, "virgin".
+All Hebrew copies, and the great Isaiah scroll from the Dead Sea, have almah. Jewish translators chose parthenos long before Jesus. Later Greek versions made by Jews have "young woman".
+Hebrew has another word, betulah, that is closer to "virgin", but almah is never clearly used of a married woman.
+Matthew 1:23 follows the Greek. Many read the sign as having a first meaning in the days of Ahaz and a fuller one in Jesus.
+@Isa 9:3 | "Not" or "to it" | 1
+The written Hebrew says "You have not increased the joy". The reading note says "You have increased its joy".
+The two words sound alike. More than a dozen other places in the Hebrew Bible have the same doubt.
+The sense of the verse needs joy.
+All modern Bibles have "increased their joy".
+@Isa 21:8 | "A lion" or "the watchman" | 1
+The traditional Hebrew has "a lion called out". The Isaiah scroll from the Dead Sea has "the one who sees called out".
+The Hebrew words for lion and seer have the same letters in a different order.
+The scroll fits the story of a lookout.
+Most modern Bibles follow the scroll.
+@Isa 40:7-8 | A line lost and found | 1
+In the great Isaiah scroll a line about the withering grass was left out, then written in above the line and down the margin by another hand.
+The Greek also has the shorter form. The traditional Hebrew has the full text.
+"The grass withers, the flowers fall" comes twice, and the copyist's eye jumped from the first to the second.
+You can see the mistake and the correction in photographs of the scroll.
+@Isa 53:11 | "He will see light" | 2
+The servant "will see", with no object, in the traditional Hebrew. Older copies have "He will see light".
+Two of the Isaiah scrolls from the Dead Sea and the Greek have "light".
+The word probably dropped out of the traditional text.
+Many modern Bibles have "see the light of life". It strengthens the hint that the servant lives again after he has died.
+@Jer 10:6-8 | A shorter Jeremiah | 3
+The Greek Jeremiah is about one eighth shorter than the Hebrew, and has the chapters against the nations in the middle, not at the end.
+Two small scrolls from the Dead Sea are in Hebrew and agree with the short form. Others agree with the long one. Verses 6 to 8 are one of the pieces missing in the short form.
+Both forms existed side by side in Hebrew. Many think that the short one is an earlier edition and that the long one was expanded, perhaps by Jeremiah's helpers.
+Chapter 36 tells of a scroll that was burned, written again, and added to.
+@Jer 27:1 | Jehoiakim or Zedekiah | 1
+The Hebrew dates the chapter to the start of Jehoiakim's reign. The rest of it is about Zedekiah.
+Most Hebrew copies have Jehoiakim. A few, and the Syriac, have Zedekiah. The Greek leaves the verse out.
+A copyist probably repeated the first verse of chapter 26.
+Most modern Bibles print Zedekiah.
+@Jer 33:14-26 | The promise of a righteous Branch | 2
+These thirteen verses are missing from the Greek.
+The traditional Hebrew has them. A Dead Sea Scroll has part of them.
+They are the longest piece not found in the shorter form of Jeremiah.
+They repeat and widen the promise of 23:5-6, to David's line and to the priests.
+@Eze 1:1 | The scroll with a gap | 1
+The Greek Ezekiel is a little shorter than the Hebrew. One early papyrus puts chapter 37 after chapter 39 and does not have 36:23-38.
+That papyrus, number 967, is from about AD 200.
+The dry bones then come after Gog, just before the vision of the new temple.
+All other copies have the usual order.
+@Dan 3:23 | Songs in the furnace | 2
+The Greek has a long prayer and a song by the three young men in the fire between verses 23 and 24.
+The Hebrew and Aramaic text does not have it, and neither do the Dead Sea Scrolls of Daniel.
+Greek Daniel also has the stories of Susanna, and of Bel and the Dragon.
+Catholic and Orthodox Bibles include them. Protestant Bibles put them in the Apocrypha.
+@Dan 9:24 | "Weeks" of years | 1
+There are two Greek versions of Daniel, and they differ most in this chapter.
+The older one was replaced in church use by a more exact one linked with the name Theodotion.
+The first translator turned the prophecy towards the time of the Maccabees.
+The New Testament quotes Daniel in forms like both.
+@Hab 2:4 | "His faith" or "My faithfulness" | 2
+The righteous will live "by his faith", or in the Greek "by My faithfulness".
+The Hebrew letters for "his" and "My" are easily confused. A Greek scroll of the prophets from the Dead Sea area has "his".
+Paul quotes the line without either word, in Romans 1:17 and Galatians 3:11. Hebrews 10:38 has "My righteous one".
+Hebrew emunah can mean faith, trust or faithfulness, so the line can carry more than one sense.
+@Zec 12:10 | "They will look on Me" or "on him" | 2
+The Hebrew has "they will look on Me, the one they have pierced", and then "they will mourn for him".
+Most Hebrew copies have "Me". A few have "him". John 19:37 has "the one they have pierced".
+"Me" is the harder reading, since the LORD is speaking.
+John and Revelation read it of Jesus on the cross.
+@Mal 4:4-6 | The last verses in another order | 1
+Greek copies put the line about Moses after the promise of Elijah.
+The Hebrew ends with the warning of a curse. In Jewish reading aloud, the verse before is repeated so that the book does not end on it.
+The Greek order lets the book end with Moses' law.
+The words are the same.

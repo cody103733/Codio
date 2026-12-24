@@ -1,0 +1,158 @@
+@G2588
+d: The kardia was the bodily heart, and for Greek poets the seat of feeling. Jewish usage, which the New Testament follows, makes it the center of the whole person, where one thinks, decides and wants.
+w heart: “Heart” in modern English means emotion. In the Bible it includes the mind and will, so “believe in your heart” is not opposed to thinking.
+w mind: Thought or intention is in view, so “mind” gives modern readers the right idea, since the Greek heart does the thinking.
+@G5590
+d: Psychē was the breath of life, what leaves a person at death. Plato and others made it an immortal soul distinct from the body. In Jewish Greek it stands for Hebrew nephesh, the living self.
+w soul: The inner self is in view, or the person as they stand before God, so “soul” is used.
+w life|lives: The point is being alive and the danger of losing that life. “Soul” here would import a contrast with the body that the passage does not make.
+w heart|mind|person|people|me|you: The whole person is meant, as with the Hebrew word behind it.
+@G3563
+d: The nous was the mind, the faculty that understands and judges. Philosophers prized it as the highest part of a person.
+w mind|understand: “Mind” fits, but it includes moral judgment, a whole way of seeing, and not only intelligence.
+@G4561
+d: Sarx was flesh, the soft stuff of the body, as opposed to bone. Through Hebrew basar it also came to mean humanity in its weakness, and Paul uses it for human life running on its own without God.
+w flesh: “Flesh” is literal and leaves the reader to see which sense is meant. It keeps a link between verses that a freer wording would hide, though it can wrongly suggest that the body itself is bad.
+w sinful|nature|human: The word is explained instead of translated, because Paul means human nature turned from God and not the physical body.
+w body|person|people|mankind: The ordinary sense is meant, the physical body or human beings in general.
+@G4559
+d: Sarkikos meant belonging to the flesh, to ordinary human life.
+w flesh|world|carnal|material|human: Depending on the passage it means “material”, with no blame, or “merely human”, acting as if the Spirit were not there.
+@G4983
+d: A sōma was a body. In early Greek it was a corpse, later a living body, and in papyri it could mean a slave. Writers compared a city or state to a body with many parts.
+w body|bodi: “Body” is direct. When Paul calls the church a body he uses an image that politicians knew, but he makes the weakest parts the most honored.
+@G2222
+d: Greek had two words here. Bios was a person's lifespan and livelihood, while zōē was life itself, being alive as opposed to dead.
+w life: English has only “life” for both. The New Testament nearly always means zōē when it speaks of the life God gives.
+@G2198
+d: Zaō meant to be alive, to live as opposed to being dead.
+w liv|alive|life: The verb is simple, but often more than breathing is meant: really living, with the life that comes from God.
+@G166
+d: Aiōnios comes from aiōn, an age. It described what lasts for an age, for as long as one can see, or without end. In Roman times it was used of the emperor's power and of Rome itself.
+w eternal|everlasting|forever: “Eternal” is chosen because the life spoken of is God's own and has no end. For Jewish readers it is also “the life of the age to come”, a new quality and not only a length.
+w ago|began|ages: The adjective looks backward to ages long past, so English turns it into a phrase.
+@G165
+d: An aiōn was a lifetime, an age or a long stretch of time. Jews spoke of “this age” and “the age to come”.
+w forever|ever|eternal: The phrase is literally “into the age” or “into the ages of the ages”. English says “forever”, since word for word would puzzle readers.
+w age|time: An actual period is in view, the present order of things or the one to come.
+w world|universe: The present age is seen as the world we live in, so “world” is used.
+@G2889
+d: Kosmos meant order and adornment, which is where “cosmetic” comes from. Philosophers used it for the ordered universe, and in common speech it became the inhabited world and its people.
+w world: “World” covers creation, all its people and, in John, human society turned from its maker. The context has to show which.
+w adorn: This is the original sense, decoration.
+@G3772
+d: Ouranos was the sky, and the home of the gods above it. The plural is unusual in Greek and copies the Hebrew word for the heavens.
+w heaven: God's dwelling is meant, or God himself, since Jews often said “heaven” out of respect for his name.
+w sky|air: The visible sky, where birds fly and weather forms, is in view.
+@G1093
+d: Gē was the ground under one's feet, soil, a country or the whole earth.
+w earth|world: The whole earth is contrasted with heaven or meant as the place where people live.
+w land|country|region: The word can be the whole earth or one country. Here a particular territory is in view, so “earth” would claim too much.
+w ground|soil|shore|field: What is meant is the surface people stand on or sow, so “ground” or “soil” is more exact than “earth”.
+@G5207
+d: A huios was a son. Following Hebrew habit it could also mark someone's character or group, as in “sons of light”. “Son of god” was also a title of the Roman emperors, who claimed a deified father.
+w ^(the )?sons?$: The male term is kept where sonship, inheritance or Jesus' own title is at stake.
+w child|people|descend|offspring: A mixed group is meant, or a Hebrew phrase for belonging, so a wider word is used.
+w guest: “Sons of the bridal chamber” is a Hebrew way of saying the bridegroom's guests or companions.
+@G5043
+d: A teknon was a child in relation to parents, whatever the age, from the verb “to give birth”.
+w child|son|daughter: The word stresses the tie of birth and not the rights of an heir, so “child” is the natural choice.
+@G3962
+d: A patēr was a father, with real legal power over the household. It was also used of ancestors, founders and Zeus, “father of gods and men”.
+w father: “Father” serves both for God and for human fathers. Jesus' constant and direct use of it for God stands out.
+w forefather|ancestor|patriarch: Earlier generations are meant, so a wider word is clearer.
+@G80
+d: An adelphos was a brother, from words meaning “same womb”. Members of clubs and religious groups also called each other brothers, and the plural could cover brothers and sisters together.
+w brothers and sisters: Women as well as men are being addressed, and the Greek plural could include both.
+w brother|brethren: The family word is kept because early Christians took it seriously: people with no blood tie treated each other as family.
+w believ|other: The meaning is a fellow Christian, so the group is named instead of the family image.
+@G444
+d: An anthrōpos was a human being, as distinct from an animal or a god. It is not the word for a male.
+w man|men$: The older English general use of “man” is kept, or a particular man is in view.
+w people|human|person|mankind|one|other: The word means a human being of either sex, so a term that includes everyone gives its sense today.
+@G435
+d: An anēr was an adult male, in contrast to a woman or a boy, and so also a husband.
+w husband: The setting is marriage. Greek had no separate common word for husband.
+w man|men: An adult male is meant. This is the specific word, not the general one for human beings.
+@G1135
+d: A gynē was a woman, and in context a wife. As a form of address it was respectful in Greek.
+w wife|wives: A woman is spoken of in relation to her husband. Greek uses the same word, so the setting decides.
+w woman|women: No marriage is in view. When Jesus says “Woman” to his mother, the Greek is polite, not cold as it sounds in English.
+@G1401
+d: A doulos was a slave, someone owned by another. Slavery was everywhere in the Roman world, was not based on race, and could be harsh or could carry great responsibility. In the Greek Old Testament “slave of the LORD” is a title of honor for Moses and the prophets.
+w slave: Legal ownership is in view, and a softer word would hide how strong the term was.
+w bondserv|servant: English “servant” is a hired worker who can leave, so it is milder than the Greek. It is often used to avoid the picture of modern race-based slavery, and where the honor of serving God is in front.
+@G1398
+d: Douleuō meant to be a slave, to serve as one.
+w slav|bond: The loss of freedom is the point here.
+w serv: Devoted service to a master is meant. The verb belongs to the same family as “slave”, so it implies belonging, not part-time help.
+@G1249
+d: A diakonos was someone who carried out a task for another: a table waiter, a messenger, an agent. The stress is on the errand and not on low rank.
+w servant: The word names someone by the service they do, not by who owns them. A general word such as “servant” leaves open whether an office is meant.
+w minister: “Minister” originally meant servant. It fits someone who carries out God's commission.
+w deacon: Here it seems to be a recognized role in the church, so the Greek word is carried over as a title.
+@G1247
+d: Diakoneō meant to wait at table, to look after someone's needs or to carry out a commission.
+w serv|minist|wait|care|help|support: The picture is hands-on service, often with food. The best English verb depends on what need is being met.
+@G1248
+d: Diakonia was service, a task carried out on someone's behalf.
+w minist|serv|relief|support|distribut|work|mission: Any task done for others could have this name. “Ministry” now sounds like a church office, but the Greek covers handing out food as well as preaching.
+@G3551
+d: Nomos was custom before it was written law: what a people hold to be right. The Greek Old Testament used it for torah, so for Jews it was the law of Moses, the five books, or Scripture as a whole.
+w law: “Law” is the usual choice, but torah behind it means teaching as well as rules. Paul can also use the word loosely for a principle or power at work.
+w principle: A regular pattern is meant and not a written code.
+@G1785
+d: An entolē was an order from someone with authority, such as a king or an officer.
+w command|instruct|order: A specific instruction is meant, as distinct from the law as a whole.
+@G2041
+d: An ergon was work, a deed, or the thing produced.
+w work|deed|action|task|do: “Works” keeps the link between passages about faith and works. “Deeds” is clearer in modern English where acts are meant and not a job.
+@G2038
+d: Ergazomai meant to work, to earn or to bring something about.
+w work|do|trad|earn|perform|labor: The setting decides between doing a job and carrying out an act.
+@G4160
+d: Poieō was the everyday verb for making things and doing things.
+w do|did|act|practic|perform|commit: Greek uses one verb for making things and for doing deeds. An action is the object here, so English says “do”.
+w ma[dk]e|creat|produc|bear|prepar: Something is brought into being or caused. Greek uses one verb where English must choose between “do” and “make”.
+@G4238
+d: Prassō meant to do or carry through, often as a habit or a business.
+w do|did|practi|commit|deed: It is close to poieō but leans toward regular conduct, so “practice” is sometimes used.
+@G1391
+d: In ordinary Greek doxa was opinion, and then the good opinion others hold of you, reputation. The Greek Old Testament used it for Hebrew kavod, the weight and radiance of God, and that changed the word. A Greek with no Jewish background would not have thought of shining light.
+w glor|splendor|majest|radian: “Glory” can mean both honor given by people and the brightness of God's presence, which is the span the biblical word has.
+w honor|prais: Reputation or honor among people is meant, close to the older Greek sense.
+@G1392
+d: Doxazō meant to hold an opinion, then to praise. In biblical Greek it is to honor God or to reveal his splendor.
+w glorif|honor|prais: “Glorify” keeps the link with “glory”. In John it is used of the cross, a striking use, since crucifixion was the greatest shame.
+@G5092
+d: Timē was the honor due to someone, and also the price or value of a thing. Honor was what people in that world competed for most.
+w honor|respect|esteem: What is given is public respect, the thing people of that culture valued most. “Honor” still carries that better than “respect”.
+w price|value|money|proceeds|sum: The same word that means honor can be what a thing costs. Money is in the picture here, so the market sense is used.
+@G1411
+d: Dynamis was the power or ability to do something, force, even the strength of a medicine. The plural could mean acts of power.
+w power|might|strength|ability: Ability at work is the core idea. The word later gave us “dynamite”, but that explosive picture was not in the Greek.
+w miracle|mighty works|wonder: The plural is used for deeds in which God's power is seen.
+@G1849
+d: Exousia was the right to act, freedom or permission given by law or by a higher power, and so also an official who has it.
+w authorit|right|jurisdict|control|charge: The question is who has the right to act, not who is strong enough. That is the difference from dynamis.
+w power: Rule or the freedom to act is meant. “Authority” is often more exact.
+@G2904
+d: Kratos was strength in use, mastery, the power that prevails.
+w power|dominion|might|strength|mighty: It is mostly used of God's rule, so “dominion” or “might” suits it.
+@G3498
+d: Nekros was a corpse or the dead, whose shades lived on in Hades. A return from there was thought impossible.
+w dead|death|corpse: “Dead” is direct. When it is used of the living it is a picture of being cut off from God.
+@G2288
+d: Thanatos was death. In stories it was also a person who came to fetch people.
+w death|die|dead: Paul uses that personal note when he speaks of death as a ruler and the last enemy.
+@G386
+d: Anastasis was standing up, or making someone stand or leave. Greeks used it for the idea of rising from the dead mostly to say it does not happen.
+w resurrect|rais|ris: “Resurrection” means a body rising to life, not a soul living on. That is why the word drew mockery in Athens.
+@G450
+d: Anistēmi meant to stand up, get up, or raise something up.
+w g[eo]t|ros|ris|raise: Used of the dead it means rising to life, though the verb itself is the ordinary one for getting up from a chair or bed.
+w got up|stood|get up|arose|stand|appear|left: Someone simply gets up or comes forward. English uses its everyday verb.
+@G1453
+d: Egeirō meant to wake someone or get them up.
+w g[eo]t|rais|risen|rose|rise: The ordinary word for waking is used for resurrection, so death is pictured as sleep that God can end. The passive points to God as the one who acts.
+w wake|woke|get up|got up|awake|arise|stir: The daily sense is meant, getting up from sleep or from a seat.

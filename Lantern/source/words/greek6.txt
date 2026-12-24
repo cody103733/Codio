@@ -1,0 +1,188 @@
+@G3588
+d: Ho was a pointing word in Homer, “that one”, and became Greek's word for “the”. Greek uses it in places English does not, such as before names and abstract nouns, and has no word for “a”.
+w ^the$|the : Greek marks the noun as definite: a known or particular one.
+w who|which|that|those|what: With a phrase after it the article makes a noun: “the in heaven” becomes “who is in heaven”.
+w his|her|their|your|my|our: Greek says “the hand” where the owner is obvious. English needs “his hand”.
+w .: The article is joined to a preposition or phrase here, so English takes the two together and “the” may not show at all.
+@G846
+d: Autos was at first “self”, for emphasis. By this period it was the ordinary “him, her, it, them”, and with the article it means “the same”.
+w -self|-selves|very: The word's older, emphatic use is meant: this person and nobody else.
+w same: With the article in front, this word changes from “him” to “the same”.
+w him|his|he|her|she|it|its|them|their|they: Greek repeats this word more than English likes, so translators sometimes put a name in its place.
+@G4771
+d: Sy is “you” to one person, hymeis to several. Greek verbs already show “you”, so the word on its own often adds weight.
+w you|your|ye|thou|thee: Modern English cannot show whether one person or a group is addressed. The form of the Greek word does.
+@G1473
+d: Egō is “I” and hēmeis “we”. The verb ending already says who is acting, so using the word as a subject is often emphatic.
+w ^i$|i |me|my|we|us|our|mine: English must always state the pronoun, so any stress in the Greek is easily lost.
+@G3739
+d: Hos ties a clause to the word before it, “who, which, that”. Greek can stack such clauses into one very long sentence.
+w whom|whoever|who|which|that|what|when|where|him|this|one|whose: English often breaks the sentence here and starts again with “he” or “this”.
+@G3778
+d: Houtos points to what is near or was just mentioned, “this one”. It can carry a tone of respect or of contempt.
+w things|those|this|these|he|she|it|they|such|that|the|him: The pointing force is kept as “this”, or softened to “he” where English would sound rude.
+@G1565
+d: Ekeinos points to what is farther off, “that one”.
+w that|those|he|him|they|them|she|it|the: John often uses it to put weight on a person, which a plain “he” does not show.
+@G1487
+d: Ei opens a condition. With a plain statement after it, the speaker argues from the case as given, without saying whether it is true.
+w if|whether|since|though|unless|except|only: “Since” goes further than the word itself. “If” leaves the reader to weigh whether the condition holds.
+@G1437
+d: Ean is “if” for something that may yet happen.
+w if|when|unless|whoever|whatever|though|suppose|ever: The outcome is open, so the statement looks to the future or to any such case.
+@G5613
+d: Hōs is “as, like”, and also “when” or “about” with numbers.
+w like|as|just|though|if|appear: A comparison is made. It can say what something resembles or in what capacity a person acts.
+w when|while|about|how|after: The word has moved from comparing to timing or estimating, so “when” or “about” is used and not “as”.
+@G5101
+d: Tis with an accent asks “who? what? why?”.
+w who|what|why|which|how|whom|whose|where: What kind of answer is expected decides the English word.
+@G5100
+d: Tis without an accent is “someone, something, a certain”.
+w -one|-thing|some|any|a|one|certain|man|thing|who: The speaker leaves the person or thing unnamed, either because it is unknown or because it does not matter.
+@G1438
+d: Heautou turns the action back on the doer, “himself, themselves”.
+w -self|-selves|own|his|their|your|each other|one another|her|our: The action returns to the one who does it, or, in a group, passes among its members.
+@G3762
+d: Oudeis is “not even one”, no one or nothing.
+w -thing|no|none|any|never|un: Greek can pile up negatives to make them stronger. English cancels them, so the extra force disappears.
+@G1410
+d: Dynamai was to be able, to have the power or standing to do something.
+w can|able|could|possible|power|unable: Whether power, permission or moral possibility is meant comes from the situation.
+@G1163
+d: Dei was “it is necessary, one must”. Greeks connected it with fate. In the Gospels it points to God's plan.
+w must|necess|have to|had to|should|ought|need|has to|bound: “Must” keeps the sense that things could not go another way. When Jesus says it about his death, God's purpose is behind it.
+@G3195
+d: Mellō was to be about to, to be on the point of, or to be destined to.
+w about|going|will|come|would|to come|intend|future|was to|is to|near: The word can mean soon or certain, and versions differ where prophecy is concerned.
+@G599
+d: Apothnēskō was the usual word for dying.
+w d[iy]|dead|death|perish: It serves both for bodily death and for Paul's idea of dying to an old master.
+@G1080
+d: Gennaō was used of a father begetting and a mother giving birth.
+w born|birth|bore: The verb serves for both parents. No father is named as acting here, so English speaks of birth.
+w father|beg[eo]t|become|child|conceiv|produc|breed: The father's part is meant. With God as the subject it speaks of the source of new life.
+@G2453
+d: Ioudaios meant a person of Judea, and also one who followed the ancestral way of life of that people wherever they lived.
+w jew|judea: “Jew” is usual. In John the word often means the leaders in Jerusalem and not the people as a whole, which matters greatly for how the verses are heard.
+@G3844
+d: Para meant alongside: from beside someone, with someone, or to the side of something.
+w from|by|of: The thing comes from beside a person, from their hand.
+w with|before|in the sight|at|among|to|beside|along|near|than|against|contrary|rather|more: Nearness is meant, or going past the side and so “beyond” or “contrary to”.
+@G2147
+d: Heuriskō was to find, by searching or by chance, and to discover. Our “eureka” is one of its forms.
+w f[oi][u]?nd|discover|met|obtain|caught|gain|prov|reach|get: The setting shows whether a search came first.
+@G2281
+d: Thalassa was the sea. Following Hebrew, the Gospels also use it for the lake of Galilee.
+w sea|lake|ocean: In Jewish thought the sea stands for danger and disorder, so stories about calming it say more than that the weather changed.
+@G190
+d: Akoloutheō was to go along behind someone, as a companion or soldier would. Rabbis' pupils literally walked after their teacher.
+w follow|accompan|went with: “Follow” holds both the walking and the commitment.
+@G3992
+d: Pempō was the everyday word for sending.
+w send|sent|swing|put|messenger: It overlaps with apostellō, but looks more at the act of sending than at the commission.
+@G4098
+d: Piptō was to fall, to collapse or to be ruined.
+w f[ae]ll|fall|collaps|drop|bow|beat: It covers a fall in battle, in worship and in faithfulness.
+@G4521
+d: Sabbaton comes from Hebrew shabbat, “stopping”, the seventh day of rest. Greeks and Romans thought it odd, and some called it laziness. The word can also mean the whole week.
+w sabbath: The Hebrew word has passed through Greek into English.
+w week: The sense “week” is meant, as in “the first day of the week”.
+@G630
+d: Apolyō was to set free, send away, discharge a soldier or divorce a wife.
+w releas|free|liberat|forgiv|acquit: Someone is held and is let go, so “release” is used. The same verb covers divorce and sending a crowd home.
+w divorc|put away: The word is simply “send away”. In marriage law that act was the divorce itself, so English names it.
+w dismiss|send|sent|let|depart|left|away|go: People are being sent on their way, so “send away” or “dismiss” is enough. No prison or divorce is in view.
+@G2065
+d: Erōtaō was to ask a question, and in later Greek also to make a request.
+w ask|question|inquir: Information is wanted, so this is a question. The same verb can also be a request.
+w urg|request|beg|pray|implor|invit|appeal|please|plead: A favor is wanted. The word is used between equals more easily than aiteō.
+@G1380
+d: Dokeō was to seem, to think, to have an opinion. “It seemed good” was the formula by which assemblies passed decrees.
+w think|thought|suppos|expect|regard|consider|imagin|presum: This is how things seem to someone, an opinion that may be wrong, so “think” or “suppose” is chosen and not “know”.
+w seem|good|decid|appear|reput|esteem|recogni|influential: How something looks to others, or a formal decision.
+@G5225
+d: Hyparchō was to begin, and then to exist or be at hand. As a noun its plural means what one owns.
+w possess|belong|propert|goods|own|means|wealth: The things “at hand” are someone's property.
+w is|are|was|were|be|being|exist|live|had|have: It is a fuller word for “be”, often for a condition already in place.
+@G1209
+d: Dechomai was to accept what is offered, to receive a guest.
+w welcom|receiv|accept|t[ao]k|took|entertain: It has the warmth of hospitality, a door opened willingly.
+@G4863
+d: Synagō was to bring together, people, crops or money. “Synagogue” comes from it.
+w gather|assembl|met|meet|stor|invit|together|t[ao]k|took|convene|harvest: Greek uses one verb for people, crops and money. English varies: people “assemble” and grain is “stored”.
+@G2491
+d: Iōannēs is Hebrew Yochanan, “the LORD has been gracious”, a very common Jewish name then.
+w john: English has shortened the name through Latin and French.
+@G4074
+d: Petros means a stone or rock. It was hardly used as a name before this. It translates Aramaic Kepha, which Jesus gave to Simon.
+w peter|cephas: English has kept the Greek form as a name, so the play on “rock” has to be explained in a note.
+@G3972
+d: Paulos is the Roman family name Paulus, “small”. Many Jews had a Jewish name and a similar-sounding Greek or Roman one, here Saul and Paul.
+w paul: The name is only given its English shape.
+@G3384
+d: Mētēr was mother, also of a city in relation to its colonies.
+w mother: The word is plain, and also serves as a picture, as when Paul calls Jerusalem our mother.
+@G3813
+d: Paidion was a young child. Children had no standing in ancient society.
+w child|infant|bab|boy|girl: The lack of status is why Jesus' use of a child as an example surprised people.
+@G86
+d: Hadēs was the god of the underworld and then his realm, where all the dead went as shadows. The Greek Old Testament uses it for Sheol.
+w hades|hell|depth|death|grave: It is the place of the dead, not the place of final punishment, so many versions now keep “Hades”.
+@G1067
+d: Geenna is Hebrew ge hinnom, the valley of Hinnom south of Jerusalem. Children were once sacrificed there, and it became a picture for God's final judgment.
+w hell|gehenna: “Hell” is used for the place of punishment, in distinction from Hades.
+@G3857
+d: Paradeisos came from Persian, a walled park of a king or noble. It was used in Greek for the garden of Eden, and then for the place of the righteous dead.
+w paradise: The word has come down into English with the picture of a garden almost forgotten.
+@G1347
+d: Dikaiōsis was a judge's act of setting something right, whether by acquittal or by punishment.
+w justif|acquit: The verdict goes in favor of the accused, so “justification”.
+@G2644
+d: Katallassō was to exchange, and to bring enemies back to friendship.
+w reconcil: “Reconcile” is exact: a broken relationship is repaired.
+@G59
+d: Agorazō was to buy in the market.
+w b[ou][uy]|purchas|redeem|spend: The ordinary word for shopping is used for what Christ did, as slaves too were bought in the market.
+@G5486
+d: Charisma was a gift freely given. It is very rare before Paul, who made it his word.
+w gift: The word is built on “grace”, a link English hides.
+@G571
+d: Apistos was not to be trusted, or not believing.
+w unbeliev|faithless|incredib|unfaith|doubt|unsav: In Paul's letters it is the regular word for those outside the church.
+@G1497
+d: An eidōlon was a phantom or image without substance. Greeks did not use it for statues of gods. Jews chose it to say the gods were unreal.
+w idol: The English word comes from the Greek and keeps the scorn.
+@G3323
+d: Messias is Aramaic meshicha, “anointed one”, put into Greek letters.
+w messiah: Only John uses it, and he gives the translation, Christos, right away.
+@G1162
+d: Deēsis was a need, and then a request because of it.
+w prayer|petition|supplicat|request|plea|intercess: It is a prayer asking for something specific.
+@G4335
+d: Proseuchē was prayer, and also a Jewish place of prayer.
+w prayer|pray: The general word for prayer to God, wider than asking.
+@G3521
+d: Nēsteia was going without food, for want of it or for religion.
+w fast|hung: Jews fasted on the Day of Atonement and, among the strict, twice a week.
+@G3439
+d: Monogenēs was the only one of its kind, used of an only child. The second part is from genos, “kind”.
+w only|one and only|unique|begotten: “Only begotten” came in through Latin. Most scholars now take the word as “only, unique”, though some defend the older wording.
+@G4416
+d: Prōtotokos was firstborn. The first son had a double share and led the family after his father.
+w firstborn|first-born: Rank is meant as much as order of birth. In Psalm 89 God “makes” David firstborn.
+@G536
+d: Aparchē was the first part of a harvest or gain, given to a god.
+w first: The first sheaf stands for the harvest to come and guarantees it, which is Paul's point about Christ's rising.
+@G728
+d: Arrabōn was a business word from Semitic traders, a down payment that bound the buyer to pay the rest.
+w pledge|deposit|guarant|down payment|earnest|foretaste: The Spirit is the first installment of what God has promised.
+@G4972
+d: Sphragizō was to seal with a stamp in wax or clay, to show ownership, prove something genuine or keep it closed.
+w seal|certif|deliver|approv|mark: Ownership and protection together make “seal” worth keeping.
+@G5
+d: Abba is Aramaic for “father”, used at home by children of all ages and also as a polite address.
+w abba: The Aramaic is kept because the first Christians kept it. It is warm, but “daddy” is too childish for it.
+@G4461
+d: Rhabbi is Hebrew for “my great one”, a respectful address to a teacher. It was only becoming a formal title then.
+w rabbi|master|teacher: Most versions keep the Hebrew word, as John did, and he explains it as “teacher”.

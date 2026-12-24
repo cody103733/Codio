@@ -1,0 +1,50 @@
+name: iPhone app
+# Lives on its own branch and does not touch the rest of the repository.
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: Run it on a simulated iPhone and iPad first
+        type: boolean
+        default: true
+  push:
+    branches: [lantern]
+permissions:
+  contents: write # for the lantern-app branch, which holds the finished app and its SideStore list
+concurrency: { group: lantern-ios, cancel-in-progress: true }
+jobs:
+  build:
+    runs-on: macos-15-intel # GitHub often has no arm Mac free. The Intel ones are slower and build the same app.
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo "BUILD_NUMBER=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - uses: actions/cache@v4
+        with: { path: out/small, key: "small-${{ hashFiles('data/*.zip', 'library-packs/*.zip', 'tools/shrink.py') }}" }
+      - run: ios/build.sh device
+      - uses: actions/upload-artifact@v4
+        with: { name: Lantern-unsigned, path: out/Lantern-unsigned.ipa, retention-days: 2, compression-level: 0 }
+      - if: github.event_name == 'push' || inputs.test
+        run: |
+          ios/build.sh simulator
+          xcrun simctl list devices available | grep -E "iPhone|iPad" | head -20
+          phone=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')
+          pad=$(xcrun simctl list devices available | grep -E "^ +iPad Air 11" | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/')
+          bad=0
+          ios/test.sh "$phone" out/shots/phone || bad=1
+          ios/test.sh "$pad" out/shots/pad || bad=1
+          exit $bad
+      - name: Keep the test pictures on the lantern-shots branch
+        if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          [ -d out/shots ] || exit 0
+          cd out/shots && find . -name '*.png' -delete && git init -q -b lantern-shots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" lantern-shots
+      - name: Put the app and its SideStore list on the lantern-app branch
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish]')
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: ios/publish.sh out/Lantern-unsigned.ipa "1.0.$BUILD_NUMBER"
