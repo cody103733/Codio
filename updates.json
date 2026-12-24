@@ -12,10 +12,10 @@
     "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "windows": {
-    "version": "1.30.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.0/CodioSetup-1.30.0.exe",
-    "size": 59467776,
-    "sha256": "ca6d6e295af0c466d8462545e9e12b1831973f9a27d6cb44cdbcc4c56e8ea819",
-    "notes": "Codio for Windows no longer contains any of Stremio's app. Every screen and menu, including the player's controls, is now Codio's own, made to match your other devices. The player has new menus for subtitles (with timing), sound tracks, speed and picture size, and episodes. Your account, library, addons and settings stay as they are. The old engine choice is gone from Settings, since Windows has only Codio's own engine now. The app download is also about ten times smaller."
+    "version": "1.30.1",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.1/CodioSetup-1.30.1.exe",
+    "size": 59475434,
+    "sha256": "54c3d74dea2f33ed797bf16289df988afffb23cc273e8f076118b47ebf302514",
+    "notes": "Fixes for the new player, found by testing on a real PC: Pause works again (the button and the space bar did nothing), the show's logo no longer stays in the middle of the video after it starts or after you skip, the source button no longer covers the player's menus, and the Episodes menu opens on the episode you're watching. Music albums open about three times faster when you come from a busy music page, and keep their cover while loading."
   }
 }
