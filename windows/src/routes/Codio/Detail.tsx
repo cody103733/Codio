@@ -7,6 +7,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import classnames from 'classnames';
 import { useLocation, useNavigate, useParams } from 'react-router';
 import { useProfile, useMetaDetails, useEngine } from 'codio/engine';
+import { limits } from 'codio/engine/limits';
 import { useRouteActive } from 'codio/app/routeActive';
 import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, wantFromVideoId, codioCore, type Candidate } from 'codio/autoplay';
 import { notedMeta, backgroundOf, logoOf, infoLine, qualityLabel, type Meta, type Video } from './api';
@@ -19,9 +20,7 @@ import { useTrailer, TrailerPlayer } from './Trailer';
 import { labelOf, menus, type MenuItem } from './menus';
 
 type Source = {
-    key: string,
     link: string,
-    url: string | null,
     addon: string,
     name: string | null,
     description: string | null,
@@ -81,30 +80,13 @@ const withAddon = (s: any): any[] => {
     return kept;
 };
 
-// What the core reads in a source's text (quality, cached), looked up when a row is drawn and kept.
-const descriptions = new WeakMap<object, { quality?: any, cached?: boolean } | null>();
-const describe = (s: any) => {
-    const kept = descriptions.get(s);
-    if (kept !== undefined) return kept;
-    const core = codioCore();
-    if (!core) return null;
-    let found = null;
-    try {
-        found = core.describe([s.name, s.description ?? s.title].filter((t) => typeof t === 'string').join('\n'));
-    } catch (_e) {
-        // A source without a readable text shows no quality.
-    }
-    descriptions.set(s, found);
-    return found;
-};
-
 // Ask the debrid service for the first bytes of the best source, so the player's request is answered fast.
-const warmUp = (source: Source | undefined) => {
-    if (!source || !source.cached || !source.url || !/^https?:/.test(source.url) || warmed.has(source.url)) return;
-    warmed.add(source.url);
+const warmUp = (url: string | null) => {
+    if (!url || !/^https?:/.test(url) || warmed.has(url)) return;
+    warmed.add(url);
     const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = setTimeout(() => controller?.abort(), 20000);
-    fetch(source.url, { mode: 'no-cors', headers: { Range: 'bytes=0-1' }, signal: controller?.signal, cache: 'no-store' })
+    fetch(url, { mode: 'no-cors', headers: { Range: 'bytes=0-1' }, signal: controller?.signal, cache: 'no-store' })
         .then(() => controller?.abort(), () => { /* best effort */ })
         .finally(() => clearTimeout(timer));
 };
@@ -230,50 +212,46 @@ const Detail = () => {
     // The episode these sources are for: another episode's files never auto-play, another show's go last (AutoPlay/episode.ts).
     const want = useMemo(() => wantFromVideoId(streamsFor, meta.name || null), [streamsFor, meta.name]);
     const ranked = useMemo<Candidate[]>(() => rankStreams(streamLists, settings, { runtime, audioLanguage: profile?.settings?.audioLanguage, want }), [streamLists, settings, runtime, profile?.settings?.audioLanguage, want]);
+    const [showSources, setShowSources] = useState<string | null>(null);
+    // The Sources list: its order and badges are the core's (sourceRows). Made only while the list is open, since a
+    // popular film has thousands. The core gets a number for each source instead of its long link and address.
+    const listOpen = showSources !== null;
     const sources = useMemo<Source[]>(() => {
-        const byLink = new Map<string, any>();
-        allStreams.forEach((s: any) => {
-            const link = s.deepLinks?.player;
-            if (typeof link === 'string' && !byLink.has(link)) byLink.set(link, s);
+        const core = codioCore();
+        if (!listOpen || !core) return [];
+        const numbers = new Map<string, string>();
+        const streams = allStreams.map((s: any, i: number) => {
+            const link = s.deepLinks.player;
+            if (!numbers.has(link)) numbers.set(link, String(i));
+            return { href: numbers.get(link), url: typeof s.url === 'string' ? s.url.slice(0, 8) : null, name: s.name, description: s.description ?? s.title };
         });
-        // Sources auto-play would skip (4K, too big for the connection) are not ranked, but still show their quality.
-        const make = (s: any, rank: number, c?: Candidate): Source => {
-            return {
-                key: s.deepLinks.player,
-                link: s.deepLinks.player,
-                url: typeof s.url === 'string' ? s.url : null,
-                addon: s.addonName,
-                name: typeof s.name === 'string' ? s.name : null,
-                description: typeof s.description === 'string' ? s.description : typeof s.title === 'string' ? s.title : null,
-                rank,
-                get quality() { return c ? c.quality ?? null : describe(s)?.quality ?? null; },
-                get cached() { return c ? c.cached : describe(s)?.cached ?? false; },
-                mbps: typeof c?.mbps === 'number' ? c.mbps : null,
-            };
-        };
-        const list: Source[] = [];
-        const used = new Set<string>();
-        ranked.forEach((c, index) => {
-            const s = byLink.get(c.link);
-            if (s && !used.has(c.link)) {
-                used.add(c.link);
-                list.push(make(s, index, c));
-            }
-        });
-        byLink.forEach((s, link) => {
-            if (!used.has(link)) list.push(make(s, -1));
-        });
-        return list;
-    }, [allStreams, ranked]);
-    const best = sources.length > 0 && sources[0].rank === 0 ? sources[0] : undefined;
+        try {
+            const rows: any[] = core.call('sourceRows', { streams, ranked: ranked.map((c) => ({ ...c, link: numbers.get(c.link) })) });
+            return rows.map(({ href, rank, quality, cached, mbps }) => {
+                const s = allStreams[Number(href)];
+                return {
+                    link: s.deepLinks.player,
+                    addon: s.addonName,
+                    name: typeof s.name === 'string' ? s.name : null,
+                    description: typeof s.description === 'string' ? s.description : typeof s.title === 'string' ? s.title : null,
+                    rank, quality, cached, mbps,
+                };
+            });
+        } catch (e) {
+            console.error(e);
+            return [];
+        }
+    }, [listOpen, allStreams, ranked]);
+    // What Play would start.
+    const best = ranked.length > 0 ? ranked[0] : undefined;
+    const bestUrl = useMemo<string | null>(() => best ? allStreams.find((s: any) => s.deepLinks.player === best.link)?.url ?? null : null, [allStreams, best]);
     const sourcesReady = streamsFor !== null && streamsFor === target;
     useEffect(() => {
-        if (sourcesReady && settings.enabled) warmUp(best);
-    }, [sourcesReady, best, settings.enabled]);
+        if (sourcesReady && settings.enabled && best?.cached) warmUp(bestUrl);
+    }, [sourcesReady, best, bestUrl, settings.enabled]);
 
     // ---- Play
     const [play, setPlay] = useState<PlayState>(null);
-    const [showSources, setShowSources] = useState<string | null>(null);
     const playKey = (videoId: string) => [type, id, videoId].join('/');
     const preferred = settings.preferredQuality === '2160p' ? '4K' : settings.preferredQuality;
 
@@ -343,16 +321,16 @@ const Detail = () => {
     useEffect(() => {
         setWaited(false);
         if (!play || play.phase !== 'searching' || !sourcesReady || allStreams.length === 0) return;
-        const timer = setTimeout(() => setWaited(true), Math.min(5, Math.max(0, settings.addonWaitSeconds)) * 1000);
+        const timer = setTimeout(() => setWaited(true), Math.min(limits().playWaitMaxMs, Math.max(0, settings.addonWaitSeconds) * 1000));
         return () => clearTimeout(timer);
     }, [play?.phase, play?.videoId, sourcesReady, allStreams.length > 0, settings.addonWaitSeconds]);
     // When the sources in so far don't fit (only torrents, say) while a slower addon (debrid) is still
-    // answering, keep waiting for it instead of giving up, but no more than 5 seconds.
+    // answering, keep waiting for it instead of giving up, but no longer than the core's limit.
     const [waitedLong, setWaitedLong] = useState(false);
     useEffect(() => {
         setWaitedLong(false);
         if (!play || play.phase !== 'searching') return;
-        const timer = setTimeout(() => setWaitedLong(true), 5000);
+        const timer = setTimeout(() => setWaitedLong(true), limits().playWaitMaxMs);
         return () => clearTimeout(timer);
     }, [play?.phase, play?.videoId, settings.addonWaitSeconds]);
 
@@ -655,15 +633,15 @@ const Detail = () => {
 const SourcesScreen = ({ meta, title, sources, loading, onPick, onClose }: { meta: Meta, title: string, sources: Source[], loading: boolean, onPick: (s: Source) => void, onClose: () => void }) => {
     const first = useRef<HTMLButtonElement>(null);
     const hadSources = useRef(false);
-    // A popular film can have thousands of sources (3,554 for Inception): rows are drawn 100 at a time as the list
+    // A popular film can have thousands of sources (3,554 for Inception): rows are drawn a page at a time as the list
     // scrolls near its end, instead of all at once.
-    const [shown, setShown] = useState(100);
+    const [shown, setShown] = useState(limits().listPage);
     const end = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const marker = end.current;
         if (!marker || shown >= sources.length) return;
         const watch = new IntersectionObserver((entries) => {
-            if (entries.some((e) => e.isIntersecting)) setShown((n) => n + 100);
+            if (entries.some((e) => e.isIntersecting)) setShown((n) => n + limits().listPage);
         }, { rootMargin: '800px' });
         watch.observe(marker);
         return () => watch.disconnect();
@@ -693,7 +671,7 @@ const SourcesScreen = ({ meta, title, sources, loading, onPick, onClose }: { met
                             let description = s.description ? s.description.replace(/\r/g, '').replace(/\n+/g, '  ·  ') : '';
                             if (s.mbps !== null && s.mbps > 0) description = `${Math.round(s.mbps)} Mbit/s${description ? `  ·  ${description}` : ''}`;
                             return (
-                                <button key={s.key} ref={index === 0 ? first : undefined} className={styles['source']} onClick={() => onPick(s)}>
+                                <button key={s.link} ref={index === 0 ? first : undefined} className={styles['source']} onClick={() => onPick(s)}>
                                     <div className={styles['source-badges']}>
                                         {q ? <span className={styles['quality']}>{q}</span> : null}
                                         {s.rank === 0 ? <span className={styles['best']}>Best match</span> : s.cached ? <span className={styles['instant']}>Instant</span> : null}

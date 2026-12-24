@@ -5,13 +5,12 @@
 // so it stays there as a backup.
 
 import { PROFILE_KEY } from './saved';
+import { limits } from './limits';
 
 const LIBRARY_KEY = 'codio.engine.library';
 const EPISODES_KEY = 'codio.engine.episodes';
 const TRACKS_KEY = 'codio.engine.tracks';
 const CINEMETA = 'https://v3-cinemeta.strem.io/manifest.json';
-const ADDON_SECONDS = 40;
-const ACCOUNT_SECONDS = 90; // a sync can move a whole library
 const SYNC_EVERY = 60000; // coming back to the window asks the account again, but not more often than this
 const EPISODES_EVERY = 6 * 3600000;
 
@@ -52,15 +51,15 @@ const write = (key: string, value: Json) => {
 };
 
 /** A request that gives up after a while: a server that accepts it and never answers would hold it for good. */
-export const fetchJson = async (url: string, init: RequestInit = {}, seconds = ADDON_SECONDS): Promise<Json> => {
+export const fetchJson = async (url: string, init: RequestInit = {}, ms = limits().addonMs): Promise<Json> => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), seconds * 1000);
+    const timer = setTimeout(() => controller.abort(), ms);
     try {
         const response = await fetch(url, { ...init, signal: controller.signal });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return await response.json();
     } catch (e: any) {
-        throw e?.name === 'AbortError' ? new Error(`no answer in ${seconds} seconds`) : e;
+        throw e?.name === 'AbortError' ? new Error(`no answer in ${ms / 1000} seconds`) : e;
     } finally {
         clearTimeout(timer);
     }
@@ -167,7 +166,7 @@ export default class Engine {
         const request = core('accountRequest', { authKey: this.authKey(), ...args, method });
         const answer = await fetchJson(request.url, {
             method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request.body), ...init,
-        }, ACCOUNT_SECONDS);
+        }, limits().accountMs);
         return core('accountResult', answer);
     }
 

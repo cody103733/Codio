@@ -7,6 +7,7 @@ import { useSearchParams } from 'react-router-dom';
 import { searchCatalogs, homeCatalogs, loadCatalog, type Addon, type Meta } from './api';
 import { codioCore } from 'codio/autoplay/core';
 import { NavBar, PosterGrid, Spinner, styles } from './components';
+import { limits } from 'codio/engine/limits';
 import { useAddons, useOpen } from './useCodio';
 import { labelOf, menus } from './menus';
 
@@ -62,7 +63,7 @@ const knownTitles = async (addons: Addon[]): Promise<string[]> => {
         const lists = homeCatalogs(addons).filter((c) => c.type === 'movie' || c.type === 'series').slice(0, 4);
         popularTitles = Promise.all(lists.map((c) => Promise.race([
             loadCatalog(c, null, 0, null).catch(() => [] as Meta[]),
-            new Promise<Meta[]>((resolve) => setTimeout(() => resolve([]), 5000)),
+            new Promise<Meta[]>((resolve) => setTimeout(() => resolve([]), limits().addonMs)),
         ])))
             .then((all) => all.flat().map((m) => m.name));
     }
@@ -126,10 +127,10 @@ const Search = () => {
                 return;
             }
             const wanted = (list: Meta[]) => list.filter((m) => kind === 'both' || m.type === kind);
-            // Each list gets 5 seconds, so a slow addon only leaves its own results out.
+            // Each list gets an addon's time and no more, so a slow addon only leaves its own results out.
             const search = (text: string) => Promise.all(catalogs.map((c) => Promise.race([
                 loadCatalog(c, null, 0, text).catch(() => [] as Meta[]),
-                new Promise<Meta[]>((resolve) => setTimeout(() => resolve([]), 5000)),
+                new Promise<Meta[]>((resolve) => setTimeout(() => resolve([]), limits().addonMs)),
             ]).then(wanted)));
             const lists: Meta[][] = catalogs.map(() => []);
             setPending(catalogs.length);

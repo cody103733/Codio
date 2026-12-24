@@ -6,14 +6,13 @@
 // request to that addon queue behind them, and nothing loaded again until the app was restarted.
 //
 // Aborting a hung request ends it as an error (the addon shows as failed, the others go on) and frees its connection.
-// This file is plain script on purpose: the Android and iPhone builds put it in front of an already built worker.js
-// (web/codio-build/patch-bundle.py); Codio for Windows loads it first thing (src/index.tsx).
+// How long that is comes from the shared core (./limits), the same on every Codio app. Loaded first thing (src/index.tsx).
+import { limits } from './limits';
+
 (function () {
     var scope = typeof self !== 'undefined' ? self : this;
     if (!scope || typeof scope.fetch !== 'function' || scope.__codioFetchTimeout || typeof AbortController !== 'function') return;
     var plainFetch = scope.fetch;
-    var ADDON_SECONDS = 5; // addons and debrid services: a page never waits longer than this for one
-    var ACCOUNT_SECONDS = 90; // account sync can move a whole library
     function urlOf(input) {
         if (typeof input === 'string') return input;
         if (input && typeof input.url === 'string') return input.url;
@@ -29,14 +28,16 @@
         if (sameOrigin(url) || (init && init.signal)) {
             return plainFetch.apply(scope, arguments);
         }
+        var most;
+        try { most = limits(); } catch (e) { return plainFetch.apply(scope, arguments); } // the core isn't loaded
         var controller = new AbortController();
-        var seconds = /^https?:\/\/(api\.strem\.io|api\.stremio\.com|link\.stremio\.com)\//i.test(url) ? ACCOUNT_SECONDS : ADDON_SECONDS;
+        var ms = /^https?:\/\/(api\.strem\.io|api\.stremio\.com|link\.stremio\.com)\//i.test(url) ? most.accountMs : most.addonMs;
         // The time limit covers the whole answer, body included: a server that sends headers and then stalls hangs too.
         var answered = false;
         setTimeout(function () {
-            if (!answered) try { console.warn('codio: request gave up after ' + seconds + ' s: ' + url.split('?')[0]); } catch (e) { /* no console */ }
+            if (!answered) try { console.warn('codio: request gave up after ' + ms / 1000 + ' s: ' + url.split('?')[0]); } catch (e) { /* no console */ }
             controller.abort();
-        }, seconds * 1000);
+        }, ms);
         var opts = {};
         if (init) for (var k in init) opts[k] = init[k];
         opts.signal = controller.signal;

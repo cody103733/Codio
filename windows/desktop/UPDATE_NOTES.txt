@@ -1,1 +1,1 @@
-Faster title pages: they show the details you already saw right away instead of a black screen, and no longer stall while thousands of sources come in. Music covers you have seen before show at once.
+Codio for Windows now follows the same rules as the TV, phone and iPhone apps for how long addons get and how the Sources list is ordered and labelled. Title pages and sources now also stop waiting for a slow addon after 5 seconds; before, some requests still waited 40.

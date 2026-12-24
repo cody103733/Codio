@@ -1,6 +1,8 @@
 // Codio browse screens: addon catalogs and metadata, fetched straight from the addons
 // (same data layer as Codio for Android TV, so both apps show the same rows).
 
+import { limits } from 'codio/engine/limits';
+
 export type Addon = {
     transportUrl: string,
     base: string,
@@ -230,8 +232,8 @@ const cache = new Map<string, Promise<any>>();
 const getJson = (url: string): Promise<any> => {
     const hit = cache.get(url);
     if (hit) return hit;
-    // An addon that never answers would leave its row (or a search) waiting for ever: 5 seconds at most.
-    const request = fetch(url, { signal: AbortSignal.timeout(5000) }).then((response) => {
+    // An addon that never answers would leave its row (or a search) waiting for ever.
+    const request = fetch(url, { signal: AbortSignal.timeout(limits().addonMs) }).then((response) => {
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
     });
