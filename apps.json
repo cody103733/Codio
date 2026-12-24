@@ -1,0 +1,35 @@
+{
+  "name": "Lantern",
+  "identifier": "study.lantern.source",
+  "sourceURL": "https://raw.githubusercontent.com/cody103733/Codio/lantern-app/apps.json",
+  "iconURL": "https://raw.githubusercontent.com/cody103733/Codio/lantern-app/icon.png",
+  "apps": [
+    {
+      "name": "Lantern",
+      "bundleIdentifier": "study.lantern.reader",
+      "developerName": "Cody",
+      "subtitle": "Bible study in Hebrew, Greek and English",
+      "localizedDescription": "A personal, non-commercial Bible study app. Tap a word to see the Hebrew or Greek behind it, what it meant at the time, and why it is translated that way.",
+      "iconURL": "https://raw.githubusercontent.com/cody103733/Codio/lantern-app/icon.png",
+      "tintColor": "#0F5C56",
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSCameraUsageDescription": "Used only when you take a photo, to add a file or to read the barcode of a book."
+        }
+      },
+      "versions": [
+        {
+          "version": "1.0.116",
+          "buildVersion": "116",
+          "date": "2026-12-24",
+          "size": 99400760,
+          "downloadURL": "https://raw.githubusercontent.com/cody103733/Codio/lantern-app/Lantern-1.0.116.ipa",
+          "minOSVersion": "17.4",
+          "localizedDescription": "Lantern 1.0.116"
+        }
+      ]
+    }
+  ],
+  "news": []
+}
