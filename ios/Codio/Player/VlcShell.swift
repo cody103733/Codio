@@ -53,6 +53,14 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     private var startTriedAt = Date.distantPast
     /// Times the player's volume was found off and set back during this video (checkSound).
     private var soundFixes = 0
+    /// For the error log: whether the start was noted, the pause for loading going on now, and this video's totals.
+    private var startNoted = false
+    /// The audio track pickAudio asked VLC for in this video.
+    private var askedTrack: String?
+    private var stallAt: Date?
+    private var stallBytes = 0
+    private var stalls = 0
+    private var stalledFor = 0.0
     /// Picture-in-picture: VLC draws through this, and it hands iOS's mini player window back to us.
     let pip = PiPBridge()
     /// True while the mini player is showing.
@@ -207,6 +215,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         switch name {
         case "pause":
             wantPause = VlcShell.truthy(value)
+            if wantPause { stallAt = nil }
             if wantPause, player.isPlaying { player.pause() }
             else if !wantPause, !player.isPlaying, started { player.play() }
             forward("pause", wantPause)
@@ -322,6 +331,11 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         media.addOption(":file-caching=3000")
         pendingStartMs = startAt > 0 ? VlcShell.msOf(startAt) : 0
         soundFixes = 0
+        startNoted = false
+        askedTrack = nil
+        stallAt = nil
+        stalls = 0
+        stalledFor = 0
         SoundSession.ensurePlayback("a video")
         player.media = media
         player.play()
@@ -350,6 +364,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         stallTimer?.invalidate()
         stallTimer = nil
         if was {
+            noteTotals()
             if inPiP { pip.window?.stopPictureInPicture() }
             player.stop()
             onActiveChanged?(false)
@@ -379,7 +394,9 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         if let at = seekAt {
             seekAt = nil
             clog(String(format: "playing again %.1f s after the seek (%@)", Date().timeIntervalSince(at), sign), area: "player")
+            stallAt = nil
         }
+        noteMoving()
         if buffering { setBuffering(false) }
     }
 
@@ -392,9 +409,50 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
             self.lookAtPictures()
             self.checkSound()
             if self.started, !self.wantPause, Date().timeIntervalSince(self.lastProgressAt) > 1.2 {
+                self.noteStall()
                 self.setBuffering(true)
             }
         }
+    }
+
+    private var bytesNow: Int { Int(player.media?.statistics.readBytes ?? 0) }
+
+    /// Megabits per second. While a video waits for data VLC reads as fast as it can, so this is the connection's speed.
+    private static func speed(_ bytes: Int, _ seconds: Double) -> String {
+        String(format: "%.1f Mbit/s", Double(max(0, bytes)) * 8 / 1_000_000 / max(0.1, seconds))
+    }
+
+    private func noteStall() {
+        guard startNoted, stallAt == nil, seekAt == nil else { return }
+        stallAt = lastProgressAt
+        stallBytes = bytesNow
+    }
+
+    /// The video moves: note how long the start, or the pause for loading that just ended, took.
+    private func noteMoving() {
+        if !startNoted, pendingStartMs == 0 {
+            startNoted = true
+            let took = Date().timeIntervalSince(loadAt)
+            clog(String(format: "first moved %.1f s after loading, read at ", took) + VlcShell.speed(bytesNow, took), area: "player")
+        }
+        guard let at = stallAt else { return }
+        stallAt = nil
+        let took = Date().timeIntervalSince(at)
+        stalls += 1
+        stalledFor += took
+        // A bad connection stalls all the time: the first ones are written out, the rest are in the total.
+        if stalls <= 20 {
+            clog(String(format: "stopped to load for %.1f s at %d s, read at ", took, timeMs / 1000)
+                + VlcShell.speed(bytesNow - stallBytes, took), "W", area: "player")
+        }
+    }
+
+    /// One line when a video ends or is closed.
+    private func noteTotals() {
+        guard startNoted, let st = player.media?.statistics else { return }
+        startNoted = false
+        clog(String(format: "stopped to load %d times, %.1f s in all; ", stalls, stalledFor)
+            + "pictures shown \(st.displayedPictures), lost \(st.lostPictures); sound pieces lost \(st.lostAudioBuffers)", area: "player")
     }
 
     /// The sound hold for Resume, a track change or iOS can leave VLC's volume off while the picture plays:
@@ -445,7 +503,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
             // Keep the spinner up and the clock hidden until the jump to the resume point lands.
             // A jump lands on the keyframe before the spot, which can be several seconds early in some files:
             // asking again then makes the picture jump back every second with the sound held. Close enough is landed.
-            if ms >= pendingStartMs - 15000 || Date().timeIntervalSince(loadAt) > 20 {
+            if ms >= pendingStartMs - min(15000, pendingStartMs / 2) || Date().timeIntervalSince(loadAt) > 20 {
                 clearPendingStart()
             } else {
                 // VLC can drop a jump made before the stream is ready: ask again each second.
@@ -507,6 +565,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         if error && started {
             err = ["message": "Playback stopped unexpectedly.", "critical": false, "code": 81]
         }
+        noteTotals()
         clog("end-file: \(reason) at \(timeMs)/\(lengthMs)", area: "player")
         started = false
         onActiveChanged?(false)
@@ -531,6 +590,9 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         let list = tracks.map { (lang: $0.language, name: $0.trackName as String?) }
         let current = tracks.firstIndex { $0.isSelected }
         guard let i = AudioLang.best(list, preferred: preferredAudio(), current: current), i != current else { return }
+        // VLC reports the choice a moment later: choosing the same track again meanwhile would restart its sound.
+        if current == nil, tracks[i].trackId == askedTrack { return }
+        askedTrack = tracks[i].trackId
         tracks[i].isSelectedExclusively = true
         clog("audio track \(i + 1) (\(tracks[i].trackName))", area: "player")
     }
