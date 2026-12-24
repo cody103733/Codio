@@ -6,7 +6,6 @@ import guide from './guide.js';
 import atlas from './atlas.js';
 import study from './study.js';
 import notebook from './notebook.js';
-import notespage from './notespage.js';
 import topics from './topics.js';
 import plans from './plans.js';
 import find from './find.js';
@@ -782,7 +781,7 @@ document.addEventListener('pointerover', e => {
 
 // ---------- the other tools, each in its own file
 const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, prevOf, followVerse, commentaries, workName, workAbout: id => NICE[id]?.[1] || '', copy, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, hides, hide, versions: () => [...BUILT_IN, ...added()], toolNames: () => ({ ...TABS, ...TOOLS }) };
-for (const part of [sources, packs, phone, backup, lexicon, study, notebook, topics, notespage, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, confessions, spurgeon, sentence, ancient, home]) part(app);
+for (const part of [sources, packs, phone, backup, lexicon, study, notebook, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, confessions, spurgeon, sentence, ancient, home]) part(app);
 
 // ---------- wiring
 $('#text').addEventListener('click', e => {

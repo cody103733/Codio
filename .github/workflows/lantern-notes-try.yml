@@ -2,7 +2,7 @@ name: Try the notes page
 # Temporary: runs the notes tests in real browsers on this branch only. Publishes nothing.
 on: { push: { branches: [lantern-notes] } }
 permissions: { contents: write }
-concurrency: { group: lantern-notes-try, cancel-in-progress: true }
+concurrency: { group: lantern-notes-try-2, cancel-in-progress: true }
 jobs:
   ui:
     if: ${{ !contains(github.event.head_commit.message, '[no try]') }}

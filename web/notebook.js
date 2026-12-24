@@ -7,6 +7,7 @@
 // notespage.js shows the same notes as a page of their own.
 
 import { HERE, TAP } from './phone.js';
+import notespage from './notespage.js';
 import { fixNotes, sameTag } from './merge.js';
 import { complete, inWriting, bookName, shape, tail, ghost } from './complete.js';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -381,4 +382,5 @@ export default function notebook(app) {
   };
   app.tagDialog = (t, name) => app.dialog(`Tag ${name}`, h('p', 'Choose the notes that should point here.'), h('div', { style: 'margin-top:12px' }, app.notePicker(t, name)));
   app.tagButton = (t, name) => h('button.chip', { title: 'Tag this in one of your notes', onclick: () => app.tagDialog(t, name) }, icon('tag'), 'Tag');
+  notespage(app);
 }
