@@ -1,4 +1,4 @@
-// Plays each file with VLCKit (the build Codio ships) in the iOS simulator and prints whether its sound was decoded and
+// Plays each file with VLCKit (the build Codio ships) on a Mac and prints whether its sound was decoded and
 // played. Usage: sound <file>...   Used by .github/workflows/ios-sound.yml.
 import Foundation
 import VLCKit
@@ -26,7 +26,7 @@ for path in CommandLine.arguments.dropFirst() {
     p.play()
     RunLoop.main.run(until: Date().addingTimeInterval(6))
     let s = p.media!.statistics
-    print("RESULT \(path.split(separator: "/").last!) tracks=\(p.audioTracks.map { $0.trackName }) time=\(p.time.intValue) decoded=\(s.decodedAudio) played=\(s.playedAudioBuffers) lost=\(s.lostAudioBuffers)")
+    print("RESULT \(path.split(separator: "/").last!) tracks=\(p.audioTracks.map { $0.trackName + "/" + $0.codecName() }) time=\(p.time.intValue) decoded=\(s.decodedAudio) played=\(s.playedAudioBuffers) lost=\(s.lostAudioBuffers)")
     log.lock.lock()
     for l in log.lines where words.contains(where: { l.lowercased().contains($0) }) { print("   ", l) }
     log.lock.unlock()

@@ -1,6 +1,6 @@
 name: Check sound formats with the iPhone player
 
-# Plays TrueHD, DTS, AC-3, E-AC-3, FLAC and AAC with the VLCKit build Codio ships, in the iOS simulator.
+# Lists the decoders in the iPhone's VLCKit build and plays TrueHD, DTS, AC-3, E-AC-3, FLAC and AAC with the Mac half of it.
 on:
   push:
     branches: [claude/project-thread-no2zwh]
@@ -26,6 +26,8 @@ jobs:
           F=$(find vlc -path "*ios-arm64/VLCKit.framework/VLCKit" | head -1); echo "$F"
           strings -a "$F" > s.txt; wc -l s.txt
           grep -nE "MLP decoder|TrueHD|Request a specific channel layout|DCA decoder|--(en|dis)able-(decoder|parser|demuxer)" s.txt | cut -c1-3000 | head -30 || true
+          nm "$F" 2>/dev/null | grep -oE "_ff_[a-z0-9_]+_decoder$" | sort -u | tr '\n' ' '; echo
+          grep -n -i "codec\|fourcc" "$(dirname "$F")"/Headers/*.h | cut -c1-200
           nm "$F" 2>/dev/null | grep -iE "ff_(mlp|truehd|dca|ac3|eac3)_(decoder|parser)" || echo "no symbols"
       - name: Samples
         run: |
@@ -42,15 +44,8 @@ jobs:
           mk flac51 5.1 "$S51" -c:a flac
           mk aac20 stereo "|c1=c0" -c:a aac
           ls -l s
-      - name: Play them with the Mac build (same decoders, no simulator)
+      - name: Play them with the Mac build (the simulator hangs on the runners)
         run: |
           FD=$(dirname "$(find "$PWD/vlc" -maxdepth 6 -path "*macos*/VLCKit.framework" | head -1)")
           swiftc -target x86_64-apple-macos13 -F "$FD" -framework VLCKit -Xlinker -rpath -Xlinker "$FD" -o sound-mac test/ios/sound.swift
           for f in s/*.mkv; do perl -e 'alarm 25; exec @ARGV' "$PWD/sound-mac" "$PWD/$f" 2>&1 | cut -c1-300 || true; done
-      - name: Play them in the simulator
-        run: |
-          FD=$(dirname "$(find "$PWD/vlc" -maxdepth 6 -path "*ios-*simulator/VLCKit.framework" | head -1)")
-          xcrun -sdk iphonesimulator swiftc -target x86_64-apple-ios16.0-simulator -F "$FD" -framework VLCKit -Xlinker -rpath -Xlinker "$FD" -o sound test/ios/sound.swift
-          DEV=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in d.items() if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
-          date; xcrun simctl boot "$DEV"; perl -e 'alarm 300; exec @ARGV' xcrun simctl bootstatus "$DEV" -b >/dev/null || true; date
-          for f in s/*.mkv; do perl -e 'alarm 40; exec @ARGV' xcrun simctl spawn "$DEV" "$PWD/sound" "$PWD/$f" 2>&1 | cut -c1-300 || true; done
