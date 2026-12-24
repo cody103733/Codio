@@ -176,7 +176,7 @@ final class DiscoverScreen extends Screen {
             default:
                 if (grid.open(tv, k)) return true;
                 if (grid.move(k)) {
-                    if (grid.focus >= grid.items.size() - grid.cols * 3) loadMore();
+                    if (grid.focus >= grid.items.size() - grid.cols * 6) loadMore();
                     return true;
                 }
                 if (k == TvView.UP) {

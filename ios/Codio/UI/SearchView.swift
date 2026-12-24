@@ -9,6 +9,11 @@ struct SearchView: View {
     /// Movies / Shows / Both filter for search (and the titles shown before typing). Starts on Both.
     @State private var kind = "both"
     @State private var browse: [Meta] = []
+    /// Popular titles of both kinds, for the spelling fix.
+    @State private var popular: [Meta] = []
+    /// The spelling fix searched for instead ("Showing results for …"), and the query it came from.
+    @State private var fixed: String?
+    @State private var exact = false
     /// Recent searches (newest first), listed while nothing is typed. A search is kept once it found something.
     @State private var recent: [String] = UserDefaults.standard.stringArray(forKey: "recent_searches") ?? []
 
@@ -30,6 +35,15 @@ struct SearchView: View {
                 } else if results.isEmpty {
                     Text("Nothing found for \u{201C}\(query)\u{201D}").foregroundColor(Theme.dim).frame(maxWidth: .infinity).padding(.top, 40)
                 } else {
+                    if let f = fixed {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Showing results for \u{201C}\(f)\u{201D}").foregroundColor(.white)
+                            Button("Search instead for \u{201C}\(query.trimmingCharacters(in: .whitespaces))\u{201D}") {
+                                exact = true
+                                scheduleSearch(now: true)
+                            }.font(.footnote).foregroundColor(Theme.dim)
+                        }.padding(.horizontal, 16)
+                    }
                     PosterGrid(items: results)
                 }
             }
@@ -41,7 +55,7 @@ struct SearchView: View {
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Movies and shows")
         .onSubmit(of: .search) { remember() }
         .onDisappear { remember() }
-        .onChange(of: query) { _ in scheduleSearch() }
+        .onChange(of: query) { _ in exact = false; scheduleSearch() }
         .onChange(of: kind) { _ in scheduleSearch(now: true) }
         .task(id: kind + "\(store.generation)") { await loadBrowse() }
     }
@@ -78,10 +92,14 @@ struct SearchView: View {
     private func loadBrowse() async {
         let types = kind == "both" ? ["movie", "series"] : [kind]
         var lists: [[Meta]] = []
-        for t in types {
+        var both: [Meta] = []
+        for t in ["movie", "series"] {
             guard let cat = store.discoverCatalogs(t).first else { continue }
-            lists.append(await store.load(cat))
+            let l = await store.load(cat)
+            both += l
+            if types.contains(t) { lists.append(l) }
         }
+        popular = both
         // Both: alternate movies and series so neither fills the top.
         var mixed: [Meta] = []
         for i in 0..<(lists.map(\.count).max() ?? 0) {
@@ -102,19 +120,45 @@ struct SearchView: View {
             if Task.isCancelled { return }
             searching = true
             results = []
-            var all: [Meta] = []
-            var seen = Set<String>()
-            for cat in store.searchCatalogs().filter({ wanted($0.type) }).prefix(6) {
-                let found = await store.load(cat, query: q)
+            fixed = nil
+            // Each catalog's list as it came (Cinemeta: most popular first); the shared core (core/src/search.rs)
+            // makes one list of them: best match first, then by popularity, movies and shows taking turns.
+            let cats = Array(store.searchCatalogs().filter({ wanted($0.type) }).prefix(6))
+            var lists: [[Meta]] = []
+            for cat in cats {
+                let found = await store.load(cat, query: q).filter { wanted($0.type) }
                 if Task.isCancelled { return }
-                for m in found where wanted(m.type) && !seen.contains(m.id) {
-                    seen.insert(m.id)
-                    all.append(m)
+                lists.append(found)
+                results = merged(q, lists).items
+            }
+            // Nothing close: fix the spelling from titles Codio knows (popular ones, the library) and search that.
+            if !exact, merged(q, lists).best >= 3 {
+                let titles = popular.map(\.name) + store.library.values.map(\.meta.name)
+                if let s = Core.call("searchSuggest", ["query": q, "titles": titles]) as? String {
+                    var more: [[Meta]] = []
+                    for cat in cats {
+                        more.append(await store.load(cat, query: s).filter { wanted($0.type) })
+                        if Task.isCancelled { return }
+                    }
+                    let r = merged(s, more + lists)
+                    if r.best < 3 {
+                        fixed = s
+                        results = r.items
+                    }
                 }
-                results = all
             }
             searching = false
         }
+    }
+
+    private func merged(_ q: String, _ lists: [[Meta]]) -> (items: [Meta], best: Int) {
+        var byId: [String: Meta] = [:]
+        let json: [[JSON]] = lists.map { l -> [JSON] in l.map { m -> JSON in byId[m.id] = byId[m.id] ?? m; return ["id": m.id, "name": m.name] } }
+        guard let r = Core.call("searchMerge", ["query": q, "lists": json]) as? JSON else {
+            return (lists.flatMap { $0 }, 4)
+        }
+        let items = ((r["items"] as? [JSON]) ?? []).compactMap { jstr($0, "id").flatMap { byId[$0] } }
+        return (items, jint(r, "best") ?? 4)
     }
 }
 

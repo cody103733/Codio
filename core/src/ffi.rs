@@ -321,6 +321,15 @@ fn dispatch(req: Request) -> Result<Value, String> {
         "accountInstall" => Ok(crate::account::install(&req.args["profile"], &req.args["addon"])),
         "accountUninstall" => Ok(crate::account::uninstall(&req.args["profile"], &req.args["addon"])),
         "accountSettings" => Ok(crate::account::settings(&req.args["profile"], &req.args["settings"])),
+        "searchMerge" => {
+            let a: crate::search::MergeArgs = serde_json::from_value(req.args).map_err(err)?;
+            let (items, best) = crate::search::merged(&a);
+            Ok(json!({ "items": items, "best": best }))
+        }
+        "searchSuggest" => {
+            let a: crate::search::SuggestArgs = serde_json::from_value(req.args).map_err(err)?;
+            Ok(json!(crate::search::suggest(&a)))
+        }
         "stationKeys" => {
             let t: Vec<Value> = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(crate::station::keys_of(&t)))

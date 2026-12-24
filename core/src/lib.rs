@@ -18,6 +18,7 @@ pub mod newep;
 pub mod player;
 pub mod quality;
 pub mod rank;
+pub mod search;
 pub mod station;
 pub mod stats;
 pub mod watched;

@@ -248,6 +248,13 @@ final class PhoneSearch extends PhoneUi.Page {
             public void results(List<Store.Meta> items) {
                 grid.items.clear();
                 grid.items.addAll(items);
+                if (search.fixed != null) {
+                    TextView fix = PhoneKit.text(ctx(), "Showing results for “" + search.fixed + "”", 15, Theme.TEXT_DIM, PhoneKit.REGULAR);
+                    fix.setPadding(dp(16), dp(4), dp(16), dp(8));
+                    grid.setHeader(fix);
+                } else {
+                    grid.setHeader(null);
+                }
                 grid.changed();
                 boolean waiting = items.isEmpty() && search.pending > 0;
                 spin.setVisibility(waiting ? View.VISIBLE : View.GONE);

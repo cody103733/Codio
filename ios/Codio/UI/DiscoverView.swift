@@ -38,10 +38,11 @@ struct DiscoverView: View {
                 }
                 .padding(.horizontal, 16)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 140), spacing: 8)], spacing: 12) {
-                    ForEach(items) { m in
+                    ForEach(Array(items.enumerated()), id: \.element.id) { i, m in
                         NavigationLink(value: m) { PosterCard(meta: m, width: 108) }
                             .buttonStyle(.plain)
-                            .onAppear { if m.id == items.last?.id { Task { await loadMore() } } }
+                            // Ask for the next page well before the end (about ten rows early), so scrolling doesn't stop.
+                            .onAppear { if i >= items.count - 30 { Task { await loadMore() } } }
                     }
                 }
                 .padding(.horizontal, 12)
