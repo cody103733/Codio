@@ -222,6 +222,11 @@ func TestUpdateOnPC(t *testing.T) {
 	if s := p.state(); s.State != "ready" || s.Next != "1.0.11" || s.Got != s.Total || s.Total == 0 {
 		t.Fatalf("%+v", s)
 	}
+	p.site.bend = func(string, string, http.ResponseWriter) bool { panic(http.ErrAbortHandler) }
+	if p.look(context.Background(), false); p.state().State != "ready" {
+		t.Error("a version that waits is forgotten when the connection fails")
+	}
+	p.site.bend = nil
 	if n := p.site.asked[p.r.Base+"web/same.js"]; n != 0 {
 		t.Error("fetched a file that did not change")
 	}

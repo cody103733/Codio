@@ -313,7 +313,9 @@ func (u *updater) look(ctx context.Context, sure bool) {
 		s.Checked, u.last = time.Now().UnixMilli(), time.Now()
 		if err != nil {
 			log.Print("update: ", err)
-			s.State, s.Error = "error", err.Error()
+			if s.State != "ready" { // a version that waits can still be opened
+				s.State, s.Error = "error", err.Error()
+			}
 		}
 	})
 }
@@ -453,18 +455,14 @@ func whole(dir string, files []relFile) bool {
 	return true
 }
 
-// run looks for a new version soon after the start and then every hour.
+// run looks for a new version soon after the start and then every hour, or sooner after a failure.
 func (u *updater) run() {
-	time.Sleep(4 * time.Second)
-	for {
-		if u.auto() {
-			u.look(context.Background(), false)
-		}
-		time.Sleep(time.Hour)
+	for time.Sleep(4 * time.Second); ; time.Sleep(10 * time.Minute) {
+		u.again()
 	}
 }
 
-// again looks when an app comes back to the front, where run may have slept.
+// again looks when the last time is a while ago. An iPhone app calls it when it comes back to the front.
 func (u *updater) again() {
 	if u == nil {
 		return

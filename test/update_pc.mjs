@@ -74,7 +74,7 @@ try {
     u = await begin(); ok('its own window opens', windows().length === 1, String(windows().length));
     const cookie = async () => { const r = await fetch(u, { redirect: 'manual' }); return r.headers.get('set-cookie').split(';')[0]; }, at = u.split('/?')[0]; let c = await cookie();
     for (let i = 0; i < 100 && s.state !== 'ready'; i++) { s = await fetch(at + '/api/update', { headers: { cookie: c } }).then(r => r.json()); await wait(300); } ok('the newer version is fetched while it is open', s.state === 'ready', JSON.stringify(s));
-    execFileSync('powershell', ['-Command', "Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '--app=http://127.0.0.1' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"]);
+    execFileSync('powershell', ['-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'msedge|chrome' -and $_.CommandLine -match '--app=http://127.0.0.1' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"]);
     let gone = false; for (let i = 0; i < 60 && !gone; i++) { await wait(500); gone = !execFileSync('tasklist', ['/FI', 'IMAGENAME eq Lantern.exe']).toString().includes('Lantern.exe'); } ok('Lantern ends when its window closes', gone);
     u = await begin(); c = await cookie(); s = await fetch(u.split('/?')[0] + '/api/update', { headers: { cookie: c } }).then(r => r.json()); ok('the next start opens the new version', s.version === NEW && fs.readFileSync(path.join(pc, 'web/theme.js'), 'utf8').endsWith('// newest') && JSON.parse(fs.readFileSync(path.join(pc, 'version.json'))).version === next(3), JSON.stringify(s)); await wait(4000);
     ok('in one window', windows().length === 1, String(windows().length));
