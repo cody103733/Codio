@@ -405,6 +405,25 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let a: TextArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(language_rank(&a.text, a.language.as_deref())))
         }
+        // Sync passcode (core/src/vault.rs, SYNC.md)
+        "vaultKey" => crate::vault::call_key(&req.args),
+        "vaultSeal" => crate::vault::call_seal(&req.args),
+        "vaultOpen" => Ok(crate::vault::call_open(&req.args)),
+        "vaultMerge" => Ok(crate::vault::merge(&req.args["local"], &req.args["remote"], &req.args["before"], req.args["now"].as_f64().unwrap_or(0.0))),
+        "vaultChanged" => Ok(json!(crate::vault::changed_here(&req.args["local"], &req.args["before"]))),
+        "vaultReadRequest" => Ok(crate::vault::read_request(req.args["authKey"].as_str().unwrap_or(""))),
+        "vaultWriteRequest" => Ok(crate::vault::write_request(req.args["authKey"].as_str().unwrap_or(""), &req.args["box"], req.args["now"].as_f64().unwrap_or(0.0))),
+        "vaultFromAnswer" => Ok(crate::vault::box_from_answer(&req.args["answer"]).unwrap_or(Value::Null)),
+        // Smaller rules: trailers, sleep timer, Still watching?, error-log cleaning
+        "trailerPath" => Ok(json!(crate::trailer::tmdb_path(&req.args["find"], req.args["series"].as_bool().unwrap_or(false), &req.args["tmdbId"]))),
+        "trailerPick" => {
+            // TMDB's videos first, else the addon's trailer.
+            let found = crate::trailer::pick(&req.args["videos"]).or_else(|| crate::trailer::from_addon(&req.args["meta"]));
+            Ok(json!(found))
+        }
+        "sleepTimer" => Ok(crate::sleep::call(&req.args)),
+        "stillWatching" => Ok(crate::still::call(&req.args)),
+        "logClean" => Ok(json!(crate::logclean::clean(req.args["text"].as_str().unwrap_or("")))),
         "wantFromVideoId" => {
             let a: VideoIdArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(match want_from_video_id(&a.video_id, a.name.as_deref()) {
