@@ -1,5 +1,7 @@
 #!/bin/bash
-# Replaces the lantern-app branch with one commit: the app, its icon and apps.json, the list SideStore reads.
+# Replaces the lantern-app branch with one commit: the app, its icon, apps.json, the list SideStore reads, and
+# update.json, the list by which an installed app takes over new pages and texts (update.go). That list names the
+# commit the app was built from, so the history of the lantern branch must never be rewritten.
 # It does not use Releases, and keeps no old builds, because each one is about 90 MB.
 #   GH_TOKEN=... ios/publish.sh <ipa> <version>
 set -euo pipefail
@@ -24,6 +26,7 @@ print(json.dumps({
                       'downloadURL': f"{raw}/{e['NAME']}", 'minOSVersion': '17.4', 'localizedDescription': 'Lantern ' + e['VER']}],
     }], 'news': []}, indent=2))
 PY
+python3 tools/release.py phone "$ver" "$(git rev-parse HEAD)" "$branch/$name" > "$dir/update.json"
 cd "$dir"
 git init -q -b $branch && git add -A
 git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Lantern $ver"

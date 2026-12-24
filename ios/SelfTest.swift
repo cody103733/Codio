@@ -34,9 +34,48 @@ final class SelfTest {
     func sheet() async { for _ in 0..<200 where !(c.presentedViewController is UIActivityViewController) { await wait(0.1) }; await wait(1) }
     func dismiss() async { if c.presentedViewController != nil { await withCheckedContinuation { k in c.dismiss(animated: false) { k.resume() } } } }
 
+    /// Asks again until the page says yes. The page may load again meanwhile.
+    func later(_ n: String, _ code: String, tries: Int = 60) async {
+        var r = ""
+        for _ in 0..<tries { r = await js(code); if r == "true" { break }; await wait(0.5) }
+        ok(n, r == "true", r)
+    }
+    static let css = "getComputedStyle($('#home')).getPropertyValue('--mark').trim()"
+
+    /// New versions, which test/update_site.mjs offers in place of GitHub.
+    func updates(_ mode: String) async -> Bool {
+        let state = "const u=await(await fetch('/api/update')).json();"
+        switch mode {
+        case "update": // new pages are taken over at once, and the work is still there
+            await later("a new version is fetched", state + "return u.state==='ready'")
+            await later("the line says so", "return !$('#update').hidden&&/is ready\\.$/.test($('#update p').textContent)", tries: 60)
+            await shot("8-ready")
+            await js("press('Open it now','#update')"); await wait(1)
+            await later("the new pages are in use", "return \(Self.css)==='one'&&$('.chapter-title')!==null")
+            await later("it says so", "return /^Lantern is now 1\\.0\\./.test($('#toast').textContent)")
+            await later("nothing else waits", state + "return u.state==='current'")
+            await check("work was kept", "return $('.hl-gold')!==null")
+            await shot("9-new")
+        case "updated": // the next start has them too
+            await later("new pages after a start", "return \(Self.css)==='one'&&$('.chapter-title')!==null")
+            await check("work is still there", "return $('.hl-gold')!==null")
+        case "core": // a version that only SideStore can install
+            await later("a new core needs SideStore", state + "return u.state==='sidestore'&&u.app.startsWith('https://raw.githubusercontent.com/cody103733/Codio/lantern-app/Lantern-1.0.')")
+            await later("with a link to it", "return $('#update a.btn')?.href.startsWith('sidestore://install?url=https%3A%2F%2Fraw.githubusercontent.com%2F')&&!$('#update').hidden")
+            await check("the line fits the screen", "return document.documentElement.scrollWidth<=innerWidth&&$('#update').getBoundingClientRect().bottom<=innerHeight")
+            await shot("10-sidestore")
+        case "broken": // fetched now, opened at the next start
+            await later("a broken version is fetched", state + "return u.state==='ready'", tries: 120)
+        default: return false
+        }
+        return true
+    }
+
     func run() async {
+        if Self.mode == "blank" { await wait(10); return say("DONE") }
         for _ in 0..<1200 where web.url == nil || web.isLoading || web.url?.query != nil { await wait(0.1) } // the first address leads to another
         await check("page loads", "return await until(()=>$('.chapter-title'))")
+        if let m = Self.mode, await updates(m) { return say("DONE") }
         if Self.mode == "again" { // second launch: what was saved, and a real answer over https
             await check("work was kept", "return $('.hl-gold')!==null && $('#version span').textContent==='BSB'")
             await check("https works", "const r=await fetch('/api/key',{method:'POST',body:JSON.stringify({key:'not-a-real-key'})});const b=await r.json();if(!/did not accept/.test(b.error))throw new Error(b.error);return true")

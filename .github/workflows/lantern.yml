@@ -1,4 +1,7 @@
-name: iPhone app
+name: Lantern
+# Builds and tests Lantern for Windows and for iPhone and iPad. With [publish] in the commit message each one goes
+# out when its own tests pass, and the copies people have update themselves (BUILDING.md). The version is counted from
+# the runs of this file, so do not rename it.
 # Lives on its own branch and does not touch the rest of the repository.
 on:
   workflow_dispatch:
@@ -10,12 +13,32 @@ on:
   push:
     branches: [lantern]
 permissions:
-  contents: write # for the lantern-app branch, which holds the finished app and its SideStore list
-concurrency: { group: lantern-ios, cancel-in-progress: true }
+  contents: write # for the lantern-app and lantern-pc branches, which hold the finished apps and the lists of their files
+concurrency: { group: lantern-ios, cancel-in-progress: true } # both versions
 jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    steps:
+      - run: git config --global core.autocrlf false # the files must be the same as in the repository
+      - uses: actions/checkout@v4
+      - run: echo "VERSION=1.0.$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - run: go vet . && go test .
+      - run: pc/build.sh "$VERSION" /c/new
+      - name: An older version updates itself to this one
+        run: |
+          go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=1.0.1 -X main.program=x" -o /c/old/Lantern.exe .
+          WINDOW=1 timeout 600 node test/update_pc.mjs C:/new/Lantern C:/old/Lantern.exe C:/shots
+      - name: Put it on the lantern-pc branch
+        if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[publish]')
+        run: pc/publish.sh /c/new "$VERSION"
   build:
+    name: iphone
     runs-on: macos-15-intel # GitHub often has no arm Mac free. The Intel ones are slower and build the same app.
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - run: echo "BUILD_NUMBER=$((100 + ${{ github.run_number }}))" >> "$GITHUB_ENV"

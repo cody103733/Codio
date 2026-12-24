@@ -5,6 +5,7 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"errors"
 	"io"
 	"log"
 	"net"
@@ -12,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/klauspost/compress/zstd"
@@ -60,6 +62,8 @@ func (b broken) Read([]byte) (int, error) { return 0, b.err }
 type phone struct {
 	mu   sync.Mutex
 	a    *app
+	page atomic.Value // the http.Handler of a
+	o    overlay
 	addr string
 	ln   net.Listener
 }
@@ -75,16 +79,59 @@ func (p *phone) start(root, dir string) (string, error) {
 		if err := os.MkdirAll(filepath.Join(dir, "library"), 0o700); err != nil {
 			return "", err
 		}
-		a, err := newApp(root, dir)
+		p.o = overlay{root, dir, readInstalled(filepath.Join(root, "version.json"))}
+		a, err := p.o.openNewest()
 		if err != nil {
 			return "", err
 		}
-		p.a = a
+		p.use(a)
+		if a.up != nil {
+			go p.look()
+		}
 	}
 	if err := p.listen(); err != nil {
 		return "", err
 	}
 	return p.url(), nil
+}
+
+// use shows an app. A new version keeps the address and the key, so the page only has to load again.
+func (p *phone) use(a *app) {
+	if p.a != nil {
+		a.token, a.host = p.a.token, p.a.host
+	}
+	if a.up != nil {
+		a.up.apply = p.renew
+	}
+	p.a = a
+	p.page.Store(a.handler())
+}
+
+// renew opens the version that waits, in the app that is running.
+func (p *phone) renew() error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	a, err := p.o.openNewest()
+	if err != nil {
+		return err
+	}
+	old := p.a
+	if a.up == nil || a.up.have == old.up.have {
+		a.close()
+		return errors.New("The new version could not be opened")
+	}
+	p.use(a)
+	time.AfterFunc(time.Minute, old.close) // the old page may still be asking for something
+	return nil
+}
+
+func (p *phone) now() *app { p.mu.Lock(); defer p.mu.Unlock(); return p.a }
+
+// look searches for new versions while the app is in front. iOS stops it at other times.
+func (p *phone) look() {
+	for time.Sleep(4 * time.Second); ; time.Sleep(10 * time.Minute) {
+		p.now().up.again()
+	}
 }
 
 func (p *phone) url() string { return "http://" + p.addr + "/?t=" + p.a.token }
@@ -104,7 +151,8 @@ func (p *phone) listen() error {
 	if p.a.host != p.addr {
 		p.a.host = p.addr
 	}
-	srv := &http.Server{Handler: p.a.handler(), ReadHeaderTimeout: 10 * time.Second}
+	page := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { p.page.Load().(http.Handler).ServeHTTP(w, r) })
+	srv := &http.Server{Handler: page, ReadHeaderTimeout: 10 * time.Second}
 	go func() { log.Print("server: ", srv.Serve(ln)) }()
 	return nil
 }
@@ -123,5 +171,6 @@ func (p *phone) wake() (string, error) {
 			return "", err
 		}
 	}
+	p.a.up.again()
 	return p.url(), nil
 }

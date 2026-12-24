@@ -1,0 +1,63 @@
+name: Lantern update check
+# Temporary: tries the updates on this branch. It publishes nothing that a copy of Lantern looks at.
+on: { push: { branches: [lantern-self-update] } }
+permissions: { contents: write } # for the lantern-update-check and lantern-shots-check branches
+concurrency: { group: lantern-update-check, cancel-in-progress: true }
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    env: { VERSION: 1.0.900 }
+    steps:
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - run: go vet . && go test -v -run 'List|Update|Version|Power|Down|NoInt|Files|Two' . | grep -v "=== " && go test .
+      - run: pc/build.sh "$VERSION" /c/new
+      - name: An older version updates itself to this one
+        run: |
+          go build -trimpath -ldflags "-H windowsgui -s -w -X main.version=1.0.1 -X main.program=x" -o /c/old/Lantern.exe .
+          WINDOW=1 timeout 600 node test/update_pc.mjs C:/new/Lantern C:/old/Lantern.exe C:/shots
+      - name: Publish to a branch for tests only
+        run: pc/publish.sh /c/new "$VERSION" lantern-update-check
+      - name: The one-time step, then an update with the files from GitHub
+        run: |
+          curl -sfL -o /c/z.zip "https://github.com/$GITHUB_REPOSITORY/archive/refs/heads/lantern-pc.zip"
+          curl -sfL -o /c/y.zip "https://github.com/$GITHUB_REPOSITORY/archive/refs/heads/lantern-update-check.zip"
+          mkdir -p /c/claude/Lantern; powershell -Command "Expand-Archive C:/z.zip C:/z; Expand-Archive C:/y.zip C:/y; Copy-Item C:/z/Codio-lantern-pc/Lantern C:/claude -Recurse -Force; Copy-Item C:/y/Codio-lantern-update-check/Lantern C:/claude -Recurse -Force"
+          node test/update_check.mjs C:/claude/Lantern C:/old/Lantern.exe "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/lantern-update-check/update.json"
+      - name: Keep the pictures
+        if: always()
+        run: |
+          [ -d /c/shots ] || exit 0
+          cp -r /c/shots /tmp/s && cd /tmp/s && git init -q -b x && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" x:refs/heads/lantern-shots-check-pc
+  iphone:
+    strategy: { fail-fast: false, matrix: { device: [phone, pad] } }
+    runs-on: macos-15-intel
+    timeout-minutes: 75
+    env: { BUILD_NUMBER: 900 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - uses: actions/cache@v4
+        with: { path: out/small, key: "small-${{ hashFiles('data/*.zip', 'library-packs/*.zip', 'tools/shrink.py') }}" }
+      - run: ios/build.sh simulator
+      - run: |
+          phone=$(xcrun simctl list devices available | grep -oE "iPhone [0-9]+ \(" | tail -1 | sed 's/ ($//')
+          pad=$(xcrun simctl list devices available | grep -E "^ +iPad Air 11" | tail -1 | sed -E 's/^ +(.*) \([0-9A-F-]{36}\).*/\1/')
+          [ ${{ matrix.device }} = phone ] && name=$phone || name=$pad
+          ios/test.sh "$name" out/shots
+      - if: matrix.device == 'phone'
+        run: |
+          ios/build.sh device && unzip -l out/Lantern-unsigned.ipa | grep -E "version.json|Payload/Lantern.app/Lantern$" && ls -l out/Lantern-unsigned.ipa
+          unzip -p out/Lantern-unsigned.ipa Payload/Lantern.app/version.json | head -5
+      - name: Keep the pictures
+        if: always()
+        run: |
+          [ -d out/shots ] || exit 0
+          cd out/shots && find . -name '*.png' -delete && git init -q -b x && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" x:refs/heads/lantern-shots-check-${{ matrix.device }}

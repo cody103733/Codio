@@ -14,7 +14,7 @@ work=$out/work-$kind; rm -rf "$app" "$work"; mkdir -p "$app" "$work"
 
 CGO_ENABLED=1 GOOS=ios GOARCH=$goarch CC="$(xcrun --sdk $sdk -f clang)" \
   CGO_CFLAGS="-target $target -isysroot $sys" CGO_LDFLAGS="-target $target -isysroot $sys" \
-  go build -trimpath -ldflags "-s -w" -buildmode=c-archive -o "$work/liblantern.a" .
+  go build -trimpath -ldflags "-s -w ${BUILD_NUMBER:+-X main.version=1.0.$BUILD_NUMBER} -X main.program=$(python3 tools/release.py program)" -buildmode=c-archive -o "$work/liblantern.a" .
 
 xcrun --sdk $sdk swiftc -swift-version 5 -O -parse-as-library -target $target -sdk "$sys" -module-name Lantern \
   -import-objc-header "$work/liblantern.h" ios/App.swift ios/Reader.swift ${extra[@]+"${extra[@]}"} \
@@ -40,6 +40,8 @@ if [ ! -d $out/small ]; then
   python3 -m venv $out/venv && $out/venv/bin/pip -q install zstandard==0.23.0
   rm -rf $out/small.tmp && $out/venv/bin/python tools/shrink.py $out/small.tmp data library-packs && mv $out/small.tmp $out/small
 fi
+# What is inside, so that the app can tell what a newer version changes (update_phone.go).
+if [ -n "${BUILD_NUMBER:-}" ]; then python3 tools/release.py phone "1.0.$BUILD_NUMBER" > "$app/version.json"; fi
 cp -R $out/small/data $out/small/dict "$app/"; cp -R $out/small/library-packs "$app/library"
 
 if [ "$kind" = device ]; then
