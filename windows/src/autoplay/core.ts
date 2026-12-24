@@ -9,6 +9,8 @@ export type CodioCore = {
     loaded: Promise<void>,
     call: (fn: string, args: unknown) => any,
     rank: (streams: unknown[], settings: unknown, options: unknown) => any,
+    rankLists: (lists: unknown[][], settings: unknown, options: unknown) => { ranked: any[], keep: number[][] },
+    sourceRows: (streams: unknown[], ranked: unknown[]) => { href: string, rank: number, quality: string | null, cached: boolean, mbps: number | null }[],
     sourceFit: (text: string, want: unknown) => number,
     languageRank: (text: string, language?: string | null) => number,
     wantFromVideoId: (videoId: string, name?: string | null) => any,

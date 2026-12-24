@@ -1,1 +1,1 @@
-Fixed: pressing Play or Resume on a show before its episodes had loaded could play the wrong video and lose your spot. Codio now waits for the episodes. It also does less in the background when nothing is playing, and trying the next source follows the same rules as the other Codio apps.
+Codio now sorts sources faster, most of all for episodes. Which episode Play starts, and which source it picks, follow the same shared rules as the TV, phone and iPhone apps.

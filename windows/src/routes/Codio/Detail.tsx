@@ -169,19 +169,18 @@ const Detail = () => {
         core.transport.dispatch({ action: 'Ctx', args: inList ? { action: 'RemoveFromLibrary', args: ready.id } : { action: 'AddToLibrary', args: ready } });
     }, [ready, inList]);
 
-    const resumeVideo = useMemo<Video | null>(() => {
-        if (meta.videos.length === 0) return null;
-        const videoId = library?.state?.video_id;
-        if (videoId) {
-            const index = meta.videos.findIndex((v) => v.id === videoId);
-            if (index >= 0) {
-                const duration = library.state.duration;
-                const done = duration > 0 && library.state.timeOffset / duration > 0.92;
-                return done && index + 1 < meta.videos.length ? meta.videos[index + 1] : meta.videos[index];
-            }
-        }
-        return meta.videos.find((v) => v.season > 0) ?? meta.videos[0];
-    }, [meta.videos, library]);
+    // What Play plays: the shared core's rule (playTarget), the same on every Codio app. It says to wait while a show's
+    // episodes aren't in: the show's own id is never a video to play (another video came, saved over your spot).
+    const playTarget = useMemo<{ videoId?: string, wait?: boolean }>(() => {
+        const state = library?.state;
+        return codioCore()?.call('playTarget', {
+            type, id,
+            videos: meta.videos.map((v) => ({ id: v.id, season: v.season, episode: v.episode })),
+            full: !!(ready || offline),
+            entry: state?.video_id ? { videoId: state.video_id, offset: state.timeOffset ?? 0, duration: state.duration ?? 0 } : null,
+        }) ?? { wait: true };
+    }, [type, id, meta.videos, ready, offline, library]);
+    const resumeVideo = useMemo<Video | null>(() => meta.videos.find((v) => v.id === playTarget.videoId) ?? null, [meta.videos, playTarget]);
 
     // ---- Seasons and episodes
     const seasons = useMemo(() => {
@@ -214,23 +213,22 @@ const Detail = () => {
     const ranked = useMemo<Candidate[]>(() => rankStreams(streamLists, settings, { runtime, audioLanguage: profile?.settings?.audioLanguage, want }), [streamLists, settings, runtime, profile?.settings?.audioLanguage, want]);
     const [showSources, setShowSources] = useState<string | null>(null);
     // The Sources list: its order and badges are the core's (sourceRows). Made only while the list is open, since a
-    // popular film has thousands. The core gets a number for each source instead of its long link and address.
+    // popular film has thousands.
     const listOpen = showSources !== null;
     const sources = useMemo<Source[]>(() => {
         const core = codioCore();
         if (!listOpen || !core) return [];
-        const numbers = new Map<string, string>();
-        const streams = allStreams.map((s: any, i: number) => {
+        const byLink = new Map<string, any>();
+        const streams = allStreams.map((s: any) => {
             const link = s.deepLinks.player;
-            if (!numbers.has(link)) numbers.set(link, String(i));
-            return { href: numbers.get(link), url: typeof s.url === 'string' ? s.url.slice(0, 8) : null, name: s.name, description: s.description ?? s.title };
+            if (!byLink.has(link)) byLink.set(link, s);
+            return { href: link, url: s.url, name: s.name, description: s.description ?? s.title };
         });
         try {
-            const rows: any[] = core.call('sourceRows', { streams, ranked: ranked.map((c) => ({ ...c, link: numbers.get(c.link) })) });
-            return rows.map(({ href, rank, quality, cached, mbps }) => {
-                const s = allStreams[Number(href)];
+            return core.sourceRows(streams, ranked).map(({ href, rank, quality, cached, mbps }) => {
+                const s = byLink.get(href);
                 return {
-                    link: s.deepLinks.player,
+                    link: href,
                     addon: s.addonName,
                     name: typeof s.name === 'string' ? s.name : null,
                     description: typeof s.description === 'string' ? s.description : typeof s.title === 'string' ? s.title : null,
@@ -488,11 +486,10 @@ const Detail = () => {
         return `${resuming ? 'Resume' : playWord}  S${resumeVideo.season} E${resumeVideo.episode}`;
     }, [isSeries, resumeVideo, library, type, metaKnown]);
 
-    // Play or Sources pressed on a show before its episodes are in waits for them. Until then the page can't tell which
-    // episode is meant, and the show's own id was played as if it were a film: some other video, saved over your spot.
+    // Play or Sources pressed on a show before its episodes are in waits for them.
     const [pressed, setPressed] = useState<{ button: 'play' | 'sources', at: string } | null>(null);
     const here = `${type}/${id}`;
-    const waitingForEpisodes = type !== 'movie' && !metaKnown;
+    const waitingForEpisodes = !!playTarget.wait && !metaFailed;
 
     const statusText = pressed && pressed.at === here && waitingForEpisodes ? 'Loading episodes…' : !sourcesReady ? (target ? 'Finding sources…' : '') :
         best ? `${qualityLabel(best.quality) ?? 'Ready'}${best.cached ? '  ·  instant' : ''}` :
