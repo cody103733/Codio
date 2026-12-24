@@ -1,0 +1,66 @@
+ok   home lists both tools 
+ok   a part of the chapter is filled in 
+ok   fits: begin 
+ok   the passage and the first questions 
+ok   fits: step 1 
+ok   a word is marked 
+ok   all uses of a word at once 
+ok   kept as places, with no words of the text 
+ok   in its folder, tied to the passage 
+ok   the marks show in another version 
+ok   the same color again clears it 
+ok   the chapter’s own question is marked as AI 
+ok   second step 
+ok   fits: step 2 
+ok   opens: The verses on both sides 
+ok   opens: Other passages 
+ok   opens: Commentaries 
+ok   opens: About this chapter 
+ok   opens: Hard passages here 
+ok   fits: what others say 
+ok   both sides are the right verses 
+ok   fits: step 3 
+ok   the note reads in order 
+ok   opens as a note 
+ok   the answers come back 
+ok   what was added in Notes stays 
+ok   goes to the study builder with its passage 
+ok   home knows where you left off 
+ok   and opens it there 
+ok   another chapter leaves it open 
+ok   and says that the passage is not beside it 
+ok   opens it again 
+ok   the list 
+ok   the verse has its case 
+ok   fits: hard passages 
+ok   Haley first, then others 
+ok   named with the verse 
+ok   all of them 
+ok   fits: all hard passages 
+ok   found by a word 
+ok   found by a passage 
+ok   without it, texts by an AI show in many tools 
+ok   courses are listed 
+ok   fits: settings 
+ok   says so 
+ok   nothing on the home page 
+ok   no text by an AI at John 3:16, in 27 tools 
+ok   every tool still shows something at John 3:16 
+ok   courses are gone 
+ok   no text by an AI at Isaiah 7:14, in 27 tools 
+ok   every tool still shows something at Isaiah 7:14 
+ok   no text by an AI at Romans 5:8, in 27 tools 
+ok   every tool still shows something at Romans 5:8 
+ok   no text by an AI at Luke 18:9, in 27 tools 
+ok   every tool still shows something at Luke 18:9 
+ok   no text by an AI at Genesis 1:1, in 27 tools 
+ok   every tool still shows something at Genesis 1:1 
+ok   no text by an AI at Matthew 27:5, in 27 tools 
+ok   every tool still shows something at Matthew 27:5 
+ok   the timeline has no notes 
+ok   a subject keeps its passages 
+ok   a series is planned by chapters 
+ok   your own work is all there 
+ok   and it all comes back 
+no page errors
+ALL OK
