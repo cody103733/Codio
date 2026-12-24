@@ -69,7 +69,7 @@ export default function home(app) {
   }
   function notes() {
     const l = [...S.notes].sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 3), go = id => { app.notesPage.begin(); app.notesPage.show(id); };
-    const box = card('Notes', l.length ? h('div.lefts.across', l.map(n => item(n.folder || (n.ref ? 'On a verse' : 'Note'), app.noteTitle(n), `Last changed ${ago(n.updated || n.made || Date.now())}`, () => go(n.id)))) : h('p.quiet', 'Write what you see, sort it into folders, and link it to verses and to other notes.'),
+    const box = card('Notes', l.length ? h('div.lefts.across', l.map(n => item(n.folder || (n.ref ? 'On a verse' : 'Note'), app.noteTitle(n), n.updated ? `Last changed ${ago(n.updated)}` : app.noteText(n).slice(0, 60), () => go(n.id)))) : h('p.quiet', 'Write what you see, sort it into folders, and link it to verses and to other notes.'),
       h('div.row', h('button.btn', { onclick: () => go('') }, l.length ? `Open all ${S.notes.length > 1 ? S.notes.length + ' ' : ''}notes` : 'Open Notes'), h('button.btn.plain', { onclick: () => { go(''); app.newNote(); } }, 'New note'))); box.classList.add('both'); return box;
   }
   async function draw() {
@@ -77,7 +77,7 @@ export default function home(app) {
     const title = guide?.[S.b]?.c?.[S.c]?.[0], at = page.scrollTop, had = page.querySelector('.dayverse[data-day]'), names = app.toolNames(), focus = page.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : '';
     const tools = GROUPS.map(([name, list]) => h('section', h('h3', name), h('div.toollist', list.filter(([k]) => VIEWS[k] && !app.hides(k)).map(([k, about]) => h('button', { onclick: () => use(k) }, h('b', names[k]), h('span', about))))));
     page.replaceChildren(h('div.homein', h('header', h('h1', named(d, { weekday: 'long', month: 'long', day: 'numeric' })), +had?.dataset.day === d ? had : quote),
-      h('div.homecards', h('section.homecard.go', h('h2', 'Continue reading'), h('p.where', T.refName({ b: S.b, c: S.c, v: S.v })), title ? h('p.quiet', title) : null, h('div.row', h('button.btn', { onclick: () => app.home(false) }, 'Continue'), app.canListen?.() ? h('button.btn.plain', { onclick: () => { app.home(false); app.listen(); } }, icon('audio'), 'Listen') : null)), notes(), reading(), review(), work),
+      h('div.homecards', h('section.homecard.go', h('h2', 'Continue reading'), h('p.where', T.refName({ b: S.b, c: S.c, v: S.v })), title ? h('p.quiet', title) : null, h('div.row', h('button.btn', { onclick: () => app.home(false) }, 'Continue'), app.canListen?.() ? h('button.btn.plain', { onclick: () => { app.home(false); app.listen(); } }, icon('audio'), 'Listen') : null)), reading(), notes(), review(), work),
       h('div.hometools', h('h2', 'Tools'), h('div.toolgroups', tools))));
     page.scrollTop = at; if (focus) page.querySelector(`[aria-label="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
     if (quote.isConnected) { quote.dataset.day = d; verse(quote).catch(() => quote.remove()); }

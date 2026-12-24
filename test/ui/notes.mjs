@@ -9,7 +9,7 @@ try{
  ok('own mark',await marks()==='16own',await marks());ok('passage in the text becomes a tag',(await txt('.notetags')).includes('Romans 5:8'));
  await type('[aria-label="Add a tag"]','1 John 4:9');await wait(200);await k.shot('n1');await p.keyboard.press('Enter');await wait(200);ok('tag by typing',(await txt('.notetags')).includes('1 John 4:9'));
  await press('← All notes');await wait(300);ok('inline note',(await p.$eval('.notetext',e=>e.value)).startsWith('God gives'));
- await press('New note');await wait(400);await type('[aria-label=Title]','The love of God');await type('.notetext','What does **love** do? See @John 3:18');await wait(300);await k.shot('n2');await p.keyboard.press('Enter');await wait(700);
+ await press('New note','#panel-a');await wait(400);await type('[aria-label=Title]','The love of God');await type('.notetext','What does **love** do? See @John 3:18');await wait(300);await k.shot('n2');await p.keyboard.press('Enter');await wait(700);
  ok('@ writes the name',(await p.$eval('.notetext',e=>e.value)).endsWith('John 3:18 '),await p.$eval('.notetext',e=>e.value));ok('tag mark',(await marks()).includes('18tag'),await marks());
  await verse(16);await click('.chip.idea','+ John 3:16');await wait(500);ok('verse being read is one click away',(await marks()).startsWith('16own 16tag'),await marks());
  await type('[aria-label="Add a tag"]','Assurance');await wait(200);await click('.suggest .tagrow','New topic');await wait(400);ok('new topic from a note',k.p&&(await txt('.notetags')).includes('Assurance'));

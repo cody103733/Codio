@@ -39,13 +39,13 @@ export default function notespage(app) {
     const books = new Map(); for (const n of S.notes) for (const b of new Set([n.ref && T.unvid(n.ref).b, ...B.allTags(n).filter(t => t.k === 'verse').map(t => T.unvid(t.a).b)])) if (b) books.set(b, (books.get(b) || 0) + 1);
     const drop = f => ({ ondragover: e => { if (e.dataTransfer.types.includes('text/note')) { e.preventDefault(); e.currentTarget.classList.add('over'); } }, ondragleave: e => e.currentTarget.classList.remove('over'), ondrop: e => { e.preventDefault(); const n = B.byId(e.dataTransfer.getData('text/note')); if (n) { B.putIn(n, f); app.toast(f ? `Moved to ${f}` : 'Taken out of its folder'); draw(); } } });
     const top = side.scrollTop;
-    side.replaceChildren(h('header', h('h1', 'Notes'), h('button.link.toList', { onclick: () => to('list') }, 'Done')),
+    side.replaceChildren(...[h('header', h('h1', 'Notes'), h('button.link.toList', { onclick: () => to('list') }, 'Done')),
       row('all', '', 'note', 'All notes', S.notes.length), files.length ? row('loose', '', 'doc', 'Not in a folder', loose, drop('')) : null,
       h('div.nhead', h('h2', 'Folders'), iconBtn('plus', 'New folder', () => B.newFolder(f => see('folder', f)))),
       files.length ? files.map(f => row('folder', f, 'folder', f, S.notes.filter(n => same(n.folder, f)).length, drop(f))) : h('button.link.nfirst', { onclick: () => B.newFolder(f => see('folder', f)) }, 'Make your first folder'),
       topics.length ? [h('div.nhead', h('h2', 'Topics')), topics.map(([t, n]) => row('topic', t.id, 'tag', t.name, n))] : null,
       books.size ? [h('div.nhead', h('h2', 'By book of the Bible')), [...books].sort((a, b) => a[0] - b[0]).map(([b, n]) => row('book', b, 'lib', S.books[b - 1].name, n))] : null,
-      h('div.nhead', h('h2', 'More')), h('button.nrow', { onclick: () => app.openHighlights() }, icon('pen'), h('span', 'Highlighted verses')), S.notes.length ? h('button.nrow', { onclick: B.save }, icon('down'), h('span', 'Save all notes as a file')) : null);
+      h('div.nhead', h('h2', 'More')), h('button.nrow', { onclick: () => app.openHighlights() }, icon('pen'), h('span', 'Highlighted verses')), S.notes.length ? h('button.nrow', { onclick: B.save }, icon('down'), h('span', 'Save all notes as a file')) : null].flat(2).filter(Boolean));
     side.scrollTop = top;
   }
   /** Shows the notes of a folder, topic or book. */
@@ -76,7 +76,7 @@ export default function notespage(app) {
 
   // ---------- the open note
   function drawNote() {
-    const n = B.current(); page.classList.toggle('reading', !!n);
+    const n = B.current();
     if (!n) return note.replaceChildren(h('div.nempty', icon('note'), h('h2', S.notes.length ? 'Choose a note, or start a new one' : 'Start your first note'), h('p', `Type @ while you write to link a verse or another note. With the Bible open beside your notes, choose Link and ${TAP().toLowerCase()} a verse.`), h('button.btn', { onclick: () => start() }, 'New note')));
     const pin = h('button.icon', { title: n.pin ? 'Take the pin off' : 'Pin to the top of the list', 'aria-label': n.pin ? 'Take the pin off' : 'Pin to the top of the list', 'aria-pressed': String(!!n.pin), onclick: () => { if (n.pin) delete n.pin; else n.pin = true; if (B.byId(n.id)) app.save('notes'); drawNote(); fill(); } }, icon('pin'));
     note.replaceChildren(h('header', h('button.link.toList', { onclick: () => { B.unlink(); N.open = ''; to('list'); draw(); } }, icon('left'), 'Notes'), h('span.nsaid', n.updated ? `Changed ${/^\d/.test(stamp(n.updated)) ? 'at' : /day/.test(stamp(n.updated)) ? '' : 'on'} ${stamp(n.updated).replace('Yesterday', 'yesterday')}` : `Saved on ${HERE()} as you type`),
@@ -90,10 +90,10 @@ export default function notespage(app) {
   let open = false, drawn = '';
   function draw(light) { if (!open) return; const n = B.current(), key = n ? `${n.id}.${N.read}` : ''; drawSide(); drawList(); if (!light) { const top = key === drawn ? note.scrollTop : 0; drawNote(); note.scrollTop = top; } if (n && key !== drawn) to('note'); drawn = key; }
   function show(id) {
-    const was = open; open = true; page.hidden = false; desk.classList.add('innotes'); button.setAttribute('aria-pressed', 'true'); app.home(false); app.markVerse(); B.drawAim();
+    const was = open; open = true; page.hidden = false; desk.classList.add('innotes'); button.setAttribute('aria-pressed', 'true'); app.home(false); app.markVerse(); $('#tip').hidden = true; B.drawAim();
     if (id) return app.openNote(id); if (id === '') { B.unlink(); N.open = ''; } if (B.current()) B.fresh(B.current()); drawn = ''; to(B.current() ? 'note' : 'list'); draw(); if (!was) page.focus({ preventScroll: true });
   }
-  function shut() { if (!open) return; open = false; page.hidden = true; desk.classList.remove('innotes'); button.setAttribute('aria-pressed', 'false'); N.kept = null; app.refresh('notes'); B.drawAim(); }
+  function shut() { if (!open) return; open = false; page.hidden = true; desk.classList.remove('innotes'); button.setAttribute('aria-pressed', 'false'); note.replaceChildren(); drawn = ''; N.kept = null; app.refresh('notes'); B.drawAim(); }
   /** The Bible with the open note beside it. With two panels, the first one stays free for words and commentaries. */
   function beside() { shut(); app.notesTab(); if (two(S)) { if (!S.set.tabs.includes('notes')) app.setTab(1, 'notes'); else app.refresh('notes'); } else { if (S.set.tabs[0] !== 'notes') app.setTab(0, 'notes'); else app.refresh('notes'); app.reveal(N.link ? 'half' : ''); } B.drawAim(); }
   /** Going to a passage from the page: the Bible opens, and an open note stays beside it. */

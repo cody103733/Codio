@@ -126,6 +126,8 @@ export default function notebook(app) {
   const same = n => {
     n.updated = Date.now(); index = null;
     if (n.tags.some(t => t.in && !n.text.includes(`[[${t.in}]]`))) n.tags = n.tags.filter(t => !t.in || t.own || n.text.includes(`[[${t.in}]]`)).map(t => { if (t.in && !n.text.includes(`[[${t.in}]]`)) { delete t.in; delete t.own; } return t; });
+    // A name typed by hand, or brought back with Ctrl+Z, is tied to its note as soon as it is complete.
+    for (const m of inText(n).names) if (!n.tags.some(t => t.in === m)) { const t = named(n, m); if (t && t.k !== 'verse') { const old = n.tags.find(x => sameTag(x, t)); if (!old) n.tags.push({ ...t, in: m }); else if (!old.in) { old.in = m; old.own = 1; } } }
     const i = S.notes.indexOf(n); if (blank(n)) { if (i >= 0) S.notes.splice(i, 1); } else if (i < 0) S.notes.push(n); app.save('notes'); clearTimeout(soon); soon = setTimeout(() => { paint(); app.notesPage?.list(); }, 250);
   };
   const make = (more = {}) => ({ id: uid(), text: '', tags: [], made: Date.now(), ...more });
@@ -177,7 +179,7 @@ export default function notebook(app) {
   const away = (field, done) => setTimeout(() => { if (document.activeElement !== field) done(); }, 120);
   /** The faint letters for a row of the menu: the rest of its name, and the shape of what is still missing. */
   function faint(q, x) {
-    if (!x || x.make || !q.trim() && !x.tag) return null; if (x.bad) return { add: '', hint: `  ${x.name}` };
+    if (!x || x.make || !q.trim() && x.tag?.k !== 'verse') return null; if (x.bad) return { add: '', hint: `  ${x.name}` };
     const add = !x.name.toLowerCase().replace(/–/g, '-').startsWith(q.toLowerCase().replace(/–/g, '-')) ? x.tag?.k === 'verse' ? tail(q, x.name) : '' : x.name.slice(q.length);
     return { add, hint: /\s$/.test(q) ? (x.hint || '').trimStart() : x.hint || '' };
   }
@@ -280,7 +282,7 @@ export default function notebook(app) {
     let plain = null, just = false;
     const before = () => area.value.slice(0, area.selectionStart);
     const typed = () => { const t = before(), at = t.match(/(?:^|[\s(])@([^@\n]{0,40})$/), br = t.match(/\[\[([^[\]\n]{0,60})$/), m = br || at; return m && { from: t.length - m[1].length - (br ? 2 : 1), q: m[1], sign: br ? '[[' : '@' }; };
-    const shade = () => { const x = atMenu.open && typed(); g.show(x ? faint(x.q, atMenu.row) || (x.q ? null : { add: '', hint: 'John 3:16' }) : plain); };
+    const shade = () => { const x = atMenu.open && typed(); g.show(x ? faint(x.q, atMenu.row) || (x.q ? null : { add: '', hint: 'John 3:16' }) : plain, atMenu.open); };
     const look = open => {
       const x = area.selectionStart === area.selectionEnd && document.activeElement === area && typed(), next = area.value[area.selectionStart]; plain = null;
       if (x && open) atMenu.set(choices(x.q, n)); else if (!x) atMenu.shut();

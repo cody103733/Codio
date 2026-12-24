@@ -58,7 +58,7 @@ export const tail = (q, full) => { q = q.replace(/^\s+/, ''); if (dash(full).sta
  * and holds the faint letters right after the cursor. marks(text) gives the places to underline: [[from, to], ...].
  */
 export function ghost(h, field, { marks = () => [], take = () => {} } = {}) {
-  const lines = field.tagName === 'TEXTAREA', copy = h('div.mirror', { 'aria-hidden': 'true' }), box = h(`div.ghost${lines ? '.tall' : ''}`, field, copy); let now = null, spot = null;
+  const lines = field.tagName === 'TEXTAREA', copy = h('div.mirror', { 'aria-hidden': 'true' }), box = h(`div.ghost${lines ? '.tall' : ''}`, field, copy); let now = null, spot = null, listed = false;
   const parts = (t, from, list) => { const out = []; let at = 0; for (const [a, z] of list) { const x = Math.max(a - from, at), y = Math.min(z - from, t.length); if (y <= x) continue; out.push(t.slice(at, x), h('u', t.slice(x, y))); at = y; } out.push(t.slice(at)); return out; };
   function draw() {
     const t = field.value, at = field.selectionStart ?? t.length, list = lines ? marks(t) : [];
@@ -66,8 +66,10 @@ export function ghost(h, field, { marks = () => [], take = () => {} } = {}) {
     copy.replaceChildren(...parts(t.slice(0, at), 0, list), spot, ...parts(t.slice(at), at, list), '\u200b'); if (!lines) copy.scrollLeft = field.scrollLeft;
     const f = spot.firstChild; if (!f) return;
     // Letters that would lie on top of others, or run off the edge, go in a small box under the line.
-    const next = t[at]; if (next && next !== '\n' || f.getBoundingClientRect().right > copy.getBoundingClientRect().right - 2) { f.classList.add('under'); const over = f.getBoundingClientRect().right - copy.getBoundingClientRect().right; if (over > 0) f.style.marginLeft = -over - 6 + 'px'; }
+    const next = t[at]; if (next && next !== '\n' || f.getBoundingClientRect().right > copy.getBoundingClientRect().right - 2) {
+      if (listed) return f.remove(); // the list under the line says it already
+      f.classList.add('under'); const over = f.getBoundingClientRect().right - copy.getBoundingClientRect().right; if (over > 0) f.style.marginLeft = -over - 6 + 'px'; }
   }
   draw();
-  return { box, draw, show(g) { now = g; draw(); }, get now() { return now; }, /** Where the cursor is, below its line, inside the box. */ below: () => spot.offsetTop + spot.offsetHeight };
+  return { box, draw, /** listed: a list of choices is open under the line. */ show(g, list = false) { now = g; listed = list; draw(); }, get now() { return now; }, /** Where the cursor is, below its line, inside the box. */ below: () => spot.offsetTop + spot.offsetHeight };
 }
