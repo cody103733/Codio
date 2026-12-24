@@ -65,10 +65,9 @@ export function ghost(h, field, { marks = () => [], take = () => {} } = {}) {
     spot = h('span.spot', now && (now.add || now.hint) ? h('span.faint', { onpointerdown: e => { e.preventDefault(); if (now?.add) take(); } }, now.add ? h('span', now.add) : null, now.hint ? h('i', now.hint) : null) : null);
     copy.replaceChildren(...parts(t.slice(0, at), 0, list), spot, ...parts(t.slice(at), at, list), '\u200b'); if (!lines) copy.scrollLeft = field.scrollLeft;
     const f = spot.firstChild; if (!f) return;
-    // Letters that would lie on top of others, or run off the edge, go in a small box under the line.
-    const next = t[at]; if (next && next !== '\n' || f.getBoundingClientRect().right > copy.getBoundingClientRect().right - 2) {
-      if (listed) return f.remove(); // the list under the line says it already
-      f.classList.add('under'); const over = f.getBoundingClientRect().right - copy.getBoundingClientRect().right; if (over > 0) f.style.marginLeft = -over - 6 + 'px'; }
+    // Where the line has no room for all of it, the shape goes first. Letters that would still lie on others go in a small box under the line, unless a list there says the same.
+    const next = t[at], edge = copy.getBoundingClientRect().right - 2, over = () => f.getBoundingClientRect().right - edge; if (now.add && now.hint && over() > 0) f.lastChild.remove();
+    if ((!next || next === '\n') && over() <= 0) return; if (listed) return f.remove(); f.classList.add('under'); if (over() > 0) f.style.marginLeft = -over() - 6 + 'px';
   }
   draw();
   return { box, draw, /** listed: a list of choices is open under the line. */ show(g, list = false) { now = g; listed = list; draw(); }, get now() { return now; }, /** Where the cursor is, below its line, inside the box. */ below: () => spot.offsetTop + spot.offsetHeight };
