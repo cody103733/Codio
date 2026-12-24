@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.24.0",
-    "versionCode": 100,
+    "version": "1.25.0",
+    "versionCode": 101,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Auto-play now picks sources with Codio's new shared core, the same code on every device. Sources that are ready to play now come before ones the debrid service still has to download, and \"Lower\" quality also tries sources that don't name a quality."
+    "notes": "For You picks now come from Codio's shared core, the same code on every device, and download quality picking moved there too."
   },
   "phone": {
-    "version": "1.18.0",
-    "versionCode": 58,
+    "version": "1.19.0",
+    "versionCode": 59,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Auto-play now picks sources with Codio's new shared core, the same code on every device. Sources that are ready to play now come before ones the debrid service still has to download, and \"Lower\" quality also tries sources that don't name a quality."
+    "notes": "For You picks now come from Codio's shared core, the same code on every device, and download quality picking moved there too."
   },
   "windows": {
     "version": "1.27.0",
