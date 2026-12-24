@@ -98,6 +98,7 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
         super(act);
         this.activity = act;
         this.store = store;
+        PhonePoster.store = store;
         this.host = host;
         PhoneKit.init(act);
         setBackgroundColor(Theme.BLACK);
@@ -270,6 +271,11 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
             if ("on".equals(host.prefs().getString("ask_profile", "off")) && Profiles.email(store) != null
                     && Profiles.list(host.prefs()).length() > 1) pickProfile();
         }
+    }
+
+    @Override
+    public void sourcesChanged() {
+        // The pages that show sources (title page, Sources, downloads) read them on their own timer.
     }
 
     @Override

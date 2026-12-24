@@ -18,7 +18,7 @@ import java.util.List;
 final class PlayerScreen extends Screen {
     private static final int BAR = 0, BUTTONS = 1;
     private static final int B_PLAY = 0, B_AUDIO = 1, B_SUBS = 2, B_CAST = 3, B_SLEEP = 4, B_NEXT = 5;
-    private static final long HIDE_AFTER = 5000, SEEK_COMMIT = 850;
+    private static final long HIDE_AFTER = 5000, SEEK_COMMIT = 650;
     private static final float BAR_X = TvView.MARGIN, BAR_Y = 900, BAR_W = TvView.W - TvView.MARGIN * 2 - 190;
 
     final Store.Meta meta;
