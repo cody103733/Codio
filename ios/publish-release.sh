@@ -39,6 +39,8 @@ versions = [v for v in app.get("versions", []) if not (v.get("version") == ver a
 versions.insert(0, {"version": ver, "buildVersion": build, "date": datetime.date.today().isoformat(),
                     "size": size, "downloadURL": url, "minOSVersion": "16.0",
                     "localizedDescription": f"Codio {ver} (build {build})"})
+# Newest build first, whatever order the runs finished in (SideStore offers the first one).
+versions.sort(key=lambda v: int(v.get("buildVersion") or 0), reverse=True)
 app["versions"] = versions[:10]
 src["apps"] = [app]
 src.setdefault("news", [])
