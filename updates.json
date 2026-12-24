@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.27.0",
-    "versionCode": 104,
+    "version": "1.28.0",
+    "versionCode": 105,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Same rules as Codio for Windows, kept in one shared place: addons get 5 seconds at most, so a slow or broken addon no longer holds up a page, a search or Play. 4K sources show their quality in the Sources list. Music albums open faster from a busy page. Skipping sources above 70 Mbit/s is now the default everywhere (change it in Settings)."
+    "notes": "Faster: title pages no longer freeze while thousands of sources arrive, covers and posters are kept so they don't download again, and title details start loading while you hover a poster. Fixed: pressing Play on a show before its episode list loaded could save another video over your place in that show."
   },
   "phone": {
-    "version": "1.21.0",
-    "versionCode": 61,
+    "version": "1.22.0",
+    "versionCode": 62,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Same rules as Codio for Windows, kept in one shared place: addons get 5 seconds at most, so a slow or broken addon no longer holds up a page, a search or Play. 4K sources show their quality in the Sources list. Music albums open faster from a busy page. Skipping sources above 70 Mbit/s is now the default everywhere (change it in Settings). Long Sources lists open at once, and a spelling fix in Search has a link to search for exactly what you typed."
+    "notes": "Faster: title pages no longer freeze while thousands of sources arrive, covers and posters are kept so they don't download again, and title details start loading while you hover a poster. Fixed: pressing Play on a show before its episode list loaded could save another video over your place in that show."
   },
   "windows": {
     "version": "1.30.7",
