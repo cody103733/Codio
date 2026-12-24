@@ -54,7 +54,10 @@ public final class PlayerState {
         switch (name) {
             case "time-pos":
                 if (data instanceof Number) {
-                    time = ((Number) data).doubleValue();
+                    double t = ((Number) data).doubleValue();
+                    // The clock runs, so it plays: "not buffering" may have come before this player opened (reset()).
+                    if (time > 0 && t > time && t - time < 2) buffering = false;
+                    time = t;
                     timeAt = SystemClock.uptimeMillis();
                     if (time > 0) started = true;
                 }
