@@ -1,0 +1,112 @@
+== dark
+ok   dark by default 
+ok   title bar color 
+ok   readable: home 
+ok   readable: Word 
+ok   readable: Verse 
+ok   readable: Guide 
+ok   readable: Notes 
+ok   readable: lexicon 
+ok   readable: fathers 
+ok   readable: confessions 
+ok   readable: spurgeon 
+ok   readable: sentence 
+ok   readable: ancient 
+ok   readable: xref 
+ok   readable: search 
+ok   readable: atlas 
+ok   readable: study 
+ok   readable: subjects 
+ok   readable: senses 
+ok   readable: sermons 
+ok   readable: books 
+ok   readable: courses 
+ok   readable: plans 
+ok   readable: speakers 
+ok   readable: quotes 
+ok   readable: manuscripts 
+ok   readable: gospels 
+ok   readable: diagram 
+ok   readable: #place 
+ok   readable: #library 
+ok   readable: #settings 
+ok   light can be chosen 
+ok   and is kept 
+ok   or the computer decides 
+ok   and follows it 
+no page errors
+== esvstudy
+ESV
+V2: He makes me lie down in green pastures; He leads me beside quiet waters.
+ok   esv chosen 
+[
+  'He makes me lie down in green pastures; He leads me beside quiet waters.',
+  '16For God so loved the world that He gave His one and only Son, that everyone who believes in Him shall not perish but have eternal life. 17For God did not send His Son into the world to condemn the world, but to save the world through Him. 18Whoever believes in Him is not condemned, but whoever does not believe has already been condemned, because he has not believed in the name of God’s one and only Son. '
+]
+ok   credit 
+ok   refuses too much 
+ok   no text saved 
+ok   memory esv 
+ok   speaker names in the ESV 
+no page errors
+== deeper
+ok   speeches of a chapter 
+ok   names in the text 
+ok   before a quotation mark 
+ok   search 
+ok   words in a speech 
+    8 speeches
+ok   serpent 
+ok   quotation 
+ok   same words marked 
+ok   from the old side 
+ok   books 
+ok   one book 
+ok   verse tab: Greek Old Testament 
+ok   verse tab: other tools 
+ok   manuscripts 
+ok   major list 
+ok   events here 
+ok   one event 
+ok   marks 
+ok   columns 
+ok   first layout 
+ok   saved without text 
+ok   drag sideways 
+ok   drag up 
+ok   undo 
+ok   split 
+ok   join 
+ok   in a study 
+ok   Word file 
+no page errors
+== listen
+ok   starts 
+ok   says who reads 
+ok   goes on to verse 2 
+ok   verse after 
+ok   pauses 
+ok   goes on 
+ok   verses of Psalm 23 are found 
+ok   verses of Psalm 24 are found 
+ok   slider 
+ok   goes on to the next chapter 
+ok   stays while at home 
+ok   other chapter is not marked 
+ok   back to the place 
+ok   stops 
+ok   faster is kept 
+ok   plays without internet 
+ok   another voice without internet 
+ok   says why 
+ok   reads the words 
+ok   in step 
+ok   King James by a voice 
+ok   from that verse 
+ok   voices listed 
+ok   voice can be chosen 
+ok   no internet voice for the ESV 
+ok   ESV recording 
+ok   the ESV is not stored 
+ERRORS Failed to load resource: the server responded with a status of 502 (Bad Gateway) http://127.0.0.1:8950/api/listen/BSB/41/1/sound.mp3
+Failed to load resource: the server responded with a status of 502 (Bad Gateway) http://127.0.0.1:8950/api/listen/BSB/41/1/pauses
