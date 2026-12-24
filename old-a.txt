@@ -1,0 +1,50 @@
+== notes
+ok   own mark 
+ok   passage in the text becomes a tag 
+ok   tag by typing 
+ok   inline note 
+ok   @ writes the name 
+ok   tag mark 
+ok   verse being read is one click away 
+ok   new topic from a note 
+ok   study counts too 
+ok   list of places 
+ok   opens the note 
+ok   reads with bold and links 
+ok   click to edit 
+ok   own mark opens its note 
+ok   tag from the verse 
+ok   19 marked 
+ok   documents are marked 
+ok   opens the document 
+ok   document shows its notes 
+ok   list 
+ok   finds by tag 
+ok   deleted 
+ok   undo 
+ok   only references are kept 
+ok   kept 
+ok   marks add no text 
+no page errors
+== home
+ok   closes with its button 
+ok   opens again 
+ok   empty home 
+ok   a verse for the day 
+ok   covers the text 
+ok   goes to the plans 
+ok   what is waiting 
+ok   ticking off a reading 
+ok   is saved 
+ok   after the review 
+ok   study opens 
+ok   all 26 tools open 
+ok   Escape closes it 
+ok   Alt+Home opens it 
+ok   going to a passage closes it 
+ok   starts at home 
+ok   at the last passage 
+ok   at its place in the text 
+ok   can open at the text 
+ok   every daily verse is a real passage 
+no page errors
