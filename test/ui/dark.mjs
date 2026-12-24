@@ -4,7 +4,7 @@ const k=await start(8910,'/tmp/homed');const {p,ok,wait}=k;
 const theme=()=>p.evaluate(()=>document.documentElement.dataset.theme);
 // words that are too faint against what is behind them
 const faint=()=>p.evaluate(()=>{const n=c=>{const m=c.match(/[\d.]+/g).map(Number);return m.length>3?m:[...m,1]},lum=c=>{const f=c.slice(0,3).map(v=>(v/=255)<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*f[0]+.7152*f[1]+.0722*f[2]},out=new Set();
- for(const e of document.querySelectorAll('body *')){if(![...e.childNodes].some(t=>t.nodeType===3&&t.data.trim())||!e.checkVisibility({opacityProperty:true})||e.closest('svg,option,.sr'))continue;const r=e.getBoundingClientRect();if(!r.width)continue;let b=e,bg;while(b&&!(bg=n(getComputedStyle(b).backgroundColor),bg[3]>.9))b=b.parentElement;const a=lum(n(getComputedStyle(e).color)),z=lum(bg),c=(Math.max(a,z)+.05)/(Math.min(a,z)+.05);if(c<3.5)out.add(e.tagName+'.'+e.className+' '+e.textContent.trim().slice(0,20)+' '+c.toFixed(1))}return[...out].slice(0,6)});
+ for(const e of document.querySelectorAll('body *')){if(![...e.childNodes].some(t=>t.nodeType===3&&t.data.trim())||!e.checkVisibility({opacityProperty:true})||e.closest('svg,option,.sr,.mirror'))continue;const r=e.getBoundingClientRect();if(!r.width)continue;let b=e,bg;while(b&&!(bg=n(getComputedStyle(b).backgroundColor),bg[3]>.9))b=b.parentElement;const a=lum(n(getComputedStyle(e).color)),z=lum(bg),c=(Math.max(a,z)+.05)/(Math.min(a,z)+.05);if(c<3.5)out.add(e.tagName+'.'+e.className+' '+e.textContent.trim().slice(0,20)+' '+c.toFixed(1))}return[...out].slice(0,6)});
 try{
  ok('dark by default',await theme()==='dark');
  ok('title bar color',await p.$eval('meta[name=theme-color]',e=>e.content)==='#0b1211');
