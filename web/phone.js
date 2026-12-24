@@ -25,7 +25,7 @@ export default function phone(app) {
     const r = w.getBoundingClientRect(), box = reader.getBoundingClientRect();
     if (r.bottom > box.bottom - 50 || r.top < box.top + 10) reader.scrollTop += r.top - box.top - box.height * .4;
   };
-  app.reveal = () => reveal(HALF);
+  app.reveal = to => { if (to === 'half' && narrow.matches) { set(HALF); setTimeout(keepWord, 260); } else reveal(HALF); };
   set(0);
 
   grip.tabIndex = 0;

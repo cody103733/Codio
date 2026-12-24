@@ -18,7 +18,7 @@ export const GROUPS = [
   ['Words', [['word', 'What a word meant, and why it was translated so'], ['lexicon', 'Every word of the chapter in one table'], ['senses', 'Greek and Hebrew words grouped by what they mean'], ['search', 'Find a word, a phrase or a form of grammar']]],
   ['The passage', [['guide', 'What the chapter is about, with an outline'], ['verse', 'One verse word by word, and in other translations'], ['comment', 'Notes by commentators, verse by verse'], ['fathers', 'What Augustine, Chrysostom and others said about it'], ['spurgeon', 'What Spurgeon preached on it'], ['confessions', 'Which confessions and catechisms cite it, and what for'], ['xref', 'Other verses that belong with this one'], ['sentence', 'Every sentence taken apart: what each part does'], ['ancient', 'The Greek Old Testament and the Latin Vulgate'], ['speakers', 'Who says what, and to whom'], ['quotes', 'Where the New Testament uses the Old'], ['gospels', 'The same event told by each Gospel'], ['diagram', 'Lay out the flow of thought, line by line'], ['manuscripts', 'Where the old copies are not the same']]],
   ['People and subjects', [['atlas', 'Maps, family trees and a timeline'], ['subjects', 'A page for each subject, person and place']]],
-  ['Your work', [['plans', 'Reading plans, and verses to learn by heart'], ['notes', 'What you wrote, and your topics'], ['study', 'Put a study together, then print or save it'], ['sermons', 'Plan a year, with illustrations and questions'], ['courses', 'Short lessons with a question at the end'], ['books', 'Your own documents and printed books']]],
+  ['Your work', [['plans', 'Reading plans, and verses to learn by heart'], ['notes', 'Write, sort into folders, and link to verses and to each other'], ['study', 'Put a study together, then print or save it'], ['sermons', 'Plan a year, with illustrations and questions'], ['courses', 'Short lessons with a question at the end'], ['books', 'Your own documents and printed books']]],
 ];
 
 export default function home(app) {
@@ -30,7 +30,7 @@ export default function home(app) {
 
   app.home = on => {
     if (on === open) return;
-    open = on; page.hidden = !on; desk.classList.toggle('athome', on); button.setAttribute('aria-pressed', String(on));
+    if (on) app.notesPage.shut(); open = on; page.hidden = !on; desk.classList.toggle('athome', on); button.setAttribute('aria-pressed', String(on));
     if (on) { app.markVerse(); draw(); page.scrollTop = 0; page.focus({ preventScroll: true }); }
   };
   /** Brings the page up to date after something on it changed. */
@@ -39,7 +39,7 @@ export default function home(app) {
   addEventListener('keydown', e => { if (e.altKey && e.key === 'Home') { e.preventDefault(); app.home(!open); } else if (open && e.key === 'Escape' && !$('#dialog').open) app.home(false); });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') app.homeAgain(); }); // the day may have changed
 
-  const use = k => { app.home(false); app.show(k); };
+  const use = k => { if (k === 'notes') { app.notesPage.begin(); return app.notesPage.show(); } app.home(false); app.show(k); };
   const card = (title, ...kids) => h('section.homecard', h('h2', title), kids);
   const item = (label, title, about, act) => h('button.left', { onclick: act }, h('span', label), h('b', title), about ? h('small', about) : null);
 
@@ -67,12 +67,17 @@ export default function home(app) {
     if (course) out.push(item('Course', course.title, course.about, () => { app.home(false); course.open(); }));
     return card('Where you left off', out.length ? h('div.lefts', out) : [h('p.quiet', 'Studies, sermons and courses you begin will wait for you here.'), h('div.row', h('button.btn.plain', { onclick: () => use('study') }, 'Begin a study'), h('button.btn.plain', { onclick: () => use('courses') }, 'See the courses'))]);
   }
+  function notes() {
+    const l = [...S.notes].sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 3), go = id => { app.notesPage.begin(); app.notesPage.show(id); };
+    const box = card('Notes', l.length ? h('div.lefts.across', l.map(n => item(n.folder || (n.ref ? 'On a verse' : 'Note'), app.noteTitle(n), `Last changed ${ago(n.updated || n.made || Date.now())}`, () => go(n.id)))) : h('p.quiet', 'Write what you see, sort it into folders, and link it to verses and to other notes.'),
+      h('div.row', h('button.btn', { onclick: () => go('') }, l.length ? `Open all ${S.notes.length > 1 ? S.notes.length + ' ' : ''}notes` : 'Open Notes'), h('button.btn.plain', { onclick: () => { go(''); app.newNote(); } }, 'New note'))); box.classList.add('both'); return box;
+  }
   async function draw() {
     const n = ++run, d = today(), quote = h('div.dayverse'), [guide, work] = await Promise.all([data('guide.json').catch(() => null), left()]); if (n !== run) return;
     const title = guide?.[S.b]?.c?.[S.c]?.[0], at = page.scrollTop, had = page.querySelector('.dayverse[data-day]'), names = app.toolNames(), focus = page.contains(document.activeElement) ? document.activeElement.getAttribute('aria-label') : '';
     const tools = GROUPS.map(([name, list]) => h('section', h('h3', name), h('div.toollist', list.filter(([k]) => VIEWS[k] && !app.hides(k)).map(([k, about]) => h('button', { onclick: () => use(k) }, h('b', names[k]), h('span', about))))));
     page.replaceChildren(h('div.homein', h('header', h('h1', named(d, { weekday: 'long', month: 'long', day: 'numeric' })), +had?.dataset.day === d ? had : quote),
-      h('div.homecards', h('section.homecard.go', h('h2', 'Continue reading'), h('p.where', T.refName({ b: S.b, c: S.c, v: S.v })), title ? h('p.quiet', title) : null, h('div.row', h('button.btn', { onclick: () => app.home(false) }, 'Continue'), app.canListen?.() ? h('button.btn.plain', { onclick: () => { app.home(false); app.listen(); } }, icon('audio'), 'Listen') : null)), reading(), review(), work),
+      h('div.homecards', h('section.homecard.go', h('h2', 'Continue reading'), h('p.where', T.refName({ b: S.b, c: S.c, v: S.v })), title ? h('p.quiet', title) : null, h('div.row', h('button.btn', { onclick: () => app.home(false) }, 'Continue'), app.canListen?.() ? h('button.btn.plain', { onclick: () => { app.home(false); app.listen(); } }, icon('audio'), 'Listen') : null)), notes(), reading(), review(), work),
       h('div.hometools', h('h2', 'Tools'), h('div.toolgroups', tools))));
     page.scrollTop = at; if (focus) page.querySelector(`[aria-label="${CSS.escape(focus)}"]`)?.focus({ preventScroll: true });
     if (quote.isConnected) { quote.dataset.day = d; verse(quote).catch(() => quote.remove()); }

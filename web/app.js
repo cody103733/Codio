@@ -6,6 +6,7 @@ import guide from './guide.js';
 import atlas from './atlas.js';
 import study from './study.js';
 import notebook from './notebook.js';
+import notespage from './notespage.js';
 import topics from './topics.js';
 import plans from './plans.js';
 import find from './find.js';
@@ -116,7 +117,7 @@ let turn = 0;
 async function go(b, c, v = 0, end = 0, opt = {}) {
   const bk = S.books[b - 1];
   if (!bk) return;
-  app.home(false);
+  app.home(false); app.notesPage.leave();
   c = Math.min(Math.max(1, c), bk.ch);
   if (!opt.quiet && (b !== S.b || c !== S.c || v !== S.v)) { S.past.push([S.b, S.c, S.v]); if (S.past.length > 100) S.past.shift(); S.future = []; }
   const same = b === S.b && c === S.c && S.loaded === `${S.set.version}.${b}.${c}`;
@@ -416,14 +417,14 @@ function hide(k, on) {
   saveSet(); drawPanels(); app.homeAgain(); if (on) toast('Hidden. You can bring it back in Settings.');
 }
 function setTab(i, k) { if (two(S) && S.set.tabs[1 - i] === k) S.set.tabs[1 - i] = S.set.tabs[i]; S.set.tabs[i] = k; saveSet(); drawPanels(); }
-function show(k) { app.home(false); app.reveal?.(); const open = two(S) ? [0, 1] : [0]; if (!open.some(i => S.set.tabs[i] === k)) setTab(k === 'comment' && two(S) ? 1 : 0, k); }
+function show(k) { app.home(false); app.notesPage.shut(); app.reveal?.(); const open = two(S) ? [0, 1] : [0]; if (!open.some(i => S.set.tabs[i] === k)) setTab(k === 'comment' && two(S) ? 1 : 0, k); }
 function refresh(what, skip) {
   panels.forEach((p, i) => { if ((!i || two(S)) && FOLLOWS[S.set.tabs[i]].includes(what) && S.set.tabs[i] !== skip) fill(p, S.set.tabs[i]); });
   app.homeAgain();
 }
 async function fill(p, tab) {
   const n = ++p.n;
-  try { const kids = await VIEWS[tab](p); if (n === p.n) { p.body.replaceChildren(...[kids].flat(3).filter(Boolean)); p.body.scrollTop = 0; } }
+  try { const kids = await VIEWS[tab](p); if (n === p.n) { const l = [kids].flat(3).filter(Boolean), old = [...p.body.childNodes], kept = l.length === old.length && l.length > 1 && l.at(-1) === old.at(-1); if (kept) l.forEach((k, i) => { if (k !== old[i]) old[i].replaceWith(k); }); else { p.body.replaceChildren(...l); p.body.scrollTop = 0; } } } // an open note stays as it is
   catch (e) { if (n === p.n) p.body.replaceChildren(h('p.bad', e.message)); }
 }
 const orig = (s, big) => h(`span.${/[\u0590-\u05ff]/.test(s) ? 'he' : 'gr'}${big ? '.big' : ''}`, { lang: /[\u0590-\u05ff]/.test(s) ? 'he' : 'grc' }, s);
@@ -769,7 +770,7 @@ function tip(at, kids) {
 document.addEventListener('pointerover', e => {
   if (e.pointerType !== 'mouse') return;
   const w = e.target.closest?.('.w'), a = e.target.closest?.('[data-go]'), f = e.target.closest?.('.fn');
-  hideTip(); if (!w && !a && !f) return;
+  hideTip(); if (!w && !a && !f || w && $('#desk').classList.contains('picking')) return;
   tipT = setTimeout(async () => {
     if (f) return tip(f, f.dataset.note);
     if (a) { const v = await api(`/api/verses?v=${quoted()}&ids=${a.dataset.go}`).catch(() => []); if (a.isConnected && a.matches(':hover') && v[0]?.text) tip(a, [h('b', T.refName(v[0].id)), h('div.q', v[0].text.length > 420 ? v[0].text.slice(0, 410) + '…' : v[0].text)]); return; }
@@ -781,7 +782,7 @@ document.addEventListener('pointerover', e => {
 
 // ---------- the other tools, each in its own file
 const app = { h, $, $$, icon, iconBtn, api, data, S, T, VIEWS, save, saveSet, saveNow, dropSaves, toast, dialog, empty, orig, go, show, refresh, setTab, hit, marked, linkify, refLink, safe, quoted, label, chapterName, drawPanels, markVerse, step, nextOf, prevOf, followVerse, commentaries, workName, workAbout: id => NICE[id]?.[1] || '', copy, noteParts, keyWords, studyStrong, pickOriginal, shard, plainStrong, search, hides, hide, versions: () => [...BUILT_IN, ...added()], toolNames: () => ({ ...TABS, ...TOOLS }) };
-for (const part of [sources, packs, phone, backup, lexicon, study, notebook, topics, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, confessions, spurgeon, sentence, ancient, home]) part(app);
+for (const part of [sources, packs, phone, backup, lexicon, study, notebook, topics, notespage, plans, find, guide, atlas, speakers, quotes, diagram, manuscripts, gospels, subjects, say, meaning, senses, charts, books, sermons, preach, courses, listen, fathers, confessions, spurgeon, sentence, ancient, home]) part(app);
 
 // ---------- wiring
 $('#text').addEventListener('click', e => {

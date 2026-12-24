@@ -295,7 +295,7 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 }
 /* fingers need larger targets, and iOS zooms in on boxes with small type */
 @media (pointer:coarse){
-  input,textarea,select,.block textarea{font-size:16px!important}
+  input,textarea,select,.block textarea,.mirror{font-size:16px!important}#notes .notetext,#notes .ghost.tall>.mirror{font-size:17px!important}#notes .titlefield{font-size:24px!important}.nrow{min-height:44px}
   .grip{touch-action:none}.icon,.tabs .icon{min-width:36px;min-height:36px}.grab{padding:4px 9px;font-size:21px}.vol>header .icon,.block header .icon,.withbtn .icon{width:36px;height:36px}
   .vn{padding:.5em .45em;margin:-.25em .2em -.25em -.15em}.chip{padding:6px 11px}.link{padding:3px 0}.sw{width:30px;height:30px}
   .w:hover:not(.on,.same){background:none}
@@ -352,7 +352,7 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .link.root{font-size:inherit}.kids{gap:6px}.kids .chip{text-align:left;max-width:100%}.origin p{margin:0 0 8px}
 
 /* The home page lies over the text, which keeps its place underneath */
-.athome>:not(#home){visibility:hidden}
+.athome>:not(#home),.innotes>:not(#notes){visibility:hidden}
 #home{position:absolute;inset:0;z-index:4;overflow:auto;outline:0;background:var(--desk);container-type:inline-size}
 .homein{max-width:1120px;margin:0 auto;padding:34px 24px 60px}
 #home h1{font:600 15px var(--ui);color:var(--soft);margin:0 0 12px}#home h2{font-size:16px}#home h3{font-size:14px;color:var(--soft);margin-bottom:4px}
@@ -365,6 +365,7 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .lefts{display:grid;gap:4px;width:calc(100% + 20px);margin:0 -10px -8px}.left{display:grid;text-align:left;padding:7px 10px;border-radius:8px}.left:hover{background:var(--fill)}.left span,.left small{font-size:13.5px;color:var(--soft)}
 .hometools h2{margin-bottom:14px}.toolgroups{columns:3 270px;column-gap:26px}.toolgroups section{break-inside:avoid;margin-bottom:22px}
 .toollist{display:grid;margin:0 -10px}.toollist button{display:block;text-align:left;padding:7px 10px;border-radius:8px}.toollist button:hover{background:var(--page)}.toollist b{display:block;font-weight:600}.toollist span{color:var(--soft);font-size:13.5px;line-height:1.4;display:block}
+.homecard.both{grid-column:1/-1}.lefts.across{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.left b{overflow-wrap:anywhere}
 @container(max-width:640px){.homein{padding:20px 16px calc(40px + var(--safe-b))}.homecards{grid-template-columns:minmax(0,1fr);margin:24px 0 30px}.homecard{padding:15px 16px 17px}}
 
 /* Reading aloud */
@@ -395,6 +396,55 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .menuhost{position:relative}.suggest{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--page);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:5px;max-height:290px;overflow:auto}.suggest .tagrow{padding:6px 8px}.notetext+.suggest{top:auto;bottom:auto;margin-top:4px}
 .tagchip{display:inline-flex;align-items:center;min-height:28px;max-width:100%;background:var(--teal-soft);border-radius:8px;font-size:14px}.tagchip.found{background:none;box-shadow:inset 0 0 0 1px var(--line)}.tagchip>button:first-child{display:flex;gap:6px;align-items:center;padding:4px 10px 4px 8px;min-width:0;text-align:left}.tagchip span{overflow-wrap:anywhere}.tagchip svg{width:15px;height:15px;flex:none}.tagchip .icon{width:26px;height:26px;margin-left:-6px}
 .notetags:empty,.stack>[hidden]{display:none}.versenote{display:grid;gap:12px}.written{cursor:text;min-height:60px}.written h4{font:650 1.05em/1.4 var(--ui);margin:1em 0 .3em}.written ul{padding-left:1.2em;margin:.4em 0}
+
+/* a text box with its copy on top, which holds the faint letters that finish a link */
+.ghost{display:grid;position:relative}.ghost>*{grid-area:1/1;min-width:0}
+.mirror{pointer-events:none;color:transparent;border:1px solid transparent;padding:8px 11px;white-space:pre;overflow:hidden;user-select:none;-webkit-user-select:none}
+.ghost.tall>textarea{resize:none;overflow:hidden}.ghost.tall>.mirror{white-space:pre-wrap;overflow-wrap:break-word;overflow:visible;line-height:1.55}
+.mirror u{text-decoration:underline;text-decoration-color:var(--teal);text-decoration-thickness:1.5px;text-underline-offset:.22em}
+.faint{position:absolute;white-space:pre;color:var(--soft);opacity:.72;pointer-events:auto;cursor:text}.faint i{font-style:normal;opacity:.8}
+.faint.under{transform:translateY(1.5em);background:var(--page);opacity:1;box-shadow:0 0 0 1px var(--line);border-radius:5px;padding:0 5px;z-index:4}
+.notework{display:grid;gap:10px}.notework>.menuhost>.suggest{max-width:420px;margin:0}.notetools{gap:6px}.linkbtn{display:inline-flex;align-items:center}.linkbtn svg{width:15px;height:15px}
+.linkbar{display:grid;gap:8px;background:var(--teal-soft);border-radius:10px;padding:10px 12px 12px}.linkbar .quiet{color:var(--ink)}.linkbar .icon{width:28px;height:28px;margin:-4px -4px -4px 0}
+.suggest .tagrow:disabled{cursor:default;color:var(--soft)}
+.notelink{text-decoration-color:color-mix(in srgb,var(--teal) 45%,transparent)}.notelink.none{color:var(--soft);text-decoration-style:dashed}
+.written blockquote{margin:.5em 0;padding:2px 0 2px 14px;border-left:3px solid var(--lamp)}.written ol{padding-left:1.5em;margin:.4em 0}.notewhere{gap:6px 12px}
+.folderpick{max-width:100%;padding:3px 6px}
+/* choosing a verse in the text */
+#picker{position:sticky;top:0;z-index:3;display:flex;align-items:center;flex-wrap:wrap;gap:6px 9px;padding:9px 16px;background:var(--teal);color:var(--on-teal)}#picker b{flex:1;font-weight:600}#picker .chip{background:none;color:inherit;border-color:color-mix(in srgb,var(--on-teal) 55%,transparent)}#picker .chip[aria-pressed=true]{background:var(--on-teal);color:var(--teal)}
+.picking #text,.picking .w,.picking .vn{cursor:pointer}.picking .w:hover{background:none}.w.aim,.picking .w.aim:hover{background:var(--teal-soft);box-shadow:.15em 0 var(--teal-soft),-.15em 0 var(--teal-soft);border-radius:0}
+
+/* ---- Notes, the whole page. Three columns, or one after the other where there is less room */
+#notes{position:absolute;inset:0;z-index:4;outline:0;container-type:inline-size;padding:0 14px 14px;background:var(--desk)}.nin{height:100%;display:grid;grid-template:minmax(0,1fr)/232px 330px minmax(0,1fr)}
+#notes header{display:flex;align-items:center;gap:8px;min-height:36px}#notes h1{font:650 21px/1.2 var(--ui);flex:1}
+.nside{overflow:auto;padding:6px 16px 20px 2px;display:flex;flex-direction:column}.nside>header{margin-bottom:8px;padding-left:10px}
+.nhead{display:flex;align-items:center;min-height:34px;margin-top:14px;padding-left:10px}.nhead h2{flex:1;font-size:13.5px;font-weight:600;color:var(--soft)}.nhead .icon{width:30px;height:30px}
+.nrow{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:5px 10px;border-radius:8px;text-align:left}.nrow svg{width:18px;height:18px;color:var(--teal)}.nrow span{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.nrow small{color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums}
+.nrow:hover{background:var(--fill)}.nrow[aria-current]{background:var(--teal-soft);font-weight:600}.nrow.over{box-shadow:inset 0 0 0 2px var(--teal)}.nfirst{padding:4px 10px}
+.nlist,.nnote{background:var(--page);min-width:0;display:flex;flex-direction:column}.nlist{border-radius:12px 0 0 12px;border-right:1px solid var(--line)}.nnote{border-radius:0 12px 12px 0;overflow:auto}
+.nlist>header{padding:12px 12px 8px 16px}.nlist h2{flex:1;font-size:17px;overflow-wrap:anywhere;line-height:1.25}.nlist>header .icon{width:30px;height:30px}.nnew{display:inline-flex;align-items:center;gap:5px;padding:6px 12px 6px 8px}.nnew svg{width:18px;height:18px}
+.nfind{display:flex;gap:8px;padding:0 12px 10px 16px}.nfind .field{flex:1;min-width:0;padding:6px 10px}
+.nrows{overflow:auto;flex:1;padding:0 8px 24px}.nrows h3{font-size:13px;font-weight:600;color:var(--soft);padding:14px 8px 5px;position:sticky;top:0;background:var(--page)}
+.nitem{display:block;width:100%;text-align:left;padding:9px 10px 10px;border-radius:9px;-webkit-user-drag:element}.nitem+.nitem{margin-top:1px}.nitem:hover{background:var(--panel)}.nitem[aria-current]{background:var(--teal-soft)}
+.nitem b{display:block;font-weight:650;line-height:1.35;overflow-wrap:anywhere}.nwords{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--soft);font-size:13.5px;line-height:1.42;overflow-wrap:anywhere}.nwords time{color:var(--ink);margin-right:7px}
+.nitem small{display:flex;align-items:center;gap:5px;margin-top:3px;font-size:12.5px;color:var(--teal)}.nitem small svg{width:14px;height:14px}.nnone,.nmore{padding:14px 10px}
+.nnote>header{position:sticky;top:0;z-index:6;background:var(--page);padding:10px 14px 8px 20px;flex-wrap:wrap}.nsaid{flex:1;font-size:13px;color:var(--soft);min-width:0}.nnote>header .chip{display:inline-flex;align-items:center}.icon[aria-pressed=true] svg{fill:var(--teal-soft)}
+.nbody{width:100%;max-width:760px;margin:0 auto;padding:8px 28px 80px;overflow-wrap:anywhere}.nbody>*+*{margin-top:16px}
+#notes .titlefield{border:0;background:none;padding:0;font:650 27px/1.25 var(--read);border-radius:0}#notes .titlefield:focus{box-shadow:none}#notes .titlefield+*{margin-top:8px}#notes .gloss.big{font:650 27px/1.25 var(--read)}#notes .gloss.big+*{margin-top:8px}
+#notes .notetext,#notes .ghost.tall>.mirror{border:0;background:none;padding:0;font:17px/1.65 var(--read)}#notes .notetext:focus{box-shadow:none}#notes .notetext{min-height:38vh}#notes .written{font-size:17px;min-height:0}
+#notes .stack.links{border-top:1px solid var(--line);padding-top:16px;margin-top:26px}
+.nempty{margin:auto;max-width:25em;padding:30px;display:grid;gap:12px;justify-items:center;text-align:center;color:var(--soft)}.nempty>svg{width:40px;height:40px;color:var(--teal)}.nempty h2{color:var(--ink);font-size:18px;text-wrap:balance}
+.toList,.toSide{display:none}.toList svg{width:18px;height:18px;vertical-align:-4px;margin-left:-6px}
+@container(max-width:1000px){
+  .nin{grid-template-columns:320px minmax(0,1fr)}
+  .nside{display:none}.toSide{display:grid}#notes[data-at=side] .nside{display:flex;grid-column:1;grid-row:1;background:var(--page);border-radius:12px 0 0 12px;border-right:1px solid var(--line);padding:12px 12px 20px;z-index:1}#notes[data-at=side] .nside .toList{display:block}
+  .nlist{grid-column:1;grid-row:1}.nnote{grid-column:2;grid-row:1}
+}
+@container(max-width:760px){
+  .nin{grid-template-columns:minmax(0,1fr)}.nlist,.nnote,#notes[data-at=side] .nside{grid-column:1;border:0;border-radius:12px}#notes:not([data-at=note]) .nnote,#notes[data-at=note] .nlist,#notes[data-at=side] .nlist{display:none}
+  .nnote>header .toList{display:block}.nsaid{display:none}.nnote>header{padding:8px 10px 6px 16px;gap:6px}.nnote>header .toList{flex:1}.nstudy{display:none}.nbody{padding:6px 18px calc(70px + var(--safe-b))}.nitem{padding:11px 10px}
+}
+@media (max-width:640px), (max-width:860px) and (orientation:portrait){#notes{padding:0}.nlist,.nnote,#notes[data-at=side] .nside{border-radius:0!important}.nrows{padding-bottom:calc(24px + var(--safe-b))}}
 
 /* ---- where a text comes from */
 .src{display:grid;gap:5px;font-size:12.5px;line-height:1.45;color:var(--soft);margin-top:8px}.src p{margin:0!important}.src svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px}.src .link,.link.cite{font-size:12.5px}

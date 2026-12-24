@@ -29,7 +29,9 @@ export function merge(mine, theirs) {
     const moved = new Map((theirs.topics || []).map((t, i) => [t.id, came[i].id])); if (theirs.notes) theirs = { ...theirs, notes: theirs.notes.map(n => n.tags ? { ...n, tags: n.tags.map(x => x.k === 'topic' && moved.has(x.id) ? { ...x, id: moved.get(x.id) } : x) } : n) };
     out.topics = union(mine.topics, came, t => t.id, (a, b) => ({ ...a, about: joinText(a.about, b.about), items: union(a.items, b.items, i => `${i.a}-${i.z}`, x => x) }));
   }
-  if (mine.notes || theirs.notes) out.notes = union(fixNotes(mine.notes), fixNotes(theirs.notes), n => n.id, (a, b) => { const x = newer(a, b), y = x === a ? b : a; return { ...x, text: joinText(x.text, y.text), tags: joinTags(x.tags, y.tags) }; });
+  if (mine.notes || theirs.notes) out.notes = union(fixNotes(mine.notes), fixNotes(theirs.notes), n => n.id, (a, b) => { const x = newer(a, b), y = x === a ? b : a; const folder = x.folder || y.folder; return { ...x, ...folder && { folder }, text: joinText(x.text, y.text), tags: joinTags(x.tags, y.tags) }; });
+  // Folders are names. The empty ones are only listed in the settings, so both lists count.
+  if (mine.settings && theirs.settings?.folders) { const l = [...mine.settings.folders || []]; for (const f of theirs.settings.folders) if (!l.some(x => x.toLowerCase() === f.toLowerCase())) l.push(f); out.settings = { ...mine.settings, folders: l }; }
   if (mine.studies || theirs.studies) out.studies = union(mine.studies, theirs.studies, s => s.id, newer);
   if (mine.plans || theirs.plans) out.plans = union(mine.plans, theirs.plans, p => p.id, (a, b) => ({ ...a, done: { ...b.done, ...a.done } }));
   if (mine.memory || theirs.memory) out.memory = union(mine.memory, theirs.memory, m => `${m.a}-${m.z}`, (a, b) => (b.last || 0) > (a.last || 0) ? b : a);
