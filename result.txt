@@ -1,0 +1,104 @@
+study.lantern.reader: 15013
+ok   page loads
+ok   runs as the iOS app
+ok   nothing wider than the screen
+ok   safe area
+SHOT 1-first
+ok   home page
+SHOT 0-home
+ok   home closes
+ok   word study
+SHOT 2-word
+ok   Verse
+ok   Commentary
+ok   Guide
+ok   Notes
+ok   map draws
+SHOT 3-map
+ok   highlight is saved
+ok   copy
+SHOT 4-verse
+ok   add a Bible
+ok   tool: lexicon
+ok   tool: fathers
+ok   tool: confessions
+ok   tool: spurgeon
+ok   tool: sentence
+ok   tool: ancient
+ok   tool: subjects
+ok   tool: senses
+ok   tool: sermons
+ok   tool: courses
+ok   tool: books
+ok   search by meaning
+SHOT 4-tools
+ok   backup opens the share sheet
+SHOT 5-share
+ok   Word file opens the share sheet
+ok   study prints
+PDF /Users/runner/Library/Developer/CoreSimulator/Devices/124A5207-8557-4449-A3CD-D20DDB70528D/data/Containers/Data/Application/D3700EFE-0626-4FA0-8177-9C8CB3254F32/tmp
+ok   ESV key
+SHOT 6-esv
+ok   back to the BSB
+ok   page loads again
+ok   notes page opens with old notes
+SHOT n1-notes
+ok   an old note opens
+SHOT n2-old
+ok   faint letters
+ok   copy lies on the writing
+SHOT n3-faint
+ok   taking them
+ok   link button, a verse in the Bible
+SHOT n4-choose
+ok   a verse links
+SHOT n5-linked
+ok   makes room for the keyboard
+ok   and takes it back
+LEAVE
+ok   answers after coming back
+SHOT 7-back
+DONE
+study.lantern.reader: 22825
+ok   page loads
+ok   work was kept
+ok   https works
+DONE
+study.lantern.reader: 22864
+ok   page loads
+ok   a new version is fetched
+ok   the line says so
+SHOT 8-ready
+ok   the new pages are in use
+ok   it says so
+ok   nothing else waits
+ok   work was kept
+SHOT 9-new
+DONE
+study.lantern.reader: 24324
+ok   page loads
+ok   new pages after a start
+ok   work is still there
+DONE
+study.lantern.reader: 24361
+ok   page loads
+ok   a new core needs SideStore
+ok   with a link to it
+ok   the line fits the screen
+SHOT 10-sidestore
+DONE
+study.lantern.reader: 25541
+ok   page loads
+ok   a broken version is fetched
+DONE
+study.lantern.reader: 25988
+ok   the broken version shows nothing
+DONE
+study.lantern.reader: 26647
+ok   the broken version shows nothing
+DONE
+study.lantern.reader: 27423
+ok   page loads
+ok   new pages after a start
+ok   work is still there
+DONE

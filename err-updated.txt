@@ -1,0 +1,2 @@
+2026/12/24 06:41:04 update: Could not reach the internet. Check your connection
+2026/12/24 06:42:06 update: 1.0.1002 did not open, going back
