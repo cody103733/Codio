@@ -24,6 +24,7 @@ pub mod quality;
 pub mod rank;
 pub mod search;
 pub mod sleep;
+pub mod sources;
 pub mod still;
 pub mod station;
 pub mod stats;

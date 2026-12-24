@@ -234,6 +234,7 @@ final class PhoneSearch extends PhoneUi.Page {
     };
 
     private void search(final String q) {
+        if (!q.equals(lastQuery)) search.exact = false;
         lastQuery = q;
         search.cancel();
         grid.items.clear();
@@ -249,9 +250,21 @@ final class PhoneSearch extends PhoneUi.Page {
                 grid.items.clear();
                 grid.items.addAll(items);
                 if (search.fixed != null) {
-                    TextView fix = PhoneKit.text(ctx(), "Showing results for “" + search.fixed + "”", 15, Theme.TEXT_DIM, PhoneKit.REGULAR);
-                    fix.setPadding(dp(16), dp(4), dp(16), dp(8));
-                    grid.setHeader(fix);
+                    LinearLayout box = new LinearLayout(ctx());
+                    box.setOrientation(LinearLayout.VERTICAL);
+                    box.setPadding(dp(16), dp(4), dp(16), dp(8));
+                    box.addView(PhoneKit.text(ctx(), "Showing results for “" + search.fixed + "”", 15, Color.WHITE, PhoneKit.REGULAR));
+                    TextView instead = PhoneKit.text(ctx(), "Search instead for “" + q + "”", 13, Theme.TEXT_DIM, PhoneKit.REGULAR);
+                    instead.setPadding(0, dp(4), 0, dp(4));
+                    instead.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+                            search.exact = true;
+                            search(q);
+                        }
+                    });
+                    box.addView(instead);
+                    grid.setHeader(box);
                 } else {
                     grid.setHeader(null);
                 }

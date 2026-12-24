@@ -2,29 +2,43 @@ import CryptoKit
 import Foundation
 
 /// Calls to one server start at least `gap` seconds apart (MusicBrainz asks for no more than one a second).
+/// Waiting calls go newest first, like Codio for Windows: a page just opened (an album) asks last, after the dozens of
+/// lookups the page before it queued, and used to wait for all of them. Background work (matching chart albums and
+/// artists) only runs when no page is waiting.
 actor MusicSpacer {
     static let shared = MusicSpacer()
     private var next: [String: Date] = [:]
+    private var waiting: [String: [Int]] = [:]
+    private var ticket = 0
 
     func wait(_ key: String, gap: TimeInterval) async {
-        let now = Date()
-        let at = max(now, next[key] ?? now)
-        next[key] = at.addingTimeInterval(gap)
-        let delay = at.timeIntervalSince(now)
-        if delay > 0 { try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000)) }
+        ticket += 1
+        let me = ticket
+        waiting[key, default: []].append(me)
+        while true {
+            let now = Date()
+            let at = next[key] ?? now
+            if waiting[key]?.last == me, at <= now {
+                waiting[key]?.removeLast()
+                next[key] = now.addingTimeInterval(gap)
+                return
+            }
+            let delay = waiting[key]?.last == me ? max(0.01, at.timeIntervalSince(now)) : 0.05
+            try? await Task.sleep(nanoseconds: UInt64(min(delay, 0.25) * 1_000_000_000))
+        }
     }
 
     private var backgroundBusy: Set<String> = []
 
-    /// Background work (matching chart albums and artists): one at a time, and only once nothing else is waiting for
-    /// that server, so a page you open goes first.
+    /// Background work: one at a time, and only once nothing else is waiting for that server, so a page you open
+    /// goes first.
     func waitBackground(_ key: String, gap: TimeInterval) async {
         while backgroundBusy.contains(key) { try? await Task.sleep(nanoseconds: 200_000_000) }
         backgroundBusy.insert(key)
-        while let n = next[key], n > Date() {
-            try? await Task.sleep(nanoseconds: UInt64(max(0.01, n.timeIntervalSinceNow) * 1_000_000_000))
+        while !(waiting[key] ?? []).isEmpty || (next[key].map { $0 > Date() } ?? false) {
+            try? await Task.sleep(nanoseconds: 50_000_000)
         }
-        await wait(key, gap: gap)
+        next[key] = Date().addingTimeInterval(gap)
         backgroundBusy.remove(key)
     }
 }

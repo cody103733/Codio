@@ -318,25 +318,23 @@ struct Sources {
     var best: Source? { list.first.flatMap { $0.rank == 0 ? $0 : nil } }
 
     static func parse(_ o: JSON) -> Sources {
-        var byHref: [String: Int] = [:]
-        var all: [Source] = []
-        for x in (o["streams"] as? [JSON]) ?? [] {
-            guard let href = jstr(x, "href"), let url = jstr(x, "url") else { continue }
-            // Codio never plays torrents: only http(s) (debrid / direct) sources.
-            guard url.hasPrefix("http://") || url.hasPrefix("https://") else { continue }
-            byHref[href] = all.count
-            all.append(Source(addon: jstr(x, "addon"), name: jstr(x, "name"), description: jstr(x, "description"), href: href, url: url))
+        let streams = (o["streams"] as? [JSON]) ?? []
+        var byHref: [String: Source] = [:]
+        for x in streams {
+            guard let href = jstr(x, "href"), let url = jstr(x, "url"), byHref[href] == nil else { continue }
+            byHref[href] = Source(addon: jstr(x, "addon"), name: jstr(x, "name"), description: jstr(x, "description"), href: href, url: url)
         }
-        var ranked: [Source] = []
-        for c in (o["ranked"] as? [JSON]) ?? [] {
-            guard let link = jstr(c, "link"), let i = byHref[link], all[i].rank < 0 else { continue }
-            all[i].rank = ranked.count
-            all[i].quality = jstr(c, "quality")
-            all[i].cached = jbool(c, "cached") ?? false
-            all[i].mbps = jdouble(c, "mbps") ?? -1
-            ranked.append(all[i])
+        // Order, badges and which sources show at all (no torrents) come from the shared core (core/src/sources.rs).
+        let rows = (Core.call("sourceRows", ["streams": streams, "ranked": (o["ranked"] as? [JSON]) ?? []]) as? [JSON]) ?? []
+        var list: [Source] = []
+        for row in rows {
+            guard let href = jstr(row, "href"), var src = byHref[href] else { continue }
+            src.rank = (row["rank"] as? NSNumber)?.intValue ?? -1
+            src.quality = jstr(row, "quality")
+            src.cached = jbool(row, "cached") ?? false
+            src.mbps = jdouble(row, "mbps") ?? -1
+            list.append(src)
         }
-        return Sources(key: jstr(o, "key") ?? "", loading: jbool(o, "loading") ?? false,
-                       list: ranked + all.filter { $0.rank < 0 })
+        return Sources(key: jstr(o, "key") ?? "", loading: jbool(o, "loading") ?? false, list: list)
     }
 }

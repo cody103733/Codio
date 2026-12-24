@@ -44,8 +44,17 @@ public final class MusicNet {
     private static File cacheDir;
     private static SharedPreferences prefs;
     public static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** Background work for Music (searches, rows, addon calls). */
-    public static final ExecutorService POOL = Executors.newFixedThreadPool(8, new ThreadFactory() {
+    /**
+     * Background work for Music (searches, rows, addon calls). Newest first: a page just opened doesn't wait behind the
+     * work the page before it queued.
+     */
+    public static final ExecutorService POOL = new java.util.concurrent.ThreadPoolExecutor(8, 8, 0L, java.util.concurrent.TimeUnit.MILLISECONDS,
+            new java.util.concurrent.LinkedBlockingDeque<Runnable>() {
+                @Override
+                public boolean offer(Runnable r) {
+                    return offerFirst(r);
+                }
+            }, new ThreadFactory() {
         int n = 0;
 
         @Override
@@ -192,21 +201,43 @@ public final class MusicNet {
     }
 
     // Calls to one server start at least gap ms apart (MusicBrainz asks for no more than one a second); they may overlap.
-    private static final Map<String, Long> NEXT = new HashMap<>();
+    // Waiting calls go newest first, like Codio for Windows: a page just opened (an album) asks last, after the dozens of
+    // lookups the page before it queued, and used to wait for all of them.
+    private static final class Lane {
+        long next;
+        final java.util.ArrayDeque<Object> pages = new java.util.ArrayDeque<>();
+    }
+
+    private static final Map<String, Lane> LANES = new HashMap<>();
+
+    private static Lane lane(String origin) {
+        synchronized (LANES) {
+            Lane l = LANES.get(origin);
+            if (l == null) LANES.put(origin, l = new Lane());
+            return l;
+        }
+    }
 
     public static void spaced(String origin, long gapMs) {
-        long wait;
-        synchronized (NEXT) {
-            long now = System.currentTimeMillis();
-            Long next = NEXT.get(origin);
-            long at = Math.max(now, next == null ? 0 : next);
-            NEXT.put(origin, at + gapMs);
-            wait = at - now;
-        }
-        if (wait > 0) {
+        Lane l = lane(origin);
+        Object me = new Object();
+        synchronized (l) {
+            l.pages.addLast(me);
             try {
-                Thread.sleep(wait);
-            } catch (InterruptedException ignored) {
+                for (;;) {
+                    long now = System.currentTimeMillis();
+                    boolean mine = l.pages.peekLast() == me;
+                    if (mine && now >= l.next) {
+                        l.pages.removeLast();
+                        l.next = now + gapMs;
+                        l.notifyAll();
+                        return;
+                    }
+                    l.wait(mine ? Math.max(1, Math.min(250, l.next - now)) : 250);
+                }
+            } catch (InterruptedException e) {
+                l.pages.remove(me);
+                l.notifyAll();
             }
         }
     }
@@ -218,21 +249,22 @@ public final class MusicNet {
      * server, so a page you open goes first.
      */
     public static void spacedBackground(String origin, long gapMs) {
+        Lane l = lane(origin);
         synchronized (BG) {
-            for (;;) {
-                long wait;
-                synchronized (NEXT) {
-                    Long next = NEXT.get(origin);
-                    wait = next == null ? 0 : next - System.currentTimeMillis();
-                }
-                if (wait <= 0) break;
+            synchronized (l) {
                 try {
-                    Thread.sleep(wait);
-                } catch (InterruptedException e) {
-                    break;
+                    for (;;) {
+                        long now = System.currentTimeMillis();
+                        if (l.pages.isEmpty() && now >= l.next) {
+                            l.next = now + gapMs;
+                            return;
+                        }
+                        l.wait(Math.max(1, Math.min(250, l.next - now)));
+                    }
+                } catch (InterruptedException ignored) {
+                    // go now
                 }
             }
-            spaced(origin, gapMs);
         }
     }
 

@@ -17,6 +17,9 @@ final class PhoneSourcesPage extends PhoneUi.Page {
     private ProgressBar spin;
     private TextView note;
     private String shownSig = null;
+    /** A popular film can have thousands of sources: rows are made a page at a time (core listPage) near the end. */
+    private final int page = Net.limit("listPage", 100);
+    private int shown = page;
     private final Handler h = new Handler(Looper.getMainLooper());
 
     PhoneSourcesPage(PhoneUi ui, Store.Meta meta, String videoId) {
@@ -36,10 +39,20 @@ final class PhoneSourcesPage extends PhoneUi.Page {
         note = PhoneKit.text(ctx(), "Loading sources…", 13, Theme.TEXT_DIM, false);
         note.setPadding(dp(16), 0, dp(16), dp(8));
         col.addView(note);
-        ScrollView sv = new ScrollView(ctx());
+        final ScrollView sv = new ScrollView(ctx());
         list = new LinearLayout(ctx());
         list.setOrientation(LinearLayout.VERTICAL);
         sv.addView(list);
+        sv.setOnScrollChangeListener(new View.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(View v, int x, int y, int ox, int oy) {
+                if (list.getHeight() - (y + sv.getHeight()) < dp(800) && list.getChildCount() >= shown) {
+                    shown += page;
+                    shownSig = null;
+                    fill();
+                }
+            }
+        });
         col.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1));
         return col;
     }
@@ -72,7 +85,7 @@ final class PhoneSourcesPage extends PhoneUi.Page {
         shownSig = sig;
         note.setText(s.list.isEmpty() ? (s.loading ? "Loading sources…" : "No sources found.") : s.list.size() + " sources" + (s.loading ? " (more loading)" : ""));
         list.removeAllViews();
-        for (final Store.Source src : s.list) {
+        for (final Store.Source src : s.list.subList(0, Math.min(shown, s.list.size()))) {
             LinearLayout r = new LinearLayout(ctx());
             r.setOrientation(LinearLayout.VERTICAL);
             r.setPadding(dp(16), dp(10), dp(16), dp(10));

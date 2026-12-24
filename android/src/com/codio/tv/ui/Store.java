@@ -311,7 +311,6 @@ public final class Store {
             out.key = o.optString("key");
             out.loading = o.optBoolean("loading");
             Map<String, Source> byHref = new HashMap<>();
-            List<Source> rest = new ArrayList<>();
             JSONArray streams = o.optJSONArray("streams");
             if (streams != null) {
                 for (int i = 0; i < streams.length(); i++) {
@@ -323,30 +322,23 @@ public final class Store {
                     src.description = str(x, "description");
                     src.href = str(x, "href");
                     src.url = str(x, "url");
-                    if (src.href == null) continue;
-                    // Torrents need a streaming server, which Codio on Android doesn't have: never offered or played.
-                    if (src.url == null || !(src.url.startsWith("http://") || src.url.startsWith("https://"))) continue;
-                    byHref.put(src.href, src);
-                    rest.add(src);
+                    if (src.href != null && !byHref.containsKey(src.href)) byHref.put(src.href, src);
                 }
             }
-            List<Source> ranked = new ArrayList<>();
-            JSONArray r = o.optJSONArray("ranked");
-            if (r != null) {
-                for (int i = 0; i < r.length(); i++) {
-                    JSONObject c = r.optJSONObject(i);
-                    if (c == null) continue;
-                    Source src = byHref.get(c.optString("link"));
-                    if (src == null || src.rank >= 0) continue;
-                    src.rank = ranked.size();
-                    src.quality = str(c, "quality");
-                    src.cached = c.optBoolean("cached");
-                    if (!c.isNull("mbps")) src.mbps = c.optDouble("mbps", -1);
-                    ranked.add(src);
-                }
+            // Order, badges and which sources show at all (no torrents) come from the shared core (core/src/sources.rs).
+            JSONArray rows = (JSONArray) com.codio.tv.SharedCore.call("sourceRows", new JSONObject()
+                    .put("streams", streams != null ? streams : new JSONArray())
+                    .put("ranked", o.optJSONArray("ranked") != null ? o.optJSONArray("ranked") : new JSONArray()));
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.getJSONObject(i);
+                Source src = byHref.get(row.optString("href"));
+                if (src == null) continue;
+                src.rank = row.optInt("rank", -1);
+                src.quality = str(row, "quality");
+                src.cached = row.optBoolean("cached");
+                if (!row.isNull("mbps")) src.mbps = row.optDouble("mbps", -1);
+                out.list.add(src);
             }
-            out.list.addAll(ranked);
-            for (Source src : rest) if (src.rank < 0) out.list.add(src);
             return out;
         }
     }
@@ -846,7 +838,7 @@ public final class Store {
                 List<Meta> out = new ArrayList<>();
                 Exception err = null;
                 try {
-                    JSONObject r = new JSONObject(Net.get(cat.url(genre, skip, query)));
+                    JSONObject r = new JSONObject(Net.addon(cat.url(genre, skip, query)));
                     JSONArray metas = r.optJSONArray("metas");
                     if (metas != null) {
                         for (int i = 0; i < metas.length(); i++) {
@@ -900,7 +892,7 @@ public final class Store {
                 for (Addon a : list) {
                     if (!a.supports("meta", m.type, m.id)) continue;
                     try {
-                        JSONObject r = new JSONObject(Net.get(a.base + "/meta/" + enc(m.type) + "/" + enc(m.id) + ".json"));
+                        JSONObject r = new JSONObject(Net.addon(a.base + "/meta/" + enc(m.type) + "/" + enc(m.id) + ".json"));
                         JSONObject o = r.optJSONObject("meta");
                         if (o != null) {
                             found = Meta.parse(o);

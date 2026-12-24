@@ -195,7 +195,7 @@ final class Playback {
                 public void run() {
                     JSONArray got = null;
                     try {
-                        JSONObject answer = new JSONObject(Net.get(r.getString("url")));
+                        JSONObject answer = new JSONObject(Net.addon(r.getString("url")));
                         got = (JSONArray) SharedCore.call("addonStreams", new JSONObject().put("answer", answer).put("addon", r.optString("addon")));
                     } catch (Exception e) {
                         Log.w(TAG, r.optString("addon") + ": no sources (" + e.getMessage() + ")");

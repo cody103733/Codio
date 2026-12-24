@@ -228,7 +228,7 @@ final class Store: ObservableObject {
     }
 
     func load(_ cat: Catalog, genre: String? = nil, skip: Int = 0, query: String? = nil) async -> [Meta] {
-        guard let r = try? await Net.json(cat.url(genre: genre, skip: skip, query: query)) as? JSON else { return [] }
+        guard let r = try? await Net.addon(cat.url(genre: genre, skip: skip, query: query)) as? JSON else { return [] }
         return ((r["metas"] as? [JSON]) ?? []).compactMap { o in
             let m = Meta.parse(o)
             if m.id.isEmpty { return nil }
@@ -245,7 +245,7 @@ final class Store: ObservableObject {
             return
         }
         for a in addons where a.supports("meta", type: m.type, id: m.id) {
-            if let r = try? await Net.json(a.base + "/meta/" + urlEnc(m.type) + "/" + urlEnc(m.id) + ".json") as? JSON,
+            if let r = try? await Net.addon(a.base + "/meta/" + urlEnc(m.type) + "/" + urlEnc(m.id) + ".json") as? JSON,
                let o = r["meta"] as? JSON {
                 let f = Meta.parse(o)
                 if metaCache.count >= 60 { metaCache.removeAll() }
@@ -300,7 +300,25 @@ enum Net {
         return URLSession(configuration: c)
     }()
 
-    static func json(_ url: String) async throws -> Any {
+    /// The shared core's limits (core/src/sources.rs): addonMs, accountMs, playWaitMaxMs, listPage.
+    static let limits: JSON = (Core.call("netLimits", [String: Any]()) as? JSON) ?? [:]
+
+    /// Addons (catalogs, search, details, sources) get the core's addonMs, whole answer included: a hung addon
+    /// can't leave a row, a search or Play waiting.
+    static let addonSession: URLSession = {
+        let seconds = ((limits["addonMs"] as? NSNumber)?.doubleValue ?? 5000) / 1000
+        let c = URLSessionConfiguration.default
+        c.timeoutIntervalForRequest = seconds
+        c.timeoutIntervalForResource = seconds
+        c.requestCachePolicy = .useProtocolCachePolicy
+        return URLSession(configuration: c)
+    }()
+
+    static func addon(_ url: String) async throws -> Any {
+        try await json(url, on: addonSession)
+    }
+
+    static func json(_ url: String, on session: URLSession = Net.session) async throws -> Any {
         guard let u = URL(string: url) else { throw URLError(.badURL) }
         let (data, response) = try await session.data(from: u)
         if let h = response as? HTTPURLResponse, h.statusCode / 100 != 2 { throw URLError(.badServerResponse) }

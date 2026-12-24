@@ -62,6 +62,8 @@ final class Search {
 
     /** The spelling fix the shown results are for ("Showing results for …"), or null. */
     String fixed;
+    /** "Search instead for …": the next run searches exactly what was typed, with no spelling fix. */
+    boolean exact;
     /** Popular titles of both kinds (read once per app run), for the spelling fix. */
     private static final List<String> popular = new ArrayList<>();
     private static boolean popularAsked;
@@ -86,7 +88,7 @@ final class Search {
                     out.results(items);
                     return;
                 }
-                String fix = suggest(store, q);
+                String fix = exact ? null : suggest(store, q);
                 if (fix == null) {
                     pending = 0;
                     out.results(items);

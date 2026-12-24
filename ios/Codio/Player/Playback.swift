@@ -155,7 +155,7 @@ final class Playback {
     /// One addon's sources (none when it doesn't answer).
     private func ask(_ r: JSON) async -> [JSON] {
         do {
-            let answer = try await Net.json(jstr(r, "url") ?? "")
+            let answer = try await Net.addon(jstr(r, "url") ?? "")
             return (Core.call("addonStreams", ["answer": answer, "addon": jstr(r, "addon") ?? "Addon"]) as? [JSON]) ?? []
         } catch {
             clog("\(jstr(r, "addon") ?? "addon"): no sources (\(error.localizedDescription))", "W", area: "play")

@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 pub fn settings(saved: &Value, tv: bool, tv4k: bool) -> Value {
     let mut s = json!({
         "enabled": false, "hideSources": true, "preferredQuality": "1080p", "fallbackMode": "closest",
-        "countdownSeconds": 3, "addonWaitSeconds": 8, "skipOnError": true, "startupTimeoutSeconds": 30,
+        "countdownSeconds": 3, "addonWaitSeconds": 5, "skipOnError": true, "startupTimeoutSeconds": 30,
         "verifyResolution": true, "preferCached": true, "excludeKeywords": "CAM, HDCAM, TS, TELESYNC, HDTS, TC, SCR",
         "maxAttempts": 8, "maxBitrateMbps": 0,
     });
@@ -100,13 +100,14 @@ pub fn streams(answer: &Value, addon: &str) -> Vec<Value> {
 
 /// Has auto-play waited long enough to pick? {loading (addons still answering), waitedMs (since the first sources
 /// came), topQuality (the best candidate's), settings, count (candidates)}. Waits for slow addons, but not forever,
-/// and not at all once a source in the preferred quality is there.
+/// and not at all once a source in the preferred quality is there. Never more than 5 s (addons get 5 s at most).
 pub fn ready(a: &Value) -> bool {
     let count = a["count"].as_u64().unwrap_or(0);
     if count == 0 {
         return false;
     }
-    let wait = a["settings"]["addonWaitSeconds"].as_f64().unwrap_or(8.0).max(0.0) * 1000.0;
+    let wait = a["settings"]["addonWaitSeconds"].as_f64().unwrap_or(5.0).max(0.0) * 1000.0;
+    let wait = wait.min(crate::sources::PLAY_WAIT_MAX_MS as f64);
     !a["loading"].as_bool().unwrap_or(true)
         || a["waitedMs"].as_f64().unwrap_or(0.0) >= wait
         || (a["topQuality"].is_string() && a["topQuality"] == a["settings"]["preferredQuality"])
@@ -178,6 +179,8 @@ mod tests {
         let s = settings(&Value::Null, false, false);
         assert!(!ready(&json!({"loading": true, "waitedMs": 1000, "count": 3, "topQuality": "720p", "settings": s})));
         assert!(ready(&json!({"loading": true, "waitedMs": 9000, "count": 3, "settings": s})));
+        // An old saved wait above 5 s is held to 5 s.
+        assert!(ready(&json!({"loading": true, "waitedMs": 5000, "count": 3, "settings": {"addonWaitSeconds": 30}})));
         assert!(ready(&json!({"loading": true, "waitedMs": 0, "count": 1, "topQuality": "1080p", "settings": s})));
         assert!(!ready(&json!({"loading": false, "count": 0, "settings": s})));
         assert_eq!(too_small(&json!({"quality": "1080p", "width": 1920, "height": 800, "settings": s})), Value::Null);

@@ -38,10 +38,43 @@ public final class Net {
         }
     }
 
+    /** The shared core's limits (core/src/sources.rs): addonMs, accountMs, playWaitMaxMs, listPage. */
+    private static org.json.JSONObject limits;
+
+    public static synchronized int limit(String name, int fallback) {
+        if (limits == null) {
+            try {
+                limits = (org.json.JSONObject) com.codio.tv.SharedCore.call("netLimits", new org.json.JSONObject());
+            } catch (Exception e) {
+                return fallback;
+            }
+        }
+        return limits.optInt(name, fallback);
+    }
+
+    private static final java.util.concurrent.ScheduledExecutorService CUT =
+            Executors.newSingleThreadScheduledExecutor(named("codio-net-cut", Thread.NORM_PRIORITY));
+
     public static byte[] getBytes(String url) throws IOException {
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setConnectTimeout(12000);
-        c.setReadTimeout(20000);
+        return getBytes(url, 0);
+    }
+
+    /** An addon's answer: gives up after the core's addonMs, so a hung addon can't leave a row, a search or Play waiting. */
+    public static String addon(String url) throws IOException {
+        return new String(getBytes(url, limit("addonMs", 5000)), StandardCharsets.UTF_8);
+    }
+
+    /** limitMs > 0: the whole request, body included, gives up after that long (a server can send headers and stall). */
+    static byte[] getBytes(String url, int limitMs) throws IOException {
+        final HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        c.setConnectTimeout(limitMs > 0 ? limitMs : 12000);
+        c.setReadTimeout(limitMs > 0 ? limitMs : 20000);
+        java.util.concurrent.ScheduledFuture<?> cut = limitMs <= 0 ? null : CUT.schedule(new Runnable() {
+            @Override
+            public void run() {
+                c.disconnect();
+            }
+        }, limitMs, java.util.concurrent.TimeUnit.MILLISECONDS);
         c.setInstanceFollowRedirects(true);
         c.setRequestProperty("User-Agent", "CodioTV");
         boolean ok = false;
@@ -63,6 +96,7 @@ public final class Net {
             com.codio.tv.ErrorLog.add('W', "net", shortUrl(url) + ": " + e);
             throw e;
         } finally {
+            if (cut != null) cut.cancel(false);
             // A finished answer leaves its connection open for the next request to the same server.
             if (!ok) c.disconnect();
         }

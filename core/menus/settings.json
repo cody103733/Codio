@@ -221,21 +221,17 @@
           "label": "Wait for slow addons",
           "under": "enabled",
           "extra": true,
-          "help": "How long Play waits for addons that are still answering before it picks from the sources it has.",
-          "default": 8,
+          "help": "How long Play waits for addons that are still answering before it picks from the sources it has (5 seconds at most).",
+          "default": 5,
           "values": [
+            2,
             3,
-            5,
-            8,
-            12,
-            20
+            5
           ],
           "labels": [
+            "2 seconds",
             "3 seconds",
-            "5 seconds",
-            "8 seconds",
-            "12 seconds",
-            "20 seconds"
+            "5 seconds"
           ]
         },
         {

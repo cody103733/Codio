@@ -313,6 +313,8 @@ fn dispatch(req: Request) -> Result<Value, String> {
         }
         "addonStreams" => Ok(json!(crate::autoplay::streams(&req.args["answer"], req.args["addon"].as_str().unwrap_or("Addon")))),
         "autoplayReady" => Ok(json!(crate::autoplay::ready(&req.args))),
+        "netLimits" => Ok(crate::sources::limits()),
+        "sourceRows" => Ok(crate::sources::rows(&req.args)),
         "autoplayTooSmall" => Ok(crate::autoplay::too_small(&req.args)),
         "autoplayNext" => Ok(crate::autoplay::next(&req.args)),
         // The library (core/src/library.rs)
