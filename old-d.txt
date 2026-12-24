@@ -1,0 +1,85 @@
+== atlas
+ok   guide 
+ok   section commentaries 
+ok   places 
+ok   card 
+ok   family 
+ok   timeline 
+ok   map chip 
+ok   opens place 
+no page errors
+== fathers
+SRV 2026/12/24 06:39:52 fathers.zip: open /tmp/run-small/data/fathers.zip: no such file or directory
+2026/12/24 06:39:52 ancient.zip: open /tmp/run-small/data/ancient.zip: no such file or directory
+2026/12/24 06:39:52 grammar.zip: open /tmp/run-small/data/grammar.zip: no such file or directory
+
+ok   offers the texts 
+ok   on a verse 
+ok   long texts are cut 
+ok   and open 
+ok   a broken download is refused 
+ok   then they are there 
+ok   kept on the device 
+ok   one writer on the chapter 
+ok   only that writer 
+ok   sentence is offered 
+ok   about a writer 
+ok   sentence then works 
+ok   all of them 
+ok   ancient is offered 
+ok   ancient then works 
+ok   goes to what a writer said 
+ok   library offers the rest 
+ok   and it is a commentary then 
+ERRORS Failed to load resource: the server responded with a status of 502 (Bad Gateway) http://127.0.0.1:8975/api/extra/fathers
+ok   named with the verse 
+ok   opens from there 
+ok   can be added to a study 
+ok   chapters with little or nothing 
+no page errors
+== confessions
+ok   asks once which tradition comes first 
+ok   the choice comes first 
+ok   and is kept 
+ok   asks no more 
+ok   from Baptist to Lutheran 
+ok   marks the words that cite it 
+ok   the others open 
+ok   opens the document there 
+ok   at the question 
+ok   every document 
+ok   twenty-one of them 
+ok   all can be read 
+ok   Luther on the commandment 
+ok   says when nothing cites a verse 
+ok   named with the verse 
+ok   opens from there 
+ok   can be added to a study 
+ok   hidden from the menu 
+ok   and the Verse tab 
+ok   and the home page 
+ok   Settings brings it back 
+no page errors
+== spurgeon
+SRV 2026/12/24 06:40:36 spurgeon.zip: open /tmp/run-nospur/data/spurgeon.zip: no such file or directory
+
+ok   offers the sermons 
+ok   then they are there 
+ok   kept on the device 
+no page errors
+ok   on a verse 
+ok   reads 
+ok   can be added to a study 
+ok   two texts, one sermon 
+ok   and under the other 
+ok   says when the wording is modern 
+ok   original wording only 
+ok   by book 
+ok   finds a title 
+ok   and a number 
+ok   a book of the Bible 
+ok   named with the verse 
+ok   opens from there 
+ok   chapters without a sermon 
+ok   can be hidden 
+no page errors
