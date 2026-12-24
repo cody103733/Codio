@@ -12,11 +12,9 @@ jobs:
       - uses: actions/setup-go@v5
         with: { go-version: "1.27.5", cache: false }
       - run: |
-          mkdir -p /c/claude; url=https://github.com/$GITHUB_REPOSITORY/releases/download/lantern-windows-v1.0.114/Lantern-1.0.114-windows.zip
-          if curl -sfL -o /c/z.zip "$url"; then echo "FROM the release"; sha256sum /c/z.zip; powershell -Command "Expand-Archive C:/z.zip C:/claude"
-          else echo "FROM the source"; p=/c/claude/Lantern; mkdir -p $p; git archive HEAD -o /tmp/s.tar; mkdir /tmp/s; tar xf /tmp/s.tar -C /tmp/s
-            (cd /tmp/s && GOFLAGS=-buildvcs=false CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -s -w" -o C:/claude/Lantern/Lantern.exe .)
-            cp /tmp/s/README.txt /tmp/s/LICENSES.txt $p/; cp -r /tmp/s/web /tmp/s/data $p/; cp -r /tmp/s/library-packs $p/library; fi
+          mkdir -p /c/claude/Lantern/web /c/dl; curl -sfL -o /c/z.zip "https://github.com/$GITHUB_REPOSITORY/archive/refs/heads/lantern-pc.zip"; echo "FROM the download page: $(stat -c %s /c/z.zip) bytes"
+          powershell -Command "Expand-Archive C:/z.zip C:/dl; Copy-Item C:/dl/Codio-lantern-pc/Lantern C:/claude -Recurse -Force"
+          (cd /c/claude && sha256sum -c --quiet "$(cygpath "$GITHUB_WORKSPACE")/.github/pc-sums.txt" && echo "ok   every file is the one I made")
           sha256sum /c/claude/Lantern/Lantern.exe; ls /c/claude/Lantern
       - name: Open it the way a person does
         run: |
