@@ -13,7 +13,7 @@
 use crate::episode::{source_fit, Want};
 use crate::language::language_rank;
 use crate::quality::{
-    is_cached, is_excluded, is_playable_dolby_vision, is_uncached, parse_keywords, parse_quality, parse_runtime_minutes,
+    is_cached, is_excluded, is_only_truehd, is_playable_dolby_vision, is_uncached, parse_keywords, parse_quality, parse_runtime_minutes,
     parse_size_gb, Quality, QUALITIES,
 };
 use serde::{Deserialize, Serialize};
@@ -105,6 +105,8 @@ pub struct Options {
     pub dolby_vision: bool,
     /// Only http(s) sources (Codio plays no torrents).
     pub http_only: bool,
+    /// This player can't decode Dolby TrueHD (the iPhone's): sources that only have that sound go last.
+    pub no_true_hd: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -286,13 +288,15 @@ fn ranked(streams: &[Stream], settings: &Settings, options: &Options) -> Vec<(us
             }
         }
     }
-    // Then, keeping that order: another show last, audio only in another language before it. Once enough sources
+    // Then, keeping that order: another show last, audio only in another language before it, and before that sound this
+    // player can't decode (a lower quality with sound beats a silent picture). Once enough sources
     // fit with the right audio, the rest can't make the list, so their language is never read.
     let keep = if settings.max_attempts.is_finite() { settings.max_attempts.max(1.0) as usize } else { 1 };
-    let mut groups: [Vec<&Item>; 4] = Default::default();
+    let mut groups: [Vec<&Item>; 8] = Default::default();
     for item in ready.into_iter().chain(over).chain(waiting) {
         let lang = language_rank(&item.text, options.audio_language.as_deref());
-        groups[usize::from(item.fit.min(1)) * 2 + usize::from(lang.min(1))].push(item);
+        let silent = options.no_true_hd && is_only_truehd(&item.text);
+        groups[usize::from(item.fit.min(1)) * 4 + usize::from(lang.min(1)) * 2 + usize::from(silent)].push(item);
         if groups[0].len() >= keep {
             break;
         }
@@ -336,6 +340,14 @@ mod tests {
         assert_eq!(links(&rank_streams(&streams, &settings, &opts())), ["c", "d"]);
         let settings = Settings { fallback_mode: FallbackMode::Exact, ..Default::default() };
         assert_eq!(links(&rank_streams(&streams, &settings, &opts())), ["c"]);
+    }
+
+    #[test]
+    fn silent_truehd_goes_last_where_it_cant_play() {
+        let streams = [s("1080p BluRay TrueHD 5.1", "hd"), s("1080p True-HD 7.1 + DD 5.1", "both"), s("720p AAC", "low")];
+        assert_eq!(links(&rank_streams(&streams, &Settings::default(), &opts())), ["hd", "both", "low"]);
+        let iphone = Options { no_true_hd: true, ..opts() };
+        assert_eq!(links(&rank_streams(&streams, &Settings::default(), &iphone)), ["both", "low", "hd"]);
     }
 
     #[test]

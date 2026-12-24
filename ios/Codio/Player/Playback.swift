@@ -279,7 +279,7 @@ final class Playback {
     private func rankOptions(_ m: Meta, _ videoId: String) -> JSON {
         let want = Core.call("wantFromVideoId", ["videoId": videoId, "name": m.name]) ?? NSNull()
         return ["runtime": m.runtime.map { $0 as Any } ?? NSNull(), "audioLanguage": store.settings["audioLanguage"] ?? NSNull(),
-                "want": want, "dolbyVision": false, "httpOnly": true]
+                "want": want, "dolbyVision": false, "httpOnly": true, "noTrueHd": true]
     }
 
     private nonisolated static func rank(_ streams: [JSON], _ options: JSON, _ autoPlay: JSON) -> [JSON] {
@@ -440,6 +440,14 @@ final class Playback {
     private func nextVideoId() -> String? {
         guard let m = meta, let i = m.videos.firstIndex(where: { $0.id == videoId }), i + 1 < m.videos.count else { return nil }
         return m.videos[i + 1].id
+    }
+
+    /// The video plays, but none of its sound can (Dolby TrueHD, which VLC for iPhone comes without): auto-play goes on
+    /// to the next source. False when there is none, or the viewer picked this source.
+    func noSound(_ reason: String) -> Bool {
+        guard active, picking, let list = trying, index >= 0, index + 1 < list.count else { return false }
+        skip(reason)
+        return true
     }
 
     /// The viewer moved the spot (Codio's own controls).

@@ -26,9 +26,10 @@ jobs:
           F=$(find vlc -path "*ios-arm64/VLCKit.framework/VLCKit" | head -1); echo "$F"
           strings -a "$F" > s.txt; wc -l s.txt
           grep -nE "MLP decoder|TrueHD|Request a specific channel layout|DCA decoder|--(en|dis)able-(decoder|parser|demuxer)" s.txt | cut -c1-3000 | head -30 || true
-          nm "$F" 2>/dev/null | grep -oE "_ff_[a-z0-9_]+_decoder$" | sort -u | tr '\n' ' '; echo
-          grep -n -i "codec\|fourcc" "$(dirname "$F")"/Headers/*.h | cut -c1-200
-          nm "$F" 2>/dev/null | grep -iE "ff_(mlp|truehd|dca|ac3|eac3)_(decoder|parser)" || echo "no symbols"
+          nm "$F" 2>/dev/null | grep -oE "_ff_[a-z0-9_]+_decoder$" | sort -u > d.txt; wc -l d.txt
+          grep -E "^_ff_(ac3|eac3|dca|aac|flac|opus|mlp|truehd)_decoder$" d.txt
+          # VlcShell.canPlay and "noTrueHd" (Playback.swift) are there because this decoder is missing.
+          if grep -q "_ff_truehd_decoder" d.txt; then echo "::error::VLCKit has the TrueHD decoder now: take VlcShell.canPlay and noTrueHd out"; exit 1; fi
       - name: Samples
         run: |
           python3 -m venv v && v/bin/pip -q install imageio-ffmpeg

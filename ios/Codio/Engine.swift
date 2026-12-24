@@ -171,6 +171,12 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         shell.subsAuto = { [weak self] in self?.store.subsAuto ?? false }
         shell.subtitleStyle = { [weak self] in self?.store.subtitleStyle ?? "" }
         shell.signal = { [weak self] name, arg in self?.playerSignal(name, arg) }
+        shell.onNoSound = { [weak self] name in
+            guard let self = self else { return }
+            let reason = "This source's sound (\(name)) can't play on iPhone."
+            if NativeEngine.on, self.playback.noSound(reason) { return }
+            self.show(toast: reason + " Try another source.")
+        }
         shell.onActiveChanged = { playing in UIApplication.shared.isIdleTimerDisabled = playing }
         shell.onLoad = { [weak self] in self?.playerState.reset(); self?.watchedFrac = 0 }
     }

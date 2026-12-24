@@ -82,6 +82,15 @@ pub fn is_uncached(text: &str) -> bool {
     lower.contains('⏳') || has_word(&lower, "uncached", alpha) || service_tag(&lower, &["download]", " download]"])
 }
 
+/// The source's only sound seems to be Dolby TrueHD ("TrueHD 5.1", "True-HD.7.1"): no other format is named beside it.
+pub fn is_only_truehd(text: &str) -> bool {
+    const OTHERS: [&str; 11] = ["ac3", "eac3", "ddp", "dd5", "dd2", "dd7", "dts", "aac", "flac", "opus", "lpcm"];
+    let lower = text.to_ascii_lowercase();
+    let words: Vec<&str> = lower.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let truehd = words.iter().any(|w| w.starts_with("truehd")) || words.windows(2).any(|w| w[0] == "true" && w[1].starts_with("hd"));
+    truehd && !words.iter().any(|w| *w == "dd" || OTHERS.iter().any(|o| w.starts_with(o)))
+}
+
 /// "💾 58.3 GB", "Size: 4.2GB", "1.1 TB" -> size in GB. The first number followed by a unit that ends there
 /// (`([0-9]+(?:[.,][0-9]+)?)\s*(TB|GB|MB|TiB|GiB|MiB)` and no letter after).
 pub fn parse_size_gb(text: &str) -> Option<f64> {

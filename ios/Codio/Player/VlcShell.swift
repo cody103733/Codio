@@ -12,6 +12,8 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     var onActiveChanged: ((Bool) -> Void)?
     /// A new video is loading (the native player resets its state).
     var onLoad: (() -> Void)?
+    /// The video plays but has only sound VLC can't decode here (the format's name).
+    var onNoSound: ((String) -> Void)?
     /// When the viewer last picked a subtitle themselves (automatic picks are ignored unless enabled).
     var userPickAt = Date.distantPast
     /// The viewer's audio language (a setting code like "eng").
@@ -553,7 +555,27 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
                 forward("duration", Double(len) / 1000)
             }
             if wantPause { player.pause() }
+            // The tracks come in one by one: look once they are all there.
+            let load = loadAt
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+                guard let self = self, self.active, self.started, self.loadAt == load else { return }
+                self.checkSoundPlays()
+            }
         }
+    }
+
+    /// VLCKit is built without the Dolby TrueHD (MLP) decoder: such a track is silent. Checked in
+    /// .github/workflows/ios-sound.yml, which fails once a newer VLCKit has it.
+    private static func canPlay(_ t: VLCMediaPlayer.Track) -> Bool {
+        let codec = t.codecName().lowercased()
+        return !codec.contains("truehd") && !codec.contains("mlp")
+    }
+
+    private func checkSoundPlays() {
+        let tracks = player.audioTracks
+        guard !tracks.isEmpty, !tracks.contains(where: { VlcShell.canPlay($0) && !AudioLang.isExtra($0.trackName) }) else { return }
+        clog("no sound VLC can play: \(tracks.map { $0.codecName() }.joined(separator: ", "))", "W", area: "player")
+        onNoSound?("Dolby TrueHD")
     }
 
     private func ended(error: Bool) {
@@ -597,7 +619,11 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         guard !tracks.isEmpty else { return }
         let list = tracks.map { (lang: $0.language, name: $0.trackName as String?) }
         let current = tracks.firstIndex { $0.isSelected }
-        guard let i = AudioLang.best(list, preferred: preferredAudio(), current: current), i != current else { return }
+        // Only among the tracks VLC has a decoder for: a file with TrueHD usually has Dolby Digital beside it.
+        let ok = tracks.indices.filter { VlcShell.canPlay(tracks[$0]) }
+        var pick = AudioLang.best(ok.map { list[$0] }, preferred: preferredAudio(), current: ok.firstIndex { $0 == current }).map { ok[$0] }
+        if pick == nil, let c = current, !ok.contains(c) { pick = ok.first { !AudioLang.isExtra(list[$0].name) } }
+        guard let i = pick, i != current else { return }
         // VLC reports the choice a moment later: choosing the same track again meanwhile would restart its sound.
         if current == nil, tracks[i].trackId == askedTrack { return }
         askedTrack = tracks[i].trackId
@@ -617,6 +643,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
             for (i, tr) in tracks.enumerated() {
                 var t: [String: Any] = ["id": i + 1, "type": type, "external": false, "selected": tr.isSelected]
                 if !tr.trackName.isEmpty { t["title"] = tr.trackName }
+                if type == "audio", !VlcShell.canPlay(tr) { t["title"] = (tr.trackName.isEmpty ? "TrueHD" : tr.trackName) + " (TrueHD, no sound on iPhone)" }
                 // The player picks audio by language code, so send the code even when the file only names it.
                 if let code = AudioLang.trackCode(lang: tr.language, name: tr.trackName) {
                     t["lang"] = code
