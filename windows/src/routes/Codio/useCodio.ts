@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router';
 import { useProfile, useModel, useNotifications, useEngine } from 'codio/engine';
 import { useAutoPlaySettings } from 'codio/autoplay';
 import { observeNow } from './stats';
-import { fallbackAddons, toAddon, detailHref, libraryMeta, type Addon, type Meta } from './api';
+import { noteMeta, fallbackAddons, toAddon, detailHref, libraryMeta, type Addon, type Meta } from './api';
 
 // The signed-in profile's addons; Cinemeta while there are none (first start).
 export const useAddons = (): Addon[] => {
@@ -64,6 +64,7 @@ export const useOpen = () => {
     const navigate = useNavigate();
     const core = useEngine() as any;
     const open = useCallback((meta: Meta) => {
+        noteMeta(meta);
         // Its "New episode" mark has done its job.
         if (meta.newEpisodes) core.transport.dispatch({ action: 'Ctx', args: { action: 'DismissNotificationItem', args: meta.id } });
         navigate(detailHref(meta));

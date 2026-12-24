@@ -207,6 +207,23 @@ export const logoOf = (m: Partial<Meta> | null | undefined): string | null => {
     return null;
 };
 
+// ---- What a list already told about a title, so its page has something to show before the addons answer.
+const noted = new Map<string, Meta>();
+export const noteMeta = (m: Meta) => {
+    const key = `${m.type}/${m.id}`;
+    noted.delete(key);
+    noted.set(key, m);
+    if (noted.size > 200) noted.delete(noted.keys().next().value as string);
+};
+export const notedMeta = (type: string, id: string): Meta | null => noted.get(`${type}/${id}`) ?? null;
+
+/** Fetches the artwork of a title's page ahead of time (the mouse rests on its poster). */
+export const warmArt = (m: Meta) => {
+    for (const src of [backgroundOf(m), logoOf(m)]) {
+        if (src) new Image().src = src;
+    }
+};
+
 // ---- Fetching, with a small in-memory cache so going back and forth is instant.
 const cache = new Map<string, Promise<any>>();
 

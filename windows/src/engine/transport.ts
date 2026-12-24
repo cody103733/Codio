@@ -96,6 +96,17 @@ const createNativeTransport = (): CoreTransport => {
         }
         changed('meta_details');
     };
+    // A popular film has thousands of sources, and this state is read again each time an addon answers: an answer's
+    // links are made once, and the same list is handed out until something in its address changes.
+    const linked = new WeakMap<object, { at: string, list: Json[] }>();
+    const withPlayerLinks = (answer: Json[], at: { streamBase: string, metaBase: string, type: string, id: string, videoId: string }): Json[] => {
+        const key = JSON.stringify(at);
+        const kept = linked.get(answer);
+        if (kept && kept.at === key) return kept.list;
+        const list = answer.map((stream: Json) => withLinks(stream, playerLink(stream, at)));
+        linked.set(answer, { at: key, list });
+        return list;
+    };
     const detailsState = (): Json => {
         if (!details) return { selected: null, metaItem: null, libraryItem: null, streams: [], title: null, ratingInfo: null };
         const { selected, metas: found, streams } = details;
@@ -137,9 +148,9 @@ const createNativeTransport = (): CoreTransport => {
                 addon: s.addon,
                 content: s.content.type !== 'Ready' ? s.content : {
                     type: 'Ready',
-                    content: s.content.content.map((stream: Json) => withLinks(stream, playerLink(stream, {
+                    content: withPlayerLinks(s.content.content, {
                         streamBase: s.addon.transportUrl, metaBase: from?.addon.transportUrl ?? s.addon.transportUrl, type, id, videoId: details?.streamsFor ?? id,
-                    }))),
+                    }),
                 },
             })),
         };

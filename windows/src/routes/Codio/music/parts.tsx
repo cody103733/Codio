@@ -4,15 +4,22 @@ import React, { useState } from 'react';
 import classnames from 'classnames';
 import styles from './Music.less';
 import { formatTime, type MusicTrack } from './types';
+import { artUrl } from './musicbrainz';
 import { addToQueue, playNext } from './player';
 import { hideTrack, isLikedTrack, toggleLikeTrack, useTaste } from './taste';
 
 export { styles as musicStyles };
 
+// Songs and favourites saved by the other Codio apps carry the picture's own address. Those sites are slow and are asked
+// again on every visit, so their pictures come through Codio's server too, which keeps each one on disk.
+const KEPT_HOSTS = /^https:\/\/(coverartarchive\.org|([a-z0-9-]+\.)*archive\.org|([a-z0-9-]+\.)*dzcdn\.net|is\d+-ssl\.mzstatic\.com)\//;
+const kept = (src: string) => KEPT_HOSTS.test(src) ? artUrl(src) : src;
+
 export const Cover = ({ src, label, className }: { src?: string | null, label: string, className?: string }) => {
-    const [failed, setFailed] = useState(false);
-    return src && !failed ?
-        <img className={classnames(styles['cover'], className)} src={src} alt={''} loading={'lazy'} decoding={'async'} onError={() => setFailed(true)} />
+    // The picture that failed, so the next song's gets its own try.
+    const [failed, setFailed] = useState<string | null>(null);
+    return src && failed !== src ?
+        <img className={classnames(styles['cover'], className)} src={kept(src)} alt={''} loading={'lazy'} decoding={'async'} onError={() => setFailed(src)} />
         : <div className={classnames(styles['cover'], styles['cover-empty'], className)}>{label.trim().charAt(0).toUpperCase() || '♪'}</div>;
 };
 

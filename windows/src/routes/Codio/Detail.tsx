@@ -9,7 +9,7 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import { useProfile, useMetaDetails, useEngine } from 'codio/engine';
 import { useRouteActive } from 'codio/app/routeActive';
 import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, wantFromVideoId, codioCore, type Candidate } from 'codio/autoplay';
-import { backgroundOf, logoOf, infoLine, qualityLabel, type Meta, type Video } from './api';
+import { notedMeta, backgroundOf, logoOf, infoLine, qualityLabel, type Meta, type Video } from './api';
 import { Backdrop, TitleArt, CodioButton, Chip, Spinner, Strip, useEscape, styles, DownloadBadge } from './components';
 import {
     QUALITIES, dlKey, formatBytes, optionsFrom, progressOf, queueDownloads, startDownload, useDownloadMap, usePlayDownload,
@@ -30,6 +30,8 @@ type Source = {
     cached: boolean,
     mbps: number | null,
 };
+
+const metaKnownYet = (details: any, offline: Meta | null) => !!offline || ['Ready', 'Err'].includes(details.metaItem?.content?.type);
 
 const toMeta = (item: any): Meta => {
     const links: any[] = Array.isArray(item?.links) ? item.links : [];
@@ -66,6 +68,35 @@ const warmed = new Set<string>();
 // The visits to this page that started playing by themselves (?autoplay=1). Going back to one from the player must not
 // start it again: after an episode ran on into the next, Back played the earlier one again.
 const autoplayed = new Set<string>();
+
+// An addon's sources with its name on them, made once per answer.
+const named = new WeakMap<object, any[]>();
+const withAddon = (s: any): any[] => {
+    const list = s.content.content;
+    let kept = named.get(list);
+    if (!kept) {
+        kept = list.map((stream: any) => ({ ...stream, addonName: s.addon.manifest.name, addonUrl: s.addon.transportUrl })) as any[];
+        named.set(list, kept);
+    }
+    return kept;
+};
+
+// What the core reads in a source's text (quality, cached), looked up when a row is drawn and kept.
+const descriptions = new WeakMap<object, { quality?: any, cached?: boolean } | null>();
+const describe = (s: any) => {
+    const kept = descriptions.get(s);
+    if (kept !== undefined) return kept;
+    const core = codioCore();
+    if (!core) return null;
+    let found = null;
+    try {
+        found = core.describe([s.name, s.description ?? s.title].filter((t) => typeof t === 'string').join('\n'));
+    } catch (_e) {
+        // A source without a readable text shows no quality.
+    }
+    descriptions.set(s, found);
+    return found;
+};
 
 // Ask the debrid service for the first bytes of the best source, so the player's request is answered fast.
 const warmUp = (source: Source | undefined) => {
@@ -137,6 +168,9 @@ const Detail = () => {
         id, type, name: '', poster: null, background: null, logo: null, description: null, releaseInfo: null,
         runtime: null, imdbRating: null, genres: [], cast: [], videos: [],
     }, [ready, offline, id, type]);
+    // Only for the top of the page while the details load: what the list you came from showed.
+    const early = metaKnownYet(metaDetails, offline) ? null : notedMeta(type, id);
+    const top = early ?? meta;
     const isSeries = meta.type !== 'movie' && meta.videos.length > 0;
     // An episode in the address that isn't one of this show's (old progress saved by the bug above): play where the
     // show really is instead.
@@ -189,12 +223,13 @@ const Detail = () => {
     }, [ready, target, meta.runtime]);
     const streamsFor = metaDetails.selected?.streamPath?.id ?? null;
     const loadingAddons = (metaDetails.streams ?? []).filter((s: any) => s.content.type === 'Loading').length;
-    const allStreams = useMemo(() => (metaDetails.streams ?? [])
+    const streamLists = useMemo<any[][]>(() => (metaDetails.streams ?? [])
         .filter((s: any) => s.content.type === 'Ready')
-        .flatMap((s: any) => s.content.content.map((stream: any) => ({ ...stream, addonName: s.addon.manifest.name, addonUrl: s.addon.transportUrl }))), [metaDetails.streams]);
+        .map(withAddon), [metaDetails.streams]);
+    const allStreams = useMemo(() => streamLists.flat(), [streamLists]);
     // The episode these sources are for: another episode's files never auto-play, another show's go last (AutoPlay/episode.ts).
     const want = useMemo(() => wantFromVideoId(streamsFor, meta.name || null), [streamsFor, meta.name]);
-    const ranked = useMemo<Candidate[]>(() => rankStreams(allStreams, settings, { runtime, audioLanguage: profile?.settings?.audioLanguage, want }), [allStreams, settings, runtime, profile?.settings?.audioLanguage, want]);
+    const ranked = useMemo<Candidate[]>(() => rankStreams(streamLists, settings, { runtime, audioLanguage: profile?.settings?.audioLanguage, want }), [streamLists, settings, runtime, profile?.settings?.audioLanguage, want]);
     const sources = useMemo<Source[]>(() => {
         const byLink = new Map<string, any>();
         allStreams.forEach((s: any) => {
@@ -202,17 +237,7 @@ const Detail = () => {
             if (typeof link === 'string' && !byLink.has(link)) byLink.set(link, s);
         });
         // Sources auto-play would skip (4K, too big for the connection) are not ranked, but still show their quality.
-        const core = codioCore();
-        const described = (s: any) => {
-            if (!core) return null;
-            try {
-                return core.describe([s.name, s.description ?? s.title].filter((t) => typeof t === 'string').join('\n'));
-            } catch (_e) {
-                return null;
-            }
-        };
         const make = (s: any, rank: number, c?: Candidate): Source => {
-            const d = c ? null : described(s);
             return {
                 key: s.deepLinks.player,
                 link: s.deepLinks.player,
@@ -221,8 +246,8 @@ const Detail = () => {
                 name: typeof s.name === 'string' ? s.name : null,
                 description: typeof s.description === 'string' ? s.description : typeof s.title === 'string' ? s.title : null,
                 rank,
-                quality: c?.quality ?? d?.quality ?? null,
-                cached: c?.cached ?? d?.cached ?? false,
+                get quality() { return c ? c.quality ?? null : describe(s)?.quality ?? null; },
+                get cached() { return c ? c.cached : describe(s)?.cached ?? false; },
                 mbps: typeof c?.mbps === 'number' ? c.mbps : null,
             };
         };
@@ -510,12 +535,12 @@ const Detail = () => {
             if (e.deltaY > 0) setLifted(true);
             else if (e.deltaY < 0) setLifted(false);
         }}>
-            <Backdrop src={backgroundOf(meta)} />
+            <Backdrop src={backgroundOf(top)} />
             <div className={styles['detail-body']} style={{ transform: `translateY(calc(var(--u) * ${lift}))` }}>
                 <div className={styles['detail-top']}>
                     <button className={styles['back']} onClick={goBack} aria-label={'Back'} tabIndex={-1} />
-                    {ready || offline ? <TitleArt meta={meta} logo={logoOf(meta)} width={640} height={200} textSize={72} className={styles['detail-art']} /> : null}
-                    <div className={styles['meta-line']}>{ready ? infoLine(meta) : ''}</div>
+                    {ready || offline || early ? <TitleArt meta={top} logo={logoOf(top)} width={640} height={200} textSize={72} className={styles['detail-art']} /> : null}
+                    <div className={styles['meta-line']}>{ready || early ? infoLine(top) : ''}</div>
                     {
                         shownEpisode ?
                             <div>
@@ -524,7 +549,7 @@ const Detail = () => {
                             </div>
                             :
                             <div>
-                                {meta.description ? <div className={classnames(styles['body'], styles['lines-4'])}>{meta.description}</div> : null}
+                                {top.description ? <div className={classnames(styles['body'], styles['lines-4'])}>{top.description}</div> : null}
                                 {meta.cast.length > 0 ? <div className={styles['starring']}>{`Starring ${meta.cast.slice(0, 4).join(', ')}`}</div> : null}
                             </div>
                     }

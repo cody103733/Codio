@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import classnames from 'classnames';
 import { useNavigate } from 'react-router';
 import BrandLogo from 'codio/app/BrandLogo';
-import type { Meta } from './api';
+import { warmArt, type Meta } from './api';
 import { useProfiles, profileColor } from './profiles';
 import { useVaultSync } from './vault';
 import type { CodioProfile } from './profiles';
@@ -242,13 +242,23 @@ type PosterProps = {
 export const Poster = React.memo(({ meta, badge, onOpen, onPlay, onFocusItem, caption = false }: PosterProps) => {
     const [failed, setFailed] = useState(false);
     const focus = () => onFocusItem && onFocusItem(meta);
+    // Resting on a poster gets its page's artwork ready; passing over it doesn't.
+    const resting = useRef(0);
+    const leave = () => window.clearTimeout(resting.current);
+    useEffect(() => leave, []);
+    const enter = () => {
+        focus();
+        leave();
+        resting.current = window.setTimeout(() => warmArt(meta), 150);
+    };
     return (
         <div className={styles['poster-cell']}>
             <button
                 className={styles['poster']}
                 onClick={() => onOpen(meta)}
                 onFocus={focus}
-                onMouseEnter={focus}
+                onMouseEnter={enter}
+                onMouseLeave={leave}
                 onKeyDown={(event) => {
                     if ((event.key === 'MediaPlayPause' || event.key === 'p') && onPlay && meta.type === 'movie') {
                         event.preventDefault();

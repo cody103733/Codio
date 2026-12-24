@@ -64,7 +64,17 @@ export const EngineProvider = ({ children }: { children: React.ReactNode }) => {
 
 export const useEngine = () => useContext(EngineContext);
 
-const sameJson = (a: unknown, b: unknown) => a === b || JSON.stringify(a) === JSON.stringify(b);
+// The same data? Parts that are the same object are not looked into, so a long list that didn't change costs nothing.
+const sameJson = (a: any, b: any): boolean => {
+    if (a === b) return true;
+    if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return a !== a && b !== b;
+    if (Array.isArray(a) !== Array.isArray(b)) return false;
+    if (Array.isArray(a)) return a.length === b.length && a.every((v, i) => sameJson(v, b[i]));
+    if (a instanceof Date || b instanceof Date) return JSON.stringify(a) === JSON.stringify(b);
+    const keys = Object.keys(a);
+    for (const key of keys) if (!sameJson(a[key], b[key])) return false;
+    return Object.keys(b).every((key) => key in a || b[key] === undefined);
+};
 
 type ModelOptions<T> = {
     model: string,

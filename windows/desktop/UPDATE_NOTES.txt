@@ -1,1 +1,1 @@
-Addons get 5 seconds at most. A slow or broken addon no longer holds up a page, a search or Play: Codio goes on with the addons that answered in time.
+Faster title pages: they show the details you already saw right away instead of a black screen, and no longer stall while thousands of sources come in. Music covers you have seen before show at once.

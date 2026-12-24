@@ -31,22 +31,56 @@ export type RankOptions = {
     want?: Want | null,
 };
 
-// Returns the ordered list of sources auto-play should try (only http(s) sources: Codio plays no torrents).
-export const rankStreams = (streams: StreamLike[], settings: AutoPlaySettings, options: RankOptions = {}): Candidate[] => {
+const rankOnce = (streams: StreamLike[], settings: AutoPlaySettings, options: RankOptions): Candidate[] => {
     const core = codioCore();
     if (!core) {
         console.error('Codio core is not loaded: no sources ranked');
         return [];
     }
     try {
-        return core.rank(streams, settings, {
+        // The core only needs to tell the links apart and see that an address is http(s). Both are long, and there can be
+        // thousands: it gets a number and the address's start instead.
+        const links: string[] = [];
+        const numbers = new Map<string, string>();
+        const short = streams.map((s) => {
+            const link = s.deepLinks?.player;
+            if (typeof link !== 'string') return { ...s, deepLinks: null };
+            let number = numbers.get(link);
+            if (number === undefined) {
+                number = String(links.length);
+                numbers.set(link, number);
+                links.push(link);
+            }
+            return { ...s, deepLinks: { player: number }, url: typeof s.url === 'string' ? s.url.slice(0, 8) : null };
+        });
+        const ranked = core.rank(short, settings, {
             runtime: options.runtime ?? null,
             audioLanguage: options.audioLanguage ?? null,
             want: options.want ?? null,
             httpOnly: true,
         }) as Candidate[];
+        return ranked.map((c) => ({ ...c, link: links[Number(c.link)] }));
     } catch (e) {
         console.error(e);
         return [];
     }
+};
+
+const winners = new WeakMap<StreamLike[], { key: string, best: StreamLike[] }>();
+
+// Returns the ordered list of sources auto-play should try (only http(s) sources: Codio plays no torrents), from each
+// addon's list. An addon's list is ranked once; the next addon's answer then only has to be compared with its best ones.
+// A source's place depends on nothing but itself and its position, so this gives the same order as ranking all at once.
+export const rankStreams = (lists: StreamLike[][], settings: AutoPlaySettings, options: RankOptions = {}): Candidate[] => {
+    const key = JSON.stringify([settings, options]);
+    const best = lists.flatMap((list) => {
+        const kept = winners.get(list);
+        if (kept && kept.key === key) return kept.best;
+        const links = new Set(rankOnce(list, settings, options).map((c) => c.link));
+        const found = list.filter((s) => typeof s.deepLinks?.player === 'string' && links.delete(s.deepLinks.player));
+        // Without the core there is nothing to keep: it may still be loading.
+        if (codioCore()) winners.set(list, { key, best: found });
+        return found;
+    });
+    return rankOnce(best, settings, options);
 };

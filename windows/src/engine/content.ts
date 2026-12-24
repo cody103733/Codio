@@ -12,7 +12,7 @@ export const encodeStream = (stream: Json): string => {
     const { deepLinks: _links, addonName: _addon, ...rest } = stream;
     const bytes = new TextEncoder().encode(JSON.stringify(rest));
     let binary = '';
-    bytes.forEach((b) => { binary += String.fromCharCode(b); });
+    for (let i = 0; i < bytes.length; i += 8192) binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
     return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 };
 
