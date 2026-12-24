@@ -318,16 +318,16 @@ const Detail = () => {
     useEffect(() => {
         setWaited(false);
         if (!play || play.phase !== 'searching' || !sourcesReady || allStreams.length === 0) return;
-        const timer = setTimeout(() => setWaited(true), Math.max(0, settings.addonWaitSeconds) * 1000);
+        const timer = setTimeout(() => setWaited(true), Math.min(5, Math.max(0, settings.addonWaitSeconds)) * 1000);
         return () => clearTimeout(timer);
     }, [play?.phase, play?.videoId, sourcesReady, allStreams.length > 0, settings.addonWaitSeconds]);
     // When the sources in so far don't fit (only torrents, say) while a slower addon (debrid) is still
-    // answering, keep waiting for it instead of giving up, but not forever.
+    // answering, keep waiting for it instead of giving up, but no more than 5 seconds.
     const [waitedLong, setWaitedLong] = useState(false);
     useEffect(() => {
         setWaitedLong(false);
         if (!play || play.phase !== 'searching') return;
-        const timer = setTimeout(() => setWaitedLong(true), Math.max(25, settings.addonWaitSeconds * 3) * 1000);
+        const timer = setTimeout(() => setWaitedLong(true), 5000);
         return () => clearTimeout(timer);
     }, [play?.phase, play?.videoId, settings.addonWaitSeconds]);
 

@@ -12,7 +12,7 @@
     var scope = typeof self !== 'undefined' ? self : this;
     if (!scope || typeof scope.fetch !== 'function' || scope.__codioFetchTimeout || typeof AbortController !== 'function') return;
     var plainFetch = scope.fetch;
-    var ADDON_SECONDS = 40; // addons and debrid services (slow ones answer well within this)
+    var ADDON_SECONDS = 5; // addons and debrid services: a page never waits longer than this for one
     var ACCOUNT_SECONDS = 90; // account sync can move a whole library
     function urlOf(input) {
         if (typeof input === 'string') return input;

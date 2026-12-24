@@ -67,7 +67,7 @@ export const DEFAULT_SETTINGS: AutoPlaySettings = {
     preferredQuality: '1080p',
     fallbackMode: 'closest',
     countdownSeconds: 3,
-    addonWaitSeconds: 8,
+    addonWaitSeconds: 5,
     skipOnError: true,
     startupTimeoutSeconds: 30,
     verifyResolution: true,
