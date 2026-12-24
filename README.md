@@ -18,7 +18,7 @@ Cast photos, recommendations and trailers use the TMDB API with the user's own k
 
 ## What's here
 
-- `web/`: the modified Stremio Web source. The Windows app's pages are built on it. All four apps run on Codio's own engine (`core/`); the phone, TV and iPhone apps open this one once, to take over the account and library it had saved.
+- `web/`: the modified Stremio Web source. All four apps run on Codio's own engine (`core/`); the phone, TV and iPhone apps open this one once, to take over the account and library it had saved. The Windows app no longer contains it (since 1.30.0).
 - `ios/`: the iPhone app (native SwiftUI screens, VLCKit player). See [ios/README.md](ios/README.md).
 - `android/`: the Android TV and phone app. See [android/README.md](android/README.md).
 - `windows/`: the Windows interface and its local server. See [windows/README.md](windows/README.md).

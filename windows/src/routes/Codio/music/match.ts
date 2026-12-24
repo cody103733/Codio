@@ -6,7 +6,7 @@
 // A wrong song is worse than none, so a doubtful match counts as a miss and the next addon is tried.
 
 import type { MusicAddon, MusicTrack } from './types';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 import { has, resolveIsrc, resolveTrack, searchAddon, streamFor, type Stream, type Waiting } from './addons';
 
 export const DURATION_TOLERANCE_MS = 3000;

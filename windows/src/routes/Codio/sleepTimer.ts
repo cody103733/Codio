@@ -4,7 +4,7 @@
 // this file keeps the state and the alarm.
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 // What "at the end" waits for: the episode or movie playing, or the song or podcast episode playing.
 export type SleepKind = 'video' | 'music';

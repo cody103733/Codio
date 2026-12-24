@@ -4,9 +4,9 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useCore } from 'stremio/core';
-import { clearQueue } from 'stremio/common/AutoPlay';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { useEngine } from 'codio/engine';
+import { clearQueue } from 'codio/autoplay';
+import { codioCore } from 'codio/autoplay/core';
 import { CINEMETA, qualityLabel, type Addon } from './api';
 import { useAddons } from './useCodio';
 
@@ -225,7 +225,7 @@ export const titleStatus = (entries: Download[], type: string, metaId: string) =
 
 // Play a finished download from the file, resuming where you stopped (the player reads that from your library).
 export const usePlayDownload = () => {
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const navigate = useNavigate();
     return useCallback(async (d: Download) => {
         clearQueue();

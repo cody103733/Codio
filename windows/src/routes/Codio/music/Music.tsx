@@ -15,7 +15,7 @@ import { playQueue, playSong, recentTracks, useCurrentTrackId } from './player';
 import { hideTrack, toggleLikeTrack } from './taste';
 import type { MusicAddon, MusicAlbum, MusicArtist, MusicTrack, SearchResults } from './types';
 import { signIn, signOut, syncNow, useListenBrainz, waitingListens } from './listenbrainz';
-import { usePlatform } from 'stremio/common';
+import { usePlatform } from 'codio/app/shell';
 import { PodcastsHome } from './Podcasts';
 import { labelOf, menus } from '../menus';
 import { sectionChips, setMusicSection, useMusicSection, type MusicSection } from './sections';

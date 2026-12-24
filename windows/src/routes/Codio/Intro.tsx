@@ -3,7 +3,7 @@
 import React from 'react';
 import classnames from 'classnames';
 import { useNavigate } from 'react-router';
-import BrandLogo from 'stremio/components/BrandLogo';
+import BrandLogo from 'codio/app/BrandLogo';
 import { styles } from './components';
 import SignIn from './SignIn';
 

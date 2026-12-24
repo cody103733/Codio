@@ -1,0 +1,35 @@
+{
+    "name": "codio-windows",
+    "displayName": "Codio",
+    "version": "1.30.0",
+    "private": true,
+    "license": "GPL-2.0",
+    "description": "Codio for Windows: the interface (Codio's own screens and player) that Codio.exe shows.",
+    "packageManager": "pnpm@10.28.0",
+    "scripts": {
+        "build": "webpack --mode production",
+        "dev": "webpack --mode development",
+        "types": "tsc --noEmit"
+    },
+    "dependencies": {
+        "classnames": "2.5.1",
+        "react": "18.3.1",
+        "react-dom": "18.3.1",
+        "react-router": "6.30.0",
+        "react-router-dom": "6.30.0"
+    },
+    "devDependencies": {
+        "@types/react": "18.3.28",
+        "@types/react-dom": "18.3.7",
+        "copy-webpack-plugin": "12.0.2",
+        "css-loader": "6.11.0",
+        "html-webpack-plugin": "5.6.7",
+        "less": "4.6.4",
+        "less-loader": "12.3.2",
+        "mini-css-extract-plugin": "2.10.2",
+        "ts-loader": "9.5.7",
+        "typescript": "5.9.3",
+        "webpack": "5.106.2",
+        "webpack-cli": "7.0.2"
+    }
+}

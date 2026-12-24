@@ -4,7 +4,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { styles } from './components';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 const API = 'https://api.themoviedb.org/3/';
 const cache = new Map<string, string | null>();

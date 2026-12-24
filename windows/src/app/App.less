@@ -1,0 +1,93 @@
+// The page itself, and the toasts. Codio's screens are styled in routes/Codio/Codio.less (colours from DESIGN.md).
+
+:global {
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: inherit;
+        color: inherit;
+        border: none;
+        outline: none;
+        list-style: none;
+        text-decoration: none;
+        appearance: none;
+        word-break: break-word;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+    }
+
+    html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        // Transparent, so the video Codio.exe draws under the page shows through on the player.
+        background: transparent;
+        color: #fff;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        user-select: none;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+        position: relative;
+        width: 100%;
+        height: 100%;
+    }
+
+    .codio-page {
+        position: absolute;
+        inset: 0;
+    }
+
+    input, textarea {
+        user-select: text;
+    }
+
+    img {
+        display: block;
+    }
+}
+
+.toasts {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 360px;
+    pointer-events: none;
+}
+
+.toast {
+    padding: 14px 18px;
+    border-radius: 10px;
+    background: #1C1C1E;
+    border-left: 4px solid #8E8E93;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    pointer-events: auto;
+    cursor: pointer;
+    animation: toast-in 180ms ease-out;
+
+    &.success { border-left-color: #29AD61; }
+    &.error { border-left-color: #E50914; }
+    &.info { border-left-color: #fff; }
+}
+
+.toast-title {
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.toast-message {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #D6D6D6;
+}
+
+@keyframes toast-in {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: none; }
+}

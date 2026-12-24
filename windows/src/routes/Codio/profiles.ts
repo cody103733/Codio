@@ -3,8 +3,7 @@
 // after sign-in and switches profiles with the saved sign-in token (never a password).
 
 import { useCallback, useEffect, useState } from 'react';
-import { useProfile } from 'stremio/common';
-import { useCore } from 'stremio/core';
+import { useProfile, useEngine } from 'codio/engine';
 
 export type CodioProfile = { email: string, name: string, color: number, token: string };
 
@@ -85,7 +84,7 @@ export const syncTmdbKey = (authKey: string | null | undefined): Promise<void> =
 /** The profiles, the one being watched, and a way to switch. */
 export const useProfiles = () => {
     const profile = useProfile() as any;
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const authKey: string | null = profile?.auth?.key ?? null;
     const email: string | null = profile?.auth?.user?.email ?? null;
     const [list, setList] = useState<CodioProfile[]>(saved);

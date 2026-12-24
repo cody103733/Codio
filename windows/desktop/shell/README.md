@@ -6,7 +6,7 @@ Codio's desktop window for Windows, written for Codio (GPL-2.0-or-later).
 - `src/mpv.rs`: a small binding to libmpv's client API. `libmpv-2.dll` is loaded at run time from the folder Codio.exe is in.
 - `res/`: icon and application manifest. `build.rs` compiles them with `windres`.
 
-The interface and the window exchange JSON messages over `chrome.webview` (described at the top of `src/main.rs`). These are the messages Stremio Web's shell transport and `@stremio/stremio-video`'s ShellVideo use.
+The interface and the window exchange JSON messages over `chrome.webview` (described at the top of `src/main.rs`). The page's side is `windows/src/app/shell.ts` (the bridge) and `windows/src/player/video.ts` (mpv).
 
 ## Building
 

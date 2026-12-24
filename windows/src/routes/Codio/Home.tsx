@@ -3,11 +3,11 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import classnames from 'classnames';
-import { withCoreSuspender } from 'stremio/common';
+
 import { homeCatalogs, loadCatalog, rowTitle, dedupe, backgroundOf, logoOf, infoLine, type Catalog, type Meta } from './api';
 import { NavBar, Backdrop, TitleArt, Poster, Strip, Spinner, CodioButton, styles } from './components';
 import { useAddons, useContinueWatching, useHomeScroll, useOpen } from './useCodio';
-import BrandLogo from 'stremio/components/BrandLogo';
+import BrandLogo from 'codio/app/BrandLogo';
 
 type RowState = { items: Meta[], loading: boolean, done: boolean, failed: boolean, requested: boolean };
 
@@ -188,4 +188,4 @@ const Home = () => {
     );
 };
 
-export default withCoreSuspender(Home);
+export default Home;

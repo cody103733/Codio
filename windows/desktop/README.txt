@@ -19,5 +19,5 @@ Notes
 -----
 - Only debrid / HTTP addon sources are played. Torrents are not supported.
 - The X button closes Codio.
-- Codio is free software (GPL-2.0), a modified version of the open-source
-  Stremio Web interface. It is not made or endorsed by Stremio.
+- Codio is free software (GPL-2.0). It is not made or endorsed by Stremio;
+  it signs in to a Stremio account and reads Stremio-style addons.

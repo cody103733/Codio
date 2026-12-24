@@ -4,8 +4,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import classnames from 'classnames';
-import { withCoreSuspender, useModelState } from 'stremio/common';
-import { useCore } from 'stremio/core';
+import { useModel, useEngine } from 'codio/engine';
 import { libraryMeta, qualityLabel, typeLabel, type Meta } from './api';
 import { NavBar, Chip, CodioButton, PosterGrid, Spinner, Strip, useEscape, styles } from './components';
 import { deleteDownload, formatBytes, progressOf, retryDownload, titleStatus, useDownloadMap, usePlayDownload, type Download } from './downloads';
@@ -213,7 +212,7 @@ const Downloads = ({ onOpen, onScrollTop }: { onOpen: (d: Download) => void, onS
 };
 
 const Library = () => {
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const { open, play } = useOpen();
     const location = useLocation();
     const [showDownloads, setShowDownloads] = useState(() => new URLSearchParams(location.search).get('downloads') === '1');
@@ -230,7 +229,7 @@ const Library = () => {
         action: 'Load',
         args: { model: 'LibraryWithFilters', args: { request: { type, sort } } },
     }), [type, sort]);
-    const library = (useModelState as any)({ model: 'library', action }) as any;
+    const library = (useModel as any)({ model: 'library', action }) as any;
     const libraryItems = useMemo(() => (Array.isArray(library?.catalog) ? library.catalog : []).map(libraryMeta).filter((m: Meta) => m.id.length > 0), [library?.catalog]);
     // Downloaded titles always show, even if they were taken off the library.
     const items = useMemo(() => {
@@ -315,4 +314,4 @@ const Library = () => {
     );
 };
 
-export default withCoreSuspender(Library);
+export default Library;

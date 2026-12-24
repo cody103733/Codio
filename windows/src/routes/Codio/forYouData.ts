@@ -6,7 +6,7 @@
 
 import type { Meta } from './api';
 import { profileId } from './stats';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 export type Pick = Meta & { reason: string };
 export type PickRow = { id: string, title: string, items: Pick[] };

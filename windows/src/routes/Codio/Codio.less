@@ -30,7 +30,7 @@
     -webkit-font-smoothing: antialiased;
     font-size: calc(@u * 27);
 
-    // The app's global reset clips every element and fixes every font size; Codio's screens need neither.
+    // Plain defaults for everything inside a page (the page-wide reset is in app/App.less).
     :where(*) {
         overflow: visible;
         font-size: inherit;

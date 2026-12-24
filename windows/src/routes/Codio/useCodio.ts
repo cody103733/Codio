@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { useProfile, useModelState, useNotifications } from 'stremio/common';
-import { useCore } from 'stremio/core';
-import { useAutoPlaySettings } from 'stremio/common/AutoPlay';
+import { useProfile, useModel, useNotifications, useEngine } from 'codio/engine';
+import { useAutoPlaySettings } from 'codio/autoplay';
 import { observeNow } from './stats';
 import { fallbackAddons, toAddon, detailHref, libraryMeta, type Addon, type Meta } from './api';
 
@@ -27,7 +26,7 @@ export const useAddons = (): Addon[] => {
 // Continue Watching. The engine also lists shows with a new episode out (it asks the catalog addons a few times a
 // day) and puts them first: those get a "New episode" mark, or are left out when new episode alerts are off.
 export const useContinueWatching = (): Meta[] => {
-    const preview = (useModelState as any)({ model: 'continue_watching_preview' }) as any;
+    const preview = (useModel as any)({ model: 'continue_watching_preview' }) as any;
     const notifications = (useNotifications as any)() as any;
     const [settings] = useAutoPlaySettings();
     const alerts = settings.newEpisodeAlerts !== false;
@@ -63,7 +62,7 @@ export const useHomeScroll = () => {
 // Opening and playing titles.
 export const useOpen = () => {
     const navigate = useNavigate();
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const open = useCallback((meta: Meta) => {
         // Its "New episode" mark has done its job.
         if (meta.newEpisodes) core.transport.dispatch({ action: 'Ctx', args: { action: 'DismissNotificationItem', args: meta.id } });

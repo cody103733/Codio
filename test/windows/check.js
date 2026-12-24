@@ -1,5 +1,5 @@
 // Plays Codio for Windows' screens in Chromium against a made-up account and addon, all on this machine:
-//   node windows/assemble.js, then in windows/.app: pnpm install --frozen-lockfile && pnpm build
+//   in windows/: pnpm install --frozen-lockfile && pnpm build
 //   node test/windows/check.js [folder for pictures]
 // Prints PASS/FAIL lines. Needs Playwright and ffmpeg.
 const http = require('http');
@@ -10,7 +10,7 @@ const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..', '..');
-const BUILD = path.join(ROOT, 'windows', '.app', 'build');
+const BUILD = path.join(ROOT, 'windows', 'build');
 const shots = process.argv[2] || null;
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'codio-win-'));
 const SECONDS = 30;
@@ -143,8 +143,6 @@ const main = async () => {
     await page.goto(home);
     check('Home shows Continue Watching', await until(async () => (await state('continue_watching_preview')).items.some((i) => i._id === 'cdt1' && i.progress === 40), 15), JSON.stringify(await state('continue_watching_preview')).slice(0, 300));
     check('the settings came along', (await state('ctx')).profile.settings.subtitlesSize === 125);
-    const started = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => n.includes('/scripts/worker.js') || n.includes('stremio_core')));
-    check('the web engine did not start', started.length === 0, started.join(' '));
     check('the account\'s library came in', await until(() => saved('cdt3'), 15));
     check('newer progress went to the account', await until(async () => account.store.get('cdt1')?.state.timeOffset === 12000, 10));
     check('a new episode is marked and first', await until(async () => { const i = (await state('continue_watching_preview')).items[0]; return i._id === 'cdt2' && i.notifications === 1; }, 10));
@@ -159,6 +157,15 @@ const main = async () => {
     check('no torrents among the sources', !JSON.stringify((await state('meta_details')).streams).includes('infoHash'));
     check('subtitles from the addon', await until(async () => (await state('player')).subtitles.length === 1 && asked.some((u) => u.includes('filename=Check.Show')), 10));
     await shot('player');
+    await page.mouse.move(640, 300);
+    await page.click('button[aria-label="Subtitles"]');
+    check('the subtitles menu lists the addon\'s subtitles', await until(async () => /From addons/i.test(await body()), 5), (await body()).slice(0, 300));
+    await shot('player-subtitles');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press(' ');
+    check('Space pauses', await until(() => page.evaluate(() => document.querySelector('video').paused), 3));
+    await page.keyboard.press(' ');
+    check('and plays again', await until(() => page.evaluate(() => !document.querySelector('video').paused), 3));
     check('the spot is kept while it plays', await until(async () => (await saved('cdt1')).state.timeOffset > 15000, 12), JSON.stringify((await saved('cdt1')).state));
     check('the next episode starts by itself', await until(async () => (await state('player')).selected?.streamRequest?.path.id === 'cdt1:1:2' && await clock() > 0, 45), await page.evaluate(() => location.hash.slice(0, 200)));
     check('it starts at its beginning', await clock() < 6, String(await clock()));
@@ -207,11 +214,15 @@ const main = async () => {
     await page.keyboard.press('Enter');
     check('signed in again, with the library', await until(async () => (await state('continue_watching_preview')).items.some((i) => i._id === 'cdt1') && (await state('ctx')).profile.addons.length === 3, 10));
 
-    for (const h of ['/movies', '/series', '/foryou', '/calendar', '/search', '/stats', '/music']) { await go(h); await page.waitForTimeout(700); }
-    // The way back: Settings > Playback > Engine.
+    for (const h of ['/movies', '/series', '/foryou', '/calendar', '/search', '/stats', '/music', '/settings']) {
+        await go(h);
+        await page.waitForTimeout(700);
+        await shot(h.slice(1));
+    }
+    // An older version's engine choice is left over from before 1.30: Codio starts on its own engine anyway.
     await page.evaluate(() => localStorage.setItem('codio.engine', 'web'));
     await page.goto(home);
-    check('the older web engine still starts when chosen', await until(async () => !!(await state('ctx')).profile.settings.interfaceLanguage && await page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('/scripts/worker.js'))), 20));
+    check('an old engine choice changes nothing', await until(async () => (await state('ctx')).profile.addons.length === 3, 10));
     check('no errors on the pages', errors.length === 0, errors.slice(0, 5).join(' | '));
     await browser.close();
 };

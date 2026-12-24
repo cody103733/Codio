@@ -5,7 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useProfile } from 'stremio/common';
+import { useProfile } from 'codio/engine';
 import { useProfiles } from './profiles';
 
 type SendRequest = {

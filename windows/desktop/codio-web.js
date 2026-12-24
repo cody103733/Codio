@@ -18,6 +18,16 @@ const updates = require('./codio-update.js');
 const music = require('./codio-music.js');
 const sendTv = require('./codio-send.js');
 
+// Versions before 1.30 kept the interface in a service worker's cache. This worker takes its place once: it empties
+// those caches, removes itself and reloads the window, so an update shows the new interface right away.
+const RETIRE_WORKER = `self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => event.waitUntil((async () => {
+    for (const key of await caches.keys()) await caches.delete(key);
+    await self.registration.unregister();
+    for (const client of await self.clients.matchAll({ type: 'window' })) client.navigate(client.url);
+})()));
+`;
+
 const MIME = {
     '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
     '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -84,6 +94,10 @@ const serve = (request, response) => {
         return;
     }
     if (pathname === '/' || pathname === '') pathname = '/index.html';
+    if (pathname === '/service-worker.js') {
+        response.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8', 'Cache-Control': 'no-cache' }).end(RETIRE_WORKER);
+        return;
+    }
     const file = path.resolve(WEB_DIR, '.' + pathname);
     if (!file.toLowerCase().startsWith(WEB_DIR.toLowerCase() + path.sep)) {
         response.writeHead(403).end();

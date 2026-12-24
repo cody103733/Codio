@@ -9,7 +9,7 @@ import { appleMusicUrl, chartSongs, chartSource, chartTitle } from './discovery'
 import { playQueue, playSong, useCurrentTrackId } from './player';
 import { useTaste, visibleTracks } from './taste';
 import type { MusicTrack } from './types';
-import { usePlatform } from 'stremio/common';
+import { usePlatform } from 'codio/app/shell';
 
 const Chart = () => {
     const { id = 'top' } = useParams();

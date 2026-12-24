@@ -6,7 +6,7 @@
 #   -RuntimeDir  a folder with libmpv-2.dll (mpv)
 #   -NodeExe     an official Node.js node.exe (win-x64); shipped as codio-runtime.exe
 #   -Makensis    NSIS's makensis.exe
-#   -SkipWebBuild  reuse an existing .app\build folder
+#   -SkipWebBuild  reuse an existing build folder
 param(
     [Parameter(Mandatory)] [string]$ShellExe,
     [Parameter(Mandatory)] [string]$LoaderDll,
@@ -21,11 +21,9 @@ $here = $PSScriptRoot
 $repo = Split-Path -Parent $here
 Set-Location $repo
 
-# The interface is ..\web with this folder's files laid over it, put together in .app (see assemble.js).
-$app = Join-Path $repo '.app'
+# The interface: Codio's own screens and player (src\), built into build\.
+$app = $repo
 if (-not $SkipWebBuild) {
-    & node (Join-Path $repo 'assemble.js')
-    if ($LASTEXITCODE) { throw 'assemble.js failed' }
     Set-Location $app
     & pnpm install --frozen-lockfile
     if ($LASTEXITCODE) { throw 'pnpm install failed' }
@@ -40,7 +38,7 @@ if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force $out | Out-Null
 Copy-Item -Recurse (Join-Path $app 'build') (Join-Path $out 'web')
 Copy-Item (Join-Path $here 'codio-web.js'), (Join-Path $here 'codio-downloads.js'), (Join-Path $here 'codio-update.js'), (Join-Path $here 'codio-music.js'), (Join-Path $here 'codio-send.js'), (Join-Path $here 'codio.ico'), (Join-Path $here 'README.txt') $out
-# The shared core (music lookups) for codio-music.js; the page has its own copy in the web bundle.
+# The shared core (music lookups) for codio-music.js; the page has its own copy in its bundle.
 Copy-Item (Join-Path (Split-Path -Parent $repo) 'android\assets\codio-core.js') (Join-Path $out 'codio-core.js')
 Copy-Item $ShellExe (Join-Path $out 'Codio.exe')
 Copy-Item $LoaderDll (Join-Path $out 'WebView2Loader.dll')

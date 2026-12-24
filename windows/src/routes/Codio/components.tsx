@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import classnames from 'classnames';
 import { useNavigate } from 'react-router';
-import BrandLogo from 'stremio/components/BrandLogo';
+import BrandLogo from 'codio/app/BrandLogo';
 import type { Meta } from './api';
 import { useProfiles, profileColor } from './profiles';
 import { useVaultSync } from './vault';

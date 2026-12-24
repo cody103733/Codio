@@ -5,7 +5,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import { useAutoPlaySettings } from 'stremio/common/AutoPlay';
+import { useAutoPlaySettings } from 'codio/autoplay';
 import { styles } from './components';
 import { useAddons, useContinueWatching } from './useCodio';
 import { backgroundOf, homeCatalogs, loadCatalog, logoOf, type Meta } from './api';

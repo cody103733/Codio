@@ -6,11 +6,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import classnames from 'classnames';
 import { useLocation, useNavigate, useParams } from 'react-router';
-import { withCoreSuspender, useProfile } from 'stremio/common';
-import { useRouteActive } from 'stremio/common/useRouteFocused';
-import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, wantFromVideoId, type Candidate } from 'stremio/common/AutoPlay';
-import useMetaDetails from 'stremio/routes/MetaDetails/useMetaDetails';
-import { useCore } from 'stremio/core';
+import { useProfile, useMetaDetails, useEngine } from 'codio/engine';
+import { useRouteActive } from 'codio/app/routeActive';
+import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, wantFromVideoId, type Candidate } from 'codio/autoplay';
 import { backgroundOf, logoOf, infoLine, qualityLabel, type Meta, type Video } from './api';
 import { Backdrop, TitleArt, CodioButton, Chip, Spinner, Strip, useEscape, styles, DownloadBadge } from './components';
 import {
@@ -146,7 +144,7 @@ const Detail = () => {
     const metaKnown = !!(ready || offline || metaFailed);
     const goodVideoId = badVideoId ? null : urlVideoId;
     const library = metaDetails.libraryItem;
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const inList = ready ? !!ready.inLibrary : false;
     const trailer = useTrailer(ready);
     const [showTrailer, setShowTrailer] = useState(false);
@@ -752,4 +750,4 @@ const LoadingScreen = ({ meta, episode, state, onCancel, onChoose }: { meta: Met
     </div>
 );
 
-export default withCoreSuspender(Detail);
+export default Detail;

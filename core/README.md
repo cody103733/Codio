@@ -29,8 +29,8 @@ All functions are reached through one JSON call (`src/ffi.rs`): `{"fn": "rank", 
 The core is compiled to WebAssembly and wrapped in `android/assets/codio-core.js` (generated, committed), which sets
 `window.CodioCore`:
 
-- **Windows**: `windows/assemble.js` copies it to `src/common/AutoPlay/codio-core.js`; `index.js` waits for it before
-  the app starts. `web/src/common/AutoPlay/{quality,episode,core}.ts` call it.
+- **Windows**: `windows/src/index.tsx` imports it (webpack alias `codio-core`) and waits for it before the app starts.
+  `windows/src/autoplay/{quality,episode,core}.ts` call it.
 - **Android TV / phone**: `MainActivity.buildShim()` puts it in the engine page before `codio-android.js`, whose
   `__codioRank` calls it. `web/codio-build/patch-bundle.py` ("shared core ranking") makes the engine's
   `rankStreams` ask `__codioRank` first.
@@ -60,13 +60,13 @@ requests, keep the files and drive the player:
 
 - Android: `ui/Engine.java` (account, addons, settings, library) and `Playback.java` (sources, auto-play, progress).
 - iPhone: `Store/NativeEngine.swift` and `Player/Playback.swift`.
-- Windows: `windows/src/core/native` (`engine.ts` account and library, `player.ts` progress, `transport.ts` what the screens
-  read). Stremio's web engine starts only when it is chosen.
+- Windows: `windows/src/engine` (`engine.ts` account and library, `player.ts` progress, `transport.ts` what the screens
+  read). Since Windows 1.30.0 it is the only engine there: the Windows app no longer contains Stremio Web.
 
 The web page is opened once, on the first start, to hand over what it had saved (a copy stays in
 `engine/web-backup.json`). To go back to it: Android Settings > Playback > More options > Engine, iPhone five taps on the
-version line in Settings, Windows Settings > Playback > More options > Engine. Windows copies what the web engine had
-saved on the first start and leaves that untouched.
+version line in Settings. Windows copies what the web engine had saved on the first start and leaves that untouched
+(1.29.0 had an Engine switch too; 1.30.0 dropped it along with the web engine).
 
 `test/android` plays a show from a test addon in an emulator (`.github/workflows/android-check.yml`);
 `node test/windows/check.js` does the same with the Windows screens in Chromium, with a made-up account;

@@ -7,7 +7,7 @@
 import { useSyncExternalStore } from 'react';
 import type { MusicTrack } from './types';
 import { country } from './discovery';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 export type PodcastShow = {
     id: string,

@@ -13,7 +13,7 @@ import { norm } from './dailymix';
 import { similarArtists, similarSongs } from './discovery';
 import { artistIdByName, getTopTracks, lookupSong } from './musicbrainz';
 import { getTaste, isHiddenArtist } from './taste';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 // How many songs of an artist play before similar music, how many songs are added at a time, and how many the first time.
 const ARTIST_SONGS = 50;

@@ -4,7 +4,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import classnames from 'classnames';
 import { useNavigate } from 'react-router';
-import { useProfile } from 'stremio/common';
+import { useProfile } from 'codio/engine';
 import { NavBar, Chip, Poster, styles } from './components';
 import { libraryMeta, type Meta } from './api';
 import { useOpen } from './useCodio';

@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import classnames from 'classnames';
 import { useSearchParams } from 'react-router-dom';
-import { withCoreSuspender } from 'stremio/common';
+
 import { searchCatalogs, loadCatalog, type Meta } from './api';
 import { NavBar, PosterGrid, Spinner, styles } from './components';
 import { useAddons, useOpen } from './useCodio';
@@ -144,4 +144,4 @@ const Search = () => {
     );
 };
 
-export default withCoreSuspender(Search);
+export default Search;

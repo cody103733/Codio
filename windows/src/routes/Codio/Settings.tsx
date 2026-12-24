@@ -5,16 +5,15 @@
 import React, { useMemo, useState } from 'react';
 import classnames from 'classnames';
 import { useNavigate } from 'react-router';
-import { useProfile, usePlatform } from 'stremio/common';
-import { useCore } from 'stremio/core';
-import { useAutoPlaySettings, type AutoPlaySettings } from 'stremio/common/AutoPlay';
+import { useProfile, useEngine } from 'codio/engine';
+import { usePlatform } from 'codio/app/shell';
+import { useAutoPlaySettings, type AutoPlaySettings } from 'codio/autoplay';
 import { NavBar, styles } from './components';
 import SignIn from './SignIn';
 import { useProfiles, profileColor } from './profiles';
 import { hours, libraryEntries, observeNow, profileId, thisYear, watchStats } from './stats';
 import { useUpdate, updateLabel, updateHelp } from './update';
 import SyncPanel, { syncLabel } from './SyncPanel';
-import { engineChoice, switchEngine, type EngineChoice } from 'stremio/core/native/choice';
 import { useSyncStatus } from './vault';
 import { useSendSettings, sendValue } from './sendReceiver';
 import { logText, logCount, clearLog, onLogChange } from './errorLog';
@@ -34,10 +33,11 @@ const ACTIONS = new Set(['stats', 'addons', 'account', 'profiles', 'sync', 'send
 const LEGAL_URL = 'https://github.com/cody103733/Codio/blob/main/NOTICE.md';
 
 // Every row this app can show, with each section's title as a heading in front. Only rows kept in this app's own
-// storage (auto-play settings, the Stremio profile and which engine runs) are choices here.
+// storage (auto-play settings and the account profile) are choices here. The shared menu's Engine row is for Android:
+// Codio for Windows has only its own engine since 1.30.
 const allItems = (): Item[] => menus().settings.sections.flatMap((section) => [
     { kind: 'heading', id: `heading ${section.id}`, label: section.title } as Item,
-    ...section.rows.filter((row) => row.kind === 'action' ? ACTIONS.has(row.id) : row.store === 'autoplay' || row.store === 'profile' || row.id === 'engine'),
+    ...section.rows.filter((row) => row.kind === 'action' ? ACTIONS.has(row.id) : row.store === 'autoplay' || row.store === 'profile'),
 ]);
 
 // The rows to show now: extras fold away behind a "More options" row at the end of their section, and a row is hidden
@@ -78,7 +78,7 @@ const indexOf = (item: ChoiceRow, value: unknown) => item.values.findIndex((v) =
 const Settings = () => {
     const [settings, update] = useAutoPlaySettings();
     const profile = useProfile() as any;
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const navigate = useNavigate();
     const all = useMemo(allItems, []);
     const [focus, setFocus] = useState(() => all.find((i) => i.kind !== 'heading')?.id ?? '');
@@ -104,7 +104,7 @@ const Settings = () => {
     const picked = pick >= 0 && pick < profiles.list.length ? pick : Math.max(0, currentIndex);
 
     // Read and written by store and key exactly as before, so saved values carry over.
-    const current = (item: ChoiceRow): unknown => (item.id === 'engine' ? engineChoice() : item.store === 'autoplay' ? (settings as any)[item.key] : profile?.settings?.[item.key]) ?? item.default;
+    const current = (item: ChoiceRow): unknown => (item.store === 'autoplay' ? (settings as any)[item.key] : profile?.settings?.[item.key]) ?? item.default;
     const isOff = (id: string) => {
         const parent = all.find((i) => i.id === id);
         const value = parent?.kind === 'choice' ? current(parent) : true;
@@ -121,9 +121,7 @@ const Settings = () => {
         if (item.kind !== 'choice') return;
         const index = indexOf(item, current(item));
         const next = item.values[index < 0 ? 0 : (index + step + item.values.length) % item.values.length];
-        if (item.id === 'engine') {
-            switchEngine(next as EngineChoice);
-        } else if (item.store === 'autoplay') {
+        if (item.store === 'autoplay') {
             update({ [item.key]: next } as Partial<AutoPlaySettings>);
         } else if (profile?.settings) {
             core.transport.dispatch({ action: 'Ctx', args: { action: 'UpdateSettings', args: { ...profile.settings, [item.key]: next } } });

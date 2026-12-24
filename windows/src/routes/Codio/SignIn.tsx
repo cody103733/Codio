@@ -2,11 +2,11 @@
 
 import React, { useState } from 'react';
 import classnames from 'classnames';
-import { useCore } from 'stremio/core';
+import { useEngine } from 'codio/engine';
 import { styles } from './components';
 
 const SignIn = ({ onDone, cancelLabel = 'Cancel' }: { onDone: () => void, cancelLabel?: string }) => {
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [busy, setBusy] = useState(false);

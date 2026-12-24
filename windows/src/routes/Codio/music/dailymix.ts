@@ -14,7 +14,7 @@
 import type { MusicArtist, MusicTrack } from './types';
 import { getTopTracks } from './musicbrainz';
 import { type Seed, type Taste } from './taste';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 const enc = encodeURIComponent;
 const STORE = 'codioDailyMix';

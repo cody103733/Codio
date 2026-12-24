@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import { withCoreSuspender } from 'stremio/common';
+
 import { discoverCatalogs, loadCatalog, dedupe, typeLabel, type Catalog, type Meta } from './api';
 import { NavBar, Chip, PosterGrid, Spinner, Strip, styles } from './components';
 import { useAddons, useOpen } from './useCodio';
@@ -101,6 +101,6 @@ const Discover = ({ type: fixedType }: { type?: string }) => {
     );
 };
 
-export const Movies = withCoreSuspender(() => <Discover type={'movie'} />);
-export const Series = withCoreSuspender(() => <Discover type={'series'} />);
-export default withCoreSuspender(Discover);
+export const Movies = () => <Discover type={'movie'} />;
+export const Series = () => <Discover type={'series'} />;
+export default Discover;

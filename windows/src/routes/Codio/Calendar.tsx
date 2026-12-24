@@ -8,7 +8,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { type Addon, type Meta } from './api';
 import { Spinner, styles } from './components';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 export type CalendarItem = {
     showId: string,

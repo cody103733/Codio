@@ -2,7 +2,7 @@
 // Music parts) comes from the shared core (core/menus/*.json), so all four apps list the same things in the same
 // order. This app only draws them and keeps what each one does.
 
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 export type MenuItem = { id: string, label: string, icon?: boolean, labelOn?: string };
 

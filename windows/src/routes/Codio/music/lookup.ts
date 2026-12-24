@@ -2,7 +2,7 @@
 // its answer means, the same on every Codio app. The page only fetches, through Codio's own server
 // (desktop/codio-music.js), which sends Codio's User-Agent, spaces the calls and keeps the answers on disk.
 
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 const enc = encodeURIComponent;
 

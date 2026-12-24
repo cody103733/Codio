@@ -2,8 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import classnames from 'classnames';
-import { withCoreSuspender, useModelState, useProfile, usePlatform } from 'stremio/common';
-import { useCore } from 'stremio/core';
+import { useModel, useProfile, useEngine } from 'codio/engine';
+import { usePlatform } from 'codio/app/shell';
 import { typeLabel } from './api';
 import { NavBar, Chip, CodioButton, Spinner, Strip, styles } from './components';
 
@@ -51,7 +51,7 @@ const AddonRow = ({ addon, installed, onInstall, onUninstall, onConfigure }: { a
 };
 
 const Addons = () => {
-    const core = useCore() as any;
+    const core = useEngine() as any;
     const platform = usePlatform() as any;
     const profile = useProfile() as any;
     const installed: Descriptor[] = useMemo(() => (Array.isArray(profile?.addons) ? profile.addons : []).filter((a: any) => a && a.manifest), [profile?.addons]);
@@ -74,7 +74,7 @@ const Addons = () => {
         action: 'Load',
         args: { model: 'CatalogWithFilters', args: { request: { base: source.base, path: { resource: 'addon_catalog', type: source.type, id: source.id, extra: [] } } } },
     } : { action: 'Unload' }, [source]);
-    const remote = (useModelState as any)({ model: 'remote_addons', action: remoteAction, deps: ['ctx'] }) as any;
+    const remote = (useModel as any)({ model: 'remote_addons', action: remoteAction, deps: ['ctx'] }) as any;
     const remoteContent = remote?.catalog?.content ?? null;
 
     // Install by link.
@@ -82,7 +82,7 @@ const Addons = () => {
     const [linkUrl, setLinkUrl] = useState<string | null>(null);
     const [linkError, setLinkError] = useState<string | null>(null);
     const detailsAction = useMemo(() => linkUrl ? { action: 'Load', args: { model: 'AddonDetails', args: { transportUrl: linkUrl } } } : { action: 'Unload' }, [linkUrl]);
-    const details = (useModelState as any)({ model: 'addon_details', action: detailsAction }) as any;
+    const details = (useModel as any)({ model: 'addon_details', action: detailsAction }) as any;
     const linkAddon = details?.remoteAddon?.content ?? null;
 
     const install = (addon: Descriptor) => core.transport.dispatch({ action: 'Ctx', args: { action: 'InstallAddon', args: addon } });
@@ -182,4 +182,4 @@ const Addons = () => {
     );
 };
 
-export default withCoreSuspender(Addons);
+export default Addons;

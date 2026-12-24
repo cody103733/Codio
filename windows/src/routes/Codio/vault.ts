@@ -6,8 +6,8 @@
 // on every app; this file keeps the requests, this PC's storage and the random bytes. See SYNC.md at the repo root.
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { useProfile } from 'stremio/common';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { useProfile } from 'codio/engine';
+import { codioCore } from 'codio/autoplay/core';
 import { loadAddons, saveAddons } from './music/addons';
 import { loadMusicSettings, saveMusicSettings } from './music/musicbrainz';
 import { adoptAccount, signOut as lbSignOut, getAccount as lbAccount } from './music/listenbrainz';

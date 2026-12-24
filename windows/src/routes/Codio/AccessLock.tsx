@@ -1,12 +1,12 @@
 // First-launch access password (lock/README.md). Only active when the build carries access-lock.json
-// (assemble.js copies lock/access-lock.json here, or writes null): a salt and a PBKDF2-SHA256 hash, never the password.
+// (webpack.config.js reads lock/access-lock.json, or uses null): a salt and a PBKDF2-SHA256 hash, never the password.
 // Once the right password is typed this PC stays unlocked; the saved value is the lock's hash, so a new password
-// locks it again. To remove: delete lock/access-lock.json, or drop this file and the AccessGate wrapper in App.js.
+// locks it again. To remove: delete lock/access-lock.json, or drop this file and the AccessGate wrapper in app/App.tsx.
 import React, { useState } from 'react';
 import { normalisePasscode } from './vault';
 
 type Lock = { iter?: number, salt: string, hash: string } | null;
-const LOCK: Lock = (() => { try { const j = require('./access-lock.json'); return j && j.hash ? j : null; } catch { return null; } })();
+const LOCK: Lock = (() => { const j = process.env.CODIO_ACCESS_LOCK as any; return j && j.hash ? j : null; })();
 const KEY = 'codio_access_unlocked';
 
 const unb64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));

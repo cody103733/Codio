@@ -4,7 +4,7 @@
 import React, { useEffect, useState } from 'react';
 import classnames from 'classnames';
 import { useNavigate } from 'react-router';
-import { withCoreSuspender } from 'stremio/common';
+
 import { backgroundOf, logoOf, infoLine, type Meta } from './api';
 import { NavBar, Backdrop, TitleArt, Spinner, CodioButton, styles } from './components';
 import { Row } from './Home';
@@ -88,4 +88,4 @@ const ForYou = () => {
     );
 };
 
-export default withCoreSuspender(ForYou);
+export default ForYou;

@@ -3,9 +3,9 @@
 // account (hidden library entry codio:stats, one slot per device), so all of them show the same totals. Same rules and
 // format as android/.../ui/Stats.java and ios/Codio/Store/Stats.swift (DESIGN.md "Your stats").
 
-import { savedProfile } from 'stremio/core/native/choice';
+import { savedProfile } from 'codio/engine/saved';
 import type { MusicTrack } from './music/types';
-import { codioCore } from 'stremio/common/AutoPlay/core';
+import { codioCore } from 'codio/autoplay/core';
 
 const WATCH = 'codioStatsWatch2';
 const LISTEN = 'codioStatsListen';

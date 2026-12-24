@@ -13,7 +13,7 @@ Changes by Cody, November 2026. The per-file history is in this repository's com
 - `web/codio-build/`: the script that turns `web/` into the engine that ships in the iPhone app (`ios/web`), including two small patches applied to the built `main.js`.
 - `ios/`: Codio's own iPhone app (SwiftUI), which runs on Codio's own engine (`core/`) and contains the web engine for the hand-over. Same license as the rest (GPL-2.0).
 - `android/`: Codio's own Android TV and phone app, which runs on the same engine and contains the web engine for the hand-over. Same license (GPL-2.0). `android/vlc-src/` holds libVLC's Java sources with Codio's changes (see its README).
-- `windows/`: the Windows interface, a separate copy of the Stremio Web source with Codio's own screens, the same auto-play and artwork changes, and no streaming server; plus `windows/desktop/`: Codio's own desktop window (`desktop/shell`, written for Codio, not based on Stremio's shell), the local interface server and the installer script. Same license (GPL-2.0).
+- `windows/`: the Windows app, written for Codio: its screens, player and engine (`windows/src`, since Windows 1.30.0 with no Stremio Web code in it), plus `windows/desktop/`: Codio's own desktop window (`desktop/shell`, written for Codio, not based on Stremio's shell), the local interface server and the installer script. Same license (GPL-2.0).
 
 ## Third-party parts in the builds
 
@@ -23,6 +23,8 @@ Changes by Cody, November 2026. The per-file history is in this repository's com
 | @stremio/stremio-core-web 0.66.0 (WebAssembly) | inside `ios/web` | MIT |
 | @stremio/stremio-video 0.0.103 (patched) | inside `ios/web` | MIT |
 | Other npm packages | inside `ios/web`, listed in `web/pnpm-lock.yaml` | their own licenses |
+| React, React Router, classnames | the Windows interface, listed in `windows/pnpm-lock.yaml` | MIT |
+| libmpv (mpv's Windows build) and Node.js (`codio-runtime.exe`), unmodified | the Windows installer | mpv: GPL-2.0-or-later; Node.js: MIT |
 | VLCKit 4.0.0a26, unmodified, from CocoaPods | `Frameworks/VLCKit.framework` in the ipa | LGPL-2.1-or-later. Source: https://code.videolan.org/videolan/VLCKit |
 | libVLC 3.7.7 (`org.videolan.android:libvlc-all`), Java part modified in `android/vlc-src`, native libraries unmodified | Android APKs | LGPL-2.1-or-later. Source: https://code.videolan.org/videolan/vlc-android |
 | libmpv 1.0.0 (`dev.jdtech.mpv:libmpv`), unmodified | Android APKs | GPL-2.0-or-later / LGPL. Source: https://github.com/jarnedemeulemeester/libmpv-android |
@@ -66,4 +68,4 @@ Every iPhone build is a GitHub Release of this repository, tagged `ios-v<version
 
 The Android TV and phone builds are in `builds/`. Their source is this repository at the commit that added that build: `android/` plus `web/` (see `android/BUILDING.md`).
 
-Every Windows installer is a GitHub Release tagged `windows-v<version>`. Its source is this repository at that tag: `windows/` (an overlay on `web/`, see `windows/assemble.js`) plus `windows/desktop/`.
+Every Windows installer is a GitHub Release tagged `windows-v<version>`. Its source is this repository at that tag: `windows/` (see `windows/README.md`), plus `core/` for the shared core it loads.
