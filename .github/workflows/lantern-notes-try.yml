@@ -2,7 +2,7 @@ name: Try the notes page
 # Temporary: runs the notes tests in real browsers on this branch only. Publishes nothing.
 on: { push: { branches: [lantern-notes] } }
 permissions: { contents: write }
-concurrency: { group: lantern-notes-try-3, cancel-in-progress: true }
+concurrency: { group: lantern-notes-try-4, cancel-in-progress: true }
 jobs:
   ui:
     if: ${{ !contains(github.event.head_commit.message, '[no try]') }}
@@ -58,6 +58,17 @@ jobs:
           cd /d/t && npm init -y >/dev/null && npm i playwright >/dev/null
           CHANNEL=msedge RUN=D:/run OUT=D:/tmp/npm timeout 400 node test/ui/notespage.mjs 2>&1 | tee /d/tmp/npm/windows.txt
           cd /d/tmp/npm && git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-notes-windows
+  pictures:
+    if: ${{ contains(github.event.head_commit.message, '[pictures]') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - run: |
+          mkdir -p /tmp/run /tmp/npm /tmp/t && go build -o /tmp/run/lantern . && ln -s $PWD/data /tmp/run/data && ln -s $PWD/library-packs /tmp/run/library && ln -s $PWD/web /tmp/run/web
+          cp -r test /tmp/t/ && cd /tmp/t && npm init -y >/dev/null && npm i playwright >/dev/null && npx playwright install --with-deps chromium webkit >/dev/null 2>&1; node test/ui/notes_pictures.mjs 2>&1 | tee /tmp/npm/pictures.txt
+          cd /tmp/npm && git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-notes-pictures
   phone:
     if: ${{ contains(github.event.head_commit.message, '[phone]') }}
     runs-on: ${{ matrix.os }}
