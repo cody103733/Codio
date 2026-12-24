@@ -12,10 +12,10 @@
     "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "windows": {
-    "version": "1.29.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.29.0/CodioSetup-1.29.0.exe",
-    "size": 68250068,
-    "sha256": "2a75a162092c85d5b197a89f255b509c5f7d2f515589980737503284c214b3bf",
-    "notes": "Codio for Windows now runs on its own engine instead of Stremio's. Your account, library and settings carry over the first time it opens. Menus, podcasts, music lookups, the sync passcode, trailers and the sleep timer now share one code with your other devices. If something is wrong, Settings > Playback > More options > Engine goes back to the old one."
+    "version": "1.30.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.0/CodioSetup-1.30.0.exe",
+    "size": 59467776,
+    "sha256": "ca6d6e295af0c466d8462545e9e12b1831973f9a27d6cb44cdbcc4c56e8ea819",
+    "notes": "Codio for Windows no longer contains any of Stremio's app. Every screen and menu, including the player's controls, is now Codio's own, made to match your other devices. The player has new menus for subtitles (with timing), sound tracks, speed and picture size, and episodes. Your account, library, addons and settings stay as they are. The old engine choice is gone from Settings, since Windows has only Codio's own engine now. The app download is also about ten times smaller."
   }
 }
