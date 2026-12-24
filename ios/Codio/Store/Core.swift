@@ -31,4 +31,15 @@ enum Core {
         }
         return obj["ok"]
     }
+
+    /// Cleans an error-log line (core/src/logclean.rs). Logs nothing itself, so the error log can use it; nil when the
+    /// core couldn't answer.
+    static func logClean(_ text: String) -> String? {
+        guard let data = try? JSONSerialization.data(withJSONObject: ["fn": "logClean", "args": ["text": text]]),
+              let request = String(data: data, encoding: .utf8),
+              let reply = request.withCString({ codio_core_call($0) }) else { return nil }
+        defer { codio_core_free(reply) }
+        let obj = (try? JSONSerialization.jsonObject(with: Data(String(cString: reply).utf8))) as? [String: Any]
+        return obj?["ok"] as? String
+    }
 }
