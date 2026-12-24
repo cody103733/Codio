@@ -12,6 +12,11 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 | Audio language of a source | `src/language.rs` | all 4 apps |
 | Quality, size and debrid cache state from a source's text | `src/quality.rs` | all 4 apps |
 | Picking what to download | `src/download.rs` | Windows (phones and iPhone: next) |
+| Sync passcode: key, locking and unlocking the box, merge rules, the hidden entry (SYNC.md) | `src/vault.rs` | all 4 apps |
+| Trailer picking (which TMDB entry and video, else the addon's trailer) | `src/trailer.rs` | all 4 apps |
+| Sleep timer rules (choices, labels, when to stop) | `src/sleep.rs` | all 4 apps |
+| "Are you still watching?" rule | `src/still.rs` | all 4 apps |
+| Cleaning error-log lines (LOGGING.md) | `src/logclean.rs` | all 4 apps |
 
 All functions are reached through one JSON call (`src/ffi.rs`): `{"fn": "rank", "args": {...}}` in,
 `{"ok": ...}` or `{"error": "..."}` out.

@@ -41,5 +41,7 @@ same text:
    becomes `…`.
 5. IPv4 addresses outside the home network (not 10.x, 172.16-31.x, 192.168.x, 127.x) become `x.x.x.x`.
 
-The three implementations share these regular expressions; keep them in step (test lines in the Android and Windows
-versions gave the same output on 2026-12-23).
+One implementation for every app: Codio's shared core, `core/src/logclean.rs` (call `logClean`). It replaced the three
+copies of these regular expressions on 2026-12-24 and gives the same output (checked on 20,000 random lines against
+the old Windows version; its tests hold example lines). Windows holds lines logged before the core has loaded until it
+has; Android keeps only plain words if the core library is missing.
