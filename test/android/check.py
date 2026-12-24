@@ -164,8 +164,33 @@ state = library().get("cdt1", {}).get("state", {})
 check("both episodes count as watched", state.get("timesWatched") == 2, state)
 print("library", json.dumps(library().get("cdt1")))
 
-# The menus come from the shared core: Music, its podcasts, and Settings have to open with something in them.
+# A longer video: a better source turns up while it plays, takes over, stops answering, and the first one goes on.
 text = log()
+stop()
+profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdt2"], resources=["stream"]),
+                          "transportUrl": "http://10.0.2.2:8000/late/manifest.json", "flags": {}})
+put(DATA + "/files/engine/profile.json", json.dumps(profile))
+put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 120, "addonWaitSeconds": 1, "fasterStartV1": True}))
+adb("logcat", "-c")
+start("--es open_show cdt2 --es open_type series --es open_name Long")
+time.sleep(10)
+if KIND == "tv":
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+else:
+    check("Play is on the long show's page", tap("Play  ?S1 E1"))
+wait("the long video starts", r"starting source 1/1 720p.*", 60)
+wait("a better source takes over", r"better source: moving to 1080p", 150)
+wait("at the same spot", r"starting source 1/\d 1080p from \d+s", 10)
+time.sleep(12)
+shot("better")
+wait("a source that stops is noticed", r"At \d+s, \d to try", 240)
+wait("the other source goes on from there", r"starting source \d/\d 720p from \d+s", 60)
+time.sleep(12)
+shot("went-on")
+print("\n".join(re.findall(r"(?:starting source|better source|lighter source|a source didn't).*|.*to try\.", log())))
+
+# The menus come from the shared core: Music, its podcasts, and Settings have to open with something in them.
+text += log()
 stop()
 adb("logcat", "-c")
 start()

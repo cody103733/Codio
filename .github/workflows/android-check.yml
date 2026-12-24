@@ -29,6 +29,10 @@ jobs:
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           ffmpeg -loglevel error -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440 -t 90 -c:v libx264 -preset veryfast -g 48 \
             -pix_fmt yuv420p -c:a aac -movflags +faststart clip.mp4
+          # Ten minutes, and over 20 MB (anything smaller counts as a "link expired" clip).
+          ffmpeg -loglevel error -f lavfi -i testsrc2=s=640x360:r=24 -f lavfi -i sine=440 -t 600 -c:v libx264 -preset ultrafast -g 48 \
+            -b:v 600k -minrate 600k -maxrate 600k -bufsize 600k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart long.mp4
+          ls -la *.mp4
           [ -z "${{ matrix.old }}" ] || curl -sSLo old.apk "https://raw.githubusercontent.com/${{ github.repository }}/main/builds/${{ matrix.old }}"
           nohup python3 test/android/server.py > addon.log 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2

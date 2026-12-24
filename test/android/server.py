@@ -1,9 +1,11 @@
-"""A tiny Stremio addon for the emulator check: one show of two short episodes, played from this machine."""
+"""A tiny Stremio addon for the emulator check, played from this machine: one show of two short episodes, and a longer
+one (cdt2) whose 1080p source is only known to a second, slower addon (/late) and stops answering 90 seconds in."""
 import http.server
 import json
 import os
 import re
 import sys
+import time
 
 ROOT = "http://10.0.2.2:8000"
 MANIFEST = {"id": "codio.test", "version": "1.0.0", "name": "Codio test", "description": "Emulator check", "types": ["series"],
@@ -13,6 +15,13 @@ META = {"meta": {"id": "cdt1", "type": "series", "name": "Test show", "videos": 
 STREAMS = {"streams": [
     {"name": "Broken 1080p", "title": "Test.Show.S01.1080p.WEB.mkv", "url": ROOT + "/missing-1080p.mkv"},
     {"name": "Test 720p", "title": "Test.Show.S01.720p.WEB.mp4", "url": ROOT + "/clip-720p.mp4"}]}
+LATE = {"id": "codio.late", "version": "1.0.0", "name": "Codio late", "description": "Emulator check", "types": ["series"],
+        "catalogs": [], "idPrefixes": ["cdt2"], "resources": ["stream"]}
+META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos": [
+    {"id": "cdt2:1:1", "season": 1, "episode": 1, "title": "Part 1", "released": "2020-01-01T00:00:00.000Z"}]}}
+STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": ROOT + "/long-720p.mp4"}]}
+STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": ROOT + "/long-1080p.mp4"}]}
+DEAD_FROM = 0.15  # the part of the 1080p file that still arrives
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -22,10 +31,19 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/manifest.json":
             return self.json(MANIFEST)
+        if path == "/late/manifest.json":
+            return self.json(LATE)
+        if path.startswith("/late/stream/"):
+            time.sleep(4)
+            return self.json(STREAMS_LATE)
         if path.startswith("/meta/"):
-            return self.json(META)
+            return self.json(META2 if "cdt2" in path else META)
         if path.startswith("/stream/"):
-            return self.json(STREAMS)
+            return self.json(STREAMS2 if "cdt2" in path else STREAMS)
+        if path == "/long-720p.mp4":
+            return self.clip("long.mp4")
+        if path == "/long-1080p.mp4":
+            return self.clip("long.mp4", DEAD_FROM)
         if path == "/clip-720p.mp4":
             return self.clip()
         self.send_response(404)
@@ -43,8 +61,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self):
-        size = os.path.getsize("clip.mp4")
+    def clip(self, name="clip.mp4", alive=1.0):
+        size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
         b = min(int(m.group(2)), size - 1) if m and m.group(2) else size - 1
@@ -57,10 +75,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         if self.command == "HEAD":
             return
-        with open("clip.mp4", "rb") as f:
+        with open(name, "rb") as f:
             f.seek(a)
             left = b - a + 1
             while left > 0:
+                if f.tell() > size * alive:
+                    time.sleep(120)
+                    self.close_connection = True
+                    return
                 d = f.read(min(65536, left))
                 self.wfile.write(d)
                 left -= len(d)
