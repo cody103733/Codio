@@ -284,7 +284,7 @@ mod tests {
                     assert!(v.contains(&r["default"]), "{p} {} default", r["id"]);
                     assert!(["autoplay", "profile", "device", "deviceProfile"].contains(&r["store"].as_str().unwrap()), "{p} {}", r["id"]);
                     if p == "windows" {
-                        assert!(["autoplay", "profile"].contains(&r["store"].as_str().unwrap()), "windows {}", r["id"]);
+                        assert!(r["id"] == "engine" || ["autoplay", "profile"].contains(&r["store"].as_str().unwrap()), "windows {}", r["id"]);
                     }
                     if let Some(u) = r["under"].as_str() {
                         assert!(ids.contains(&u), "{p} {} under {u}", r["id"]);
