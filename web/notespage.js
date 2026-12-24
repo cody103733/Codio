@@ -71,7 +71,7 @@ export default function notespage(app) {
   }
   function rowOf(n) {
     const t = B.title(n), s = B.snippet(n), body = s.startsWith(t.replace(/…$/, '')) && !n.title ? s.slice(t.replace(/…$/, '').length).trim() : s;
-    return h('button.nitem', { 'aria-current': n.id === N.open ? 'true' : null, draggable: !app.touch, ondragstart: e => { e.dataTransfer.setData('text/note', n.id); e.dataTransfer.effectAllowed = 'move'; }, onclick: () => app.openNote(n.id) }, h('b', t), h('span.nwords', h('time', stamp(n.updated)), body || (n.text ? '' : 'Nothing written yet')), n.folder && V.k !== 'folder' ? h('small', icon('folder'), n.folder) : null);
+    return h('button.nitem', { 'aria-current': n.id === N.open ? 'true' : null, draggable: !app.touch, ondragstart: e => { e.dataTransfer.setData('text/note', n.id); e.dataTransfer.effectAllowed = 'move'; }, onclick: () => app.openNote(n.id) }, h('b', t), h('span.nwords', n.updated ? h('time', stamp(n.updated)) : null, body || (n.text ? '' : 'Nothing written yet')), n.folder && V.k !== 'folder' ? h('small', icon('folder'), n.folder) : null);
   }
 
   // ---------- the open note
