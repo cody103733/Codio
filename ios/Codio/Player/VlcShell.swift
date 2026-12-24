@@ -33,6 +33,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     private var active = false
     private var started = false
     private var wantPause = false
+    private var pauseAskedAt = Date.distantPast
     private var volume: Int32 = 100
     private var muted = false
     private var lengthMs: Int32 = 0
@@ -216,8 +217,9 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         case "pause":
             wantPause = VlcShell.truthy(value)
             if wantPause { stallAt = nil }
-            if wantPause, player.isPlaying { player.pause() }
-            else if !wantPause, !player.isPlaying, started { player.play() }
+            pauseAskedAt = Date()
+            // Not asking VLC whether it plays first: right after a pause it still says yes, and a quick Play was lost.
+            if started { if wantPause { player.pause() } else { player.play() } }
             forward("pause", wantPause)
         case "time-pos":
             let s = VlcShell.num(value, -1)
@@ -480,6 +482,9 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         case .playing:
             onPlaying()
         case .paused:
+            // VLC answers late: a pause already taken back by a quick Play must not show as paused.
+            if !started || (!wantPause && Date().timeIntervalSince(pauseAskedAt) < 1.5) { break }
+            wantPause = true
             forward("pause", true)
         case .stopped:
             // The previous video stopping right after a new one loads is not the new one ending.
@@ -526,7 +531,10 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     private func onPlaying() {
         let first = !started
         started = true
-        forward("pause", false)
+        // Paused while it was still loading, or VLC's answer to an earlier Play comes in late: the last tap counts.
+        // Later than that, something outside Codio's buttons (the system) started it again.
+        if !first, wantPause, Date().timeIntervalSince(pauseAskedAt) > 1.5 { wantPause = false }
+        forward("pause", wantPause)
         if first {
             if pendingStartMs > 0 { jumpToStart() }
             audio?.volume = muted || pendingStartMs > 0 ? 0 : volume

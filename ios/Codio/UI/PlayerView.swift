@@ -51,6 +51,9 @@ struct PlayerView: View {
     /// loading the stream again for each tap.
     @State private var seekGoal: Double?
     @State private var seekTask: Task<Void, Never>?
+    /// A tap that hides the controls waits a moment, in case it is the first of a double tap.
+    @State private var tapTask: Task<Void, Never>?
+    @State private var doubleTapAt = Date.distantPast
 
     private var meta: Meta? { engine.playMeta }
     private var title: String {
@@ -70,7 +73,11 @@ struct PlayerView: View {
                     Color.black.opacity(controls ? 0.45 : 0).allowsHitTesting(false)
                     TouchSurface(
                         onTap: { toggleControls() },
-                        onDoubleTap: { left in seek(by: left ? -10 : 10) },
+                        onDoubleTap: { left in
+                            doubleTapAt = Date()
+                            tapTask?.cancel()
+                            seek(by: left ? -10 : 10)
+                        },
                         onPan: { dx, dy, width, ended in pan(dx, dy, width, ended) }
                     )
                 }
@@ -122,18 +129,14 @@ struct PlayerView: View {
             }
             .padding(.horizontal, 20)
             Spacer()
-            HStack(spacing: 56) {
-                Button { seek(by: -10) } label: { Image(systemName: "gobackward.10").font(.system(size: 34)) }
-                Button {
-                    engine.touched()
-                    engine.player("mpv-set-prop", ["pause", !st.paused])
-                    scheduleHide()
-                } label: {
-                    Image(systemName: st.paused ? "play.fill" : "pause.fill").font(.system(size: 46))
-                }
-                Button { seek(by: 10) } label: { Image(systemName: "goforward.10").font(.system(size: 34)) }
+            // The touch areas are much bigger than the pictures and almost meet: a near miss used to land on the video
+            // behind them, which hid the controls instead.
+            HStack(spacing: 6) {
+                Button { seek(by: -10) } label: { bigButton("gobackward.10", 34, width: 80) }
+                Button { togglePause() } label: { bigButton(st.paused ? "play.fill" : "pause.fill", 46, width: 96) }
+                Button { seek(by: 10) } label: { bigButton("goforward.10", 34, width: 80) }
                 if let next = nextVideo {
-                    Button { playNext(next) } label: { Image(systemName: "forward.end.fill").font(.system(size: 28)) }
+                    Button { playNext(next) } label: { bigButton("forward.end.fill", 28, width: 80) }
                 }
             }
             Spacer()
@@ -161,7 +164,20 @@ struct PlayerView: View {
             .padding(.bottom, 14)
         }
         .foregroundColor(.white)
-        .buttonStyle(.plain)
+        .buttonStyle(PlayerButtonStyle())
+    }
+
+    private func bigButton(_ icon: String, _ size: CGFloat, width: CGFloat) -> some View {
+        Image(systemName: icon).font(.system(size: size)).frame(width: width, height: 96).contentShape(Rectangle())
+    }
+
+    /// The button changes at the tap; VLC can take a moment to follow.
+    private func togglePause() {
+        engine.touched()
+        let pause = !st.paused
+        st.paused = pause
+        engine.player("mpv-set-prop", ["pause", pause])
+        scheduleHide()
     }
 
     /// "episode" or "movie", for the sleep timer's last choice.
@@ -214,7 +230,7 @@ struct PlayerView: View {
                 }
             }
         } label: {
-            Image(systemName: "captions.bubble").font(.title2).frame(width: 44, height: 44)
+            Image(systemName: "captions.bubble").font(.title2).frame(width: 48, height: 48).contentShape(Rectangle())
         }
     }
 
@@ -318,13 +334,13 @@ struct PlayerView: View {
                                 Button { playNext(n) } label: {
                                     Label("Play now", systemImage: "play.fill")
                                         .font(.footnote.weight(.bold)).foregroundColor(.black)
-                                        .padding(.horizontal, 12).padding(.vertical, 7)
+                                        .padding(.horizontal, 12).frame(minHeight: 40)
                                         .background(RoundedRectangle(cornerRadius: 6).fill(Color.white))
                                 }
                                 Button { upNextDismissed = true; engine.touched() } label: {
                                     Text("Watch credits")
                                         .font(.footnote.weight(.bold)).foregroundColor(.white)
-                                        .padding(.horizontal, 12).padding(.vertical, 7)
+                                        .padding(.horizontal, 12).frame(minHeight: 40)
                                         .background(RoundedRectangle(cornerRadius: 6).fill(Color.white.opacity(0.2)))
                                 }
                             }
@@ -428,10 +444,20 @@ struct PlayerView: View {
         }
     }
 
+    /// The controls come up at the first touch, without waiting to see whether a second tap follows.
     private func toggleControls() {
         engine.touched()
-        withAnimation(.easeOut(duration: 0.15)) { controls.toggle() }
-        if controls { scheduleHide() }
+        if !controls {
+            withAnimation(.easeOut(duration: 0.1)) { controls = true }
+            scheduleHide()
+            return
+        }
+        tapTask?.cancel()
+        tapTask = Task {
+            try? await Task.sleep(nanoseconds: 280_000_000)
+            guard !Task.isCancelled, Date().timeIntervalSince(doubleTapAt) > 0.6 else { return }
+            withAnimation(.easeOut(duration: 0.15)) { controls = false }
+        }
     }
 
     private func scheduleHide() {
@@ -442,6 +468,16 @@ struct PlayerView: View {
                 withAnimation(.easeOut(duration: 0.25)) { controls = false }
             }
         }
+    }
+}
+
+/// Shows the press at once, so a tap is seen even while VLC is busy.
+private struct PlayerButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.5 : 1)
+            .scaleEffect(configuration.isPressed ? 0.9 : 1)
+            .animation(.easeOut(duration: 0.08), value: configuration.isPressed)
     }
 }
 
@@ -528,7 +564,8 @@ private struct TouchSurface: UIViewRepresentable {
         let double = UITapGestureRecognizer(target: c, action: #selector(Coordinator.double(_:)))
         double.numberOfTapsRequired = 2
         let single = UITapGestureRecognizer(target: c, action: #selector(Coordinator.single(_:)))
-        single.require(toFail: double)
+        // Not single.require(toFail: double): that holds back every tap for a third of a second (see toggleControls).
+        single.delegate = c
         let pan = UIPanGestureRecognizer(target: c, action: #selector(Coordinator.pan(_:)))
         v.addGestureRecognizer(double)
         v.addGestureRecognizer(single)
@@ -538,7 +575,11 @@ private struct TouchSurface: UIViewRepresentable {
 
     func updateUIView(_ uiView: UIView, context: Context) { context.coordinator.parent = self }
 
-    final class Coordinator: NSObject {
+    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+            other is UITapGestureRecognizer
+        }
+
         var parent: TouchSurface
         init(_ p: TouchSurface) { parent = p }
 
