@@ -12,10 +12,10 @@
     "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
   },
   "windows": {
-    "version": "1.30.5",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.5/CodioSetup-1.30.5.exe",
-    "size": 59477298,
-    "sha256": "2be91a30923e4d88e622e6c007ae986e30fbe40570786ae9664a445b83d49358",
-    "notes": "Codio for Windows now follows the same rules as the TV, phone and iPhone apps for how long addons get and how the Sources list is ordered and labelled. Title pages and sources now also stop waiting for a slow addon after 5 seconds; before, some requests still waited 40."
+    "version": "1.30.6",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.30.6/CodioSetup-1.30.6.exe",
+    "size": 59486654,
+    "sha256": "9cb4514e391139f84f64fb2c8c473036f82d7387622e93465b2ec46417a2ad18",
+    "notes": "Auto-play now uses the same default settings and the same rule for when to start as the TV, phone and iPhone apps. Your saved settings stay as they are. Codio also uses less power while Play waits for sources."
   }
 }
