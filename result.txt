@@ -1,0 +1,102 @@
+study.lantern.reader: 12125
+ok   page loads
+ok   runs as the iOS app
+ok   nothing wider than the screen
+ok   safe area
+SHOT 1-first
+ok   home page
+SHOT 0-home
+ok   home closes
+ok   word study
+SHOT 2-word
+ok   Verse
+ok   Commentary
+ok   Guide
+ok   Notes
+ok   map draws
+SHOT 3-map
+ok   highlight is saved
+ok   copy
+SHOT 4-verse
+ok   add a Bible
+ok   tool: lexicon
+ok   tool: fathers
+ok   tool: confessions
+ok   tool: spurgeon
+ok   tool: sentence
+ok   tool: ancient
+ok   tool: subjects
+ok   tool: senses
+ok   tool: sermons
+ok   tool: courses
+ok   tool: books
+ok   search by meaning
+SHOT 4-tools
+ok   backup opens the share sheet
+SHOT 5-share
+ok   Word file opens the share sheet
+ok   study prints
+PDF /Users/runner/Library/Developer/CoreSimulator/Devices/124A5207-8557-4449-A3CD-D20DDB70528D/data/Containers/Data/Application/39FEF4F8-0B70-4106-A020-2AD2E34BCED5/tmp
+ok   ESV key
+SHOT 6-esv
+ok   back to the BSB
+ok   guided study opens
+SHOT g1-says
+ok   a word is marked
+ok   an answer is kept
+ok   the second step
+SHOT g2-means
+ok   what others say opens
+SHOT g3-others
+ok   the switch hides what an AI wrote
+SHOT g4-hidden
+ok   and it comes back
+ok   makes room for the keyboard
+ok   and takes it back
+LEAVE
+ok   answers after coming back
+SHOT 7-back
+DONE
+study.lantern.reader: 19965
+ok   page loads
+ok   work was kept
+ok   https works
+DONE
+study.lantern.reader: 20138
+ok   page loads
+ok   a new version is fetched
+ok   the line says so
+SHOT 8-ready
+ok   the new pages are in use
+ok   it says so
+ok   nothing else waits
+ok   work was kept
+SHOT 9-new
+DONE
+study.lantern.reader: 22074
+ok   page loads
+ok   new pages after a start
+ok   work is still there
+DONE
+study.lantern.reader: 22339
+ok   page loads
+ok   a new core needs SideStore
+ok   with a link to it
+ok   the line fits the screen
+SHOT 10-sidestore
+DONE
+study.lantern.reader: 23523
+ok   page loads
+ok   a broken version is fetched
+DONE
+study.lantern.reader: 23585
+ok   the broken version shows nothing
+DONE
+study.lantern.reader: 24355
+ok   the broken version shows nothing
+DONE
+study.lantern.reader: 25664
+ok   page loads
+ok   new pages after a start
+ok   work is still there
+DONE

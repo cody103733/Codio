@@ -1,0 +1,3 @@
+ok   page loads
+ok   a broken version is fetched
+DONE

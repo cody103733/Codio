@@ -1,0 +1,2 @@
+ok   the broken version shows nothing
+DONE
