@@ -28,6 +28,6 @@ jobs:
           curl -s -c /tmp/c -L "$u" | grep -q "<!doctype html>" && say "page" 1 || say "page" 0
           b=${u%%/\?*}; curl -s -b /tmp/c "$b/api/start" > /tmp/start.json; say "nothing left to download" $(jq '.extras|if length==0 then 1 else 0 end' /tmp/start.json); say "21 library works" $(jq '.library|if length==21 then 1 else 0 end' /tmp/start.json)
           for f in confessions/1689.json spurgeon.json spurgeon/1.json guide.json; do curl -sf -b /tmp/c "$b/data/$f" | jq -e . > /dev/null && say "$f" 1 || say "$f" 0; done
-          e="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; "$e" --headless=new --disable-gpu --user-data-dir='C:\edge' --virtual-time-budget=20000 --window-size=1440,920 --dump-dom "$u" > /tmp/dom.html 2>/dev/null || true
+          e="/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"; timeout -k 5 60 "$e" --headless=new --disable-gpu --user-data-dir='C:\edge' --timeout=15000 --window-size=1440,920 --dump-dom "$u" > /tmp/dom.html 2>/dev/null || true
           for t in "Creeds and confessions" "Spurgeon" "chapter-title"; do grep -q "$t" /tmp/dom.html && say "drawn: $t" 1 || say "drawn: $t" 0; done
           cat "$home/log.txt"; exit $bad
