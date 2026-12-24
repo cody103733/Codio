@@ -9,7 +9,7 @@ import { useLocation, useNavigate, useParams } from 'react-router';
 import { useProfile, useMetaDetails, useEngine } from 'codio/engine';
 import { limits } from 'codio/engine/limits';
 import { useRouteActive } from 'codio/app/routeActive';
-import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, wantFromVideoId, codioCore, type Candidate } from 'codio/autoplay';
+import { useAutoPlaySettings, rankStreams, startQueue, clearQueue, toPath, withCap, wantFromVideoId, codioCore, type Candidate } from 'codio/autoplay';
 import { notedMeta, backgroundOf, logoOf, infoLine, qualityLabel, type Meta, type Video } from './api';
 import { Backdrop, TitleArt, CodioButton, Chip, Spinner, Strip, useEscape, styles, DownloadBadge } from './components';
 import {
@@ -210,7 +210,7 @@ const Detail = () => {
     const allStreams = useMemo(() => streamLists.flat(), [streamLists]);
     // The episode these sources are for: another episode's files never auto-play, another show's go last (AutoPlay/episode.ts).
     const want = useMemo(() => wantFromVideoId(streamsFor, meta.name || null), [streamsFor, meta.name]);
-    const ranked = useMemo<Candidate[]>(() => rankStreams(streamLists, settings, { runtime, audioLanguage: profile?.settings?.audioLanguage, want }), [streamLists, settings, runtime, profile?.settings?.audioLanguage, want]);
+    const ranked = useMemo<Candidate[]>(() => rankStreams(streamLists, withCap(settings), { runtime, audioLanguage: profile?.settings?.audioLanguage, want }), [streamLists, settings, runtime, profile?.settings?.audioLanguage, want]);
     const [showSources, setShowSources] = useState<string | null>(null);
     // The Sources list: its order and badges are the core's (sourceRows). Made only while the list is open, since a
     // popular film has thousands.

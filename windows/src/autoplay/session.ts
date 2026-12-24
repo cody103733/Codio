@@ -71,6 +71,36 @@ export const wasHandled = (key: string): boolean => {
     return typeof handled[key] === 'number' && Date.now() - handled[key] <= HANDLED_TTL_MS;
 };
 
+// Sources that didn't play, for the video the queue is for: switching never goes back to them.
+const bad = { key: '', links: new Set<string>() };
+
+export const markBad = (link: string) => {
+    const key = getQueue()?.key ?? '';
+    if (bad.key !== key) {
+        bad.key = key;
+        bad.links.clear();
+    }
+    bad.links.add(link);
+};
+
+export const badLinks = (): string[] => bad.key === (getQueue()?.key ?? '') ? Array.from(bad.links) : [];
+
+// What the internet managed the last time it was too slow for a source (Mbit/s, 0 = no such trouble), for an hour.
+const CAP_TTL_MS = 60 * 60 * 1000;
+let cap = { mbps: 0, at: 0 };
+
+export const setCap = (mbps: number) => {
+    cap = { mbps, at: Date.now() };
+};
+
+export const getCap = (): number => Date.now() - cap.at < CAP_TTL_MS ? cap.mbps : 0;
+
+// The settings to rank by: after a slow spell, files above what the internet managed are tried last.
+export const withCap = <T extends { maxBitrateMbps: number, switchBetter: boolean }>(settings: T): T => {
+    const mbps = getCap();
+    return mbps > 0 && settings.switchBetter && (settings.maxBitrateMbps <= 0 || mbps < settings.maxBitrateMbps) ? { ...settings, maxBitrateMbps: mbps } : settings;
+};
+
 const safeDecode = (value: string) => {
     try {
         return decodeURIComponent(value);

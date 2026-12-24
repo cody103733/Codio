@@ -13,6 +13,8 @@ interface CoreTransport {
     encodeStream: (stream: Stream) => Promise<string>,
     decodeStream: (stream: string) => Promise<Stream | null>,
     analytics: (event: object) => Promise<void>,
+    /** The sources of what plays, with links like the title page's; `again` asks the addons anew. */
+    playerSources: (again: boolean) => Promise<any[]>,
 }
 
 interface Window {

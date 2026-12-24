@@ -12,6 +12,7 @@ import {
     findCandidateIndex,
     type AutoPlayQueue,
     toPath,
+    markBad,
 } from 'codio/autoplay';
 
 type VideoState = {
@@ -72,6 +73,7 @@ const useAutoPlayFallback = ({ streamParam, videoState, videoSize }: Options) =>
             return false;
         }
         toast.show({ type: 'info', title: 'Auto-play', message: step.message, timeout: 4000 });
+        markBad(queue.candidates[index].link);
         setQueueIndex(step.next);
         navigate(toPath(queue.candidates[step.next].link), { replace: true });
         return true;

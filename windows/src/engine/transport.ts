@@ -107,6 +107,23 @@ const createNativeTransport = (): CoreTransport => {
         linked.set(answer, { at: key, list });
         return list;
     };
+    /** The sources of what plays: what its page found (slow addons answer after Play), or what the addons say now. */
+    const playerSources = async (again: boolean): Promise<Json[]> => {
+        const { streamRequest, metaRequest } = player.selected() ?? {};
+        if (!streamRequest || !metaRequest) return [];
+        const { type, id: videoId } = streamRequest.path;
+        const known = !again && details !== null && details.streamsFor === videoId ? details.streams : null;
+        const answers: { base: string, streams: Json[] }[] = known ?
+            known.filter((s) => s.content.type === 'Ready').map((s) => ({ base: s.addon.transportUrl, streams: s.content.content }))
+            :
+            await Promise.all(ask('stream', type, videoId).map(async (from) => ({
+                base: from.addon.transportUrl,
+                streams: await fetchJson(from.url, { cache: 'no-cache' })
+                    .then((answer) => core('addonStreams', { answer, addon: from.addon.manifest?.name ?? 'Addon' }), () => []),
+            })));
+        return answers.flatMap(({ base, streams }) => streams.map((stream) =>
+            withLinks(stream, playerLink(stream, { streamBase: base, metaBase: metaRequest.base, type, id: metaRequest.path.id, videoId }))));
+    };
     const detailsState = (): Json => {
         if (!details) return { selected: null, metaItem: null, libraryItem: null, streams: [], title: null, ratingInfo: null };
         const { selected, metas: found, streams } = details;
@@ -342,6 +359,7 @@ const createNativeTransport = (): CoreTransport => {
         dispatch,
         encodeStream: async (stream) => encodeStream(stream),
         decodeStream: async (stream) => await decodeStream(stream) as Stream,
+        playerSources,
         analytics: async () => { /* Codio sends none */ },
     };
 };

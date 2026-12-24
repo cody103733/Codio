@@ -68,7 +68,7 @@ export default class PlayerModel {
         else this.leave();
         const s: Session = {
             selected: args, link: withLinks(args.stream), meta: metaPath ? { type: 'Loading' } : null, metaId, videoId,
-            subtitles: new Map(), subtitlesFor: null, next: null, streamState: this.savedTracks(metaId, args.stream),
+            subtitles: new Map(), subtitlesFor: null, next: null, streamState: same && before.streamState ? this.sameLanguages(before.streamState) : this.savedTracks(metaId, args.stream),
             startedAt: Date.now(), startedFrom: 0, time: 0, duration: 0, moved: false, keptAt: Date.now(), sentAt: Date.now(),
             progressed: false, paused: false, finished: false,
         };
@@ -153,15 +153,23 @@ export default class PlayerModel {
         const state = saved.state;
         if (saved.url === stream?.url) return state;
         const group = stream?.behaviorHints?.bingeGroup;
-        if (group && saved.group === group) {
-            const { subtitleTrack, audioTrack, subtitleDelay: _s, audioDelay: _a, ...rest } = state;
-            return {
-                ...rest,
-                ...(subtitleTrack && (subtitleTrack.embedded || subtitleTrack.language) ? { subtitleTrack } : {}),
-                ...(audioTrack?.language ? { audioTrack } : {}),
-            };
-        }
+        if (group && saved.group === group) return this.sameLanguages(state);
         return typeof state.playbackSpeed === 'number' ? { playbackSpeed: state.playbackSpeed } : null;
+    }
+
+    /** What was picked in one file, for another file of the same video: the languages, not the delays. */
+    private sameLanguages(state: Json): Json {
+        const { subtitleTrack, audioTrack, subtitleDelay: _s, audioDelay: _a, ...rest } = state;
+        return {
+            ...rest,
+            ...(subtitleTrack && (subtitleTrack.embedded || subtitleTrack.language) ? { subtitleTrack } : {}),
+            ...(audioTrack?.language ? { audioTrack } : {}),
+        };
+    }
+
+    /** What plays: the title and episode its sources are asked for. */
+    selected(): Json | null {
+        return this.now?.selected ?? null;
     }
 
     tracksChanged(state: Json) {

@@ -21,6 +21,7 @@ import { useVideo, type VideoError, type VideoScale } from './video';
 import useTracks from './useTracks';
 import { languageOf } from './languages';
 import useAutoPlayFallback from './useAutoPlayFallback';
+import useSourceWatch from './useSourceWatch';
 import SkipButton, { useSkipSegments, imdbIdOf, episodeOf, insideSegment } from './SkipButton';
 import UpNext, { upNextAt } from './UpNext';
 import StillWatching, { mayContinue } from './StillWatching';
@@ -104,6 +105,8 @@ const Player = () => {
     const video = useVideo(container);
     const { state, backend } = video;
     const [error, setError] = useState<VideoError | null>(null);
+    // Goes up to open the same source again, after it dropped.
+    const [opened, setOpened] = useState(0);
 
     useEffect(() => {
         setError(null);
@@ -123,7 +126,7 @@ const Player = () => {
             subtitleColor: settings.subtitlesTextColor ?? '#FFFFFFFF',
             subtitleBackground: settings.subtitlesBackgroundColor ?? '#00000000',
         });
-    }, [source]);
+    }, [source, opened]);
     useEffect(() => () => backend.stop(), []);
 
     // Subtitle look changed in Settings while a video plays.
@@ -185,15 +188,25 @@ const Player = () => {
         videoState: state,
         videoSize: state.width && state.height ? { width: state.width, height: state.height } : null,
     });
+    // ---- and in the middle of the video: another source goes on from the same spot when this one dies, when the
+    // internet is too slow for it, or when a closer match turns up
+    const sourceWatch = useSourceWatch({
+        streamParam, videoId, stream, state, name: meta?.name ?? null, audioLanguage: settings.audioLanguage ?? null,
+        runtime: meta?.videos?.find((v: any) => v.id === videoId)?.runtime ?? meta?.runtime ?? null,
+        reload: useCallback(() => setOpened((n) => n + 1), []),
+    });
+    sourceWatch.failed.current = (message) => setError({ critical: true, message });
+    const played = state.loaded && (state.time ?? 0) > 0;
     const onError = useCallback((e: VideoError) => {
         console.error('Codio player', e);
         if (e.critical) {
+            if (played && !isLive && sourceWatch.lost('This source stopped.', true)) return;
             if (autoPlayFallback.handleError(e)) return;
             setError(e);
         } else {
             toast.show({ type: 'error', title: 'Player', message: e.message, timeout: 3000 });
         }
-    }, [autoPlayFallback.handleError]);
+    }, [autoPlayFallback.handleError, played, isLive]);
 
     // ---- the next episode
     const [stillAsk, setStillAsk] = useState<any>(null);
@@ -497,7 +510,7 @@ const Player = () => {
         <div className={classnames(styles['player'], { [styles['idle']]: !shown })} onMouseMove={wake} onMouseDown={wake}>
             <div ref={container} className={styles['surface']} onClick={onSurfaceClick} onDoubleClick={onSurfaceDoubleClick} />
             {!state.loaded && picture && error === null ? <img className={styles['backdrop']} src={picture} alt={''} /> : null}
-            {(state.buffering || !state.loaded) && error === null ?
+            {(state.buffering || !state.loaded || sourceWatch.recovering) && error === null ?
                 <Buffering className={styles['buffering']} logo={meta?.logo ?? ''} progress={state.loaded ? 100 : 0} />
                 : null}
             {error !== null ?

@@ -76,12 +76,72 @@ const skipTimes = (request, response, url) => {
     req.on('error', (e) => send(502, JSON.stringify({ error: String(e && e.message || e) })));
 };
 
+// Does an address give a video right now? Asked from here, where browser CORS rules don't hide the answer.
+// POST /api/probe {url} -> {status, type, total} of its first bytes (total: the whole file's size, 0 when it doesn't
+// say; status 0: no answer). The shared core decides what that means (sourceProbe).
+const probe = (request, response) => {
+    if (request.method !== 'POST' || request.headers['x-codio'] !== '1') {
+        response.writeHead(400).end();
+        return;
+    }
+    const send = (answer) => {
+        if (response.headersSent) return;
+        response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        response.end(JSON.stringify(answer));
+    };
+    const nothing = { status: 0, type: '', total: 0 };
+    const ask = (address, hops) => {
+        let target;
+        try {
+            target = new URL(address);
+        } catch (_e) {
+            send(nothing);
+            return;
+        }
+        if (target.protocol !== 'http:' && target.protocol !== 'https:') {
+            send(nothing);
+            return;
+        }
+        const req = (target.protocol === 'https:' ? https : http).get(target, { headers: { 'User-Agent': 'Codio', 'Range': 'bytes=0-1' }, timeout: 8000 }, (res) => {
+            const { statusCode: status, headers } = res;
+            res.on('error', () => { /* cut off on purpose */ });
+            if (status >= 300 && status < 400 && headers.location && hops > 0) {
+                res.resume();
+                ask(new URL(headers.location, target).toString(), hops - 1);
+                return;
+            }
+            const range = /\/(\d+)\s*$/.exec(headers['content-range'] || '');
+            send({ status, type: headers['content-type'] || '', total: range ? Number(range[1]) : status === 200 ? Number(headers['content-length']) || 0 : 0 });
+            req.destroy();
+        });
+        req.on('timeout', () => req.destroy(new Error('timeout')));
+        req.on('error', () => send(nothing));
+    };
+    let body = '';
+    request.setEncoding('utf8');
+    request.on('data', (c) => {
+        body += c;
+        if (body.length > 65536) request.destroy();
+    });
+    request.on('end', () => {
+        let url = '';
+        try {
+            url = String(JSON.parse(body).url || '');
+        } catch (_e) { /* answered below */ }
+        ask(url, 8);
+    });
+};
+
 const serve = (request, response) => {
     let pathname;
     try {
         const url = new URL(request.url, BASE_URL);
         if (url.pathname === '/api/skip') {
             skipTimes(request, response, url);
+            return;
+        }
+        if (url.pathname === '/api/probe') {
+            probe(request, response);
             return;
         }
         if (updates.handle(request, response, url.pathname)) return;

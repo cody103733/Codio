@@ -28,6 +28,8 @@ export type AutoPlaySettings = {
     startupTimeoutSeconds: number,
     // Skip if the player reports a resolution clearly below what was promised.
     verifyResolution: boolean,
+    // While watching: move to a closer match when one turns up, or to a lighter file when the internet is too slow.
+    switchBetter: boolean,
     // Prefer debrid-cached / instant sources inside the same quality, and try sources the debrid service still has
     // to download only after every source that can start now.
     preferCached: boolean,
