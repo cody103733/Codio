@@ -52,6 +52,14 @@ func (d folder) updates() bool {
 	return version != "dev" && (exists(d.at("version.json")) || exists(d.in("journal.json"))) // the first can be missing after a power cut
 }
 
+// known gives a program that was built by hand the version of the folder it was put in. It counts as a
+// file changed by hand, so a newer version asks before it replaces it.
+func (d folder) known() {
+	if r := readInstalled(d.at("version.json")); version == "dev" && r != nil {
+		version = r.Version
+	}
+}
+
 // settle finishes, undoes or begins a change of version before anything is opened. True means that
 // another Lantern was started and this one has to end.
 func (d folder) settle(opened func() bool) (over bool) {
@@ -239,8 +247,10 @@ func (d folder) giveUp(j *journal) {
 
 // clean removes what an update that worked left behind. The old program may still be ending.
 func (d folder) clean() {
-	os.RemoveAll(d.in("new"))
-	os.Remove(d.in("edited.json"))
+	if !exists(d.in("ready.json")) { // else the next version is there already
+		os.RemoveAll(d.in("new"))
+		os.Remove(d.in("edited.json"))
+	}
 	if os.RemoveAll(d.in("old")) == nil {
 		os.Remove(d.in("journal.json"))
 	}

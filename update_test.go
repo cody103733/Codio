@@ -440,6 +440,41 @@ func TestFilesChangedByHand(t *testing.T) {
 	}
 }
 
+// A program built by hand in the folder is not replaced without asking, and it is kept.
+func TestProgramBuiltByHand(t *testing.T) {
+	p := onPC(t, "good")
+	write(t, p.root, map[string]string{exeName: p.old[exeName] + "by hand"})
+	version = "dev"
+	p.known()
+	if version != "1.0.10" {
+		t.Fatal(version)
+	}
+	p.look(context.Background(), false)
+	if s := p.state(); s.State != "ask" || len(s.Edited) != 1 || s.Edited[0] != exeName {
+		t.Fatalf("%+v", s)
+	}
+	p.look(context.Background(), true)
+	if !p.settle(never) {
+		t.Fatal("not updated")
+	}
+	p.same(t, p.new, "after the update")
+	if b, _ := os.ReadFile(filepath.Join(p.dir, "edited", "1.0.10", exeName)); string(b) != p.old[exeName]+"by hand" {
+		t.Error("the program built by hand was not kept")
+	}
+}
+
+// The files of the version before could not be deleted yet when the next version was fetched.
+func TestNextVersionWhileCleaning(t *testing.T) {
+	p := onPC(t, "good")
+	p.look(context.Background(), false)
+	write(t, p.in(), map[string]string{"old/Lantern.exe": "still running"})
+	writeJSON(p.in("journal.json"), journal{State: "done", From: "1.0.9", To: "1.0.10"})
+	if !p.settle(never) {
+		t.Fatal("not updated")
+	}
+	p.same(t, p.new, "after the update")
+}
+
 // Two at once: the second waits, and then finds the new version open.
 func TestTwoStarts(t *testing.T) {
 	p := onPC(t, "good")

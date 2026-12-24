@@ -40,6 +40,7 @@ func main() {
 		return
 	}
 	d, same := folder{root, dir}, os.Getenv("LANTERN_SAME")
+	d.known()
 	if d.settle(func() bool {
 		b, err := os.ReadFile(inst)
 		if err != nil || !alive(string(b)) {

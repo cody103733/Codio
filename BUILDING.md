@@ -26,7 +26,7 @@
 - `tools/glosses.py`: labels each word by its most used sense in `gloss.json`. Run it after `build_data.py`.
 - Studies, topics and memory verses store references, never verse text. Keep it so: the ESV's terms limit what may be stored. `tooMuch` in `web/study.js` refuses to print more ESV text than Crossway allows.
 - Tests: `node --test test/update.test.mjs test/merge.test.mjs test/plans.test.mjs test/listen.test.mjs test/deeper.test.mjs`, `go test ./...`, and `DIR=<unzipped data> node --test test/text.test.mjs test/more.test.mjs test/teach.test.mjs test/lexicon.test.mjs test/scholar.test.mjs test/tradition.test.mjs`. `test/ui/lexicon.mjs`, `test/ui/more.mjs` and `test/ui/teach.mjs` use the new tools in Chrome. `test/mock_esv.mjs` stands in for api.esv.org.
-- `main_pc.go`: the window and the start on a computer. Windows build: `pc/build.sh VERSION OUT` makes the whole folder. After a change in `winres/`, run `go-winres make --arch amd64` first. A copy built without a version is "dev" and never updates itself.
+- `main_pc.go`: the window and the start on a computer. Windows build: `pc/build.sh VERSION OUT` makes the whole folder. After a change in `winres/`, run `go-winres make --arch amd64` first. A program built by hand and put in a published folder counts as a file changed by hand: Lantern asks before it replaces it. A copy in a folder without `version.json` never updates itself.
 
 Two rules from Crossway's API terms shape the code: at most 500 verses or half a book of ESV text is kept, for up to 30 days, in `esv-recent.json` (`esv.go`), and it is never passed to an AI system. `web/explain.js` only picks, by plain rules, which prepared explanation matches the word on screen.
 
