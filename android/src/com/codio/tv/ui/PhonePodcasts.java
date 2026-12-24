@@ -424,13 +424,7 @@ final class PhonePodcasts {
             boolean playingThis = now != null && now.same(track);
             boolean played = Podcasts.isPlayed(track);
             title.setTextColor(playingThis ? Theme.RED_SOFT : played ? Theme.TEXT_FAINT : Color.WHITE);
-            String l = track.album == null ? "" : track.album;
-            double f = Podcasts.fraction(track);
-            if (played) l = (l.length() > 0 ? l + " · " : "") + "Played";
-            else if (f > 0 && track.durationMs > 0) {
-                long left = Math.max(1, Math.round((track.durationMs / 1000.0) * (1 - f) / 60));
-                l = (l.length() > 0 ? l + " · " : "") + left + " min left";
-            }
+            String l = Podcasts.line(track);
             if (playingThis) l = (MusicPlayer.playing() ? "Playing · " : "Paused · ") + l;
             line.setText(l);
             MusicDownloads.Entry e = MusicDownloads.find(track);

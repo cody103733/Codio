@@ -12,6 +12,7 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 | Audio language of a source | `src/language.rs` | all 4 apps |
 | Quality, size and debrid cache state from a source's text | `src/quality.rs` | all 4 apps |
 | Picking what to download | `src/download.rs` | Windows (phones and iPhone: next) |
+| Podcasts: directory links, reading Apple's answers and RSS/Atom feeds, episode ids and labels, New episodes, listening progress | `src/podcast.rs` | all 4 apps |
 
 All functions are reached through one JSON call (`src/ffi.rs`): `{"fn": "rank", "args": {...}}` in,
 `{"ok": ...}` or `{"error": "..."}` out.
