@@ -12,10 +12,10 @@
     "notes": "Codio now runs on its own engine instead of a hidden Stremio web page, so it uses less memory. Your account, library and settings carry over the first time it opens. Search sorts by best match and forgives typos, lists load ahead as you scroll, and more songs find a source. If something is wrong, Settings > Playback > More options > Engine goes back to the old one."
   },
   "windows": {
-    "version": "1.27.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.27.0/CodioSetup-1.27.0.exe",
-    "size": 66836954,
-    "sha256": "f4a4b9c40d3435f6e10ef84309f333373eaa15ee4f4ea13e159c24c5b268c287",
-    "notes": "Auto-play now picks sources with Codio's new shared core, the same code on every device. Sources that are ready to play now come before ones the debrid service still has to download, and \"Lower\" quality also tries sources that don't name a quality."
+    "version": "1.28.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.28.0/CodioSetup-1.28.0.exe",
+    "size": 67046737,
+    "sha256": "555319bfef9dc59650ae8ef6a0257db51e2e58afef7ce759768ab48831aba116",
+    "notes": "Codio's shared core: For You, new episode alerts, Your stats, the Calendar, the Daily mix, Up Next timing and music song matching now run on the same code on every device. More songs find a source."
   }
 }
