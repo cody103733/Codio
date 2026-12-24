@@ -53,7 +53,7 @@ export default function sentence(app) {
     const [j] = joiners(l.clause), own = l.clause.k.flatMap(x => isClause(x) ? [] : wordsIn(x)), rel = own.slice(0, 3).some(w => REL.has(w[2]));
     if (rel && l.before) return `tells more about “${say(l.before)}”`;
     const verb = own.find(w => /^V-/.test(formOf(w))), form = verb && formOf(verb), main = !l.depth;
-    if (j) return `“${say(j) || JOIN[j[2]][0]}” ${JOIN[j[2]][1]}`;
+    if (j && !app.noai()) return `“${say(j) || JOIN[j[2]][0]}” ${JOIN[j[2]][1]}`;
     if (main) return '';
     if (form && /^V-\w+P-/.test(form)) return l.clause.c === 's' || l.clause.c === 'o' ? CLAUSE[l.clause.c] : own[0]?.[2] === 'G3588' || own[1]?.[2] === 'G3588' ? 'names someone or something by what they do' : 'goes with the verb above, or tells more about a person or thing';
     return CLAUSE[l.clause.c] || (l.before ? 'tells more' : '');

@@ -1,10 +1,11 @@
 // Early church writers: what Christians of the first eight centuries wrote about a verse, in old English translations.
 
+import { strip } from './noai.js';
 export default function fathers(app) {
   const { h, S, T, api, empty, VIEWS } = app, W = { mode: 'here', writer: -1, open: -1 }, again = () => app.refresh('fathers');
   let index = null, chapters = new Map();
   /** The list of writers, or null when this device does not have the texts yet. */
-  const load = async () => index ||= await api('/data/fathers.json');
+  const load = async () => index ||= await api('/data/fathers.json').then(x => app.noai() ? strip('fathers.json', x) : x);
   const chapter = async (b, c) => { const k = `${b}/${c}`; if (!chapters.has(k)) { if (chapters.size > 30) chapters.clear(); chapters.set(k, await api(`/data/fathers/${k}.json`) || []); } return chapters.get(k); };
   const on = (l, v) => l.filter(x => x[0] <= v && v <= x[1]).sort((a, b) => (b[0] === v) - (a[0] === v)); // those that begin at this verse come first
 
@@ -35,7 +36,7 @@ export default function fathers(app) {
     const w = index.writers[W.open];
     if (!w) return [h('p.quiet', 'From the oldest to the latest.'), h('div.found', index.writers.map((w, i) => h('button.found-row.two', { onclick: () => { W.open = i; again(); } }, h('b', w.name), h('span.quiet', `${w.years}. ${w.n.toLocaleString('en-US')} ${w.n === 1 ? 'text' : 'texts'}`))))];
     const read = (b, c) => { Object.assign(W, { mode: 'here', writer: W.open }); app.go(b, c).then(again); };
-    return [h('button.link', { onclick: () => { W.open = -1; again(); } }, '← All writers'), h('div', h('h3.gloss.big', w.name), h('p.quiet', w.years)), h('p', w.who), h('div', h('div.sub', 'Read what is here'), Object.entries(w.at).map(([b, cs]) => cs.length > 12 ? h('details', h('summary', `${S.books[b - 1].name}, ${cs.length} chapters`), h('div.row', cs.map(c => h('button.chip', { onclick: () => read(+b, c) }, c)))) : h('div.fbook', h('b', S.books[b - 1].name), h('div.row', cs.map(c => h('button.chip', { onclick: () => read(+b, c) }, c))))))];
+    return [h('button.link', { onclick: () => { W.open = -1; again(); } }, '← All writers'), h('div', h('h3.gloss.big', w.name), h('p.quiet', w.years)), w.who ? h('p', w.who) : null, h('div', h('div.sub', 'Read what is here'), Object.entries(w.at).map(([b, cs]) => cs.length > 12 ? h('details', h('summary', `${S.books[b - 1].name}, ${cs.length} chapters`), h('div.row', cs.map(c => h('button.chip', { onclick: () => read(+b, c) }, c)))) : h('div.fbook', h('b', S.books[b - 1].name), h('div.row', cs.map(c => h('button.chip', { onclick: () => read(+b, c) }, c))))))];
   }
   VIEWS.fathers = async () => {
     if (app.lacks('fathers') || !await load()) { index = null; return app.offerPack('fathers', () => { again(); app.refresh('verse'); }); }

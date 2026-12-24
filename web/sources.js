@@ -45,11 +45,13 @@ export default function sources(app) {
   /** The citation of a commentary's note or a dictionary's article. */
   app.cite = (m, at, article) => citation(m.id, at, m.name || workName(m), article);
   app.citeButton = (make, title = 'Copy a citation of this for a footnote') => h('button.link.cite', { title, onmousedown: e => e.preventDefault(), onclick: () => app.copy(typeof make === 'function' ? make() : make, 'Citation copied') }, 'Copy citation');
-  /** The line under a text that says where it comes from. text: a published source. ai: what an AI wrote. cite: a citation to copy. */
-  app.source = ({ text, ai, cite }) => h('div.src' + (ai && !text ? '.ai' : ''), ai ? h('p', h('span.badge', { title: 'No scholar has checked this. Compare it with the dictionaries and commentaries before you rely on it.' }, 'AI-written'), ' ', ai) : null, text ? h('p', icon('book'), h('span', text)) : null, cite ? h('p', app.citeButton(cite)) : null);
+  /** The line under a text that says where it comes from. text: a published source. ai: what an AI wrote. cite: a citation to copy.
+   *  sorted: what is left of it when the reader hides what an AI wrote, for a list that Claude only put together. */
+  app.source = ({ text, ai, cite, sorted }) => { if (ai && app.noai()) { ai = ''; if (!text && !cite && !sorted) return null; } else sorted = ''; return h('div.src' + (ai && !text ? '.ai' : ''), ai ? h('p', h('span.badge', { title: 'No scholar has checked this. Compare it with the dictionaries and commentaries before you rely on it.' }, 'AI-written'), ' ', ai) : sorted ? h('p', h('span.badge.plain', { title: 'An AI chose what belongs here. It wrote none of the text.' }, 'AI-sorted'), ' ', sorted) : null, text ? h('p', icon('book'), h('span', text)) : null, cite ? h('p', app.citeButton(cite)) : null); };
   /** A label that says where a work's writer stands. A press opens the line about it. Returns [label, line], or nothing for a work the reader added. */
   app.stand = m => {
     const [name, about] = !m.user && STANDS[m.id] || []; if (!name) return [];
+    if (app.noai()) return [h('span.stand', name)];
     const line = h('div.standing', { hidden: true }, h('p', about), app.source({ ai: 'Claude wrote this line from reference works. It says where a writer stands and does not judge the view.' }));
     return [h('button.stand', { title: 'Where the writer stands', 'aria-expanded': 'false', onclick: e => { e.preventDefault(); e.stopPropagation(); line.hidden = !line.hidden; const shut = line.closest('details:not([open])'); if (shut && !line.hidden) shut.open = true; e.currentTarget.setAttribute('aria-expanded', String(!line.hidden)); } }, name), line];
   };

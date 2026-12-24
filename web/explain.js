@@ -173,7 +173,7 @@ export function explain(d) {
   const reasons = [];
   const q = `“${d.english}”`;
   const own = d.exact === false ? { here: '', others: [] } : written(d.def, d.english, d.conc);
-  const found = noteFor(d.strong, d.english, d.verse), note = found && own.here && found.source === 'study' && !found.only ? null : found;
+  const found = noteFor(d.strong, d.english, d.verse), note = found && d.noai && found.source === 'study' ? null : found && own.here && found.source === 'study' && !found.only ? null : found;
   const proper = /^N:/.test(d.entry?.[3] || '') && !/Title/.test(main['Name type'] || '') && !['H3068', 'H3069', 'G5547', 'G2316'].includes(d.strong);
   const cited = list.find(s => s.cited && s.likely), where = placed(d.def, d.verse);
   if (own.here) reasons.push(plain(own.here, d.english));

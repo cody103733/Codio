@@ -58,7 +58,7 @@ export default function confessions(app) {
     return h('section.unit', { 'data-u': i }, u.q ? h('h4', `${u.n}. ${u.q}`) : alone ? null : h('h4', u.n), body, notes.length ? h('p.quiet.proofs', notes.flatMap(([n, l], k) => [k ? '  ' : '', h('sup', n), ' ', ...refs(l)])) : null, h('div.row.small', add(doc, u, body, () => [u.q, ...u.p.map(plain)].filter(Boolean).join('\n\n')), app.citeButton(() => cite(doc, u))));
   }
   async function shelf() {
-    const index = await load(), list = g => index.docs.filter(d => d.group === g).map(d => h('button.found-row.two', { onclick: () => { Object.assign(W, { doc: d.id, at: 0 }); again(); } }, h('b', d.name), h('span.quiet', `${d.year}. ${d.about}`)));
+    const index = await load(), list = g => index.docs.filter(d => d.group === g).map(d => h('button.found-row.two', { onclick: () => { Object.assign(W, { doc: d.id, at: 0 }); again(); } }, h('b', d.name), h('span.quiet', [d.year, d.about].filter(Boolean).join('. '))));
     return [...[...order(), ALL].map(g => h('div', h('div.sub', TITLE[g] || g), h('div.found', list(g)))), app.source({ ai: 'Claude, an AI, wrote the lines about each document. The documents themselves are the old printings.' })];
   }
   async function reading() {
@@ -67,7 +67,7 @@ export default function confessions(app) {
     const pick = ps.length > 1 ? h('select.field', { 'aria-label': 'Part', onchange: () => turn(+pick.value) }, ps.map((x, i) => h('option', { value: i, selected: i === n }, x[0]))) : null;
     const nav = () => ps.length > 1 ? h('div.row.turn', h('button.btn.plain', { disabled: !n, onclick: () => turn(n - 1) }, 'Previous'), h('button.btn.plain', { disabled: n === ps.length - 1, onclick: () => turn(n + 1) }, 'Next')) : null;
     const l = us.slice(from, to + 1).map((u, i) => unit(doc, u, from + i, from === to)), at = l[W.at - from]; if (W.at > from) { at.classList.add('found'); requestAnimationFrame(() => at.scrollIntoView({ block: 'start' })); }
-    return [h('button.link', { onclick: () => { W.doc = ''; again(); } }, '← All documents'), h('div', h('h3.gloss.big', doc.name), h('p.quiet', doc.year)), h('p', doc.about), pick, ps.length > 1 && from === to ? h('h4', title) : null, h('div.units', l), nav(), app.source({ ai: 'Claude, an AI, wrote the line about this document.', text: `${doc.cite}${doc.note ? ' ' + doc.note : ''}` })];
+    return [h('button.link', { onclick: () => { W.doc = ''; again(); } }, '← All documents'), h('div', h('h3.gloss.big', doc.name), h('p.quiet', doc.year)), doc.about ? h('p', doc.about) : null, pick, ps.length > 1 && from === to ? h('h4', title) : null, h('div.units', l), nav(), app.source({ ai: 'Claude, an AI, wrote the line about this document.', text: `${doc.cite}${doc.note ? ' ' + doc.note : ''}` })];
   }
 
   VIEWS[KEY] = async () => {

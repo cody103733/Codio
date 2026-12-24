@@ -1,0 +1,4 @@
+# Temporary: a tiny hard.zip, so the screens can be tried before the book is ready.
+import json, sys, zipfile
+x = json.load(open("test/hard-sample.json")); t = {"0": {"x": ["“Rested and was refreshed” is merely a vivid Oriental way of saying that he ceased from the work of creation, and took delight in surveying that work. Maimonides says that the word used in the parallel text, Exodus 20:11, properly means “ceased.”"], "o": ["Some see here a trace of older stories in which gods rest after making the world, which Genesis then tells in its own way."]}, "1": {"x": ["Taking these several cases into consideration, it is beyond question that in each the fundamental idea is preserved under all the various forms."]}}
+with zipfile.ZipFile(sys.argv[1], "w", zipfile.ZIP_DEFLATED) as z: z.writestr("hard.json", json.dumps(x)); z.writestr("hard/0.json", json.dumps(t))

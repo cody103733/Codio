@@ -1,0 +1,42 @@
+name: Try the study tools
+# Temporary: runs the tests of guided study, hard passages and the AI switch in real browsers on this branch only. Publishes nothing.
+on: { push: { branches: [lantern-study-tools] } }
+permissions: { contents: write }
+concurrency: { group: "lantern-study-try", cancel-in-progress: true }
+jobs:
+  ui:
+    if: ${{ !contains(github.event.head_commit.message, '[no try]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: pc-chromium, engine: chromium, size: pc, test: guided }
+          - { name: phone-webkit, engine: webkit, size: phone, test: guided }
+          - { name: notes-pc, engine: chromium, size: pc, test: notespage }
+          - { name: notes-phone, engine: webkit, size: phone, test: notespage }
+          - { name: old-a, old: "notes home phone" }
+          - { name: old-b, old: "study backup dark esvstudy" }
+          - { name: old-c, old: "deeper listen atlas" }
+          - { name: old-d, old: "fathers confessions spurgeon stands" }
+          - { name: old-e, old: "lexicon more scholar teach" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: "1.27", cache: false }
+      - run: |
+          [ -f data/hard.zip ] || python3 test/hard_sample.py data/hard.zip
+          mkdir -p /tmp/run /tmp/dd /tmp/npm /tmp/t && go build -o /tmp/run/lantern . && ln -s $PWD/data /tmp/run/data && ln -s $PWD/library-packs /tmp/run/library && ln -s $PWD/web /tmp/run/web
+          for z in data/*.zip; do case $z in *spurgeon*|*fathers*) unzip -qo $z '*.json' -x 'fathers/*' 'spurgeon/*' -d /tmp/dd;; *) unzip -qo $z -d /tmp/dd;; esac; done
+          sudo mkdir -p /home/user && sudo ln -s $PWD /home/user/codio
+          cp -r test /tmp/t/ && cp -r web /tmp/t/ && cd /tmp/t && npm init -y >/dev/null && npm i playwright puppeteer-core >/dev/null
+      - if: matrix.engine
+        run: cd /tmp/t && npx playwright install --with-deps ${{ matrix.engine }} >/tmp/pw.log 2>&1 || (tail -20 /tmp/pw.log; exit 1)
+      - run: |
+          cd /tmp/t; export MOCK=/tmp/t/test/mock_esv.mjs OUT=/tmp/npm
+          if [ -n "${{ matrix.engine }}" ]; then ENGINE=${{ matrix.engine }} SIZE=${{ matrix.size }} timeout 700 node test/ui/${{ matrix.test }}.mjs 2>&1 | tee /tmp/npm/${{ matrix.name }}.txt; else for t in ${{ matrix.old }}; do echo "== $t"; timeout 240 node test/ui/$t.mjs; done 2>&1 | tee /tmp/npm/${{ matrix.name }}.txt; fi
+      - if: always()
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd /tmp/npm && git init -q -b shots && git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Test pictures" && git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" shots:lantern-shots-study-${{ matrix.name }}

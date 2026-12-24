@@ -46,7 +46,7 @@ export default function quotes(app) {
     const all = await load(), nt = S.b > 39, a = (S.b * 1000 + S.c) * 1000, v = T.vid(S.b, S.c, S.v || 1), kind = Q.only ? all.filter(u => u.q) : all;
     const seg = h('div.row', { style: 'flex-wrap:nowrap' }, h('div.seg.fill', [['here', 'This chapter'], ['all', 'Whole Bible']].map(([k, n]) => h('button', { 'aria-pressed': String(Q.mode === k), onclick: () => { Q.mode = k; again(); } }, n))));
     const only = h('label.check', h('input', { type: 'checkbox', checked: Q.only, onchange: e => { Q.only = e.target.checked; again(); } }), 'Only clear quotations');
-    const credit = app.source({ ai: 'The list and the notes were written by Claude.', text: 'Marked words are the same in both Greek texts. The Greek Old Testament (Septuagint) and its English are Brenton’s edition, updated by Adam Boyd. It is one form of the text; other old copies can differ.' });
+    const credit = app.source({ ai: 'The list and the notes were written by Claude.', sorted: 'Claude, an AI, put the list of passages together.', text: 'Marked words are the same in both Greek texts. The Greek Old Testament (Septuagint) and its English are Brenton’s edition, updated by Adam Boyd. It is one form of the text; other old copies can differ.' });
     if (Q.mode === 'here') {
       const list = kind.filter(u => nt ? touches([u.a, u.z], a, a + 999) : u.src.some(s => touches(s, a, a + 999)));
       const near = u => nt ? touches([u.a, u.z], v, v) : u.src.some(s => touches(s, v, v)), first = S.v ? list.filter(near) : [], open = first.length === 1 ? first[0] : null;

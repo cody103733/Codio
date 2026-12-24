@@ -483,3 +483,11 @@ dialog>header{display:flex;align-items:center;padding:16px 16px 10px 26px}dialog
 .stand{font:600 12px/1.5 var(--ui);color:var(--soft);background:var(--fill);border-radius:6px;padding:1px 8px;text-align:left}.stand:hover,.stand[aria-expanded=true]{color:var(--teal)}.work .stand{margin-left:8px}
 .standing{padding:0 16px 10px;font-size:14px}.standing p{margin:0 0 6px}.work .standing{padding:6px 0}.vol.shut .standing{display:none}
 @media(pointer:coarse){.stand{padding:5px 10px}}
+/* guided study and hard passages */
+.gsteps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.gsteps button{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px;border-radius:9px;background:var(--fill);color:var(--soft);font-weight:600;font-size:14px;line-height:1.25;text-align:left}.gsteps button[aria-current]{background:var(--teal);color:var(--on-teal)}
+.gsteps i{flex:none;font-style:normal;width:22px;height:22px;line-height:22px;border-radius:50%;text-align:center;font-size:12.5px;background:var(--page);color:var(--ink)}
+.gname{font-size:17px;margin:0}.gtext{font:var(--csize)/1.95 var(--read);background:var(--page);border:1px solid var(--line);border-radius:10px;padding:10px 14px}.gtext sup{color:var(--soft);font:600 11px var(--ui);margin:0 3px}
+.gm{font:inherit;padding:1px 1px;border-radius:4px;display:inline;line-height:inherit;user-select:text}.gm:hover{background:var(--fill)}.gm[data-k=again]{background:var(--h-gold)}.gm[data-k=god]{background:var(--h-blue)}.gm[data-k=people]{background:var(--h-green)}.gm[data-k=when]{background:var(--h-violet)}.gm[data-k=join]{background:var(--h-rose)}
+.gasks{display:grid;gap:16px}.gask{display:grid;gap:6px}.gask label{font-weight:600}.gown{border-left:3px solid var(--line);padding:2px 0 2px 12px}.gmore{padding:8px 0 4px;display:grid;gap:8px}.helps{gap:2px}
+.pens .chip.color[aria-pressed=true] i{border-color:var(--on-teal)}
+.hardbody{display:grid;gap:14px;padding-top:10px;container-type:inline-size}.hardbody .pair2 h4{margin:0 0 4px;font-size:14px}.answer .sub{margin-top:0}.answer .prose{padding:0}.or{color:var(--soft);font-weight:400;font-size:13px}
