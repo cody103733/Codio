@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -26,7 +27,8 @@ import java.util.Map;
 
 /**
  * A title's trailer (a YouTube video), for the Trailer button on the movie/show page. Rules in DESIGN.md "Trailers":
- * TMDB first (needs the key from Settings), else the trailer the addon gave (Cinemeta has one for most titles).
+ * TMDB first (needs the key from Settings), else the trailer the addon gave (Cinemeta has one for most titles); the
+ * picking is Codio's shared core (core/src/trailer.rs).
  * It plays in the YouTube app when there is one, else in Codio's own little player.
  */
 final class Trailer {
@@ -47,19 +49,27 @@ final class Trailer {
             done.done(known.isEmpty() ? null : known);
             return;
         }
-        final String tmdb = meta.raw != null ? meta.raw.optString("moviedb_id", "") : "";
+        final Object tmdb = meta.raw != null ? meta.raw.opt("moviedb_id") : null;
         final boolean series = !"movie".equals(meta.type);
         final JSONObject raw = meta.raw;
         Net.IO.execute(new Runnable() {
             @Override
             public void run() {
-                String found = null;
+                JSONArray videos = null;
                 try {
-                    found = fromTmdb(imdb, tmdb, series);
+                    videos = tmdbVideos(imdb, tmdb, series);
                 } catch (Exception e) {
                     Log.w(TvView.TAG, "trailer: TMDB lookup failed (" + e.getClass().getSimpleName() + ")");
                 }
-                if (found == null) found = fromAddon(raw);
+                String found = null;
+                try {
+                    // TMDB's videos first, else the addon's trailer: Codio's shared core (core/src/trailer.rs).
+                    Object r = SharedCore.call("trailerPick", new JSONObject().put("videos", videos == null ? JSONObject.NULL : videos)
+                            .put("meta", raw == null ? JSONObject.NULL : raw));
+                    found = r instanceof String && !((String) r).isEmpty() ? (String) r : null;
+                } catch (Exception e) {
+                    Log.w(TvView.TAG, "trailer: no pick (" + e.getMessage() + ")");
+                }
                 final String id = found;
                 main.post(new Runnable() {
                     @Override
@@ -73,61 +83,16 @@ final class Trailer {
         });
     }
 
-    static String fromAddon(JSONObject raw) {
-        if (raw == null) return null;
-        JSONArray s = raw.optJSONArray("trailerStreams");
-        for (int i = 0; s != null && i < s.length(); i++) {
-            JSONObject o = s.optJSONObject(i);
-            String y = o != null ? o.optString("ytId", "") : "";
-            if (!y.isEmpty()) return y;
-        }
-        JSONArray t = raw.optJSONArray("trailers");
-        for (int i = 0; t != null && i < t.length(); i++) {
-            JSONObject o = t.optJSONObject(i);
-            if (o == null) continue;
-            String y = o.optString("source", "");
-            if (!y.isEmpty() && "Trailer".equals(o.optString("type", "Trailer"))) return y;
-        }
-        return null;
-    }
-
-    private static String fromTmdb(String imdb, String tmdb, boolean series) throws Exception {
+    /** TMDB's videos for the title, or null without a key or a match. Which entry to ask is the core's choice. */
+    private static JSONArray tmdbVideos(String imdb, Object tmdb, boolean series) throws Exception {
         String key = CastInfo.key();
         if (key == null) return null;
-        String path = null;
-        if (imdb != null) {
-            JSONObject f = new JSONObject(Net.get(API + "find/" + imdb + "?external_source=imdb_id&api_key=" + key));
-            JSONObject show = first(f.optJSONArray("tv_results")), movie = first(f.optJSONArray("movie_results"));
-            JSONObject preferred = series ? show : movie, other = series ? movie : show;
-            if (preferred != null) path = (series ? "tv/" : "movie/") + preferred.optInt("id");
-            else if (other != null) path = (series ? "movie/" : "tv/") + other.optInt("id");
-        }
-        if (path == null && tmdb.matches("\\d+")) path = (series ? "tv/" : "movie/") + tmdb;
-        if (path == null) return null;
+        JSONObject found = imdb == null ? null : new JSONObject(Net.get(API + "find/" + imdb + "?external_source=imdb_id&api_key=" + key));
+        Object path = SharedCore.call("trailerPath", new JSONObject().put("find", found == null ? JSONObject.NULL : found)
+                .put("series", series).put("tmdbId", tmdb == null ? JSONObject.NULL : tmdb));
+        if (!(path instanceof String)) return null;
         JSONObject v = new JSONObject(Net.get(API + path + "/videos?include_video_language=en,null&api_key=" + key));
-        return pick(v.optJSONArray("results"));
-    }
-
-    /** YouTube only; a Trailer before a Teaser, official before fan-made, otherwise TMDB's order. */
-    static String pick(JSONArray videos) {
-        String best = null;
-        int bestScore = -1;
-        for (int i = 0; videos != null && i < videos.length(); i++) {
-            JSONObject v = videos.optJSONObject(i);
-            if (v == null || !"YouTube".equals(v.optString("site"))) continue;
-            String id = v.optString("key", ""), type = v.optString("type", "");
-            if (id.isEmpty() || !("Trailer".equals(type) || "Teaser".equals(type))) continue;
-            int score = ("Trailer".equals(type) ? 2 : 0) + (v.optBoolean("official", false) ? 1 : 0);
-            if (score > bestScore) {
-                bestScore = score;
-                best = id;
-            }
-        }
-        return best;
-    }
-
-    private static JSONObject first(JSONArray a) {
-        return a != null && a.length() > 0 ? a.optJSONObject(0) : null;
+        return v.optJSONArray("results");
     }
 
     // ------------------------------------------------------------------ playing

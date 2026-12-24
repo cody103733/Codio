@@ -534,7 +534,7 @@ final class PlayerScreen extends Screen {
     }
 
     private int menuRows() {
-        if (menu == B_SLEEP) return SleepTimer.MINUTES.length + 2;
+        if (menu == B_SLEEP) return SleepTimer.choices("episode").length;
         return menuTracks().size() + (menu == B_SUBS ? 1 : 0);
     }
 
