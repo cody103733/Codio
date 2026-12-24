@@ -18,6 +18,8 @@ final class Playback {
         /// Auto-play is off: the viewer picks from the source list.
         var showList: (Meta, String) -> Void
         var toast: (String) -> Void
+        /// Play on a show picked this episode (the shared core's playTarget).
+        var video: (String) -> Void = { _ in }
     }
 
     private let store: Store
@@ -58,6 +60,23 @@ final class Playback {
 
     /// Play: auto-play picks (chosen == nil), or this source.
     func play(_ m: Meta, _ vid: String?, chosen: Source? = nil) {
+        var vid = vid
+        // Play/Resume on a show: the shared core picks the episode. A show's own id is never played (an addon answers
+        // it with some other video, whose progress would be saved over the show's place in the library), so before the
+        // episode list has loaded, Play waits for it.
+        if m.type != "movie", vid == nil || vid == m.id {
+            let t = playTarget(m)
+            if jbool(t, "wait") == true {
+                host.status("searching", "Loading episodes…")
+                Task { @MainActor in
+                    await store.loadMeta(m)
+                    if m.full { play(m, nil, chosen: chosen) } else { fail("Couldn't load this show's episodes.") }
+                }
+                return
+            }
+            vid = jstr(t, "videoId") ?? m.id
+            host.video(vid ?? m.id)
+        }
         let want = vid ?? m.id
         // On to another video while this one plays (Up Next): this one's last spot is saved first.
         stop(save: want != videoId)
@@ -114,6 +133,16 @@ final class Playback {
 
     func settings() -> JSON {
         (Core.call("autoplaySettings", ["saved": engine.autoPlay, "tv": false, "tv4k": false]) as? JSON) ?? [:]
+    }
+
+    private func playTarget(_ m: Meta) -> JSON {
+        let videos: [JSON] = m.videos.map { ["id": $0.id, "season": $0.season, "episode": $0.episode] }
+        var entry: Any = NSNull()
+        if let e = store.entry(m.id) {
+            entry = ["videoId": e.videoId.map { $0 as Any } ?? NSNull(), "offset": e.offset, "duration": e.duration] as JSON
+        }
+        return (Core.call("playTarget", ["type": m.type, "id": m.id, "videos": videos, "full": m.full, "entry": entry]) as? JSON)
+            ?? ["wait": !m.full]
     }
 
     private var addons: [Any] { (store.profile["addons"] as? [Any]) ?? [] }

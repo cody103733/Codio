@@ -98,7 +98,30 @@ final class Playback {
     // ------------------------------------------------------------------ starting
 
     /** Play: auto-play picks (chosen == null), or this source. */
-    void play(Store.Meta m, String vid, Store.Source chosen) {
+    void play(final Store.Meta m, String vid, final Store.Source chosen) {
+        // Play/Resume on a show: the shared core picks the episode. A show's own id is never played (an addon answers it
+        // with some other video, whose progress would be saved over the show's place in the library), so before the
+        // episode list has loaded, Play waits for it.
+        if (!"movie".equals(m.type) && (vid == null || vid.equals(m.id))) {
+            JSONObject t = playTarget(m);
+            if (t.optBoolean("wait")) {
+                host.status("searching", "Loading episodes…");
+                store.loadMeta(m, new Store.Callback<Store.Meta>() {
+                    @Override
+                    public void done(final Store.Meta full, Exception error) {
+                        main.post(new Runnable() {
+                            @Override
+                            public void run() {
+                                if (full != null && full.full) play(full, null, chosen);
+                                else fail("Couldn't load this show's episodes.");
+                            }
+                        });
+                    }
+                });
+                return;
+            }
+            vid = t.optString("videoId", m.id);
+        }
         String want = vid != null ? vid : m.id;
         // On to another video while this one plays (Up Next): this one's last spot is saved first.
         stopPlayer(!want.equals(videoId));
@@ -163,6 +186,27 @@ final class Playback {
                     if (s == session && full != null) meta = full;
                 }
             });
+        }
+    }
+
+    private JSONObject playTarget(Store.Meta m) {
+        try {
+            JSONArray videos = new JSONArray();
+            for (Store.Video v : m.videos) videos.put(new JSONObject().put("id", v.id).put("season", v.season).put("episode", v.episode));
+            Store.LibraryEntry e = store.libraryEntry(m.id);
+            Object entry = e == null ? JSONObject.NULL
+                    : new JSONObject().put("videoId", e.videoId != null ? e.videoId : JSONObject.NULL).put("offset", e.offset).put("duration", e.duration);
+            return (JSONObject) SharedCore.call("playTarget", new JSONObject().put("type", m.type).put("id", m.id)
+                    .put("videos", videos).put("full", m.full).put("entry", entry));
+        } catch (Exception e) {
+            Log.e(TAG, "play target", e);
+            JSONObject o = new JSONObject();
+            try {
+                o.put("wait", !m.full);
+            } catch (Exception ignored) {
+                // empty answer: plays the show id only if details loaded
+            }
+            return o;
         }
     }
 
