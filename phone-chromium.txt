@@ -1,0 +1,74 @@
+ok   home shows the notes 
+ok   fits: home 
+ok   opens the page 
+ok   fits: page 
+ok   old notes are all listed 
+ok   an old note opens to read 
+ok   with its tags and what points to it 
+ok   fits: note 
+ok   back to the list 
+ok   new folder opens 
+ok   a book name is finished faintly 
+ok   copy lies on the writing 
+ok   Tab takes it 
+ok   then the shape 
+ok   then the verse 
+ok   and nothing once it is right 
+ok   says when there is no such chapter 
+ok   @ shows the form 
+ok   @ finishes a book 
+ok   @ writes the verse 
+ok   @ finishes the name of a note 
+ok   @ writes a link to a note 
+ok   links are underlined while typing 
+ok   saved in its folder 
+ok   the link keeps which note it is 
+ok   a list goes on by itself and ends 
+ok   copy still lies on the writing 
+ok   link box opens 
+ok   faint letters in the link box 
+ok   typed link lands at the cursor 
+ok   the Bible opens with the note beside it 
+ok   fits: choosing 
+ok   a click on the verse links it 
+ok   and choosing ends 
+ok   asks for the last verse 
+ok   several verses become one link 
+ok   cancel changes nothing 
+ok   another chapter while choosing 
+ok   links from there 
+ok   chosen words keep their place, the link follows 
+ok   back to the page with the same note 
+ok   a link shows the name of the note 
+ok   and opens it 
+ok   which lists the note that links to it 
+ok   a renamed note keeps its links 
+ok   also in the writing 
+ok   a verse opens in the Bible, the note beside it 
+ok   fits: folders 
+ok   folders, topics and books 
+ok   a Bible book gathers its notes 
+ok   search inside it 
+ok   moved and pinned 
+ok   folder holds both, pinned first 
+ok   fits: folder 
+ok   renamed 
+ok   removing a folder keeps the notes 
+ok   and can be undone 
+ok   a name typed by hand links 
+ok   a missing one shows as missing 
+ok   and starts that note 
+ok   deleted 
+ok   put back 
+ok   a passage in the name of a link is not a link of its own 
+ok   the one you choose is the one it links to 
+ok   home closes the page 
+ok   the button in the bar opens it where you were 
+ok   all notes are still there 
+ok   the first kind of note too 
+ok   the button closes it 
+ok   fits: 320 wide 
+ok   fits: 844 wide 
+ok   fits: 820 wide 
+no page errors
+ALL OK
