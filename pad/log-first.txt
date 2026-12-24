@@ -1,0 +1,54 @@
+ok   page loads
+ok   runs as the iOS app
+ok   nothing wider than the screen
+ok   safe area
+SHOT 1-first
+ok   home page
+SHOT 0-home
+ok   home closes
+ok   word study
+SHOT 2-word
+ok   Verse
+ok   Commentary
+ok   Guide
+ok   Notes
+ok   map draws
+SHOT 3-map
+ok   highlight is saved
+ok   copy
+SHOT 4-verse
+ok   add a Bible
+ok   tool: lexicon
+ok   tool: fathers
+ok   tool: confessions
+ok   tool: spurgeon
+ok   tool: sentence
+ok   tool: ancient
+ok   tool: subjects
+ok   tool: senses
+ok   tool: sermons
+ok   tool: courses
+ok   tool: books
+ok   search by meaning
+SHOT 4-tools
+ok   backup opens the share sheet
+SHOT 5-share
+ok   Word file opens the share sheet
+ok   study prints
+PDF /Users/runner/Library/Developer/CoreSimulator/Devices/AE15EFAC-4F4B-4CC1-9009-467C89CBA31E/data/Containers/Data/Application/A71E2854-7033-47D1-957E-93A03F618EAF/tmp
+ok   ESV key
+SHOT 6-esv
+ok   back to the BSB
+ok   notes page opens from home
+SHOT 6-notes-empty
+ok   writes a note
+SHOT 6-notes-page
+ok   the note is kept
+ok   a picture is kept
+ok   back to the text
+ok   makes room for the keyboard
+ok   and takes it back
+LEAVE
+ok   answers after coming back
+SHOT 7-back
+DONE
