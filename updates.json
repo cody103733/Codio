@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.26.0",
-    "versionCode": 103,
+    "version": "1.27.0",
+    "versionCode": 104,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
+    "notes": "Same rules as Codio for Windows, kept in one shared place: addons get 5 seconds at most, so a slow or broken addon no longer holds up a page, a search or Play. 4K sources show their quality in the Sources list. Music albums open faster from a busy page. Skipping sources above 70 Mbit/s is now the default everywhere (change it in Settings)."
   },
   "phone": {
-    "version": "1.20.0",
-    "versionCode": 60,
+    "version": "1.21.0",
+    "versionCode": 61,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "Menus, podcasts, music lookups, the sync passcode, trailers, the sleep timer and Still watching? now run on the same shared code on every device, so they look and work the same everywhere. Your settings and sync passcode carry over."
+    "notes": "Same rules as Codio for Windows, kept in one shared place: addons get 5 seconds at most, so a slow or broken addon no longer holds up a page, a search or Play. 4K sources show their quality in the Sources list. Music albums open faster from a busy page. Skipping sources above 70 Mbit/s is now the default everywhere (change it in Settings). Long Sources lists open at once, and a spelling fix in Search has a link to search for exactly what you typed."
   },
   "windows": {
     "version": "1.30.6",
