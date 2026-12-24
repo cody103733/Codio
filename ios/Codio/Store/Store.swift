@@ -12,8 +12,12 @@ final class Store: ObservableObject {
     @Published private(set) var profileLoaded = false
     /// Smart auto-play settings (the web UI's autoPlaySettings in localStorage).
     @Published var autoPlay: JSON = [:]
-    /// The latest source list from the hidden movie page.
-    @Published var sources: Sources?
+    /// The latest source list. Kept in SourcesHub, not here: it changes many times while addons answer, and only the
+    /// views that show it should redraw then (not Home and every other page that watches Store).
+    var sources: Sources? {
+        get { SourcesHub.shared.current }
+        set { SourcesHub.shared.current = newValue }
+    }
     /// Bumped when the addon list changes (screens reload their rows).
     @Published private(set) var generation = 0
 
@@ -290,6 +294,13 @@ final class Store: ObservableObject {
         let back = s["subtitlesBackgroundColor"] as? String ?? "#00000000"
         return "\(size)|\(text)|\(back)"
     }
+}
+
+/// The source list now loading or loaded (Store.sources). Views that show it watch this.
+@MainActor
+final class SourcesHub: ObservableObject {
+    static let shared = SourcesHub()
+    @Published var current: Sources?
 }
 
 enum Net {

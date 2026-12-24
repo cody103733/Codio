@@ -624,7 +624,7 @@ final class MusicPlayer: ObservableObject {
             artworkFor = t.key
             let key = t.key
             Task { [weak self] in
-                guard let r = try? await MusicNet.session.data(from: u), let image = UIImage(data: r.0) else { return }
+                guard let image = await Pictures.shared.load(u.absoluteString, 600) else { return }
                 guard let self = self, self.current?.key == key else { return }
                 var now = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
                 now[MPMediaItemPropertyArtwork] = MusicPlayer.artwork(image)

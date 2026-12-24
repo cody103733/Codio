@@ -48,7 +48,7 @@ struct DetailView: View {
                 header
                 VStack(alignment: .leading, spacing: 10) {
                     buttons
-                    sourceStatus
+                    SourceStatusLine(meta: meta, videoId: playTarget)
                     if let d = meta.description {
                         Text(d).font(.subheadline).foregroundColor(.white).fixedSize(horizontal: false, vertical: true)
                     }
@@ -279,19 +279,6 @@ struct DetailView: View {
         }
     }
 
-    @ViewBuilder private var sourceStatus: some View {
-        if let s = store.sourcesFor(meta, playTarget) {
-            if let b = s.best {
-                Text("Ready" + (b.qualityLabel.map { " in " + $0 } ?? "") + (b.cached ? " · instant" : ""))
-                    .font(.caption).foregroundColor(.green)
-            } else if s.loading {
-                Text("Finding sources…").font(.caption).foregroundColor(Theme.dim)
-            } else if s.list.isEmpty {
-                Text("No sources found for this yet").font(.caption).foregroundColor(Theme.dim)
-            }
-        }
-    }
-
     private var episodes: some View {
         VStack(alignment: .leading, spacing: 10) {
             let seasons = meta.seasons
@@ -390,6 +377,26 @@ private struct EpisodeRow: View {
         .contextMenu {
             Button("Sources") { engine.sourcesRequest = Engine.SourcesRequest(meta: meta, videoId: video.id) }
             Button("Send to TV") { sendToTV() }
+        }
+    }
+}
+
+/// "Ready in 1080p" under Play. Its own view, so only this line redraws while the sources come in.
+private struct SourceStatusLine: View {
+    @ObservedObject private var hub = SourcesHub.shared
+    let meta: Meta
+    let videoId: String
+
+    var body: some View {
+        if let s = hub.current, s.key == meta.type + "/" + meta.id + "/" + videoId {
+            if let b = s.best {
+                Text("Ready" + (b.qualityLabel.map { " in " + $0 } ?? "") + (b.cached ? " · instant" : ""))
+                    .font(.caption).foregroundColor(.green)
+            } else if s.loading {
+                Text("Finding sources…").font(.caption).foregroundColor(Theme.dim)
+            } else if s.list.isEmpty {
+                Text("No sources found for this yet").font(.caption).foregroundColor(Theme.dim)
+            }
         }
     }
 }
