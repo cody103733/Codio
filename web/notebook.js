@@ -6,7 +6,7 @@
 // A note may have a folder (its name) and pin: true. S.set.folders lists the folders in the reader's order, also the empty ones.
 // notespage.js shows the same notes as a page of their own.
 
-import { HERE, TAP } from './phone.js';
+import { HERE, TAP, narrow } from './phone.js';
 import notespage from './notespage.js';
 import { fixNotes, sameTag } from './merge.js';
 import { complete, inWriting, bookName, shape, tail, ghost } from './complete.js';
@@ -221,6 +221,8 @@ export default function notebook(app) {
   const hold = (n, t) => { if (t.k === 'verse') return; const name = clean(target(t).name), old = n.tags.find(x => sameTag(x, t)); for (const x of n.tags) if (x !== old && x.in === name) { delete x.in; if (!x.own) x.gone = 1; delete x.own; } n.tags = n.tags.filter(x => !x.gone); if (!old) n.tags.push({ ...t, in: name }); else if (!old.in) { old.in = name; old.own = 1; } same(n); };
 
   // ---------- choosing a verse in the Bible for a link
+  /** On a phone or tablet the keyboard would cover the Bible, so it only comes up when you ask for it. */
+  const fingers = () => app.touch || S.ios || narrow.matches;
   const desk = $('#desk'), pill = h('div', { id: 'picker', role: 'status', hidden: true }); $('#reader').prepend(pill);
   const aiming = () => !!N.link && !app.notesPage?.open;
   function drawAim() {
@@ -244,7 +246,7 @@ export default function notebook(app) {
 
   /** Starts a link at the cursor of the note that is open. */
   function startLink(n, at, z) { N.link = { n, id: n.id, at, z }; N.live?.bar(); drawAim(); }
-  function unlink(back) { if (!N.link) return; const L = N.link; N.link = null; N.live?.bar(); drawAim(); if (back && !app.touch && N.live?.n === L.n && N.live.area.isConnected) { N.live.area.focus(); N.live.area.setSelectionRange(L.at, L.z); } }
+  function unlink(back) { if (!N.link) return; const L = N.link; N.link = null; N.live?.bar(); drawAim(); if (back && !fingers() && N.live?.n === L.n && N.live.area.isConnected) { N.live.area.focus(); N.live.area.setSelectionRange(L.at, L.z); } }
   /** Puts the link where the cursor was, after words that were chosen. */
   function addLink(t) {
     const { n, at, z } = N.link, live = N.live?.n === n && N.live.area.isConnected ? N.live : null, text = live ? live.area.value : n.text, words = wordsFor(t), prev = text[z - 1], next = text[z];
@@ -292,7 +294,7 @@ export default function notebook(app) {
     };
     /** Writes into the note in a way that Ctrl+Z can undo. On a touch screen it leaves the keyboard down. */
     const write = (s, from, to) => {
-      const typing = !app.touch || document.activeElement === area; if (typing) { area.focus(); area.setSelectionRange(from, to); if (document.execCommand(s ? 'insertText' : 'delete', false, s) && area.value.slice(from, from + s.length) === s) return; }
+      const typing = !fingers() || document.activeElement === area; if (typing) { area.focus(); area.setSelectionRange(from, to); if (document.execCommand(s ? 'insertText' : 'delete', false, s) && area.value.slice(from, from + s.length) === s) return; }
       area.setRangeText(s, from, Math.min(to, area.value.length), 'end'); area.dispatchEvent(new Event('input', { bubbles: true }));
     };
     const finish = () => { if (!plain?.add) return false; const p = plain; just = p.full.endsWith(' '); write(p.full, p.from, area.selectionStart); return true; };
@@ -313,10 +315,10 @@ export default function notebook(app) {
     // The link button: type what to link, or choose a verse in the Bible.
     const bar = h('div.linkbar', { hidden: true }), linkHere = linkField(n, 'Type a verse or the name of a note', 'John 3:16, or the name of a note', t => { if (!N.link) startLink(n, area.value.length, area.value.length); addLink(t); });
     const drawBar = () => { const on = N.link?.n === n, page = app.notesPage?.open; bar.hidden = !on; linkBtn.setAttribute('aria-pressed', String(on)); if (on) bar.replaceChildren(h('div.row', h('span.quiet', { style: 'flex:1' }, page ? 'Type what to link:' : `${TAP()} a verse in the Bible, or type it:`), page ? h('button.chip', { onclick: () => app.notesPage.beside() }, icon('book'), 'Choose in the Bible') : null, iconBtn('close', 'Close the link box', () => unlink(true))), linkHere.box); };
-    const linkBtn = h('button.chip.linkbtn', { title: 'Link a verse or another note', 'aria-pressed': 'false', onpointerdown: e => { if (!app.touch) e.preventDefault(); }, onclick: () => {
+    const linkBtn = h('button.chip.linkbtn', { title: 'Link a verse or another note', 'aria-pressed': 'false', onpointerdown: e => { if (!fingers()) e.preventDefault(); }, onclick: () => {
       if (N.link?.n === n) return unlink(true); const [a, z] = [area.selectionStart, area.selectionEnd], live = area.dataset.used ? [a, z] : [area.value.length, area.value.length];
       if (inline) { app.openNote(n.id, true); startLink(n, ...live); } else startLink(n, ...live);
-      if (!app.touch) setTimeout(() => $('.linkbar:not([hidden]) input')?.focus(), 40); else { document.activeElement?.blur(); if (!app.notesPage?.open) app.reveal('half'); }
+      if (!fingers()) setTimeout(() => $('.linkbar:not([hidden]) input')?.focus(), 40); else { document.activeElement?.blur(); if (!app.notesPage?.open) app.reveal('half'); }
     } }, icon('link'), 'Link');
     area.addEventListener('focus', () => { area.dataset.used = 1; });
 
