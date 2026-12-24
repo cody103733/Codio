@@ -1,6 +1,6 @@
 # Codio for Windows
 
-The Windows version of Codio, with Codio's own screens (`src/routes/Codio/`) instead of running the engine hidden like the phone and TV apps.
+The Windows version of Codio, with Codio's own screens (`src/routes/Codio/`) on Codio's own engine (`src/core/native`, rules in [`../core`](../core)).
 
 It is built on the web source in [`../web`](../web). This folder holds only the files Windows changes or adds; everything else comes from `../web`.
 

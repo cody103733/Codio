@@ -250,6 +250,8 @@ module.exports = (env, argv) => ({
             template: './src/index.html',
             inject: false,
             scriptLoading: 'blocking',
+            // Codio: the older engine's file is only for its own worker, never for the page.
+            excludeChunks: ['worker'],
             faviconsPath: 'favicons',
             imagesPath: 'images',
         }),

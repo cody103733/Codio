@@ -3,6 +3,7 @@
 // account (hidden library entry codio:stats, one slot per device), so all of them show the same totals. Same rules and
 // format as android/.../ui/Stats.java and ios/Codio/Store/Stats.swift (DESIGN.md "Your stats").
 
+import { savedProfile } from 'stremio/core/native/choice';
 import type { MusicTrack } from './music/types';
 import { codioCore } from 'stremio/common/AutoPlay/core';
 
@@ -29,14 +30,6 @@ const writeJson = (key: string, value: any) => {
     try {
         window.localStorage.setItem(key, JSON.stringify(value));
     } catch (_e) { /* storage full or off */ }
-};
-
-const savedProfile = (): any => {
-    try {
-        return JSON.parse(window.localStorage.getItem('profile') ?? 'null');
-    } catch (_e) {
-        return null;
-    }
 };
 
 // Who is signed in (same id the core keeps), '' before sign-in.

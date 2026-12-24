@@ -46,16 +46,20 @@ the Fire TV is the slowest device. Ranking 100 sources takes about 4 ms in WebAs
 
 ## The engine
 
-Codio's own engine replaces the hidden Stremio web page on Android TV, phone and iPhone (TV 1.25.0, Phone 1.19.0,
-iPhone 0.27.0). The rules are here (`account.rs`, `library.rs`, `autoplay.rs`, `rank.rs`, `player.rs`); the apps send the
+Codio's own engine replaces Stremio's web engine on every app (Android TV 1.25.0, Phone 1.19.0, iPhone 0.27.0, Windows
+1.29.0). The rules are here (`account.rs`, `library.rs`, `autoplay.rs`, `rank.rs`, `player.rs`); the apps send the
 requests, keep the files and drive the player:
 
 - Android: `ui/Engine.java` (account, addons, settings, library) and `Playback.java` (sources, auto-play, progress).
 - iPhone: `Store/NativeEngine.swift` and `Player/Playback.swift`.
+- Windows: `windows/src/core/native` (`engine.ts` account and library, `player.ts` progress, `transport.ts` what the screens
+  read). Stremio's web engine starts only when it is chosen.
 
 The web page is opened once, on the first start, to hand over what it had saved (a copy stays in
 `engine/web-backup.json`). To go back to it: Android Settings > Playback > More options > Engine, iPhone five taps on the
-version line in Settings. Windows keeps the web engine, because its screens are built on it.
+version line in Settings, Windows Settings > Playback > More options > Engine. Windows copies what the web engine had
+saved on the first start and leaves that untouched.
 
 `test/android` plays a show from a test addon in an emulator (`.github/workflows/android-check.yml`);
+`node test/windows/check.js` does the same with the Windows screens in Chromium, with a made-up account;
 `.github/workflows/ios-sim.yml` starts the iPhone app twice in a simulator.

@@ -13,6 +13,7 @@ import { useProfiles, profileColor } from './profiles';
 import { hours, libraryEntries, observeNow, profileId, thisYear, watchStats } from './stats';
 import { useUpdate, updateLabel, updateHelp } from './update';
 import SyncPanel, { SYNC_HELP, syncLabel } from './SyncPanel';
+import { engineChoice, switchEngine, type EngineChoice } from 'stremio/core/native/choice';
 import { useSyncStatus } from './vault';
 import { useSendSettings, SEND_HELP, sendValue } from './sendReceiver';
 import { logText, logCount, clearLog, onLogChange } from './errorLog';
@@ -23,7 +24,7 @@ type Choice = {
     kind: 'choice',
     label: string,
     help: string,
-    store: 'autoplay' | 'profile',
+    store: 'autoplay' | 'profile' | 'engine',
     key: string,
     values: unknown[],
     labels: string[],
@@ -81,6 +82,7 @@ const ITEMS: Item[] = [
     { kind: 'choice', store: 'profile', label: 'Hardware decoding', extra: true, help: 'Uses the graphics card to decode video. Turn off only if videos show green or black pictures.', key: 'hardwareDecoding', values: [true, false], labels: ['On', 'Off'] },
     { kind: 'choice', store: 'profile', label: 'Surround sound', help: 'Send 5.1 / 7.1 audio as it is, for a surround system. Off mixes it down to stereo.', key: 'surroundSound', values: [false, true], labels: ['Off', 'On'] },
     { kind: 'choice', store: 'profile', label: 'Pause when minimized', extra: true, help: 'Pause the video when you minimize the Codio window.', key: 'pauseOnMinimize', values: [false, true], labels: ['Off', 'On'] },
+    { kind: 'choice', store: 'engine', label: 'Engine', extra: true, help: 'Codio\'s own engine finds sources and keeps your library. If something is wrong with it, go back to the old Stremio web engine. Codio starts again after changing this.', key: 'engine', values: ['native', 'web'], labels: ['Codio (new)', 'Stremio web (old)'] },
     { kind: 'choice', store: 'autoplay', label: 'Ambient screen', help: 'When Codio sits untouched, it shows a slideshow of pictures from your Library and the time. Any key, click or mouse move brings you back. After an hour the screen turns black.', key: 'ambient', values: [true, false], labels: ['On', 'Off'] },
     { kind: 'choice', store: 'autoplay', label: 'Ambient screen after', needs: 'ambient', help: 'How long Codio waits, with nothing pressed, before the ambient screen starts.', key: 'ambientDelayMinutes', values: [1, 2, 5, 10, 15, 30], labels: ['1 minute', '2 minutes', '5 minutes', '10 minutes', '15 minutes', '30 minutes'] },
 
@@ -172,7 +174,7 @@ const Settings = () => {
     const currentIndex = profiles.current ? profiles.list.indexOf(profiles.current) : -1;
     const picked = pick >= 0 && pick < profiles.list.length ? pick : Math.max(0, currentIndex);
 
-    const current = (item: Choice): unknown => item.store === 'autoplay' ? (settings as any)[item.key] : profile?.settings?.[item.key];
+    const current = (item: Choice): unknown => item.store === 'engine' ? engineChoice() : item.store === 'autoplay' ? (settings as any)[item.key] : profile?.settings?.[item.key];
 
     const change = (item: Item, step: number) => {
         if (item.kind === 'profiles') {
@@ -183,7 +185,9 @@ const Settings = () => {
         if (item.kind !== 'choice') return;
         const index = indexOf(item, current(item));
         const next = item.values[index < 0 ? 0 : (index + step + item.values.length) % item.values.length];
-        if (item.store === 'autoplay') {
+        if (item.store === 'engine') {
+            switchEngine(next as EngineChoice);
+        } else if (item.store === 'autoplay') {
             update({ [item.key]: next } as Partial<AutoPlaySettings>);
         } else if (profile?.settings) {
             core.transport.dispatch({ action: 'Ctx', args: { action: 'UpdateSettings', args: { ...profile.settings, [item.key]: next } } });

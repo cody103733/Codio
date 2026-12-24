@@ -64,6 +64,10 @@ const toMeta = (item: any): Meta => {
 
 const warmed = new Set<string>();
 
+// The visits to this page that started playing by themselves (?autoplay=1). Going back to one from the player must not
+// start it again: after an episode ran on into the next, Back played the earlier one again.
+const autoplayed = new Set<string>();
+
 // Ask the debrid service for the first bytes of the best source, so the player's request is answered fast.
 const warmUp = (source: Source | undefined) => {
     if (!source || !source.cached || !source.url || !/^https?:/.test(source.url) || warmed.has(source.url)) return;
@@ -279,18 +283,17 @@ const Detail = () => {
 
     // ?autoplay=1 (Play on Home, an episode, Continue Watching) starts as soon as the page opens. A show waits for its
     // episodes, so an episode id that isn't this show's never plays.
-    const autoplayHandled = useRef<string | null>(null);
     useEffect(() => {
         if (search.get('autoplay') !== '1') return;
         const handledKey = location.key;
-        if (autoplayHandled.current === handledKey) return;
+        if (autoplayed.has(handledKey)) return;
         if (type !== 'movie' && !metaKnown) return;
         const videoId = badVideoId ? null : urlVideoId ?? (type === 'movie' ? id : null);
         if (videoId) {
-            autoplayHandled.current = handledKey;
+            autoplayed.add(handledKey);
             startPlay(videoId);
         } else if (isSeries && resumeVideo) {
-            autoplayHandled.current = handledKey;
+            autoplayed.add(handledKey);
             startPlay(resumeVideo.id);
         }
     }, [search, location.key, urlVideoId, badVideoId, metaKnown, type, id, isSeries, resumeVideo, startPlay]);

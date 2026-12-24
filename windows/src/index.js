@@ -7,6 +7,8 @@ if (typeof process.env.SENTRY_DSN === 'string') {
 
 // Codio: the shareable error log (Settings > About > Error log) starts before anything else can fail.
 require('./routes/Codio/errorLog').install();
+// Every request the page makes gives up after a while (an addon that never answers would hold up the ones after it).
+require('./core/fetchTimeout');
 
 const Bowser = require('bowser');
 const browser = Bowser.parse(window.navigator?.userAgent || '');
