@@ -115,51 +115,10 @@ enum ErrorLog {
 
     // MARK: - cleaning (LOGGING.md)
 
-    private static func re(_ p: String) -> NSRegularExpression { try! NSRegularExpression(pattern: p) }
-    private static let urlRe = re("\\b([a-zA-Z][a-zA-Z0-9+.-]{1,15}):(//)?([^\\s\"'<>()\\[\\]{},]+)")
-    private static let emailRe = re("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}")
-    private static let secretRe = re("(?i)\\b(api[_-]?key|apikey|auth[_-]?key|authkey|token|access[_-]?token|password|passcode|secret|key)(\"?\\s*[=:]\\s*\"?)[^\\s&\",;}]+")
-    private static let longRe = re("(?<![A-Za-z0-9_\\-+=%])(?=[A-Za-z0-9_\\-+=%]*\\d)(?=[A-Za-z0-9_\\-+=%]*[A-Za-z])[A-Za-z0-9_\\-+=%]{16,}")
-    private static let ipRe = re("\\b(\\d{1,3})\\.(\\d{1,3})\\.\\d{1,3}\\.\\d{1,3}\\b")
-
     /// Takes out anything private: link paths and queries, e-mail addresses, keys, codes of 16+ letters and digits,
-    /// and internet addresses.
+    /// and internet addresses. Codio's shared core does it (core/src/logclean.rs), the same code on every app.
     static func scrub(_ input: String) -> String {
-        var s = replace(urlRe, in: input) { m, ns in
-            let scheme = ns.substring(with: m.range(at: 1)).lowercased()
-            if m.range(at: 2).location == NSNotFound {
-                return ["magnet", "mailto", "data"].contains(scheme) ? scheme + ":…" : ns.substring(with: m.range)
-            }
-            var rest = ns.substring(with: m.range(at: 3))
-            let cut = rest.firstIndex { "/?#".contains($0) } ?? rest.endIndex
-            if let at = rest[..<cut].lastIndex(of: "@") { rest = String(rest[rest.index(after: at)...]) }
-            if let end = rest.firstIndex(where: { "/?#".contains($0) }) {
-                return scheme + "://" + rest[..<end] + "/…"
-            }
-            return scheme + "://" + rest
-        }
-        s = emailRe.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "…@…")
-        s = secretRe.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "$1$2…")
-        s = longRe.stringByReplacingMatches(in: s, range: NSRange(s.startIndex..., in: s), withTemplate: "…")
-        s = replace(ipRe, in: s) { m, ns in
-            let a = Int(ns.substring(with: m.range(at: 1))) ?? 0, b = Int(ns.substring(with: m.range(at: 2))) ?? 0
-            let priv = a == 10 || a == 127 || a == 0 || (a == 192 && b == 168) || (a == 172 && b >= 16 && b <= 31)
-            return priv ? ns.substring(with: m.range) : "x.x.x.x"
-        }
-        return s
-    }
-
-    private static func replace(_ re: NSRegularExpression, in s: String, _ f: (NSTextCheckingResult, NSString) -> String) -> String {
-        let ns = s as NSString
-        var out = ""
-        var last = 0
-        for m in re.matches(in: s, range: NSRange(location: 0, length: ns.length)) {
-            out += ns.substring(with: NSRange(location: last, length: m.range.location - last))
-            out += f(m, ns)
-            last = m.range.location + m.range.length
-        }
-        out += ns.substring(from: last)
-        return out
+        Core.logClean(input) ?? "(line hidden: it could not be cleaned)"
     }
 
     // MARK: - reading and sharing

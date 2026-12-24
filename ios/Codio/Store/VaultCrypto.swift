@@ -1,10 +1,9 @@
 import Foundation
-import CryptoKit
 import CommonCrypto
 
-/// The sync passcode's crypto, on its own so CI can check it against sync/vector.json (see SYNC.md):
-/// PBKDF2-HMAC-SHA256 (32-byte key) from the trimmed, NFC passcode, then AES-256-GCM with a 12-byte nonce,
-/// the 16-byte tag after the ciphertext.
+/// Passcode helpers for the first-launch access lock (AccessLock.swift, lock/README.md): the trimmed, NFC passcode and
+/// PBKDF2-HMAC-SHA256 (32-byte key), checked in CI against sync/vector.json's key. The sync passcode's box is Codio's
+/// shared core (core/src/vault.rs).
 enum VaultCrypto {
     static func normalise(_ p: String) -> String {
         p.trimmingCharacters(in: .whitespacesAndNewlines).precomposedStringWithCanonicalMapping
@@ -23,24 +22,5 @@ enum VaultCrypto {
             }
         }
         return Int(status) == kCCSuccess ? Data(out) : nil
-    }
-
-    static func seal(_ key: Data, salt: String, iter: Int, items: [String: Any]) throws -> [String: Any] {
-        let plain = try JSONSerialization.data(withJSONObject: ["v": 1, "items": items])
-        let box = try AES.GCM.seal(plain, using: SymmetricKey(data: key))
-        let data = box.ciphertext + box.tag
-        return ["v": 1, "kdf": "pbkdf2-sha256", "iter": iter, "salt": salt,
-                "iv": Data(box.nonce).base64EncodedString(), "data": data.base64EncodedString()]
-    }
-
-    /// The items in the box, or nil when this key doesn't open it.
-    static func open(_ key: Data, _ box: [String: Any]) -> [String: Any]? {
-        guard let ivText = box["iv"] as? String, let iv = Data(base64Encoded: ivText),
-              let dataText = box["data"] as? String, let data = Data(base64Encoded: dataText), data.count >= 16,
-              let nonce = try? AES.GCM.Nonce(data: iv),
-              let sealed = try? AES.GCM.SealedBox(nonce: nonce, ciphertext: data.prefix(data.count - 16), tag: data.suffix(16)),
-              let plain = try? AES.GCM.open(sealed, using: SymmetricKey(data: key)),
-              let o = (try? JSONSerialization.jsonObject(with: plain)) as? [String: Any] else { return nil }
-        return o["items"] as? [String: Any] ?? [:]
     }
 }

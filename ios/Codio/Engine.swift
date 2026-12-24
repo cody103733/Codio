@@ -494,9 +494,11 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     /// The viewer touched the player: they're still there.
     func touched() { autoRun = 0 }
 
+    /// Ask "Are you still watching?" before the next episode? The rule is Codio's shared core (core/src/still.rs); the
+    /// count (autoRun) is kept here. Without the core nobody is asked.
     private func askStillWatchingNow() -> Bool {
-        let n = Engine.stillWatchingAfter
-        return n > 0 && autoRun >= n
+        let r = Core.call("stillWatching", ["run": autoRun, "after": Engine.stillWatchingAfter]) as? JSON
+        return r?["go"] as? Bool == false
     }
 
     private func askStillWatching(_ m: Meta, _ vid: String) {

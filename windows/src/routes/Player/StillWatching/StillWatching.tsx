@@ -4,6 +4,7 @@
 
 import React from 'react';
 import styles from './StillWatching.less';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 
 // Episodes in a row that started by themselves. Kept outside the player, which mounts again for every episode.
 let run = 0;
@@ -19,13 +20,17 @@ if (typeof window !== 'undefined') {
 }
 
 // The next episode is about to start by itself: true = go ahead (it's counted), false = ask first.
+// The rule is Codio's shared core (core/src/still.rs), the same on every app; without the core nobody is asked.
 export const mayContinue = (after: number) => {
-    if (after > 0 && run >= after) {
-        run = 0;
-        return false;
+    const core = codioCore();
+    if (!core) return true;
+    try {
+        const r = core.call('stillWatching', { run, after });
+        run = r.run;
+        return r.go;
+    } catch (_e) {
+        return true;
     }
-    run += 1;
-    return true;
 };
 
 type Props = {

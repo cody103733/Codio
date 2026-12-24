@@ -13,8 +13,8 @@ import java.util.Date;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+
+import org.json.JSONObject;
 
 /**
  * Codio's error log, the one a person can share (Settings > About > Error log). Every line is cleaned of links, keys
@@ -137,58 +137,26 @@ public final class ErrorLog {
 
     // ------------------------------------------------------------------ cleaning (LOGGING.md)
 
-    private static final Pattern URL = Pattern.compile("\\b([a-zA-Z][a-zA-Z0-9+.-]{1,15}):(//)?([^\\s\"'<>()\\[\\]{},]+)");
-    private static final Pattern EMAIL = Pattern.compile("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
-    private static final Pattern SECRET = Pattern.compile("(?i)\\b(api[_-]?key|apikey|auth[_-]?key|authkey|token|access[_-]?token|password|passcode|secret|key)(\"?\\s*[=:]\\s*\"?)[^\\s&\",;}]+");
-    private static final Pattern LONG = Pattern.compile("(?<![A-Za-z0-9_\\-+=%])(?=[A-Za-z0-9_\\-+=%]*\\d)(?=[A-Za-z0-9_\\-+=%]*[A-Za-z])[A-Za-z0-9_\\-+=%]{16,}");
-    private static final Pattern IPV4 = Pattern.compile("\\b(\\d{1,3})\\.(\\d{1,3})\\.\\d{1,3}\\.\\d{1,3}\\b");
-
-    /** Takes out anything private: link paths and queries, e-mail addresses, keys, codes of 16+ letters and digits, and internet addresses. */
+    /**
+     * Takes out anything private: link paths and queries, e-mail addresses, keys, codes of 16+ letters and digits, and
+     * internet addresses. Codio's shared core does it (core/src/logclean.rs), the same code on every app.
+     */
     public static String scrub(String s) {
         if (s == null) return "";
-        Matcher m = URL.matcher(s);
-        StringBuffer b = new StringBuffer();
-        while (m.find()) {
-            String scheme = m.group(1).toLowerCase(Locale.ROOT);
-            String keep;
-            if (m.group(2) == null) {
-                // "at com.x(File.java:12)" and "12:30" are not links; only known schemes without // are.
-                keep = scheme.equals("magnet") || scheme.equals("mailto") || scheme.equals("data") ? scheme + ":…" : m.group(0);
-            } else {
-                String rest = m.group(3);
-                int cut = indexOfAny(rest, "/?#");
-                int at = rest.lastIndexOf('@', cut >= 0 ? cut : rest.length());
-                if (at >= 0) rest = rest.substring(at + 1); // user:password@host
-                int end = indexOfAny(rest, "/?#");
-                String host = end >= 0 ? rest.substring(0, end) : rest;
-                keep = scheme + "://" + host + (end >= 0 ? "/…" : "");
+        try {
+            Object r = SharedCore.call("logClean", new JSONObject().put("text", s));
+            if (r instanceof String) return (String) r;
+        } catch (Throwable ignored) {
+            // The core is missing (or still loading: its own "missing" line comes through here).
+        }
+        // Without the core only plain words are kept: no digits, links, addresses or key=value.
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!(Character.isLetter(c) || c == ' ' || c == ',' || c == '.' || c == '(' || c == ')' || c == '\'' || c == '-')) {
+                return "(line hidden: Codio's core is missing, so it could not be cleaned)";
             }
-            m.appendReplacement(b, Matcher.quoteReplacement(keep));
         }
-        m.appendTail(b);
-        s = b.toString();
-        s = EMAIL.matcher(s).replaceAll("…@…");
-        s = SECRET.matcher(s).replaceAll("$1$2…");
-        s = LONG.matcher(s).replaceAll("…");
-        m = IPV4.matcher(s);
-        b = new StringBuffer();
-        while (m.find()) m.appendReplacement(b, Matcher.quoteReplacement(privateIp(m.group(1), m.group(2)) ? m.group(0) : "x.x.x.x"));
-        m.appendTail(b);
-        return b.toString();
-    }
-
-    private static boolean privateIp(String a, String b) {
-        int x = Integer.parseInt(a), y = Integer.parseInt(b);
-        return x == 10 || x == 127 || x == 192 && y == 168 || x == 172 && y >= 16 && y <= 31 || x == 0;
-    }
-
-    private static int indexOfAny(String s, String chars) {
-        int best = -1;
-        for (int i = 0; i < chars.length(); i++) {
-            int j = s.indexOf(chars.charAt(i));
-            if (j >= 0 && (best < 0 || j < best)) best = j;
-        }
-        return best;
+        return s;
     }
 
     // ------------------------------------------------------------------ reading and sharing

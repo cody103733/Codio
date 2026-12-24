@@ -4,6 +4,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { styles } from './components';
+import { codioCore } from 'stremio/common/AutoPlay/core';
 
 const API = 'https://api.themoviedb.org/3/';
 const cache = new Map<string, string | null>();
@@ -19,47 +20,28 @@ const imdbOf = (item: any): string | null => {
     return m ? m[0] : null;
 };
 
-const fromAddon = (item: any): string | null => {
-    for (const s of Array.isArray(item?.trailerStreams) ? item.trailerStreams : []) {
-        if (s && typeof s.ytId === 'string' && s.ytId.length > 0) return s.ytId;
-    }
-    for (const t of Array.isArray(item?.trailers) ? item.trailers : []) {
-        if (t && typeof t.source === 'string' && t.source.length > 0 && (t.type ?? 'Trailer') === 'Trailer') return t.source;
-    }
-    return null;
+// Which TMDB entry, which of its videos, and the addon's trailer as the fallback are picked by Codio's shared core
+// (core/src/trailer.rs), the same on every app.
+const core = (fn: string, args: unknown): any => {
+    const c = codioCore();
+    return c ? c.call(fn, args) : null;
 };
 
-// YouTube only; a Trailer before a Teaser, official before fan-made, otherwise TMDB's order.
-export const pickTrailer = (videos: any[]): string | null => {
-    let best: string | null = null;
-    let bestScore = -1;
-    for (const v of Array.isArray(videos) ? videos : []) {
-        if (!v || v.site !== 'YouTube' || typeof v.key !== 'string' || !v.key) continue;
-        if (v.type !== 'Trailer' && v.type !== 'Teaser') continue;
-        const score = (v.type === 'Trailer' ? 2 : 0) + (v.official ? 1 : 0);
-        if (score > bestScore) {
-            bestScore = score;
-            best = v.key;
-        }
-    }
-    return best;
-};
-
-const fromTmdb = async (imdb: string | null, series: boolean): Promise<string | null> => {
+// TMDB's videos for the title (null without a key or a match).
+const tmdbVideos = async (item: any): Promise<any[] | null> => {
     const key = tmdbKey();
-    if (!key || !imdb) return null;
+    if (!key) return null;
     const get = async (path: string) => {
         const r = await fetch(`${API}${path}${path.includes('?') ? '&' : '?'}api_key=${encodeURIComponent(key)}`);
         if (!r.ok) throw new Error(`TMDB answered ${r.status}`);
         return r.json();
     };
-    const found = await get(`find/${imdb}?external_source=imdb_id`);
-    const show = found?.tv_results?.[0];
-    const movie = found?.movie_results?.[0];
-    const path = series ? (show ? `tv/${show.id}` : movie ? `movie/${movie.id}` : null) : (movie ? `movie/${movie.id}` : show ? `tv/${show.id}` : null);
+    const imdb = imdbOf(item);
+    const found = imdb ? await get(`find/${imdb}?external_source=imdb_id`) : null;
+    const path = core('trailerPath', { find: found, series: item?.type !== 'movie', tmdbId: item?.moviedb_id ?? null });
     if (!path) return null;
     const videos = await get(`${path}/videos?include_video_language=en,null`);
-    return pickTrailer(videos?.results);
+    return Array.isArray(videos?.results) ? videos.results : null;
 };
 
 // The YouTube id of the title's trailer, or null (also while it's being looked up).
@@ -81,10 +63,15 @@ export const useTrailer = (item: any): string | null => {
             return;
         }
         let live = true;
-        fromTmdb(imdbOf(item), item.type !== 'movie')
+        tmdbVideos(item)
             .catch(() => null)
-            .then((found) => {
-                const result = found ?? fromAddon(item);
+            .then((videos) => {
+                let result: string | null = null;
+                try {
+                    result = core('trailerPick', { videos, meta: item }) ?? null;
+                } catch (_e) {
+                    result = null;
+                }
                 cache.set(cacheKey, result);
                 if (live) setId(result);
             });

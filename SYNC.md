@@ -4,9 +4,12 @@ Codio's private settings follow you to every device signed in to the same Stremi
 you know. Codio's code is public and has no secret of its own: without the passcode nobody can open them, Stremio
 included.
 
-Same rules on every app: Windows `windows/src/routes/Codio/vault.ts`, Android TV and phone
-`android/src/com/codio/tv/ui/Vault.java` (+ `VaultCrypto.java`), iPhone `ios/Codio/Store/Vault.swift`
-(+ `VaultCrypto.swift`).
+The locking, unlocking, merge rules and the hidden entry are written once, in Codio's shared core
+(`core/src/vault.rs`, calls `vaultKey`, `vaultSeal`, `vaultOpen`, `vaultMerge`, `vaultChanged`, `vaultReadRequest`,
+`vaultWriteRequest`, `vaultFromAnswer`). Each app keeps only the requests, its own storage and the random bytes:
+Windows `windows/src/routes/Codio/vault.ts`, Android TV and phone `android/src/com/codio/tv/ui/Vault.java`, iPhone
+`ios/Codio/Store/Vault.swift`. The box format below has not changed since 2026-11-17, so versions from before the core
+and after it open each other's boxes with the same passcode.
 
 ## What is synced
 
@@ -33,7 +36,8 @@ apps never show it). Its `name` is this JSON:
   rounds, 32 bytes. At least 6 characters.
 - `data`: AES-256-GCM of the UTF-8 JSON `{"v":1,"items":{"<item>":{"value":...,"at":<ms>}}}`, the 16-byte tag
   appended (as WebCrypto and Java give it). No associated data. A new random `iv` on every write.
-- `sync/vector.json` is a box every app must open (`node sync/make-vector.js` makes it; iOS CI runs `sync/main.swift`).
+- `sync/vector.json` is a box every app must open (`node sync/make-vector.js` makes it with WebCrypto; `cargo test` in
+  `core/` opens it and checks the key).
 - Each write also empties the old unlocked TMDB entry, `codio:tmdb`. Apps no longer write that entry; they still read it
   when they have no key and the passcode is off.
 
