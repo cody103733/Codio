@@ -112,6 +112,11 @@ final class Playback {
     private double spot = -1;
     // ---- a jump the player never comes back from (VLC, seldom: its clock says 0 and nothing moves any more)
     private static final long FROZEN_MS = 20000;
+    /** Before that the jump is asked for once more, which may be all it takes. */
+    private static final long AGAIN_MS = 8000;
+    private boolean askedAgain;
+    /** When the loading figure last moved (uptime), 0 = not since the start. */
+    private long loadedAt;
     /** Where the last jump went until the clock gets there, in seconds (-1: it has). */
     private double target = -1;
     /** A clock far from where it should be, and how often it has gone on from there since. */
@@ -646,7 +651,8 @@ final class Playback {
         target = from;
         odd = -1;
         frozenMs = -1;
-        saysLoading = false;
+        saysLoading = askedAgain = false;
+        loadedAt = 0;
         startedAt = System.currentTimeMillis();
         if (followed != p) {
             followed = p;
@@ -764,7 +770,22 @@ final class Playback {
         double at = target >= 0 ? target : time;
         if (paused || duration > 0 && at > duration - 10) frozenMs = 0;
         else frozenMs += WATCH_MS;
+        PlayerShell p = host.player();
+        if (frozenMs >= AGAIN_MS && !askedAgain && p != null) {
+            askedAgain = true;
+            Log.w(TAG, "Nothing moves after a jump. Asking for " + Math.round(at) + "s again.");
+            try {
+                p.handle("mpv-set-prop", new JSONArray().put("time-pos").put(at));
+            } catch (Exception e) {
+                Log.w(TAG, "jump not repeated", e);
+            }
+        }
         return frozenMs >= FROZEN_MS && mayReopen(at);
+    }
+
+    /** Slow, but data is still coming in: opening it again would only throw that away. */
+    private boolean stillLoading() {
+        return loadedAt > 0 && android.os.SystemClock.uptimeMillis() - loadedAt < FROZEN_MS;
     }
 
     private boolean mayReopen(double at) {
@@ -952,7 +973,7 @@ final class Playback {
         if (picking) for (int i = index + 1; i < trying.length(); i++) list.add(trying.optJSONObject(i));
         if (stuck) list.add(current);
         // No other one: this one again, if it answers.
-        if (list.isEmpty() && !ended && current != null && mayReopen(time)) list.add(current);
+        if (list.isEmpty() && !ended && current != null && !stillLoading() && mayReopen(time)) list.add(current);
         if (list.isEmpty()) return false;
         Log.w(TAG, reason + " At " + Math.round(time) + "s, " + list.size() + " to try.");
         if (ended) {
@@ -1133,6 +1154,7 @@ final class Playback {
             if ("pause".equals(name)) paused = Boolean.TRUE.equals(data);
             else if ("cache-buffering-state".equals(name) && data instanceof Number) {
                 saysLoading = true;
+                loadedAt = android.os.SystemClock.uptimeMillis();
                 if (frozenMs > 0) frozenMs = 0; // it is loading
             }
             else if ("track-list".equals(name) && data instanceof JSONArray) {
@@ -1240,6 +1262,7 @@ final class Playback {
         time = target = frozenAt = seconds;
         odd = -1;
         frozenMs = 0;
+        askedAgain = false;
         spotTo(seconds, duration);
     }
 
