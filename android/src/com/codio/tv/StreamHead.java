@@ -17,10 +17,12 @@ import java.util.regex.Pattern;
  * page: the start (track list, Dolby Vision record) and, for MKV and MP4 files that keep it at the end, the index.
  * Opening a 4K Dolby Vision file asked the server for those seven times, one after another (6 of the 8 seconds between
  * Play and the picture on a Hisense TV); from here they are instant, and the proxy carries on from the server where
- * the kept part ends. One file at a time, in memory.
+ * the kept part ends. One file at a time, in memory. For something half watched, the part it goes on from comes too.
  */
 final class StreamHead {
     private static final int HEAD = 4 * 1024 * 1024, TAIL_MAX = 16 * 1024 * 1024;
+    /** From the place to go on from: a few seconds of a 4K film. Not much is left for it on a TV with little memory. */
+    private static final int SPOT = 24 * 1024 * 1024, SPOT_LOW_RAM = 8 * 1024 * 1024, SPOT_BEFORE = 64 * 1024;
     /** The player has read this much of a kept part: it stays, so the rest is asked for ahead of time. */
     private static final int COMMITTED = 1024 * 1024;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-(\\d+)/(\\d+)");
@@ -44,7 +46,11 @@ final class StreamHead {
         final String target;
         long total;
         String type;
-        volatile Part head, tail;
+        volatile Part head, tail, spot;
+        /** The place in the file spot was fetched for (or is being). */
+        long spotFor = -1;
+        /** A player has it open: what is still on its way must not hold up what the player asks for. */
+        volatile boolean playing;
 
         Entry(String target) {
             this.target = target;
@@ -60,6 +66,41 @@ final class StreamHead {
     static boolean knows(String target) {
         Entry e = entry;
         return e != null && e.target.equals(target);
+    }
+
+    /**
+     * The part of a file that is here already (knows()) from this many seconds in. Blocks. Called again after watching:
+     * the place to go on from has moved.
+     */
+    static void fetchSpot(String target, double seconds) throws IOException {
+        Entry e = entry;
+        if (e == null || !e.target.equals(target) || e.head == null || seconds < 1) return;
+        Part tail = e.tail;
+        long at = FileIndex.place(e.head.data, tail != null ? tail.data : null, seconds);
+        if (at < 0) return;
+        at = Math.max(0, at - SPOT_BEFORE);
+        synchronized (e) {
+            if (e.head.has(at) || e.spotFor == at) return;
+            e.spotFor = at;
+            e.playing = false;
+        }
+        long t0 = SystemClock.uptimeMillis();
+        int size = (int) Math.min(com.codio.tv.ui.Images.lowRam ? SPOT_LOW_RAM : SPOT, e.total - at);
+        e.spot = null;
+        HttpURLConnection c = LocalServer.openUpstream(target, "bytes=" + at + "-" + (at + size - 1));
+        try {
+            if (c.getResponseCode() != 206) return;
+            InputStream in = c.getInputStream();
+            byte[] b = new byte[size];
+            int n = 0, r;
+            while (n < size && !e.playing && entry == e && (r = in.read(b, n, Math.min(256 * 1024, size - n))) > 0) n += r;
+            // Play was pressed before all of it was here: what there is still helps.
+            if (entry != e || n < COMMITTED) return;
+            e.spot = new Part(at, n < size ? java.util.Arrays.copyOf(b, n) : b);
+            Log.i("CodioTiming", "the file from " + Math.round(seconds) + "s kept: " + n / 1024 + " KB in " + (SystemClock.uptimeMillis() - t0) + " ms");
+        } finally {
+            c.disconnect();
+        }
     }
 
     /** Fetches the parts. Blocks. Returns the HTTP code of the first answer. */
@@ -125,8 +166,9 @@ final class StreamHead {
             from = Long.parseLong(m.group(1));
             if (!m.group(2).isEmpty()) last = Math.min(last, Long.parseLong(m.group(2)));
         }
-        Part head = e.head, tail = e.tail;
-        Part p = head != null && head.has(from) ? head : tail != null && tail.has(from) ? tail : null;
+        e.playing = true;
+        Part head = e.head, tail = e.tail, spot = e.spot;
+        Part p = head != null && head.has(from) ? head : tail != null && tail.has(from) ? tail : spot != null && spot.has(from) ? spot : null;
         if (p == null || last < from) return false;
         StringBuilder sb = new StringBuilder(range != null ? "HTTP/1.1 206 Partial Content\r\n" : "HTTP/1.1 200 OK\r\n");
         if (range != null) sb.append("Content-Range: bytes ").append(from).append('-').append(last).append('/').append(e.total).append("\r\n");
@@ -135,7 +177,7 @@ final class StreamHead {
         out.write(sb.toString().getBytes("ISO-8859-1"));
 
         client.setSoTimeout(0);
-        Log.i("CodioTiming", "GET " + range + " from the kept " + (p == head ? "start" : "end"));
+        Log.i("CodioTiming", "GET " + range + " from the kept " + (p == head ? "start" : p == tail ? "end" : "spot"));
 
         final long next = p.from + p.data.length;
         final String rest = next <= last ? "bytes=" + next + "-" + last : null;
@@ -163,6 +205,12 @@ final class StreamHead {
                     if (entry == e) entry = null; // not the same file any more
                     throw new IOException("the rest of the file isn't there");
                 }
+                // Played past: its memory is of more use to the player now.
+                if (p == spot && e.spot == spot) {
+                    e.spot = null;
+                    e.spotFor = -1;
+                }
+                p = spot = null;
                 InputStream in = c.getInputStream();
                 byte[] buf = new byte[256 * 1024];
                 int n;

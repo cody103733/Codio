@@ -129,6 +129,97 @@ final class FileIndex {
         return null;
     }
 
+    /**
+     * MKV: where in the file the picture for this many seconds in starts (the last of the video's entries before it),
+     * or -1. end is the last part of the file when the index is there, null when it is in the head.
+     */
+    static long place(byte[] head, byte[] end, double seconds) {
+        try {
+            long video = videoTrack(head);
+            if (video < 0) return -1;
+            int[] p = {0};
+            id(head, p);
+            int header = len(head, p);
+            p[0] += header;
+            id(head, p);
+            size(head, p);
+            final int segment = p[0];
+            double unit = 1000000; // nanoseconds
+            int cuesFrom = -1, cuesTo = -1;
+            byte[] in = null;
+            while (p[0] < head.length - 12) {
+                int id = id(head, p);
+                long size = size(head, p);
+                if (id == CLUSTER || size < 0) break;
+                int stop = (int) Math.min(head.length, p[0] + size);
+                if (id == 0x1549A966) {
+                    while (p[0] < stop) {
+                        int k = id(head, p);
+                        int n = len(head, p);
+                        if (k == 0x2AD7B1) unit = number(head, p[0], n);
+                        p[0] += n;
+                    }
+                } else if (id == CUES && p[0] + size <= head.length) {
+                    in = head;
+                    cuesFrom = p[0];
+                    cuesTo = stop;
+                }
+                p[0] = stop;
+            }
+            if (in == null && end != null) {
+                p[0] = 0;
+                while (p[0] < end.length - 12) {
+                    int id = id(end, p);
+                    long size = size(end, p);
+                    if (size < 0 || p[0] + size > end.length) break;
+                    if (id == CUES) {
+                        in = end;
+                        cuesFrom = p[0];
+                        cuesTo = (int) (p[0] + size);
+                        break;
+                    }
+                    p[0] += (int) size;
+                }
+            }
+            if (in == null || unit <= 0) return -1;
+            double want = seconds * 1e9 / unit;
+            long best = -1, bestTime = -1;
+            p[0] = cuesFrom;
+            while (p[0] < cuesTo) {
+                int id = id(in, p);
+                int stop = len(in, p) + p[0];
+                if (id == 0xBB) {
+                    long time = -1, at = -1;
+                    while (p[0] < stop) {
+                        int k = id(in, p);
+                        int to = len(in, p) + p[0];
+                        if (k == 0xB3) time = number(in, p[0], to - p[0]);
+                        if (k == 0xB7) {
+                            long track = -1, cluster = -1;
+                            while (p[0] < to) {
+                                int f = id(in, p);
+                                int n = len(in, p);
+                                if (f == 0xF7) track = number(in, p[0], n);
+                                if (f == 0xF1) cluster = number(in, p[0], n);
+                                p[0] += n;
+                            }
+                            if (track == video) at = cluster;
+                        }
+                        p[0] = to;
+                    }
+                    if (at >= 0 && time <= want && time > bestTime) {
+                        best = at + segment;
+                        bestTime = time;
+                    }
+                }
+                p[0] = stop;
+            }
+            return best;
+        } catch (RuntimeException e) {
+            return -1;
+        }
+    }
+
     private static String shorten(byte[] b, int from, int to, long video) {
         java.util.ArrayList<int[]> keep = new java.util.ArrayList<>();
         int all = 0, bytes = 0;

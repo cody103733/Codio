@@ -109,7 +109,7 @@ final class Grid {
             Store.Meta m = items.get(focus);
             String label = m.name + (m.releaseInfo != null ? "  (" + m.releaseInfo + ")" : "");
             float w = tv.tSmall.measureText(label);
-            float lx = Math.max(x0, Math.min(x + pw / 2 - Math.min(w, stepX * 2) / 2, x0 + cols * stepX - stepX * 2));
+            float lx = Math.max(x0, Math.min(x + pw / 2 - Math.min(w, stepX * 2) / 2, x0 + cols * stepX - (stepX - pw) - Math.min(w, stepX * 2)));
             tv.tSmall.setColor(Theme.TEXT);
             c.drawText(tv.fit(label, tv.tSmall, stepX * 2), lx, y + ph + 50, tv.tSmall);
             tv.tSmall.setColor(Theme.TEXT_DIM);

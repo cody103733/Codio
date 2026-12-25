@@ -315,6 +315,13 @@ public final class Store {
         /** Position in Smart auto-play's ranking (0 = what Play would pick), -1 when it isn't a candidate. */
         public int rank = -1;
 
+        private SourceInfo info;
+
+        SourceInfo info() {
+            if (info == null) info = new SourceInfo(name, description);
+            return info;
+        }
+
         /** "Dolby Vision", "HDR10+", "HDR10", "HLG" or "HDR" when the source's name or details say so, else null. */
         public String videoTag() {
             return videoTag((name != null ? name : "") + " " + (description != null ? description : ""));

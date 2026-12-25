@@ -2006,7 +2006,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         final com.codio.tv.ui.Store.Source best = s.best();
         if (best == null || !best.cached || best.url == null || !best.url.startsWith("http")) return;
         final boolean parts = !BuildConfig.PHONE && best.url.startsWith("https://");
-        if (!warmed.add(best.url) && (!parts || StreamHead.knows(best.url))) return;
+        // (Not while something plays: it needs the connection for itself.)
+        final com.codio.tv.ui.TvView tv = tvUi instanceof com.codio.tv.ui.TvView ? (com.codio.tv.ui.TvView) tvUi : null;
+        final double from = parts && tv != null && !tv.playerShown() && !tv.loadingShown() ? resumeSpot(s.key) : 0;
+        if (!warmed.add(best.url) && (!parts || StreamHead.knows(best.url) && from == 0)) return;
         com.codio.tv.ui.Net.IO.execute(new Runnable() {
             @Override
             public void run() {
@@ -2014,8 +2017,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 try {
                     int code;
                     if (parts) {
-                        if (StreamHead.knows(best.url)) return;
+                        if (StreamHead.knows(best.url)) {
+                            StreamHead.fetchSpot(best.url, from);
+                            return;
+                        }
                         code = StreamHead.fetch(best.url);
+                        StreamHead.fetchSpot(best.url, from);
                     } else {
                         java.net.HttpURLConnection c = LocalServer.openUpstream(best.url, "bytes=0-1");
                         code = c.getResponseCode();
@@ -2027,6 +2034,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                 }
             }
         });
+    }
+
+    /** Seconds in where Play goes on with this movie or episode (a sources key: type/id/videoId), 0 from the start. */
+    private double resumeSpot(String key) {
+        String[] k = key != null ? key.split("/", 3) : new String[0];
+        com.codio.tv.ui.Store.LibraryEntry e = k.length == 3 && store != null ? store.libraryEntry(k[1]) : null;
+        if (e == null || !k[2].equals(e.videoId) || e.offset < 1000 || e.duration > 0 && e.offset > e.duration * 0.9) return 0;
+        return e.offset / 1000;
     }
 
     /** The "finding your stream" screen is up over the web page. */

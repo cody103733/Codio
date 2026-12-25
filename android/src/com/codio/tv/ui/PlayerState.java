@@ -134,8 +134,11 @@ public final class PlayerState {
             case "he": case "heb": return "Hebrew";
             case "th": case "tha": return "Thai";
             case "und": return null;
-            default: return code;
+            default: break;
         }
+        // The rest by the system's own list ("bg" is Bulgarian); what it doesn't know stays as it is.
+        String name = new java.util.Locale(code).getDisplayLanguage(java.util.Locale.ENGLISH);
+        return name.isEmpty() ? code : name;
     }
 
     static String label(Track t, int n) {
