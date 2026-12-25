@@ -398,6 +398,11 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let (items, best) = crate::search::merged(&a);
             Ok(json!({ "items": items, "best": best }))
         }
+        // Searching by topic ("christmas movies"): null when the words are no topic
+        "topicSearch" => {
+            let a: crate::topic::Args = serde_json::from_value(req.args).map_err(err)?;
+            Ok(crate::topic::step(&a).unwrap_or(Value::Null))
+        }
         "searchSuggest" => {
             let a: crate::search::SuggestArgs = serde_json::from_value(req.args).map_err(err)?;
             Ok(json!(crate::search::suggest(&a)))

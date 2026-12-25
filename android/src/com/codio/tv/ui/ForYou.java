@@ -87,7 +87,8 @@ final class ForYou {
         }
     });
 
-    private static JSONObject get(String path) {
+    /** TMDB's answer to an API path (with the viewer's key), or null. Also used by Search. */
+    static JSONObject get(String path) {
         String key = CastInfo.key();
         if (key == null) return null;
         String url = API + path + (path.contains("?") ? "&" : "?") + "api_key=" + key;
@@ -103,7 +104,7 @@ final class ForYou {
     }
 
     /** Runs fn over the list, six at a time, keeping the order. */
-    private static <T> List<JSONObject> parallel(List<T> list, final Fn<T> fn) {
+    static <T> List<JSONObject> parallel(List<T> list, final Fn<T> fn) {
         List<Future<JSONObject>> fs = new ArrayList<>();
         for (final T t : list) fs.add(WORK.submit(() -> fn.run(t)));
         List<JSONObject> out = new ArrayList<>();
@@ -118,7 +119,7 @@ final class ForYou {
         return out;
     }
 
-    private interface Fn<T> {
+    interface Fn<T> {
         JSONObject run(T t);
     }
 

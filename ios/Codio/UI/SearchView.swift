@@ -14,6 +14,8 @@ struct SearchView: View {
     /// The spelling fix searched for instead ("Showing results for …"), and the query it came from.
     @State private var fixed: String?
     @State private var exact = false
+    /// The words are a topic, but there is no TMDB key to look it up with: what to tell the viewer.
+    @State private var note: String?
     /// Recent searches (newest first), listed while nothing is typed. A search is kept once it found something.
     @State private var recent: [String] = UserDefaults.standard.stringArray(forKey: "recent_searches") ?? []
 
@@ -25,6 +27,9 @@ struct SearchView: View {
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
+                if let n = note, !query.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Text(n).font(.subheadline).foregroundColor(Theme.dim).padding(.horizontal, 16)
+                }
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
                     if !recent.isEmpty { recentList }
                     PosterGrid(items: browse)
@@ -119,18 +124,48 @@ struct SearchView: View {
             searching = true
             results = []
             fixed = nil
+            note = nil
             // Each catalog's list as it came (Cinemeta: most popular first); the shared core (core/src/search.rs)
             // makes one list of them: best match first, then by popularity, movies and shows taking turns.
             let cats = Array(store.searchCatalogs().filter({ wanted($0.type) }).prefix(6))
             var lists: [[Meta]] = []
-            for cat in cats {
-                let found = await store.load(cat, query: q).filter { wanted($0.type) }
-                if Task.isCancelled { return }
-                lists.append(found)
-                results = merged(q, lists).items
+            // The words are a topic ("christmas movies"): TMDB's titles about it as well (core/src/topic.rs). When
+            // those come first, they are shown first, so nothing moves.
+            var topic: [Meta] = []
+            var place = 2
+            if let first = topicStep(q, [:]) {
+                if first["needsKey"] as? Bool == true {
+                    note = Menus.label(Menus.searchHint, "topicKey")
+                } else {
+                    place = jint(first, "place") ?? 2
+                    if place < 2 {
+                        topic = await topicTitles(q, first) { results = $0 }
+                        if Task.isCancelled { return }
+                    }
+                }
+                if place == 2, first["needsKey"] as? Bool != true {
+                    async let about = topicTitles(q, first) { _ in }
+                    for cat in cats {
+                        let found = await store.load(cat, query: q).filter { wanted($0.type) }
+                        if Task.isCancelled { return }
+                        lists.append(found)
+                        results = merged(q, lists).items
+                    }
+                    topic = await about
+                    if Task.isCancelled { return }
+                    results = merged(q, lists, topic, place).items
+                }
+            }
+            if lists.isEmpty {
+                for cat in cats {
+                    let found = await store.load(cat, query: q).filter { wanted($0.type) }
+                    if Task.isCancelled { return }
+                    lists.append(found)
+                    results = merged(q, lists, topic, place).items
+                }
             }
             // Nothing close: fix the spelling from titles Codio knows (popular ones, the library) and search that.
-            if !exact, merged(q, lists).best >= 3 {
+            if !exact, topic.isEmpty, merged(q, lists).best >= 3 {
                 let titles = popular.map(\.name) + store.library.values.map(\.meta.name)
                 if let s = Core.call("searchSuggest", ["query": q, "titles": titles]) as? String {
                     var more: [[Meta]] = []
@@ -149,11 +184,35 @@ struct SearchView: View {
         }
     }
 
-    private func merged(_ q: String, _ lists: [[Meta]]) -> (items: [Meta], best: Int) {
+    /// One step of the core's topic search: what to ask TMDB next and the titles so far; nil when `q` is no topic.
+    private func topicStep(_ q: String, _ answers: JSON) -> JSON? {
+        Core.call("topicSearch", ["query": q, "kind": kind, "day": ForYou.today(), "hasKey": TMDB.key != nil, "answers": answers]) as? JSON
+    }
+
+    /// Follows the core's steps: the keywords, the titles, then their IMDb ids in two goes (`found`: the first ones).
+    @MainActor
+    private func topicTitles(_ q: String, _ first: JSON, found: ([Meta]) -> Void) async -> [Meta] {
+        var answers: JSON = [:]
+        var step = first
+        var items: [Meta] = []
+        for _ in 0..<8 {
+            guard let need = step["need"] as? [String], !need.isEmpty, !Task.isCancelled else { break }
+            let got = await ForYou.shared.parallel(need) { await ForYou.shared.get($0) }
+            for (path, answer) in zip(need, got) { answers[path] = answer ?? NSNull() }
+            guard !Task.isCancelled, let next = topicStep(q, answers) else { break }
+            step = next
+            items = (step["items"] as? [JSON] ?? []).map { Meta.parse($0) }
+            if !items.isEmpty { found(items) }
+        }
+        return items
+    }
+
+    private func merged(_ q: String, _ lists: [[Meta]], _ topic: [Meta] = [], _ place: Int = 2) -> (items: [Meta], best: Int) {
         var byId: [String: Meta] = [:]
         let json: [[JSON]] = lists.map { l -> [JSON] in l.map { m -> JSON in byId[m.id] = byId[m.id] ?? m; return ["id": m.id, "name": m.name] } }
-        guard let r = Core.call("searchMerge", ["query": q, "lists": json]) as? JSON else {
-            return (lists.flatMap { $0 }, 4)
+        let about: [JSON] = topic.map { m -> JSON in byId[m.id] = byId[m.id] ?? m; return ["id": m.id] }
+        guard let r = Core.call("searchMerge", ["query": q, "lists": json, "topic": about, "topicPlace": place]) as? JSON else {
+            return (topic + lists.flatMap { $0 }, 4)
         }
         let items = ((r["items"] as? [JSON]) ?? []).compactMap { jstr($0, "id").flatMap { byId[$0] } }
         return (items, jint(r, "best") ?? 4)

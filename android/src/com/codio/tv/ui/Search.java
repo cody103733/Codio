@@ -1,6 +1,9 @@
 package com.codio.tv.ui;
 
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
 
 import com.codio.tv.Log;
 import com.codio.tv.SharedCore;
@@ -40,7 +43,7 @@ final class Search {
         void results(List<Store.Meta> items);
     }
 
-    private int request = 0;
+    private volatile int request = 0;
     /** Catalogs that haven't answered the running search yet. */
     int pending = 0;
 
@@ -68,50 +71,150 @@ final class Search {
     private static final List<String> popular = new ArrayList<>();
     private static boolean popularAsked;
 
-    /** Asks every catalog that can search; false when no addon can (for the chosen kind). The shared core
-     *  (core/src/search.rs) makes one list: best match first, then by popularity, movies and shows taking turns. When
-     *  nothing fits well, it fixes the spelling from titles Codio knows and shows those results instead. */
+    /** Set when the words are a topic but there is no TMDB key to look it up with: what to tell the viewer. */
+    String note;
+
+    private static final Handler main = new Handler(Looper.getMainLooper());
+    /** Titles found by topic wait this long for a good first look before titles found by name show. */
+    private static final long HOLD_MS = 4000;
+    private String q;
+    private Store store;
+    private Results out;
+    private List<Store.Catalog> cats;
+    /** Each catalog's answer so far, and whether all are in. */
+    private List<List<Store.Meta>> parts;
+    private boolean namesDone, fixTried;
+    /** Titles found by topic, where they go (the core's topicPlace), and whether more are coming. */
+    private List<Store.Meta> topic;
+    private int topicPlace;
+    private boolean topicBusy;
+    private long startedAt;
+
+    /** Asks every catalog that can search, and TMDB when the words are a topic ("christmas movies"); false when there
+     *  is nothing to ask (for the chosen kind). The shared core (core/src/search.rs) makes one list: best match first,
+     *  then by popularity, movies and shows taking turns. When nothing fits well, it fixes the spelling from titles
+     *  Codio knows and shows those results instead. */
     boolean run(final Store store, final String q, final Results out) {
         final int id = ++request;
+        this.store = store;
+        this.q = q;
+        this.out = out;
         fixed = null;
+        note = null;
+        fixTried = false;
+        parts = new ArrayList<>();
+        topic = new ArrayList<>();
+        topicBusy = false;
+        startedAt = SystemClock.uptimeMillis();
         loadPopular(store);
-        final List<Store.Catalog> cats = new ArrayList<>();
+        cats = new ArrayList<>();
         for (Store.Catalog cat : store.searchCatalogs()) if (wanted(cat.type)) cats.add(cat);
-        pending = cats.size();
+        namesDone = cats.isEmpty();
+        askTopic(q, id);
+        pending = cats.size() + (topicBusy ? 1 : 0);
         ask(store, cats, q, id, new Done() {
             @Override
-            public void part(List<List<Store.Meta>> parts, boolean last) {
-                Object[] r = merge(q, parts);
-                @SuppressWarnings("unchecked") List<Store.Meta> items = (List<Store.Meta>) r[0];
-                if (!last || (Integer) r[1] < 3) {
-                    if (last) pending = 0;
-                    out.results(items);
-                    return;
-                }
-                String fix = exact ? null : suggest(store, q);
-                if (fix == null) {
-                    pending = 0;
-                    out.results(items);
-                    return;
-                }
-                final List<List<Store.Meta>> first = parts;
-                final String f = fix;
-                ask(store, cats, f, id, new Done() {
-                    @Override
-                    public void part(List<List<Store.Meta>> more, boolean done) {
-                        if (!done) return;
-                        pending = 0;
-                        List<List<Store.Meta>> all = new ArrayList<>(more);
-                        all.addAll(first);
-                        Object[] r2 = merge(f, all);
-                        if ((Integer) r2[1] < 3) fixed = f;
-                        @SuppressWarnings("unchecked") List<Store.Meta> items2 = (List<Store.Meta>) r2[0];
-                        out.results(fixed != null ? items2 : (List<Store.Meta>) merge(q, first)[0]);
-                    }
-                });
+            public void part(List<List<Store.Meta>> now, boolean last) {
+                parts = now;
+                namesDone = last;
+                update(id);
             }
         });
-        return !cats.isEmpty();
+        if (topicBusy) main.postDelayed(() -> update(id), HOLD_MS + 50);
+        return pending > 0;
+    }
+
+    /** Shows what there is so far, and tries the spelling fix once everything is in and nothing fits. */
+    private void update(final int id) {
+        if (id != request || fixed != null) return;
+        // Christmas films are on their way: don't show other titles first and then move them.
+        if (topicBusy && topicPlace < 2 && topic.isEmpty() && SystemClock.uptimeMillis() - startedAt < HOLD_MS) return;
+        final Object[] r = merge(q, parts, topic, topicPlace);
+        @SuppressWarnings("unchecked") final List<Store.Meta> items = (List<Store.Meta>) r[0];
+        boolean last = namesDone && !topicBusy;
+        String fix = last && !fixTried && !exact && !cats.isEmpty() && (Integer) r[1] >= 3 ? suggest(store, q) : null;
+        if (last) fixTried = true;
+        if (fix == null) {
+            if (last) pending = 0;
+            out.results(items);
+            return;
+        }
+        final List<List<Store.Meta>> first = parts;
+        final String f = fix;
+        ask(store, cats, f, id, new Done() {
+            @Override
+            public void part(List<List<Store.Meta>> more, boolean done) {
+                if (!done) return;
+                pending = 0;
+                List<List<Store.Meta>> all = new ArrayList<>(more);
+                all.addAll(first);
+                Object[] r2 = merge(f, all, null, 0);
+                if ((Integer) r2[1] < 3) fixed = f;
+                @SuppressWarnings("unchecked") List<Store.Meta> items2 = (List<Store.Meta>) r2[0];
+                out.results(fixed != null ? items2 : items);
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ by topic (core/src/topic.rs)
+
+    /** One step of the core's topic search: what to ask TMDB next and the titles so far; null when q is no topic. */
+    private static JSONObject topicStep(String q, String kind, JSONObject answers) {
+        try {
+            Object r = SharedCore.call("topicSearch", new JSONObject().put("query", q).put("kind", kind).put("day", ForYou.today())
+                    .put("hasKey", CastInfo.key() != null).put("answers", answers));
+            return r instanceof JSONObject ? (JSONObject) r : null;
+        } catch (Exception e) {
+            Log.w("search", "core topic search failed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private void askTopic(final String q, final int id) {
+        final String kind = both() ? "both" : KIND_TYPE[Search.kind];
+        final JSONObject first = topicStep(q, kind, new JSONObject());
+        if (first == null) return;
+        if (first.optBoolean("needsKey")) {
+            note = Menus.label("searchHint", "topicKey");
+            return;
+        }
+        topicPlace = first.optInt("place", 2);
+        topicBusy = true;
+        Net.IO.execute(() -> {
+            JSONObject answers = new JSONObject(), step = first;
+            try {
+                // The keywords, the titles, then their IMDb ids in two goes.
+                for (int turn = 0; turn < 8 && step != null && id == request; turn++) {
+                    JSONArray need = step.optJSONArray("need");
+                    if (need == null || need.length() == 0) break;
+                    List<String> paths = new ArrayList<>();
+                    for (int i = 0; i < need.length(); i++) paths.add(need.getString(i));
+                    List<JSONObject> got = ForYou.parallel(paths, ForYou::get);
+                    for (int i = 0; i < paths.size(); i++) answers.put(paths.get(i), got.get(i) != null ? got.get(i) : JSONObject.NULL);
+                    step = topicStep(q, kind, answers);
+                    showTopic(step, id);
+                }
+            } catch (Exception e) {
+                Log.w("search", "topic search failed: " + e.getMessage());
+            }
+            main.post(() -> {
+                if (id != request) return;
+                topicBusy = false;
+                update(id);
+            });
+        });
+    }
+
+    private void showTopic(JSONObject step, final int id) {
+        JSONArray a = step != null ? step.optJSONArray("items") : null;
+        if (a == null || a.length() == 0) return;
+        final List<Store.Meta> items = new ArrayList<>();
+        for (int i = 0; i < a.length(); i++) items.add(Store.Meta.parse(a.optJSONObject(i)));
+        main.post(() -> {
+            if (id != request) return;
+            topic = items;
+            update(id);
+        });
     }
 
     private interface Done {
@@ -142,7 +245,7 @@ final class Search {
     }
 
     /** {items, best fit} from the core (best 4: nothing fits well). */
-    private static Object[] merge(String q, List<List<Store.Meta>> parts) {
+    private static Object[] merge(String q, List<List<Store.Meta>> parts, List<Store.Meta> topic, int topicPlace) {
         Map<String, Store.Meta> byId = new HashMap<>();
         List<Store.Meta> plain = new ArrayList<>();
         Set<String> seen = new HashSet<>();
@@ -158,7 +261,15 @@ final class Search {
                 }
                 lists.put(l);
             }
-            JSONObject r = (JSONObject) SharedCore.call("searchMerge", new JSONObject().put("query", q).put("lists", lists));
+            JSONArray about = new JSONArray();
+            if (topic != null) for (Store.Meta m : topic) {
+                String key = m.type + m.id;
+                if (!byId.containsKey(key)) byId.put(key, m);
+                if (seen.add(key)) plain.add(m);
+                about.put(new JSONObject().put("id", key));
+            }
+            JSONObject r = (JSONObject) SharedCore.call("searchMerge", new JSONObject().put("query", q).put("lists", lists)
+                    .put("topic", about).put("topicPlace", topicPlace));
             JSONArray items = r.getJSONArray("items");
             List<Store.Meta> out = new ArrayList<>();
             for (int i = 0; i < items.length(); i++) {

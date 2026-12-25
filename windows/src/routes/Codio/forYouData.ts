@@ -62,18 +62,20 @@ const seedsNow = (): Seeds | null => {
 // ---- TMDB
 
 const memo = new Map<string, Promise<any>>();
-const get = (path: string): Promise<any> => {
+// TMDB's answer to an API path (with your key), or null. Also used by Search.
+export const get = (path: string): Promise<any> => {
     const key = tmdbKey();
     const url = `${API}${path}${path.includes('?') ? '&' : '?'}api_key=${key}`;
     const hit = memo.get(url);
     if (hit) return hit;
     const p = fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
     memo.set(url, p);
+    void p.then((answer) => { if (answer === null) memo.delete(url); }); // Failed: ask again next time.
     if (memo.size > 400) memo.delete(memo.keys().next().value as string);
     return p;
 };
 
-const pool = async <T, R>(list: T[], fn: (t: T) => Promise<R>): Promise<R[]> => {
+export const pool = async <T, R>(list: T[], fn: (t: T) => Promise<R>): Promise<R[]> => {
     const out: R[] = new Array(list.length);
     let next = 0;
     const worker = async () => {
@@ -112,7 +114,7 @@ export const needsBuild = (): boolean => {
 export type BuildState = 'nokey' | 'nohistory' | 'ok' | 'failed';
 
 // Fields the pages expect that the core leaves out.
-const toPick = (p: any): Pick => ({
+export const toPick = (p: any): Pick => ({
     logo: null, runtime: null, cast: [], videos: [], genres: [],
     ...p,
     poster: p.poster ?? null,

@@ -85,7 +85,11 @@
   "searchHint": [
     {
       "id": "field",
-      "label": "Movies and shows"
+      "label": "Movies, shows or a topic"
+    },
+    {
+      "id": "topicKey",
+      "label": "Add your TMDB key in Settings to find titles by topic."
     },
     {
       "id": "recent",

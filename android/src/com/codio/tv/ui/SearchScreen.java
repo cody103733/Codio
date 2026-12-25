@@ -131,7 +131,7 @@ final class SearchScreen extends Screen {
         tv.tTitle.setTextSize(44);
         if (q.isEmpty()) {
             tv.tTitle.setColor(Theme.TEXT_FAINT);
-            c.drawText("Search movies and shows", KX, 232, tv.tTitle);
+            c.drawText(Menus.label("searchHint", "field"), KX, 232, tv.tTitle);
             tv.tTitle.setColor(Color.WHITE);
         } else {
             c.drawText(tv.fit(q, tv.tTitle, voice ? 410 : 560), KX, 232, tv.tTitle);
@@ -187,9 +187,10 @@ final class SearchScreen extends Screen {
             c.save();
             c.clipRect(RX - 30, 0, TvView.W, TvView.H);
             grid.draw(this, c, RX, RY - sy, zone == RESULTS, dt);
-            if (search.fixed != null && !grid.items.isEmpty()) {
+            String line = search.fixed != null && !grid.items.isEmpty() ? "Showing results for “" + search.fixed + "”" : search.note;
+            if (line != null) {
                 tv.tBody.setColor(Theme.TEXT_DIM);
-                c.drawText(tv.fit("Showing results for “" + search.fixed + "”", tv.tBody, 1100), RX, RY - 30 - sy, tv.tBody);
+                c.drawText(tv.fit(line, tv.tBody, 1100), RX, RY - 30 - sy, tv.tBody);
                 tv.tBody.setColor(Theme.TEXT_BODY);
             }
             c.restore();
@@ -253,7 +254,7 @@ final class SearchScreen extends Screen {
         c.drawText(line, cx - tv.tTitle.measureText(line) / 2, cy + 190, tv.tTitle);
         tv.tTitle.setTextSize(34);
         tv.tBody.setColor(Theme.TEXT_DIM);
-        String hint = "Say a movie or show. Back to cancel.";
+        String hint = "Say a movie, a show or a topic. Back to cancel.";
         c.drawText(hint, cx - tv.tBody.measureText(hint) / 2, cy + 250, tv.tBody);
         tv.tBody.setColor(Theme.TEXT_BODY);
     }

@@ -110,7 +110,8 @@ final class ForYou: ObservableObject {
 
     private var memo: [String: JSON] = [:]
 
-    private func get(_ path: String) async -> JSON? {
+    /// TMDB's answer to an API path (with your key), or nil. Also used by Search.
+    func get(_ path: String) async -> JSON? {
         guard let key = TMDB.key else { return nil }
         let url = Self.api + path + (path.contains("?") ? "&" : "?") + "api_key=" + key
         if let hit = memo[url] { return hit }
@@ -121,7 +122,7 @@ final class ForYou: ObservableObject {
     }
 
     /// Six at a time, keeping the order.
-    private func parallel<T>(_ list: [T], _ fn: @escaping (T) async -> JSON?) async -> [JSON?] {
+    func parallel<T>(_ list: [T], _ fn: @escaping (T) async -> JSON?) async -> [JSON?] {
         var out = [JSON?](repeating: nil, count: list.count)
         for start in stride(from: 0, to: list.count, by: 6) {
             let end = min(start + 6, list.count)

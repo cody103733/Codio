@@ -12,6 +12,11 @@ pub struct MergeArgs {
     pub query: String,
     /// Each search catalog's results, in the order the addon gave them (most popular first for Cinemeta).
     pub lists: Vec<Vec<Value>>,
+    /// Titles found by topic (topic.rs), best first, and where they go: 0 first of all, 1 after titles named exactly
+    /// like the query, 2 after every title whose name fits it.
+    pub topic: Vec<Value>,
+    #[serde(rename = "topicPlace")]
+    pub topic_place: u8,
 }
 
 /// How well a title fits the query: 0 the same, 1 starts with it, 2 has every word, 3 close (a typo), 4 other.
@@ -69,7 +74,14 @@ pub fn merged(a: &MergeArgs) -> (Vec<Value>, u8) {
             .then(x.3.cmp(&y.3))
     });
     let best = items.first().map_or(4, |i| i.0);
-    (items.into_iter().map(|i| i.4.clone()).collect(), best)
+    if a.topic.is_empty() {
+        return (items.into_iter().map(|i| i.4.clone()).collect(), best);
+    }
+    let before = items.iter().take_while(|i| i.0 < [0, 1, 3][a.topic_place.min(2) as usize]).count();
+    let mut shown = HashSet::new();
+    let all = items[..before].iter().map(|i| i.4).chain(&a.topic).chain(items[before..].iter().map(|i| i.4));
+    let all = all.filter(|m| m["id"].as_str().is_some_and(|id| shown.insert(id.to_string()))).cloned().collect();
+    (all, 0) // Found something: no spelling fix.
 }
 
 /// Typos allowed for a word or title of this many letters.
@@ -200,7 +212,7 @@ mod tests {
     fn merges_by_fit_then_place() {
         let movies = vec![json!({"id": "m1", "name": "The Office Party"}), json!({"id": "m2", "name": "Office Space"})];
         let shows = vec![json!({"id": "s1", "name": "The Office"}), json!({"id": "s2", "name": "Office Girls"}), json!({"id": "m2", "name": "Office Space"})];
-        let r = merge(&MergeArgs { query: "the office".into(), lists: vec![movies, shows] });
+        let r = merge(&MergeArgs { query: "the office".into(), lists: vec![movies, shows], ..Default::default() });
         let ids: Vec<&str> = r.iter().map(|m| m["id"].as_str().unwrap()).collect();
         assert_eq!(ids, ["s1", "m1", "m2", "s2"]);
     }
@@ -209,8 +221,24 @@ mod tests {
     fn popularity_when_all_have_it() {
         let movies = vec![json!({"id": "m1", "name": "Dune", "popularity": 5.0})];
         let shows = vec![json!({"id": "s1", "name": "Dune", "popularity": 9.0})];
-        let r = merge(&MergeArgs { query: "dune".into(), lists: vec![movies, shows] });
+        let r = merge(&MergeArgs { query: "dune".into(), lists: vec![movies, shows], ..Default::default() });
         assert_eq!(r[0]["id"], "s1");
+    }
+
+    #[test]
+    fn topic_titles_among_the_names() {
+        let m = |id: &str, name: &str| json!({"id": id, "name": name});
+        let ids = |place: u8, topic: Vec<Value>| -> String {
+            let lists = vec![vec![m("a", "Alien"), m("b", "Alien Nation"), m("c", "Unrelated")]];
+            let (r, best) = merged(&MergeArgs { query: "alien".into(), lists, topic, topic_place: place });
+            assert_eq!(best, 0);
+            r.iter().map(|m| m["id"].as_str().unwrap()).collect()
+        };
+        let topic = || vec![m("t", "Arrival"), m("a", "Alien")];
+        assert_eq!(ids(0, topic()), "tabc");
+        assert_eq!(ids(1, topic()), "atbc");
+        assert_eq!(ids(2, topic()), "abtc");
+        assert_eq!(ids(2, vec![]), "abc");
     }
 
     #[test]

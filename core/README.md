@@ -18,6 +18,7 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 | Music lookups: what to ask the music services (charts, MusicBrainz, Deezer, ListenBrainz, music addons) and what their answers mean (`musicRequest`, `musicParse`) | `src/musicweb.rs` | all 4 apps |
 | Sync passcode: key, locking and unlocking the box, merge rules, the hidden entry (SYNC.md) | `src/vault.rs` | all 4 apps |
 | Trailer picking (which TMDB entry and video, else the addon's trailer) | `src/trailer.rs` | all 4 apps |
+| Searching by topic ("christmas movies"): reading the words, what to ask TMDB, the order (`topicSearch`, called step by step with the answers) | `src/topic.rs` | all 4 apps |
 | Sleep timer rules (choices, labels, when to stop) | `src/sleep.rs` | all 4 apps |
 | "Are you still watching?" rule | `src/still.rs` | all 4 apps |
 | Cleaning error-log lines (LOGGING.md) | `src/logclean.rs` | all 4 apps |

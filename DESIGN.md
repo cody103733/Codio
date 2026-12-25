@@ -112,6 +112,22 @@ Songs that are still being prepared: when a music addon answers a song with "not
 
 Search filter: Both, Movies, Shows. Empty search shows "Recent searches" with "Clear recent searches" as the last row.
 
+### Searching by topic
+
+"Christmas movies" finds Christmas films, whatever their names are. The rules are in the shared core
+(`core/src/topic.rs`, `topicSearch`), the lookups go to TMDB with the user's own key:
+
+- What counts as a topic: genres ("horror"), subjects ("christmas", "zombies", "heist", "true story"), decades and years
+  ("80s action", "movies from 1999"), languages ("korean shows"), Disney, Pixar, Marvel and Ghibli, "new", and mixes of
+  them ("80s christmas horror"). With "movies", "shows" or "about" any other subject works too ("shark movies"): TMDB is
+  asked for a keyword with that name.
+- Anything else is a title, searched as before. A plain word that is often a title ("alien", "space") lists titles by
+  name first, then the topic. Otherwise the topic comes first, after a title named exactly that ("Halloween").
+- "Movies" or "shows" in the words picks the kind; the Both / Movies / Shows filter still counts.
+- Order: many votes, popular now, well rated, and the subject in the title or plot, so a film with one Christmas scene
+  comes after the real ones. Up to 40 titles, then the ones found by name.
+- Without a TMDB key: the normal results, under "Add your TMDB key in Settings to find titles by topic."
+
 ## Settings
 
 Sections, in order, with the same labels and help text everywhere a setting exists. What is in Settings (and the tabs,
@@ -161,7 +177,7 @@ Codio for iPhone and Codio for Android are the same screens, drawn to the same n
   progress and an ⓘ / S1:E2 bar), "Top 10 Movies Today" with big outlined numbers, then a row per catalog (posters 112 by
   168).
 - **Search, Library, Settings**: a large title (34 bold) with the avatar (28) above it on the right.
-- **Search**: the field ("Movies and shows"), Both / Movies / Shows, then "Recent searches" and popular titles, or the
+- **Search**: the field ("Movies, shows or a topic"), Both / Movies / Shows, then "Recent searches" and popular titles, or the
   results (cells at least 104 wide, 8 apart).
 - **Library**: All / Movies / Shows / Downloads, then the grid. (Windows sorts it with one button on the right that opens
   the choices.)
