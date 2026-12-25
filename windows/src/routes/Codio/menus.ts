@@ -61,9 +61,9 @@ const FALLBACK = (error: string): Menus => ({
     tabs: [item('home', 'Home'), item('movies', 'Movies'), item('shows', 'Shows'), item('music', 'Music'), item('library', 'Library'), item('search', 'Search', true), item('settings', 'Settings', true)],
     homePills: [],
     searchKinds: [item('both', 'Both'), item('movie', 'Movies'), item('series', 'Shows')],
-    searchHint: [item('field', 'Movies, shows or a topic'), item('topicKey', 'Add your TMDB key in Settings to find titles by topic.'), item('recent', 'Recent searches'), item('clearRecent', 'Clear recent searches')],
+    searchHint: [item('field', 'Movies, shows or a topic'), item('recent', 'Recent searches'), item('clearRecent', 'Clear recent searches')],
     libraryFilters: [item('all', 'All'), item('movie', 'Movies'), item('series', 'Shows'), item('downloads', 'Downloads'), item('calendar', 'Calendar')],
-    titleButtons: [item('play', 'Play'), { ...item('library', '+ Library'), labelOn: '✓ Library' }, item('trailer', 'Trailer'), item('sources', 'Sources')],
+    titleButtons: [item('play', 'Play'), { ...item('library', '+ Library'), labelOn: '✓ Library' }, item('rate', 'Rate'), item('trailer', 'Trailer'), item('sources', 'Sources')],
     musicSections: [item('forYou', 'For you'), item('browse', 'Browse'), item('yours', 'Your music'), item('podcasts', 'Podcasts')],
     error,
 });

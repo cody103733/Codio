@@ -33,7 +33,13 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     @Published private(set) var playMeta: Meta?
     @Published private(set) var playVideo: String?
     /// "How was it?" after a movie or a show's last episode.
-    @Published var askRating: Meta?
+    struct RatingRequest {
+        let meta: Meta
+        /// Codio asks, after a movie or a show's last episode.
+        var asked = false
+    }
+    /// The rating card is open for this title.
+    @Published var rating: RatingRequest?
     /// How far through the current video playback got (0...1).
     private var watchedFrac = 0.0
 
@@ -706,9 +712,9 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     /// Ask for stars once a movie, or a show's last episode, has been watched to the end.
     private func maybeAskRating() {
         defer { watchedFrac = 0 }
-        guard watchedFrac > 0.88, let m = playMeta, m.id.hasPrefix("tt"), Ratings.shared.shouldAsk(m.id) else { return }
-        if m.type == "series", let v = playVideo, m.video(v) != nil, m.next(after: v) != nil { return }
-        askRating = m
+        guard let m = playMeta else { return }
+        let next = m.type == "series" ? playVideo.flatMap { m.next(after: $0) } : nil
+        if Ratings.shared.ask(m, part: watchedFrac, hasNext: next != nil) { rating = RatingRequest(meta: m, asked: true) }
     }
 
     private func showNative() {

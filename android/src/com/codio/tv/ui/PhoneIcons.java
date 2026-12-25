@@ -7,9 +7,9 @@ import android.graphics.Path;
 import android.graphics.RectF;
 import android.view.View;
 
-/** The drawn icons of a title page's actions (Library, Trailer, Send to TV, Sources), in thin lines like the iPhone's. */
+/** The drawn icons of a title page's actions (Library, Rate, Trailer, Send to TV, Sources), in thin lines like the iPhone's. */
 final class PhoneIcons extends View {
-    static final int PLUS = 0, CHECK = 1, TRAILER = 2, TV = 3, SOURCES = 4;
+    static final int PLUS = 0, CHECK = 1, TRAILER = 2, TV = 3, SOURCES = 4, STAR = 5, STAR_ON = 6;
 
     private int kind;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -47,6 +47,17 @@ final class PhoneIcons extends View {
                 path.moveTo(cx - 8 * u, cy + u);
                 path.lineTo(cx - 3 * u, cy + 6 * u);
                 path.lineTo(cx + 8 * u, cy - 6 * u);
+                break;
+            case STAR:
+            case STAR_ON:
+                for (int i = 0; i < 10; i++) {
+                    double a = -Math.PI / 2 + i * Math.PI / 5, far = (i % 2 == 0 ? 10 : 4.4) * u;
+                    float x = cx + (float) (Math.cos(a) * far), y = cy + u + (float) (Math.sin(a) * far);
+                    if (i == 0) path.moveTo(x, y);
+                    else path.lineTo(x, y);
+                }
+                path.close();
+                p.setStyle(kind == STAR_ON ? Paint.Style.FILL_AND_STROKE : Paint.Style.STROKE);
                 break;
             case TRAILER:
                 r.set(cx - 10 * u, cy - 7 * u, cx + 10 * u, cy + 7 * u);

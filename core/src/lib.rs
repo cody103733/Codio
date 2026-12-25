@@ -23,6 +23,7 @@ pub mod player;
 pub mod podcast;
 pub mod quality;
 pub mod rank;
+pub mod rating;
 pub mod search;
 pub mod sleep;
 pub mod sources;

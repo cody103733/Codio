@@ -145,38 +145,19 @@ fn dispatch(req: Request) -> Result<Value, String> {
             struct A {
                 items: Vec<Value>,
                 #[serde(default)]
-                ratings: Vec<crate::foryou::Rating>,
+                ratings: Value,
                 now: f64,
             }
             let a: A = serde_json::from_value(req.args).map_err(err)?;
             serde_json::to_value(crate::foryou::seeds(&a.items, &a.ratings, a.now)).map_err(err)
         }
-        "forYouPlan" => {
-            #[derive(Deserialize)]
-            struct A {
-                seeds: Vec<crate::foryou::SeedFound>,
-                #[serde(default)]
-                trending: Vec<Value>,
-                day: String,
-            }
-            let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::plan(&a.seeds, &a.trending, &a.day)).map_err(err)
-        }
-        "forYouRows" => {
-            #[derive(Deserialize)]
-            struct A {
-                seeds: Vec<crate::foryou::SeedFound>,
-                #[serde(default)]
-                trending: Vec<Value>,
-                day: String,
-                #[serde(default)]
-                seen: Vec<String>,
-                #[serde(default)]
-                details: Vec<Value>,
-            }
-            let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::rows(&a.seeds, &a.trending, &a.day, &a.seen, &a.details)).map_err(err)
-        }
+        "ratingView" => Ok(crate::rating::view(req.args["stars"].as_f64().unwrap_or(0.0))),
+        "ratingControl" => Ok(crate::rating::control(&req.args)),
+        "ratingSave" => Ok(crate::rating::save(&req.args)),
+        "ratingAsk" => Ok(crate::rating::ask(&req.args)),
+        // The movie data file isn't in the core yet: both answer "noData" until it is.
+        "forYou" => serde_json::to_value(crate::foryou::for_you(crate::titles::titles().as_deref().map(|t| t as _), &serde_json::from_value(req.args).map_err(err)?)).map_err(err),
+        "moreLikeThis" => serde_json::to_value(crate::foryou::more_like_this(crate::titles::titles().as_deref().map(|t| t as _), &serde_json::from_value(req.args).map_err(err)?)).map_err(err),
         "newEpisodesFollow" => {
             #[derive(Deserialize)]
             struct A {
@@ -573,6 +554,16 @@ mod wasm {
             return codio_alloc(1);
         }
         reply.as_mut_ptr()
+    }
+
+    /// Opens the movie data (kind 0) or the search model (kind 1); 1 when it's a good file.
+    ///
+    /// # Safety
+    /// `ptr..ptr+len` must be the file, written into memory from `codio_alloc(len)`. The core keeps it.
+    #[no_mangle]
+    pub unsafe extern "C" fn codio_open(kind: u32, ptr: *mut u8, len: usize) -> u32 {
+        let bytes = crate::titles::Bytes::Memory(Vec::from_raw_parts(ptr, len, len.max(1)));
+        u32::from(if kind == 0 { crate::titles::set_titles(bytes) } else { crate::titles::set_encoder(bytes) })
     }
 
     /// The length of the last reply from `codio_call`.

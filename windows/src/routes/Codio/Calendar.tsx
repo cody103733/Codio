@@ -45,7 +45,7 @@ export const itemLine = (i: CalendarItem) => {
     return `S${i.season} E${i.episode}${i.title ? ` · ${i.title}` : ''}`;
 };
 
-const supportsMeta = (a: Addon, type: string, id: string) => {
+export const supportsMeta = (a: Addon, type: string, id: string) => {
     const resources = Array.isArray(a.manifest?.resources) ? a.manifest.resources : [];
     return resources.some((r: any) => {
         let types = a.manifest?.types, prefixes = a.manifest?.idPrefixes;

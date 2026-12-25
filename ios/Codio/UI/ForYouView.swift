@@ -2,8 +2,7 @@ import SwiftUI
 
 struct ForYouTarget: Hashable {}
 
-/// For You (the "For You" pill on Home): the day's first pick big, with why it's there, then rows
-/// (Top picks, Because you watched …, Something different, More you might like). DESIGN.md "For You".
+/// For You (the "For You" pill on Home): the day's first pick big, then the rows. DESIGN.md "For You".
 struct ForYouView: View {
     @EnvironmentObject var engine: Engine
     @EnvironmentObject var store: Store
@@ -14,14 +13,11 @@ struct ForYouView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 if let first = forYou.rows.first?.items.first {
-                    PickCard(meta: first, reason: forYou.reasons[first.id]).padding(.horizontal, 16)
+                    PickCard(meta: first).padding(.horizontal, 16)
                     ForEach(forYou.rows) { r in PosterRow(title: r.title, items: r.items) }
-                    Button("New picks") { Task { await forYou.refresh(store, force: true) } }
+                    Button("New picks") { Task { await forYou.refresh(store, fresh: true) } }
                         .font(.subheadline.weight(.semibold)).foregroundColor(Theme.red)
                         .frame(maxWidth: .infinity)
-                    Text("This product uses the TMDB API but is not endorsed or certified by TMDB.")
-                        .font(.caption2).foregroundColor(Theme.faint).multilineTextAlignment(.center)
-                        .frame(maxWidth: .infinity).padding(.horizontal, 24)
                 } else {
                     message
                 }
@@ -32,25 +28,19 @@ struct ForYouView: View {
         .background(Color.black.ignoresSafeArea())
         .navigationTitle("For You")
         .profileToolbar()
-        .refreshable { await Task { @MainActor in await forYou.refresh(store, force: true) }.value }
-        .task(id: "\(ratings.all.count)|\(store.library.count)") { await forYou.refresh(store) }
+        .refreshable { await Task { @MainActor in await forYou.refresh(store, fresh: true) }.value }
+        .task(id: "\(ratings.changes)|\(store.library.count)") { await forYou.refresh(store) }
     }
 
     @ViewBuilder private var message: some View {
         VStack(spacing: 16) {
-            switch forYou.state {
-            case .loading:
+            if let words = forYou.message {
+                Text(words).foregroundColor(Theme.dim)
+                Button("Try again") { Task { await forYou.refresh(store, fresh: true) } }
+                    .font(.headline).foregroundColor(Theme.red)
+            } else {
                 ProgressView().tint(Theme.red)
                 Text("Finding titles that fit what you watch…").foregroundColor(Theme.dim)
-            case .noKey:
-                Text("For You uses TMDB to find titles like the ones you watch. Add your free TMDB key in Settings to turn it on.")
-                    .foregroundColor(Theme.dim)
-            case .noHistory:
-                Text("Watch a few movies or shows, or rate them, and your picks show up here.").foregroundColor(Theme.dim)
-            case .failed, .ok:
-                Text("Couldn't reach TMDB for your picks. Check the connection and try again.").foregroundColor(Theme.dim)
-                Button("Try again") { Task { await forYou.refresh(store, force: true) } }
-                    .font(.headline).foregroundColor(Theme.red)
             }
         }
         .multilineTextAlignment(.center)
@@ -60,11 +50,11 @@ struct ForYouView: View {
     }
 }
 
-/// The day's first pick: its wide picture, why it's here, Play and More info.
+/// The day's first pick: its wide picture, Play and More info.
 private struct PickCard: View {
     @EnvironmentObject var engine: Engine
+    @EnvironmentObject var store: Store
     @ObservedObject var meta: Meta
-    let reason: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -81,9 +71,6 @@ private struct PickCard: View {
                 .clipShape(RoundedRectangle(cornerRadius: 10))
             }
             .buttonStyle(.plain)
-            if let r = reason, !r.isEmpty {
-                Text(r).font(.subheadline.weight(.semibold)).foregroundColor(Theme.red).padding(.top, 6)
-            }
             let line = ([meta.releaseInfo, meta.imdbRating.map { "★ " + $0 }].compactMap { $0 } + meta.genres).joined(separator: "  ·  ")
             if !line.isEmpty { Text(line).font(.footnote).foregroundColor(Theme.dim) }
             if let d = meta.description { Text(d).font(.subheadline).foregroundColor(Theme.dim).lineLimit(3).padding(.top, 2) }
@@ -98,6 +85,7 @@ private struct PickCard: View {
             .buttonStyle(.plain)
             .padding(.top, 8)
         }
+        .task(id: meta.id) { if !meta.full { await store.loadMeta(meta) } }
     }
 
     private func label(_ t: String, _ icon: String, primary: Bool) -> some View {

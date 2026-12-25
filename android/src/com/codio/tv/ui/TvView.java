@@ -324,14 +324,18 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     public void hidePlayer() {
         Stats.stopped();
         boolean had = false;
+        Store.Meta rate = null;
         for (int i = stack.size() - 1; i >= 0; i--) {
             if (stack.get(i) instanceof PlayerScreen) {
+                PlayerScreen p = (PlayerScreen) stack.get(i);
+                if (Ratings.ask(p.meta, p.hasNext())) rate = p.meta;
                 stack.remove(i).onHide();
                 had = true;
             }
         }
         setBackgroundColor(Color.BLACK);
         if (had && !stack.isEmpty()) top().onShow();
+        if (rate != null && !stack.isEmpty()) push(new RateScreen(this, rate, true));
         kick();
     }
 
@@ -347,6 +351,7 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
                     for (int i = stack.size() - 1; i >= 0; i--) {
                         if (stack.get(i) instanceof PlayerScreen) {
                             Stats.tick(((PlayerScreen) stack.get(i)).meta, ((Number) o.opt("data")).doubleValue());
+                            Ratings.played(((PlayerScreen) stack.get(i)).videoId(), playerState);
                             break;
                         }
                     }

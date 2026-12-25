@@ -477,6 +477,11 @@ final class PhonePlayer extends FrameLayout {
         return null;
     }
 
+    /** Another episode comes after this one (or may: a show's episodes haven't loaded). */
+    boolean hasNext() {
+        return nextVideo() != null || !"movie".equals(meta.type) && meta.videos.isEmpty();
+    }
+
     private Store.Video nextVideo() {
         Store.Video c = current();
         if (c == null) return null;

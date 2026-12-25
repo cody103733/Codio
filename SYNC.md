@@ -1,6 +1,6 @@
 # Sync passcode
 
-Codio's private settings follow you to every device signed in to the same Stremio account, locked with a passcode only
+Codio's private settings and your star ratings follow you to every device signed in to the same Stremio account, locked with a passcode only
 you know. Codio's code is public and has no secret of its own: without the passcode nobody can open them, Stremio
 included.
 
@@ -20,6 +20,7 @@ and after it open each other's boxes with the same passcode.
 | `listenBrainz` | `{token, user}` or `null` | `codioListenBrainz` / iPhone keychain |
 | `musicBrainzServer` | MusicBrainz mirror address, `""` for the default | `codioMusicSettings.mbBase` / `mbBase` / `music_mb_base` |
 | `lastfmKey` | your Last.fm API key, `""` for none (Popular rows then use Apple's chart) | `codioMusicSettings.lastfmKey` / `lastfmKey` / `music_lastfm_key` |
+| `ratings` | `{"tt…": {stars, type, name, at}}`, 0 stars for a rating taken back | per profile: `codioRatings\|<profile>` / `ratings_v1` / `ratings_v2\|<email>` |
 
 Unknown items in a box are kept as they are, so a newer app can add items without older ones dropping them.
 
@@ -54,6 +55,8 @@ fingerprint: the addon links in order, the ListenBrainz token, the trimmed text 
    had); for the rest the account's value wins unless it is empty.
 3. Changed here since the last agreement: this device's value wins (so removals and sign-outs travel too).
 4. Otherwise the account's value is taken.
+
+Ratings are different: both lists are always joined, and for each title the newest rating wins.
 
 Then the box is written back if anything differs from it. Sync runs when the account appears, a moment after a synced
 setting changes here, every 10 minutes, and from Settings ("Sync now").

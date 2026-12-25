@@ -31,6 +31,15 @@
         return reply.ok;
     };
 
+    // Opens the movie data ('titles') or the search model ('model') from a downloaded file (Uint8Array); false when the
+    // file is no good.
+    api.open = function (kind, bytes) {
+        if (!wasm) return false;
+        var ptr = wasm.codio_alloc(bytes.length);
+        new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
+        return wasm.codio_open(kind === 'titles' ? 0 : 1, ptr, bytes.length) === 1;
+    };
+
     // Only the fields the core reads, so a big or odd stream object never gets in the way.
     function slim(s) {
         if (!s || typeof s !== 'object') return {};

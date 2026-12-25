@@ -327,6 +327,29 @@ pub fn pack(list: &[Source], tags: &[(String, Vec<f32>)], mean: &[f32], version:
     b
 }
 
+impl crate::foryou::Titles for Titles {
+    fn len(&self) -> usize {
+        self.len()
+    }
+    fn find(&self, imdb: &str) -> Option<usize> {
+        self.find(imdb)
+    }
+    fn vector(&self, i: usize) -> &[i8] {
+        self.vector(i)
+    }
+    fn info(&self, i: usize) -> crate::foryou::Info {
+        let n = self.info(i);
+        crate::foryou::Info {
+            imdb: n.imdb,
+            series: n.series,
+            name: n.name.to_string(),
+            year: n.year.into(),
+            genres: n.genres.iter().map(|g| g.to_string()).collect(),
+            popularity: n.popularity,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

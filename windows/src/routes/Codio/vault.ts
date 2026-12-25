@@ -1,5 +1,5 @@
-// Sync passcode: your private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) follow
-// you to every device signed in to the same Stremio account, locked with a passcode only you know.
+// Sync passcode: your private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) and
+// your star ratings follow you to every device signed in to the same Stremio account, locked with a passcode only you know.
 // They are encrypted (PBKDF2-SHA256 600,000 rounds -> AES-256-GCM) and kept in a hidden library entry,
 // "codio:vault". Stremio stores the locked box but can't open it, and nothing in Codio's public code can either.
 // The locking, unlocking, merge rules and the hidden entry are Codio's shared core (core/src/vault.rs), the same code
@@ -10,6 +10,7 @@ import { useProfile } from 'codio/engine';
 import { codioCore } from 'codio/autoplay/core';
 import { loadAddons, saveAddons } from './music/addons';
 import { loadMusicSettings, saveMusicSettings } from './music/musicbrainz';
+import { allRatings, keepRatings } from './ratings';
 import { adoptAccount, signOut as lbSignOut, getAccount as lbAccount } from './music/listenbrainz';
 
 const API = 'https://api.strem.io/api/';
@@ -124,6 +125,10 @@ const KINDS: Record<string, Kind> = {
         read: () => loadMusicSettings().lastfmKey,
         write: (v) => { saveMusicSettings({ lastfmKey: typeof v === 'string' ? v.trim() : '' }); },
     },
+    ratings: {
+        read: allRatings,
+        write: (v) => { if (v && typeof v === 'object') keepRatings(v); },
+    },
 };
 
 const localValues = () => Object.fromEntries(Object.entries(KINDS).map(([name, k]) => [name, k.read() ?? null]));
@@ -166,6 +171,8 @@ const syncWith = async (key: string, salt: string, iter: number, fresh = false) 
     if (!account) throw new Error('Sign in first');
     const { authKey, id } = account;
     const box = fresh ? null : await readBox(authKey);
+    // Another profile was picked meanwhile: its ratings must not go into this account's box.
+    if (account?.id !== id) return;
     let remote: Items | null = null;
     if (box) {
         remote = open(key, box, salt);

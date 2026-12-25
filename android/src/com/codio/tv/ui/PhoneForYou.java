@@ -18,8 +18,8 @@ import android.widget.TextView;
 import java.util.List;
 
 /**
- * For You on phones (the "For You" pill on Home, like the iPhone's ForYouView): a featured pick with why it's there,
- * then rows (Top picks, Because you watched …, Something different, More you might like). DESIGN.md "For You".
+ * For You on phones (the "For You" pill on Home, like the iPhone's ForYouView): a featured pick,
+ * then the rows. DESIGN.md "For You".
  */
 final class PhoneForYou extends PhoneUi.Page {
     private LinearLayout list;
@@ -46,62 +46,52 @@ final class PhoneForYou extends PhoneUi.Page {
         content.setOrientation(LinearLayout.VERTICAL);
         list.addView(content);
 
-        rows = CastInfo.key() != null ? ForYou.cached(ui.host.prefs()) : null;
-        if (CastInfo.key() == null) message(ForYou.State.NO_KEY);
-        else if (rows != null && !rows.isEmpty()) show();
-        else message(ForYou.State.LOADING);
+        rows = ForYou.cached(ui.host.prefs());
+        if (rows.isEmpty()) message(ForYou.LOADING, true);
+        else show();
         refresh(false);
         return col;
     }
 
-    private void refresh(boolean force) {
-        if (CastInfo.key() == null) return;
-        if (!force && !ForYou.needsBuild(ui.host.prefs(), ui.store)) return;
-        if (force) ui.toast("Finding new picks…");
-        ForYou.build(ui.host.prefs(), ui.store, new ForYou.Done() {
-            @Override
-            public void done(ForYou.State state, List<ForYou.PickRow> got) {
-                if (got != null && !got.isEmpty()) {
-                    rows = got;
-                    show();
-                } else if (rows == null || rows.isEmpty()) {
-                    message(state);
-                }
+    @Override
+    void onShow() {
+        // Back from a title that was watched or rated.
+        if (content != null) refresh(false);
+    }
+
+    private void refresh(boolean fresh) {
+        if (!fresh && !ForYou.needsBuild(ui.host.prefs(), ui.store)) return;
+        ForYou.build(ui.host.prefs(), ui.store, fresh, (got, words) -> {
+            if (!got.isEmpty()) {
+                rows = got;
+                show();
+            } else if (rows.isEmpty()) {
+                message(words, false);
             }
         });
     }
 
-    private void message(ForYou.State s) {
+    private void message(String text, boolean loading) {
         content.removeAllViews();
         LinearLayout box = new LinearLayout(ctx());
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
         box.setPadding(dp(24), dp(60), dp(24), dp(24));
-        if (s == ForYou.State.LOADING) {
+        if (loading) {
             ProgressBar p = new ProgressBar(ctx());
             p.setIndeterminateTintList(android.content.res.ColorStateList.valueOf(Theme.RED));
             box.addView(p, new LinearLayout.LayoutParams(dp(40), dp(40)));
         }
-        String text = s == ForYou.State.NO_KEY ? "For You uses TMDB to find titles like the ones you watch. Add your free TMDB key in Settings to turn it on."
-                : s == ForYou.State.NO_HISTORY ? "Watch a few movies or shows and your picks show up here."
-                : s == ForYou.State.FAILED ? "Couldn't reach TMDB for your picks. Check the connection and try again."
-                : "Finding titles that fit what you watch…";
         TextView t = PhoneKit.text(ctx(), text, 15, Theme.TEXT_DIM, PhoneKit.REGULAR);
         t.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(-1, -2);
         tl.topMargin = dp(16);
         box.addView(t, tl);
-        if (s == ForYou.State.NO_KEY || s == ForYou.State.FAILED) {
-            TextView b = PhoneKit.button(ctx(), s == ForYou.State.NO_KEY ? "Open Settings" : "Try again", true);
-            b.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (s == ForYou.State.NO_KEY) ui.navigate(NavBar.SETTINGS);
-                    else {
-                        message(ForYou.State.LOADING);
-                        refresh(true);
-                    }
-                }
+        if (!loading) {
+            TextView b = PhoneKit.button(ctx(), "Try again", true);
+            b.setOnClickListener(v -> {
+                message(ForYou.LOADING, true);
+                refresh(true);
             });
             LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(-2, -2);
             bl.topMargin = dp(20);
@@ -112,9 +102,9 @@ final class PhoneForYou extends PhoneUi.Page {
 
     private void show() {
         content.removeAllViews();
-        if (rows == null || rows.isEmpty() || rows.get(0).items.isEmpty()) return;
+        if (rows.isEmpty() || rows.get(0).items.isEmpty()) return;
         content.addView(featured(rows.get(0).items.get(0)));
-        for (ForYou.PickRow r : rows) content.addView(row(r));
+        for (ForYou.PickRow r : rows) content.addView(row(ui, r));
         TextView again = PhoneKit.link(ctx(), "New picks", Theme.RED);
         again.setGravity(Gravity.CENTER);
         again.setPadding(dp(16), dp(26), dp(16), dp(8));
@@ -125,13 +115,9 @@ final class PhoneForYou extends PhoneUi.Page {
             }
         });
         content.addView(again, new LinearLayout.LayoutParams(-1, -2));
-        TextView credit = PhoneKit.text(ctx(), CastInfo.CREDIT, 11, PhoneKit.GRAY, PhoneKit.REGULAR);
-        credit.setGravity(Gravity.CENTER);
-        credit.setPadding(dp(24), dp(10), dp(24), 0);
-        content.addView(credit);
     }
 
-    /** The day's first pick: its wide picture, why it's here, Play and More info. */
+    /** The day's first pick: its wide picture, Play and More info. */
     private View featured(final Store.Meta m) {
         LinearLayout col = new LinearLayout(ctx());
         col.setOrientation(LinearLayout.VERTICAL);
@@ -168,11 +154,6 @@ final class PhoneForYou extends PhoneUi.Page {
             }
         });
         col.addView(pic, new LinearLayout.LayoutParams(-1, Math.round(w * 9f / 16f)));
-        if (m.reason != null && !m.reason.isEmpty()) {
-            TextView why = PhoneKit.text(ctx(), m.reason, 14, Theme.RED, PhoneKit.SEMIBOLD);
-            why.setPadding(0, dp(12), 0, 0);
-            col.addView(why);
-        }
         String line = m.metaLine();
         String g = m.genreLine();
         if (!g.isEmpty()) line = line.isEmpty() ? g : line + "  ·  " + g;
@@ -181,13 +162,16 @@ final class PhoneForYou extends PhoneUi.Page {
             meta.setPadding(0, dp(4), 0, 0);
             col.addView(meta);
         }
-        if (m.description != null) {
-            TextView d = PhoneKit.text(ctx(), m.description, 14, Theme.TEXT_DIM, PhoneKit.REGULAR);
-            d.setMaxLines(3);
-            d.setEllipsize(TextUtils.TruncateAt.END);
-            d.setPadding(0, dp(8), 0, 0);
-            col.addView(d);
-        }
+        TextView d = PhoneKit.text(ctx(), m.description, 14, Theme.TEXT_DIM, PhoneKit.REGULAR);
+        d.setMaxLines(3);
+        d.setEllipsize(TextUtils.TruncateAt.END);
+        d.setPadding(0, dp(8), 0, 0);
+        d.setVisibility(m.description != null ? View.VISIBLE : View.GONE);
+        col.addView(d);
+        if (!m.full) ui.store.loadMeta(m, (full, error) -> {
+            d.setText(m.description);
+            d.setVisibility(m.description != null ? View.VISIBLE : View.GONE);
+        });
         LinearLayout btns = new LinearLayout(ctx());
         TextView play = PhoneKit.button(ctx(), "▶  Play", true);
         play.setOnClickListener(new View.OnClickListener() {
@@ -214,22 +198,24 @@ final class PhoneForYou extends PhoneUi.Page {
         return col;
     }
 
-    private View row(ForYou.PickRow r) {
-        LinearLayout box = new LinearLayout(ctx());
+    /** A title and a row of posters, also "More like this" on a title's page. */
+    static View row(final PhoneUi ui, ForYou.PickRow r) {
+        android.content.Context ctx = ui.getContext();
+        LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
-        TextView t = PhoneKit.text(ctx(), r.title, 17, Color.WHITE, PhoneKit.BOLD);
+        TextView t = PhoneKit.text(ctx, r.title, 17, Color.WHITE, PhoneKit.BOLD);
         t.setSingleLine(true);
         t.setEllipsize(TextUtils.TruncateAt.END);
-        t.setPadding(dp(16), dp(26), dp(16), dp(8));
+        t.setPadding(PhoneKit.dp(ctx, 16), PhoneKit.dp(ctx, 26), PhoneKit.dp(ctx, 16), PhoneKit.dp(ctx, 8));
         box.addView(t);
-        HorizontalScrollView hs = new HorizontalScrollView(ctx());
+        HorizontalScrollView hs = new HorizontalScrollView(ctx);
         hs.setHorizontalScrollBarEnabled(false);
         hs.setClipToPadding(false);
-        LinearLayout inner = new LinearLayout(ctx());
-        inner.setPadding(dp(16), 0, dp(8), 0);
+        LinearLayout inner = new LinearLayout(ctx);
+        inner.setPadding(PhoneKit.dp(ctx, 16), 0, PhoneKit.dp(ctx, 8), 0);
         hs.addView(inner);
         for (final Store.Meta m : r.items) {
-            PhonePoster p = new PhonePoster(ctx(), dp(112) * 2);
+            PhonePoster p = new PhonePoster(ctx, PhoneKit.dp(ctx, 112) * 2);
             p.bind(m, ui.downloads);
             p.setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -237,11 +223,11 @@ final class PhoneForYou extends PhoneUi.Page {
                     ui.openDetail(m);
                 }
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(112), dp(168));
-            lp.rightMargin = dp(8);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(PhoneKit.dp(ctx, 112), PhoneKit.dp(ctx, 168));
+            lp.rightMargin = PhoneKit.dp(ctx, 8);
             inner.addView(p, lp);
         }
-        box.addView(hs, new LinearLayout.LayoutParams(-1, dp(168)));
+        box.addView(hs, new LinearLayout.LayoutParams(-1, PhoneKit.dp(ctx, 168)));
         return box;
     }
 }

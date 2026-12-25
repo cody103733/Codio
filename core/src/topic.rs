@@ -233,8 +233,17 @@ fn parse(query: &str, day: &str, t: &Titles, x: &Index) -> Option<Plan> {
         return None;
     }
     let typed = words.join(" ");
+    // Only names with the same first letter are looked at closely.
+    let first = |s: &str| s.chars().find(|c| c.is_alphanumeric()).map(|c| c.to_ascii_lowercase()).filter(char::is_ascii);
+    let start = first(&typed);
     let named = |whole: bool| {
         (0..t.len()).find(|i| {
+            let n = t.name(*i);
+            let bare = n.strip_prefix("The ").unwrap_or(n);
+            let close = |s: &str| start.is_none() || first(s).is_none() || first(s) == start;
+            if !close(n) && !close(bare) {
+                return false;
+            }
             let n = words_of(t.name(*i)).join(" ");
             let bare = n.strip_prefix("the ").unwrap_or(&n);
             n == typed || bare == typed || (!whole && (n.starts_with(&typed) || bare.starts_with(&typed)))

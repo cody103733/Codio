@@ -35,8 +35,8 @@ import java.util.concurrent.Executors;
 
 
 /**
- * Sync passcode: the private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) follow
- * you to every device signed in to the same Stremio account, locked with a passcode only you know. They are encrypted
+ * Sync passcode: the private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) and
+ * your star ratings follow you to every device signed in to the same Stremio account, locked with a passcode only you know. They are encrypted
  * (PBKDF2-SHA256 600,000 rounds, then AES-256-GCM) and kept in a hidden library entry, "codio:vault", which Stremio
  * stores but can't open. The locking, unlocking, merge rules and the hidden entry are Codio's shared core
  * (core/src/vault.rs), the same code on every app; this class keeps the requests, the device's values and the random
@@ -240,7 +240,7 @@ public final class Vault {
 
     // ------------------------------------------------------------------ what is synced, as it is on this device
 
-    static final String[] NAMES = {"tmdbKey", "musicAddons", "listenBrainz", "musicBrainzServer", "lastfmKey"};
+    static final String[] NAMES = {"tmdbKey", "musicAddons", "listenBrainz", "musicBrainzServer", "lastfmKey", "ratings"};
 
     static Object read(String name) {
         try {
@@ -260,6 +260,8 @@ public final class Vault {
                     return MusicNet.mbBase();
                 case "lastfmKey":
                     return MusicNet.lastfmKey();
+                case "ratings":
+                    return Ratings.all();
             }
         } catch (Exception ignored) {
         }
@@ -314,6 +316,9 @@ public final class Vault {
                 break;
             case "lastfmKey":
                 MusicNet.setLastfmKey(v instanceof String ? (String) v : "");
+                break;
+            case "ratings":
+                if (v instanceof JSONObject) Ratings.keep((JSONObject) v);
                 break;
         }
     }
@@ -416,6 +421,8 @@ public final class Vault {
         String auth = authKey, id = accountId;
         if (auth == null || id == null) throw new IOException("Sign in first");
         JSONObject box = fresh ? null : readBox(auth);
+        // Another profile was picked meanwhile: its ratings must not go into this account's box.
+        if (!id.equals(accountId)) return;
         JSONObject remote = null;
         if (box != null) {
             remote = open(key, box, salt);

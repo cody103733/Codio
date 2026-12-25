@@ -1,29 +1,20 @@
-//! For You: picks made from what you watch (DESIGN.md "For You"). The apps fetch from TMDB with the user's own key;
-//! everything else is here, so all four apps pick the same titles.
+//! For You and "More like this": suggestions worked out on the device from the movie data file, with no server and no
+//! account (DESIGN.md "For You").
 //!
-//! 1. `seeds`: the movies and shows you watched (finished counts more than started, long binges more, recent more
-//!    than old) are the seeds.
-//! 2. `plan`: candidates are TMDB's "recommendations" and "similar" lists for the seeds, scored by how many of your
-//!    seeds point at them and how high; it says which titles' details to fetch.
-//! 3. `rows`: every title becomes a 512-number vector from its genres, keywords, cast, director, language, decade and
-//!    plot words (feature hashing, weighted by rarity). Your taste is the weighted sum of your seeds' vectors; a
-//!    candidate close to it is more "you". Scores get a stable daily shake, and a few titles a bit outside your usual
-//!    taste are mixed in.
+//! - `seeds`: your taste as up to 40 titles with weights. Stars count most; what you watched without rating it counts
+//!   a little, more when you finished it.
+//! - `for_you`: every title in the file is compared with everything you watched and rated, all together: liked titles
+//!   pull, disliked ones push. Your titles are also grouped by likeness, so a small taste gets its share and its row.
+//! - `more_like_this`: the titles nearest to one title.
+//!
+//! What a title is like is its vector in the file, made ahead of time from its description: near vectors, alike titles.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 
-const DIM: usize = 512;
-const MAX_SEEDS: usize = 12;
-const POOL: usize = 60;
-
-const STOP: &str = "with that this from they their them there have when what where which while into about after \
-before over under again their than then these those will would could should being been were your yours more most \
-some such only also just very each other into onto upon must find finds found life lives world years year young \
-take takes back begin begins becomes become along new old one two three first last story film series show \
-season episode family man woman men women himself herself itself make makes made way ways time times get gets \
-help helps both even ever every between through during against among around because however while former";
+const MAX_SEEDS: usize = 40;
 
 /// FNV-1a, 32 bit, over the UTF-8 bytes.
 pub fn fnv(s: &str) -> u32 {
@@ -44,13 +35,6 @@ pub struct Seed {
     pub kind: String,
     pub name: String,
     pub weight: f64,
-    /// Rated 4 or 5 stars: "Because you liked …" instead of "watched".
-    #[serde(default, skip_serializing_if = "is_false")]
-    pub liked: bool,
-}
-
-fn is_false(b: &bool) -> bool {
-    !*b
 }
 
 fn num(v: &Value) -> f64 {
@@ -70,16 +54,60 @@ fn text(v: &Value) -> String {
     }
 }
 
-/// Finished = 1, started = 0.45, only in the Library = 0.3; up to +0.6 for 10 hours or more of watching; then faded
-/// by age (half after 60 days, never under 35 %).
-pub fn seed_weight(finished: bool, started: bool, in_library: bool, overall_ms: f64, last_ms: f64, now: f64) -> f64 {
-    let mut base = if finished { 1.0 } else if started { 0.45 } else if in_library { 0.3 } else { 0.0 };
-    if base <= 0.0 {
+/// What one title says about your taste. Finished = 0.6, started = 0.25, given up on = 0.05, only in the Library = 0.2;
+/// up to +0.4 for 10 hours or more of watching and +0.3 for a movie seen again; then faded by age (half after 120 days,
+/// never under 50 %: old favorites still say who you are).
+pub fn seed_weight(w: &Watched, now: f64) -> f64 {
+    let days = if w.last_ms > 0.0 { ((now - w.last_ms) / 864e5).max(0.0) } else { 365.0 };
+    let mut base = if w.finished {
+        0.6
+    } else if w.started {
+        // Stopped early and not gone back to for three weeks.
+        let early = if w.movie { w.part > 0.0 && w.part < 0.4 } else { w.overall_ms > 0.0 && w.overall_ms < 40.0 * 60e3 };
+        if early && days > 21.0 { 0.05 } else { 0.25 }
+    } else if w.in_library {
+        0.2
+    } else {
         return 0.0;
+    };
+    base += (w.overall_ms / 36e6).min(1.0) * 0.4;
+    if w.movie && w.times >= 2.0 {
+        base += 0.3;
     }
-    base += (overall_ms / 36e6).min(1.0) * 0.6;
-    let days = if last_ms > 0.0 { ((now - last_ms) / 864e5).max(0.0) } else { 365.0 };
-    base * (0.35 + 0.65 * 0.5f64.powf(days / 60.0))
+    base * age_fade(days)
+}
+
+fn age_fade(days: f64) -> f64 {
+    0.5 + 0.5 * 0.5f64.powf(days / 120.0)
+}
+
+/// How much a star rating counts, half stars included: 2.5 is neutral, 4 pulls some, 5 pulls hard, and below 2.5 it
+/// pushes similar titles away, more the lower it goes.
+fn star_weight(stars: f64) -> f64 {
+    const AT: [(f64, f64); 6] = [(0.5, -1.6), (1.5, -0.9), (2.5, 0.0), (3.0, 0.35), (4.0, 1.0), (5.0, 2.2)];
+    if stars <= AT[0].0 {
+        return AT[0].1;
+    }
+    for p in AT.windows(2) {
+        if stars <= p[1].0 {
+            return p[0].1 + (p[1].1 - p[0].1) * (stars - p[0].0) / (p[1].0 - p[0].0);
+        }
+    }
+    AT[5].1
+}
+
+/// How a title was watched, for `seed_weight`.
+#[derive(Default)]
+pub struct Watched {
+    pub movie: bool,
+    pub finished: bool,
+    pub started: bool,
+    pub in_library: bool,
+    /// Share of the video reached, 0 to 1.
+    pub part: f64,
+    pub overall_ms: f64,
+    pub last_ms: f64,
+    pub times: f64,
 }
 
 #[derive(Serialize)]
@@ -87,36 +115,21 @@ pub struct SeedsResult {
     pub seeds: Vec<Seed>,
     /// Changes when the strongest seeds change: the picks are rebuilt then.
     pub signature: String,
-    /// Titles watched or in the Library: never picked.
+    /// Titles watched or in the Library: never picked for For You.
     pub seen: Vec<String>,
-}
-
-/// A star rating (iPhone): `date` in milliseconds.
-#[derive(Clone, Debug, Deserialize, Default)]
-#[serde(default)]
-pub struct Rating {
-    pub id: String,
-    #[serde(rename = "type")]
-    pub kind: String,
-    pub name: String,
-    pub stars: i64,
-    pub date: f64,
+    /// Only the watched ones: left out of "More like this" (a title you saved for later may show there).
+    pub watched: Vec<String>,
 }
 
 /// Seeds from library items (the engine's `library` and `library_recent` items, in that order; a later copy of the
-/// same id replaces the earlier one's data but keeps its place) and star ratings, which count most: 5 = 2.2,
-/// 4 = 1.4, 3 = 0.5 (faded by age like watching), 1-2 = -1.5 (pushes similar titles down). A rating replaces the
-/// library seed of the same title. The 12 strongest seeds, then up to 4 negative ones. `now` in milliseconds.
-pub fn seeds(items: &[Value], ratings: &[Rating], now: f64) -> SeedsResult {
+/// same id replaces the earlier one's data but keeps its place) and star ratings (rating.rs), which count most (`star_weight`,
+/// faded by age like watching). A rating replaces the library seed of the same title. The 40 strongest seeds, then up to 4 negative ones. `now` in milliseconds.
+pub fn seeds(items: &[Value], ratings: &Value, now: f64) -> SeedsResult {
     struct Entry {
         id: String,
         kind: String,
         name: String,
-        last: f64,
-        overall: f64,
-        finished: bool,
-        started: bool,
-        in_library: bool,
+        w: Watched,
     }
     let mut order: Vec<String> = Vec::new();
     let mut by: HashMap<String, Entry> = HashMap::new();
@@ -135,11 +148,16 @@ pub fn seeds(items: &[Value], ratings: &[Rating], now: f64) -> SeedsResult {
             id: id.clone(),
             kind: text(&it["type"]),
             name: text(&it["name"]),
-            last,
-            overall,
+            w: Watched {
+            movie: text(&it["type"]) == "movie",
+            last_ms: last,
+            overall_ms: overall,
+            times: num(&st["timesWatched"]),
+            part: if duration > 0.0 { offset / duration } else { 0.0 },
             finished: num(&st["timesWatched"]) > 0.0 || st["flaggedWatched"].as_f64() == Some(1.0) || (duration > 0.0 && offset / duration > 0.9),
             started: offset > 0.0 || overall > 0.0,
             in_library: !truthy(&it["removed"]) && !truthy(&it["temp"]),
+            },
         };
         if !by.contains_key(&id) {
             order.push(id.clone());
@@ -147,7 +165,8 @@ pub fn seeds(items: &[Value], ratings: &[Rating], now: f64) -> SeedsResult {
         by.insert(id, e);
     }
     let entries: Vec<&Entry> = order.iter().map(|id| &by[id]).collect();
-    let mut seen: Vec<String> = entries.iter().filter(|e| e.last > 0.0 || e.in_library).map(|e| e.id.clone()).collect();
+    let mut seen: Vec<String> = entries.iter().filter(|e| e.w.last_ms > 0.0 || e.w.in_library).map(|e| e.id.clone()).collect();
+    let mut watched: Vec<String> = entries.iter().filter(|e| e.w.finished || e.w.started).map(|e| e.id.clone()).collect();
     let mut seeds: Vec<Seed> = entries
         .iter()
         .filter(|e| e.id.starts_with("tt") && (e.kind == "movie" || e.kind == "series"))
@@ -155,36 +174,40 @@ pub fn seeds(items: &[Value], ratings: &[Rating], now: f64) -> SeedsResult {
             imdb: e.id.clone(),
             kind: if e.kind == "movie" { "movie".into() } else { "tv".into() },
             name: e.name.clone(),
-            weight: seed_weight(e.finished, e.started, e.in_library, e.overall, e.last, now),
-            liked: false,
+            weight: seed_weight(&e.w, now),
         })
         .filter(|s| s.weight > 0.0)
         .collect();
-    for r in ratings.iter().filter(|r| r.id.starts_with("tt")) {
-        if !seen.contains(&r.id) {
-            seen.push(r.id.clone());
+    for (id, r) in ratings.as_object().into_iter().flatten().filter(|(id, _)| id.starts_with("tt")) {
+        let stars = r["stars"].as_f64().unwrap_or(0.0);
+        if stars <= 0.0 {
+            continue;
         }
-        let base = match r.stars {
-            s if s >= 5 => 2.2,
-            4 => 1.4,
-            3 => 0.5,
-            _ => -1.5,
-        };
-        let days = ((now - r.date) / 864e5).max(0.0);
-        let weight = if base > 0.0 { base * (0.35 + 0.65 * 0.5f64.powf(days / 60.0)) } else { base };
-        let seed = Seed { imdb: r.id.clone(), kind: if r.kind == "movie" { "movie".into() } else { "tv".into() }, name: r.name.clone(), weight, liked: r.stars >= 4 };
-        match seeds.iter_mut().find(|s| s.imdb == r.id) {
+        for l in [&mut seen, &mut watched] {
+            if !l.contains(id) {
+                l.push(id.clone());
+            }
+        }
+        let base = star_weight(stars);
+        let days = ((now - num(&r["at"])) / 864e5).max(0.0);
+        let weight = if base > 0.0 { base * age_fade(days) } else { base };
+        let seed = Seed { imdb: id.clone(), kind: if r["type"] == "movie" { "movie".into() } else { "tv".into() }, name: text(&r["name"]), weight };
+        match seeds.iter_mut().find(|s| s.imdb == *id) {
             Some(s) => *s = seed,
             None => seeds.push(seed),
         }
     }
     let negative: Vec<Seed> = seeds.iter().filter(|s| s.weight < 0.0).take(4).cloned().collect();
     seeds.retain(|s| s.weight > 0.0);
-    seeds.sort_by(|a, b| b.weight.partial_cmp(&a.weight).unwrap_or(std::cmp::Ordering::Equal));
+    seeds.sort_by(|a, b| b.weight.partial_cmp(&a.weight).unwrap_or(Ordering::Equal));
     seeds.truncate(MAX_SEEDS);
-    let signature = seeds.iter().take(6).map(|s| s.imdb.as_str()).collect::<Vec<_>>().join(",");
+    // The strongest twelve and the disliked, whatever their order (fading alone doesn't make the picks stale), and
+    // every rating.
+    let mut top: Vec<&str> = seeds.iter().take(12).chain(&negative).map(|s| s.imdb.as_str()).collect();
+    top.sort();
+    let signature = format!("{}|{}", top.join(","), crate::rating::print(ratings));
     seeds.extend(negative);
-    SeedsResult { seeds, signature, seen }
+    SeedsResult { seeds, signature, seen, watched }
 }
 
 /// "2026-11-23T05:01:20.933Z" -> milliseconds since 1970 (UTC; an offset like +02:00 is applied).
@@ -227,174 +250,306 @@ pub fn parse_iso_ms(s: &str) -> Option<f64> {
     Some(secs as f64 * 1000.0 + ms.floor())
 }
 
-// ---------------------------------------------------------------- 2. plan
+// ---------------------------------------------------------------- 2. the titles there are
 
-/// A seed found on TMDB: `key` is "movie:603", `d` its details with keywords, credits, recommendations and similar.
-#[derive(Deserialize)]
-pub struct SeedFound {
-    pub seed: Seed,
-    pub key: String,
-    pub d: Value,
+/// One title of the movie data file.
+#[derive(Clone, Debug, Default)]
+pub struct Info {
+    pub imdb: String,
+    pub series: bool,
+    pub name: String,
+    pub year: u32,
+    /// Plain English names ("Crime").
+    pub genres: Vec<String>,
+    /// 0 to 1: how many people look it up.
+    pub popularity: f32,
 }
 
-#[derive(Clone, Serialize)]
-pub struct Fetch {
-    pub kind: String,
-    pub id: i64,
+/// The movie data file, as far as suggestions need it: movies and shows with a vector each that says what they're
+/// about, unit length times 127, the average title taken out.
+pub trait Titles {
+    fn len(&self) -> usize;
+    fn find(&self, imdb: &str) -> Option<usize>;
+    fn vector(&self, i: usize) -> &[i8];
+    fn info(&self, i: usize) -> Info;
 }
 
-struct Cand<'a> {
-    key: String,
-    kind: String,
-    id: i64,
-    cf: f64,
-    best: Option<&'a Seed>,
-    best_cf: f64,
-    seeds: HashSet<&'a str>,
-    trending: bool,
+type Vector = Vec<f32>;
+
+/// A stored vector as numbers, length 1.
+fn unit(v: &[i8]) -> Vector {
+    normal(v.iter().map(|x| *x as f32).collect())
 }
 
-fn list<'a>(v: &'a Value) -> &'a [Value] {
-    v.as_array().map(Vec::as_slice).unwrap_or(&[])
-}
-
-/// Candidates, in the order they were first met (ties in later sorts keep that order).
-fn candidates<'a>(found: &'a [SeedFound], trending: &[Value]) -> Vec<Cand<'a>> {
-    let seed_keys: HashSet<&str> = found.iter().map(|s| s.key.as_str()).collect();
-    let mut out: Vec<Cand> = Vec::new();
-    let mut at: HashMap<String, usize> = HashMap::new();
-    for s in found {
-        for (l, factor) in [(&s.d["recommendations"]["results"], 1.0), (&s.d["similar"]["results"], 0.6)] {
-            for (rank, r) in list(l).iter().take(20).enumerate() {
-                let Some(id) = r["id"].as_i64().filter(|_| r["id"].is_number()) else { continue };
-                let key = format!("{}:{}", s.seed.kind, id);
-                if seed_keys.contains(key.as_str()) {
-                    continue;
-                }
-                let i = *at.entry(key.clone()).or_insert_with(|| {
-                    out.push(Cand { key: key.clone(), kind: s.seed.kind.clone(), id, cf: 0.0, best: None, best_cf: 0.0, seeds: HashSet::new(), trending: false });
-                    out.len() - 1
-                });
-                let c = &mut out[i];
-                // Titles rated low push theirs down, half as hard.
-                let add = s.seed.weight * factor * (1.0 - rank as f64 / 25.0) * if s.seed.weight < 0.0 { 0.5 } else { 1.0 };
-                c.cf += add;
-                if s.seed.weight > 0.0 {
-                    c.seeds.insert(&s.seed.imdb);
-                }
-                if add > c.best_cf {
-                    c.best_cf = add;
-                    c.best = Some(&s.seed);
-                }
-            }
-        }
-    }
-    for r in trending.iter().take(20) {
-        let kind = match r["media_type"].as_str() {
-            Some("tv") => "tv",
-            Some("movie") => "movie",
-            _ => continue,
-        };
-        let Some(id) = r["id"].as_i64() else { continue };
-        let key = format!("{kind}:{id}");
-        if seed_keys.contains(key.as_str()) || at.contains_key(&key) {
-            continue;
-        }
-        at.insert(key.clone(), out.len());
-        out.push(Cand { key, kind: kind.into(), id, cf: 0.0, best: None, best_cf: 0.0, seeds: HashSet::new(), trending: true });
-    }
-    out
-}
-
-/// The best candidates by seed score, then six trending titles in the day's order.
-fn to_fetch<'c, 'a>(cands: &'c [Cand<'a>], day: &str) -> Vec<&'c Cand<'a>> {
-    let mut ranked: Vec<&Cand> = cands.iter().filter(|c| c.cf > 0.0).collect();
-    ranked.sort_by(|a, b| b.cf.partial_cmp(&a.cf).unwrap_or(std::cmp::Ordering::Equal));
-    ranked.truncate(POOL);
-    let mut wild: Vec<&Cand> = cands.iter().filter(|c| c.trending).collect();
-    wild.sort_by(|a, b| daily(day, &a.key).partial_cmp(&daily(day, &b.key)).unwrap());
-    wild.truncate(6);
-    ranked.into_iter().chain(wild).collect()
-}
-
-/// Which titles' details (with keywords, credits, external_ids) to fetch next, in this order.
-pub fn plan(found: &[SeedFound], trending: &[Value], day: &str) -> Vec<Fetch> {
-    let cands = candidates(found, trending);
-    to_fetch(&cands, day).into_iter().map(|c| Fetch { kind: c.kind.clone(), id: c.id }).collect()
-}
-
-// ---------------------------------------------------------------- 3. rows
-
-fn stop_words() -> HashSet<&'static str> {
-    STOP.split(' ').collect()
-}
-
-/// The features of one title (TMDB details with keywords and credits), each with its weight.
-pub fn features(d: &Value, kind: &str) -> Vec<(String, f64)> {
-    let mut f: Vec<(String, f64)> = Vec::new();
-    let add = |f: &mut Vec<(String, f64)>, k: String, w: f64| match f.iter_mut().find(|(x, _)| *x == k) {
-        Some(e) => e.1 = e.1.max(w),
-        None => f.push((k, w)),
-    };
-    for g in list(&d["genres"]) {
-        add(&mut f, format!("g{}", text(&g["id"])), 1.0);
-    }
-    let kw = if d["keywords"]["keywords"].is_array() { &d["keywords"]["keywords"] } else { &d["keywords"]["results"] };
-    for k in list(kw).iter().take(20) {
-        add(&mut f, format!("k{}", text(&k["id"])), 1.2);
-    }
-    for c in list(&d["credits"]["cast"]).iter().take(6) {
-        add(&mut f, format!("c{}", text(&c["id"])), 0.5);
-    }
-    for c in list(&d["credits"]["crew"]).iter().filter(|c| c["job"] == "Director").take(2) {
-        add(&mut f, format!("d{}", text(&c["id"])), 0.9);
-    }
-    for c in list(&d["created_by"]).iter().take(2) {
-        add(&mut f, format!("d{}", text(&c["id"])), 0.9);
-    }
-    if let Some(l) = d["original_language"].as_str().filter(|l| !l.is_empty()) {
-        add(&mut f, format!("l{l}"), 0.4);
-    }
-    let date = d["release_date"].as_str().or(d["first_air_date"].as_str()).unwrap_or("");
-    let digits: String = date.chars().take(4).take_while(|c| c.is_ascii_digit()).collect();
-    if let Ok(year) = digits.parse::<i64>() {
-        if year > 1800 {
-            add(&mut f, format!("y{}", year / 10), 0.3);
-        }
-    }
-    add(&mut f, format!("t{kind}"), 0.3);
-    let stop = stop_words();
-    let mut words = 0;
-    let overview = d["overview"].as_str().unwrap_or("").to_lowercase();
-    for w in overview.split(|c: char| !(c.is_ascii_lowercase() || c.is_ascii_digit())) {
-        let key = format!("w{w}");
-        if w.len() < 4 || stop.contains(w) || words >= 40 || f.iter().any(|(k, _)| *k == key) {
-            continue;
-        }
-        add(&mut f, key, 0.35);
-        words += 1;
-    }
-    f
-}
-
-/// Feature hashing into DIM numbers, each feature weighted by how rare it is among the titles looked at (IDF).
-fn embed(f: &[(String, f64)], df: &HashMap<String, f64>, n: f64) -> Vec<f64> {
-    let mut v = vec![0.0; DIM];
-    for (k, w) in f {
-        let h = fnv(k);
-        let idf = (1.0 + n / df.get(k).copied().unwrap_or(1.0)).ln();
-        v[h as usize % DIM] += if h & 0x8000_0000 != 0 { -1.0 } else { 1.0 } * w * idf;
-    }
-    let norm = v.iter().map(|x| x * x).sum::<f64>().sqrt();
-    if norm > 0.0 {
-        v.iter_mut().for_each(|x| *x /= norm);
+fn normal(mut v: Vector) -> Vector {
+    let length = v.iter().map(|x| x * x).sum::<f32>().sqrt();
+    if length > 0.0 {
+        v.iter_mut().for_each(|x| *x /= length);
     }
     v
 }
 
-fn dot(a: &[f64], b: &[f64]) -> f64 {
+fn dot(a: &[f32], b: &[f32]) -> f32 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
+
+/// A question asked of every title in the file: whole numbers, which small processors go through several times faster.
+struct Query(Vec<i16>);
+
+impl Query {
+    fn new(v: &[f32]) -> Query {
+        Query(v.iter().map(|x| (x * 1024.0).round() as i16).collect())
+    }
+
+    /// The cosine with a stored vector.
+    fn like(&self, v: &[i8]) -> f32 {
+        let sum: i32 = self.0.iter().zip(v).map(|(a, b)| *a as i32 * *b as i32).sum();
+        sum as f32 / (1024.0 * 127.0)
+    }
+}
+
+/// Weighted sum of vectors, length 1.
+fn blend<'a>(parts: impl Iterator<Item = (f64, &'a Vector)>) -> Vector {
+    let mut out: Vector = Vec::new();
+    for (w, v) in parts {
+        out.resize(v.len(), 0.0);
+        out.iter_mut().zip(v).for_each(|(o, x)| *o += w as f32 * x);
+    }
+    normal(out)
+}
+
+fn by_desc(a: f32, b: f32) -> Ordering {
+    b.total_cmp(&a)
+}
+
+// ---------------------------------------------------------------- 3. your taste
+
+/// A title of yours that is in the file.
+struct Mine {
+    weight: f64,
+    vector: Vector,
+    info: Info,
+}
+
+/// Titles you liked that are alike.
+struct Group {
+    title: String,
+    vector: Vector,
+    /// How big a part of your watching it is, 0 to 1.
+    share: f32,
+}
+
+struct Taste {
+    mine: Vec<Mine>,
+    groups: Vec<Group>,
+    /// All of it in one: liked titles pull, disliked ones push.
+    whole: Vector,
+}
+
+/// Your titles grouped by likeness: the two most alike groups are joined until none are clearly more alike than your
+/// titles are on average.
+fn grouped(mine: &[Mine]) -> Vec<Vec<usize>> {
+    let liked: Vec<usize> = (0..mine.len()).filter(|i| mine[*i].weight > 0.0).collect();
+    let sim: Vec<Vec<f32>> = mine.iter().map(|a| mine.iter().map(|b| dot(&a.vector, &b.vector)).collect()).collect();
+    let pairs: Vec<f32> = liked.iter().enumerate().flat_map(|(n, i)| liked[n + 1..].iter().map(|j| sim[*i][*j]).collect::<Vec<_>>()).collect();
+    let count = pairs.len().max(1) as f32;
+    let mean = pairs.iter().sum::<f32>() / count;
+    let spread = (pairs.iter().map(|x| (x - mean) * (x - mean)).sum::<f32>() / count).sqrt();
+    let limit = (mean + 0.5 * spread).max(0.15);
+    let mut groups: Vec<Vec<usize>> = liked.iter().map(|i| vec![*i]).collect();
+    loop {
+        let mut best: Option<(f32, usize, usize)> = None;
+        for a in 0..groups.len() {
+            for b in a + 1..groups.len() {
+                if groups[a].len() + groups[b].len() > 10 {
+                    continue;
+                }
+                let total: f32 = groups[a].iter().map(|i| groups[b].iter().map(|j| sim[*i][*j]).sum::<f32>()).sum();
+                let s = total / (groups[a].len() * groups[b].len()) as f32;
+                if s >= limit && best.map_or(true, |(x, _, _)| s > x) {
+                    best = Some((s, a, b));
+                }
+            }
+        }
+        let Some((_, a, b)) = best else { return groups };
+        let moved = groups.remove(b);
+        groups[a].extend(moved);
+    }
+}
+
+/// A row's name from what most of a group are: up to three genres, first the ones that set it apart from the rest of
+/// what you watch. No title of yours is named: it's all of them together.
+fn group_title(mine: &[Mine], members: &[usize], taken: &HashSet<String>) -> Option<String> {
+    let has = |i: usize, g: &str| mine[i].info.genres.iter().any(|x| x == g);
+    let mut names: Vec<&String> = members.iter().flat_map(|i| &mine[*i].info.genres).collect();
+    names.sort();
+    names.dedup();
+    let mut genres: Vec<(&String, f64)> = names
+        .into_iter()
+        .map(|g| (g, members.iter().filter(|i| has(**i, g)).count()))
+        .filter(|(_, n)| n * 2 >= members.len())
+        .map(|(g, n)| {
+            let everywhere = (0..mine.len()).filter(|i| mine[*i].weight > 0.0 && has(*i, g)).count().max(1);
+            (g, n as f64 / members.len() as f64 * (1.0 + mine.len() as f64 / everywhere as f64).ln())
+        })
+        .collect();
+    genres.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let shows = members.iter().filter(|i| mine[**i].info.series).count();
+    let kind = if shows == members.len() { " shows" } else if shows == 0 { " movies" } else { "" };
+    let names: Vec<&str> = genres.iter().take(3).map(|g| g.0.as_str()).collect();
+    // Two genres say enough; the kind or a third one tells it from a row that has the same two.
+    let two = names[..names.len().min(2)].join(" · ");
+    if two.is_empty() {
+        return None;
+    }
+    [two.clone(), two + kind, names.join(" · ")].into_iter().find(|t| !taken.contains(t))
+}
+
+fn taste(titles: &dyn Titles, seeds: &[Seed]) -> Taste {
+    let mine: Vec<Mine> = seeds
+        .iter()
+        .filter_map(|s| titles.find(&s.imdb).map(|i| Mine { weight: s.weight, vector: unit(titles.vector(i)), info: titles.info(i) }))
+        .collect();
+    let weight = |m: &[usize]| m.iter().map(|i| mine[*i].weight).sum::<f64>();
+    let mut sets = grouped(&mine);
+    sets.sort_by(|a, b| weight(b).total_cmp(&weight(a)));
+    // The big ones; a title that stands alone is still a taste of its own.
+    sets.truncate(10);
+    let all: f64 = sets.iter().map(|m| weight(m)).sum::<f64>().max(1e-9);
+    let mut taken = HashSet::new();
+    let groups = sets
+        .into_iter()
+        .map(|members| {
+            let title = if members.len() >= 2 { group_title(&mine, &members, &taken).unwrap_or_default() } else { String::new() };
+            taken.insert(title.clone());
+            Group { title, vector: blend(members.iter().map(|i| (mine[*i].weight, &mine[*i].vector))), share: (weight(&members) / all) as f32 }
+        })
+        .collect();
+    let whole = blend(mine.iter().map(|m| (m.weight, &m.vector)));
+    Taste { mine, groups, whole }
+}
+
+// ---------------------------------------------------------------- 4. picking
+
+/// A title that may be suggested.
+struct Scored {
+    info: Info,
+    vector: Vector,
+    /// How much it is like what it is compared with, 0 to 1.
+    like: f32,
+    score: f32,
+    /// The group of yours it is nearest to.
+    group: usize,
+}
+
+/// The best `n` of what is offered.
+struct Best {
+    n: usize,
+    list: Vec<(usize, f32)>,
+    least: f32,
+}
+
+impl Best {
+    fn new(n: usize) -> Best {
+        Best { n, list: Vec::with_capacity(2 * n + 1), least: f32::MIN }
+    }
+
+    fn offer(&mut self, i: usize, score: f32) {
+        if score <= self.least {
+            return;
+        }
+        self.list.push((i, score));
+        if self.list.len() > 2 * self.n {
+            self.cut();
+            self.least = self.list[self.n - 1].1;
+        }
+    }
+
+    fn cut(&mut self) {
+        self.list.sort_by(|a, b| by_desc(a.1, b.1));
+        self.list.truncate(self.n);
+    }
+
+    /// The places in the file, best first.
+    fn done(mut self) -> Vec<(usize, f32)> {
+        self.cut();
+        self.list
+    }
+}
+
+fn places(titles: &dyn Titles, ids: &[String]) -> HashSet<usize> {
+    ids.iter().filter_map(|id| titles.find(id)).collect()
+}
+
+/// Every title in the file against everything you watched, best first.
+fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &str) -> Vec<Scored> {
+    let skip = places(titles, seen);
+    let whole = Query::new(&taste.whole);
+    let groups: Vec<Query> = taste.groups.iter().map(|g| Query::new(&g.vector)).collect();
+    // First roughly, over the whole file: near one of your tastes, and near all of it together. A taste that is a small
+    // part of your watching gets its own look too, or a big one could fill the whole list.
+    let mut best = Best::new(400);
+    let mut own: Vec<Best> = groups.iter().map(|_| Best::new(40)).collect();
+    for i in (0..titles.len()).filter(|i| !skip.contains(i)) {
+        let v = titles.vector(i);
+        let mut near = f32::MIN;
+        for (g, own) in groups.iter().zip(&mut own) {
+            let like = g.like(v);
+            own.offer(i, like);
+            near = near.max(like);
+        }
+        best.offer(i, near + 0.5 * whole.like(v));
+    }
+    let mut found: Vec<usize> = own.into_iter().chain([best]).flat_map(|b| b.done()).map(|x| x.0).collect();
+    found.sort();
+    found.dedup();
+    // Then closely, against each title of yours.
+    let mut out: Vec<Scored> = found
+        .into_iter()
+        .map(|i| {
+            let vector = unit(titles.vector(i));
+            let mut each: Vec<f32> = taste.mine.iter().map(|m| m.weight as f32 * dot(&m.vector, &vector).max(0.0)).collect();
+            // Anything like a title you disliked counts against it.
+            let against: f32 = each.iter().filter(|x| **x < 0.0).sum();
+            each.sort_by(|a, b| by_desc(*a, *b));
+            // Your six nearest titles count together, so a near-copy of one doesn't beat a title with something of many.
+            let like = each.iter().take(6).filter(|x| **x > 0.0).map(|x| x.sqrt()).sum::<f32>() / 6.0 + 0.5 * dot(&taste.whole, &vector) + against;
+            let group = (0..taste.groups.len()).max_by(|a, b| dot(&taste.groups[*a].vector, &vector).total_cmp(&dot(&taste.groups[*b].vector, &vector))).unwrap_or(0);
+            Scored { info: titles.info(i), vector, like, score: 0.0, group }
+        })
+        .collect();
+    let most = out.iter().map(|s| s.like).fold(1e-6, f32::max);
+    for s in out.iter_mut() {
+        s.like = (s.like / most).clamp(0.0, 1.0);
+        s.score = (0.8 * s.like + 0.2 * s.info.popularity) * (0.92 + 0.16 * daily(day, &s.info.imdb) as f32);
+    }
+    out.sort_by(|a, b| by_desc(a.score, b.score));
+    out
+}
+
+/// The best ones, each less wanted the more it is like one already taken, and the more its group already has compared
+/// with how big a part of your watching that group is: a row covers all your tastes, in proportion.
+fn varied<'s>(from: &[&'s Scored], n: usize, groups: &[Group]) -> Vec<&'s Scored> {
+    let mut left: Vec<(&Scored, f32)> = from.iter().map(|s| (*s, 0.0)).collect();
+    let mut taken = vec![0.0; groups.len()];
+    let mut out: Vec<&Scored> = Vec::new();
+    while out.len() < n && !left.is_empty() {
+        let worth = |(s, near): &(&Scored, f32)| {
+            let over = ((taken[s.group] + 1.0) / (out.len() as f32 + 1.0) - groups[s.group].share).max(0.0);
+            s.score - near - 1.5 * over
+        };
+        let best = (0..left.len()).max_by(|a, b| worth(&left[*a]).total_cmp(&worth(&left[*b])).then(b.cmp(a))).unwrap_or(0);
+        let (s, _) = left.remove(best);
+        for (o, near) in left.iter_mut() {
+            *near = near.max(0.2 * dot(&o.vector, &s.vector));
+        }
+        taken[s.group] += 1.0;
+        out.push(s);
+    }
+    out
+}
+
+// ---------------------------------------------------------------- 5. what the apps show
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -404,18 +559,25 @@ pub struct Pick {
     #[serde(rename = "type")]
     pub kind: String,
     pub name: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub poster: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub background: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub description: Option<String>,
+    pub poster: String,
+    pub background: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub release_info: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub imdb_rating: Option<String>,
     pub genres: Vec<String>,
-    pub reason: String,
+}
+
+fn pick(i: &Info) -> Pick {
+    // The pictures Stremio's own catalogs use.
+    let picture = |kind: &str| format!("https://images.metahub.space/{kind}/{}/img", i.imdb);
+    Pick {
+        id: i.imdb.clone(),
+        kind: if i.series { "series".into() } else { "movie".into() },
+        name: i.name.clone(),
+        poster: picture("poster/small"),
+        background: picture("background/medium"),
+        release_info: (i.year > 0).then(|| i.year.to_string()),
+        genres: i.genres.iter().take(3).cloned().collect(),
+    }
 }
 
 #[derive(Serialize)]
@@ -425,206 +587,128 @@ pub struct Row {
     pub items: Vec<Pick>,
 }
 
-fn year_of(d: &Value) -> Option<String> {
-    let date = d["release_date"].as_str().or(d["first_air_date"].as_str()).unwrap_or("");
-    let y: String = date.chars().take(4).collect();
-    (!y.is_empty()).then_some(y)
+fn row(id: String, title: &str, items: &[&Scored]) -> Row {
+    Row { id, title: title.into(), items: items.iter().map(|s| pick(&s.info)).collect() }
 }
 
-fn to_pick(d: &Value, kind: &str, imdb: &str, reason: String) -> Pick {
-    let path = |k: &str, size: &str| d[k].as_str().filter(|p| !p.is_empty()).map(|p| format!("https://image.tmdb.org/t/p/{size}{p}"));
-    let votes = d["vote_count"].as_f64().unwrap_or(0.0);
-    Pick {
-        id: imdb.into(),
-        kind: if kind == "tv" { "series".into() } else { "movie".into() },
-        name: d["title"].as_str().or(d["name"].as_str()).unwrap_or("").into(),
-        poster: path("poster_path", "w342"),
-        background: path("backdrop_path", "w1280"),
-        description: d["overview"].as_str().filter(|o| !o.is_empty()).map(str::to_string),
-        release_info: year_of(d),
-        imdb_rating: d["vote_average"].as_f64().filter(|_| votes >= 20.0).map(|v| format!("{:.1}", v)),
-        genres: list(&d["genres"]).iter().take(3).map(|g| text(&g["name"])).collect(),
-        reason,
-    }
+/// What the apps know: the library's items and the star ratings, as for `seeds`.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+pub struct Args {
+    pub items: Vec<Value>,
+    pub ratings: Value,
+    pub now: f64,
+    /// "2026-12-25", the viewer's own date: the picks change a little every day. "New picks" adds a number to it.
+    pub day: String,
+    /// The title whose page is open, for "More like this".
+    pub imdb: String,
 }
 
-fn because(s: &Seed) -> String {
-    format!("Because you {} {}", if s.liked { "liked" } else { "watched" }, s.name)
+#[derive(Serialize, Default)]
+pub struct Rows {
+    /// "ok"; "noHistory": nothing watched or rated yet; "noData": the movie data file isn't here (yet).
+    pub state: &'static str,
+    /// What a page with no rows says.
+    pub message: &'static str,
+    pub rows: Vec<Row>,
+    /// Kept with the rows, to tell when they're out of date: another day, or a new `signature` from `seeds`.
+    pub signature: String,
 }
 
-/// The For You rows: `details` are the fetched details for `plan`'s list (null where a fetch failed), `seen` the
-/// titles never to pick.
-pub fn rows(found: &[SeedFound], trending: &[Value], day: &str, seen: &[String], details: &[Value]) -> Vec<Row> {
-    let cands = candidates(found, trending);
-    let fetch = to_fetch(&cands, day);
-    let seen: HashSet<&str> = seen.iter().map(String::as_str).collect();
+const NO_DATA: &str = "Your picks aren't ready yet. Codio is still getting its list of movies and shows.";
 
-    // Embeddings for seeds and candidates.
-    let mut df: HashMap<String, f64> = HashMap::new();
-    let mut note = |f: Vec<(String, f64)>| {
-        for (k, _) in &f {
-            *df.entry(k.clone()).or_insert(0.0) += 1.0;
-        }
-        f
+/// `forYou`: the For You page.
+pub fn for_you(titles: Option<&dyn Titles>, a: &Args) -> Rows {
+    let s = seeds(&a.items, &a.ratings, a.now);
+    let empty = |state| Rows {
+        state,
+        message: if state == "noData" { NO_DATA } else { "Watch or rate a few movies or shows and your picks show up here." },
+        signature: s.signature.clone(),
+        rows: Vec::new(),
     };
-    let seed_feats: Vec<_> = found.iter().map(|s| note(features(&s.d, &s.seed.kind))).collect();
-    let cand_feats: Vec<Option<Vec<(String, f64)>>> = fetch
-        .iter()
-        .enumerate()
-        .map(|(i, c)| details.get(i).filter(|d| d.is_object()).map(|d| note(features(d, &c.kind))))
-        .collect();
-    let n = (seed_feats.len() + cand_feats.iter().flatten().count()) as f64;
-    let mut taste = vec![0.0; DIM];
-    for (s, f) in found.iter().zip(&seed_feats) {
-        let v = embed(f, &df, n);
-        taste.iter_mut().zip(&v).for_each(|(t, x)| *t += s.seed.weight * x);
+    if !s.seeds.iter().any(|x| x.weight > 0.0) {
+        return empty("noHistory");
     }
-    let tn = taste.iter().map(|x| x * x).sum::<f64>().sqrt();
-    let tn = if tn > 0.0 { tn } else { 1.0 };
-    taste.iter_mut().for_each(|x| *x /= tn);
+    let Some(titles) = titles else { return empty("noData") };
+    let taste = taste(titles, &s.seeds);
+    if taste.groups.is_empty() {
+        return empty("noHistory");
+    }
+    let all = scored(titles, &taste, &s.seen, &a.day);
+    let recs: Vec<&Scored> = all.iter().collect();
 
-    struct Scored<'c, 'a> {
-        c: &'c Cand<'a>,
-        d: &'c Value,
-        imdb: String,
-        sim: f64,
-        score: f64,
-    }
-    let mut scored: Vec<Scored> = Vec::new();
-    let mut used: HashSet<String> = HashSet::new();
-    for (i, c) in fetch.iter().enumerate() {
-        let Some(d) = details.get(i).filter(|d| d.is_object()) else { continue };
-        let imdb = d["external_ids"]["imdb_id"].as_str().or(d["imdb_id"].as_str());
-        let Some(imdb) = imdb.filter(|x| x.starts_with("tt")) else { continue };
-        if seen.contains(imdb) || used.contains(imdb) || d["adult"] == true {
-            continue;
+    // Wildcards: well-known titles a bit outside your usual, in the day's random order.
+    let mut likes: Vec<f32> = recs.iter().map(|s| s.like).collect();
+    likes.sort_by(f32::total_cmp);
+    let median = likes.get(likes.len() / 2).copied().unwrap_or(0.0);
+    let mut wild: Vec<&Scored> = recs.iter().skip(20).filter(|s| s.like < median && s.info.popularity > 0.4).copied().collect();
+    wild.sort_by(|x, y| daily(&a.day, &format!("w{}", x.info.imdb)).total_cmp(&daily(&a.day, &format!("w{}", y.info.imdb))));
+
+    let mut shown: HashSet<&str> = HashSet::new();
+    let mut top = varied(&recs, 20, &taste.groups);
+    for (n, at) in [5, 12].into_iter().enumerate() {
+        if let Some(w) = wild.get(n).filter(|w| top.len() > at && !top.iter().any(|t| t.info.imdb == w.info.imdb)) {
+            top.insert(at, w);
         }
-        used.insert(imdb.to_string());
-        let sim = cand_feats[i].as_ref().map(|f| dot(&taste, &embed(f, &df, n))).unwrap_or(0.0);
-        scored.push(Scored { c, d, imdb: imdb.into(), sim, score: 0.0 });
     }
-    let max_cf = scored.iter().map(|s| s.c.cf).fold(1e-6, f64::max);
-    let max_sim = scored.iter().map(|s| s.sim).fold(1e-6, f64::max);
-    for s in scored.iter_mut() {
-        let votes = s.d["vote_count"].as_f64().unwrap_or(0.0);
-        let quality = if votes >= 50.0 { s.d["vote_average"].as_f64().unwrap_or(0.0) / 10.0 } else { 0.5 };
-        let base = 0.45 * (s.c.cf / max_cf) + 0.45 * (s.sim.max(0.0) / max_sim) + 0.1 * quality;
-        s.score = base * (0.85 + 0.3 * daily(day, &s.imdb));
-    }
-
-    let reason_of = |s: &Scored| match (s.c.best, s.c.trending) {
-        (Some(b), _) => because(b),
-        (None, true) => "Trending this week".to_string(),
-        _ => "Something a bit different".to_string(),
+    top.truncate(20);
+    top.iter().for_each(|s| {
+        shown.insert(&s.info.imdb);
+    });
+    let mut rows = vec![row("top".into(), "Top picks for you", &top)];
+    let mut add = |id: String, title: &str, items: Vec<&'_ Scored>| {
+        if items.len() >= 4 {
+            rows.push(row(id, title, &items));
+        }
+        rows.len()
     };
-    let wild_reason = |s: &Scored| if s.c.trending { "Trending this week".to_string() } else { "Something a bit different".to_string() };
-    let by_score = |a: &&Scored, b: &&Scored| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal);
-    let mut recs: Vec<&Scored> = scored.iter().filter(|s| !s.c.trending).collect();
-    recs.sort_by(by_score);
+    for (i, g) in taste.groups.iter().enumerate().filter(|(_, g)| !g.title.is_empty()).take(6) {
+        let items: Vec<&Scored> = recs.iter().filter(|s| s.group == i && !shown.contains(s.info.imdb.as_str())).take(20).copied().collect();
+        if items.len() >= 4 {
+            items.iter().for_each(|s| {
+                shown.insert(&s.info.imdb);
+            });
+            add(format!("group-{i}"), &g.title, items);
+        }
+    }
+    let different: Vec<&Scored> = wild.iter().skip(2).filter(|s| !shown.contains(s.info.imdb.as_str())).take(15).copied().collect();
+    different.iter().for_each(|s| {
+        shown.insert(&s.info.imdb);
+    });
+    add("different".into(), "Something different", different);
+    add("more".into(), "More you might like", recs.iter().filter(|s| !shown.contains(s.info.imdb.as_str())).take(20).copied().collect());
+    Rows { state: "ok", message: "", rows, signature: s.signature }
+}
 
-    // Wildcards: recommended by your seeds but less like your usual (lower half by closeness), plus trending titles
-    // that share a genre with your top genres, in the day's random order.
-    let mut sims: Vec<f64> = recs.iter().map(|s| s.sim).collect();
-    sims.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-    let median = sims.get(sims.len() / 2).copied().unwrap_or(0.0);
-    let mut gw: Vec<(String, f64)> = Vec::new();
-    for s in found.iter().filter(|s| s.seed.weight > 0.0) {
-        for g in list(&s.d["genres"]) {
-            let id = text(&g["id"]);
-            match gw.iter_mut().find(|(k, _)| *k == id) {
-                Some(e) => e.1 += s.seed.weight,
-                None => gw.push((id, s.seed.weight)),
-            }
-        }
+/// `moreLikeThis`: the row at the bottom of a title's page. Mostly that title, with a lean towards what you like.
+pub fn more_like_this(titles: Option<&dyn Titles>, a: &Args) -> Rows {
+    let Some(titles) = titles else { return Rows { state: "noData", message: NO_DATA, ..Default::default() } };
+    let Some(at) = titles.find(&a.imdb) else { return Rows { state: "ok", ..Default::default() } };
+    let s = seeds(&a.items, &a.ratings, a.now);
+    let whole = taste(titles, &s.seeds).whole;
+    let own = unit(titles.vector(at));
+    let genres = titles.info(at).genres;
+    let mut skip = places(titles, &s.watched);
+    skip.insert(at);
+    let query = Query::new(&own);
+    let mut best = Best::new(150);
+    for i in (0..titles.len()).filter(|i| !skip.contains(i)) {
+        best.offer(i, query.like(titles.vector(i)));
     }
-    gw.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
-    let top_genres: HashSet<String> = gw.into_iter().take(6).map(|(g, _)| g).collect();
-    let day_order = |a: &&Scored, b: &&Scored| daily(day, &format!("w{}", a.imdb)).partial_cmp(&daily(day, &format!("w{}", b.imdb))).unwrap();
-    let mut wild_rec: Vec<&Scored> = recs.iter().skip(20).filter(|s| s.sim < median).copied().collect();
-    wild_rec.sort_by(day_order);
-    let mut wild_tr: Vec<&Scored> = scored
-        .iter()
-        .filter(|s| s.c.trending && list(&s.d["genres"]).iter().any(|g| top_genres.contains(&text(&g["id"]))))
-        .collect();
-    wild_tr.sort_by(day_order);
-    let mut wild: Vec<&Scored> = Vec::new();
-    let mut i = 0;
-    while wild.len() < 12 && (i < wild_rec.len() || i < wild_tr.len()) {
-        if i < wild_rec.len() {
-            wild.push(wild_rec[i]);
-        }
-        if i < wild_tr.len() {
-            wild.push(wild_tr[i]);
-        }
-        i += 1;
-    }
-
-    let mut rows: Vec<Row> = Vec::new();
-    let mut shown: HashSet<String> = HashSet::new();
-    let same = |a: &Scored, b: &Scored| std::ptr::eq(a, b);
-    // Top picks: the best 20 of the day, with two wildcards slipped in (6th and 13th).
-    let mut top: Vec<&Scored> = recs.iter().take(20).copied().collect();
-    let slip: Vec<&Scored> = wild.iter().take(2).copied().collect();
-    if let Some(w) = slip.first() {
-        if top.len() >= 6 {
-            top.insert(5, w);
-        }
-    }
-    if let Some(w) = slip.get(1) {
-        if top.len() >= 13 {
-            top.insert(12, w);
-        }
-    }
-    let top_items: Vec<Pick> = top
-        .iter()
-        .take(20)
-        .map(|s| {
-            shown.insert(s.imdb.clone());
-            let reason = if slip.iter().any(|w| same(w, s)) { wild_reason(s) } else { reason_of(s) };
-            to_pick(s.d, &s.c.kind, &s.imdb, reason)
+    let mut found: Vec<(f32, Info)> = best
+        .done()
+        .into_iter()
+        .map(|(i, like)| {
+            let info = titles.info(i);
+            let shared = info.genres.iter().filter(|g| genres.contains(g)).count() as f32 / genres.len().max(1) as f32;
+            let lean = if whole.is_empty() { 0.0 } else { dot(&whole, &unit(titles.vector(i))) };
+            (like + 0.1 * shared + 0.15 * lean + 0.15 * info.popularity, info)
         })
         .collect();
-    if top_items.len() >= 4 {
-        rows.push(Row { id: "top".into(), title: "Top picks for you".into(), items: top_items });
-    }
-
-    // "Because you watched …" for your three strongest seeds.
-    for f in found.iter().filter(|s| s.seed.weight > 0.0).take(3) {
-        let items: Vec<&Scored> =
-            recs.iter().filter(|s| !shown.contains(&s.imdb) && s.c.seeds.contains(f.seed.imdb.as_str())).take(15).copied().collect();
-        if items.len() < 4 {
-            continue;
-        }
-        let title = because(&f.seed);
-        let picks = items
-            .iter()
-            .map(|s| {
-                shown.insert(s.imdb.clone());
-                to_pick(s.d, &s.c.kind, &s.imdb, title.clone())
-            })
-            .collect();
-        rows.push(Row { id: format!("because-{}", f.seed.imdb), title, items: picks });
-    }
-
-    let different: Vec<&Scored> = wild.iter().skip(2).filter(|s| !shown.contains(&s.imdb)).take(10).copied().collect();
-    if different.len() >= 4 {
-        let picks = different
-            .iter()
-            .map(|s| {
-                shown.insert(s.imdb.clone());
-                to_pick(s.d, &s.c.kind, &s.imdb, wild_reason(s))
-            })
-            .collect();
-        rows.push(Row { id: "different".into(), title: "Something different".into(), items: picks });
-    }
-
-    // The rest of the good ones.
-    let more: Vec<&Scored> = recs.iter().filter(|s| !shown.contains(&s.imdb)).take(20).copied().collect();
-    if more.len() >= 4 {
-        let picks = more.iter().map(|s| to_pick(s.d, &s.c.kind, &s.imdb, reason_of(s))).collect();
-        rows.push(Row { id: "more".into(), title: "More you might like".into(), items: picks });
-    }
-    rows
+    found.sort_by(|a, b| by_desc(a.0, b.0));
+    let items: Vec<Pick> = found.iter().take(20).map(|(_, i)| pick(i)).collect();
+    let rows = if items.len() >= 4 { vec![Row { id: "more".into(), title: "More like this".into(), items }] } else { Vec::new() };
+    Rows { state: "ok", rows, ..Default::default() }
 }
 
 #[cfg(test)]
@@ -633,11 +717,9 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn fnv_matches_the_apps() {
-        // Same as Math.imul-based fnv in forYouData.ts.
+    fn fnv_is_the_usual_one() {
         assert_eq!(fnv(""), 0x811c9dc5);
         assert_eq!(fnv("a"), 0xe40c292c);
-        assert_eq!(fnv("é"), fnv("\u{e9}"));
     }
 
     #[test]
@@ -648,72 +730,171 @@ mod tests {
         assert_eq!(parse_iso_ms("nope"), None);
     }
 
+    const NOW: f64 = 1_800_000_000_000.0;
+
     #[test]
     fn seed_weights() {
-        let now = 1_800_000_000_000.0;
-        assert!((seed_weight(true, true, true, 0.0, now, now) - 1.0).abs() < 1e-9);
-        assert!((seed_weight(true, true, true, 36e6, now, now) - 1.6).abs() < 1e-9);
-        assert!((seed_weight(false, true, false, 0.0, now - 60.0 * 864e5, now) - 0.45 * 0.675).abs() < 1e-9);
-        assert_eq!(seed_weight(false, false, false, 0.0, now, now), 0.0);
+        let days = |n: f64| NOW - n * 864e5;
+        let w = |w: Watched| seed_weight(&w, NOW);
+        assert!((w(Watched { finished: true, last_ms: NOW, ..Default::default() }) - 0.6).abs() < 1e-9);
+        assert!((w(Watched { finished: true, overall_ms: 36e6, last_ms: NOW, ..Default::default() }) - 1.0).abs() < 1e-9);
+        assert!((w(Watched { finished: true, last_ms: days(120.0), ..Default::default() }) - 0.45).abs() < 1e-9);
+        assert!((w(Watched { movie: true, finished: true, times: 2.0, last_ms: NOW, ..Default::default() }) - 0.9).abs() < 1e-9);
+        assert_eq!(w(Watched::default()), 0.0);
+        // Stopped a quarter in: still going this week, given up on after a month.
+        let part = |ago: f64| Watched { movie: true, started: true, part: 0.25, last_ms: days(ago), ..Default::default() };
+        assert!(w(part(3.0)) > 0.2 && w(part(30.0)) < 0.1);
+    }
+
+    #[test]
+    fn stars() {
+        for (stars, w) in [(5.0, 2.2), (4.5, 1.6), (2.5, 0.0), (0.5, -1.6)] {
+            assert!((star_weight(stars) - w).abs() < 1e-9, "{stars}");
+        }
+        assert!((1..=9).all(|i| star_weight(i as f64 / 2.0) <= star_weight(i as f64 / 2.0 + 0.5)));
     }
 
     #[test]
     fn seeds_from_library() {
-        let now = 1_800_000_000_000.0;
         let items = vec![
             json!({"_id":"tt1","type":"movie","name":"A","state":{"timesWatched":1,"lastWatched":"2027-01-15T08:00:00.000Z"}}),
             json!({"_id":"tt2","type":"series","name":"B","state":{"timeOffset":10,"duration":100}}),
             json!({"_id":"tt3","type":"movie","name":"C","removed":true,"temp":true,"state":{}}),
+            json!({"_id":"tt4","type":"movie","name":"E","state":{}}),
             json!({"_id":"kitsu:1","type":"series","name":"D","state":{"timesWatched":3}}),
         ];
-        let r = seeds(&items, &[], now);
-        assert_eq!(r.seeds.iter().map(|s| s.imdb.as_str()).collect::<Vec<_>>(), ["tt1", "tt2"]);
+        let r = seeds(&items, &Value::Null, NOW);
+        assert_eq!(r.seeds.iter().map(|s| s.imdb.as_str()).collect::<Vec<_>>(), ["tt1", "tt2", "tt4"]);
         assert_eq!(r.seeds[1].kind, "tv");
-        assert_eq!(r.signature, "tt1,tt2");
-        assert_eq!(r.seen, ["tt1", "tt2", "kitsu:1"]);
+        assert_eq!(r.signature, "tt1,tt2,tt4|");
+        assert_eq!(r.seen, ["tt1", "tt2", "tt4", "kitsu:1"]);
+        assert_eq!(r.watched, ["tt1", "tt2", "kitsu:1"]);
 
-        // Stars: 5 beats watching, 1 star becomes a negative seed at the end, a rating replaces the library seed.
-        let rate = |id: &str, stars: i64| Rating { id: id.into(), kind: "movie".into(), name: id.into(), stars, date: now };
-        let r = seeds(&items, &[rate("tt2", 1), rate("tt9", 5)], now);
-        assert_eq!(r.seeds.iter().map(|s| (s.imdb.as_str(), s.liked)).collect::<Vec<_>>(), [("tt9", true), ("tt1", false), ("tt2", false)]);
-        assert_eq!(r.seeds[2].weight, -1.5);
-        assert_eq!(r.signature, "tt9,tt1");
-        assert!(r.seen.contains(&"tt9".to_string()));
+        // Stars: a high rating beats watching, a low one becomes a negative seed at the end, a rating replaces the
+        // library seed, and a rating taken back (0) counts for nothing.
+        let rate = |stars: f64| json!({"type": "movie", "name": "x", "stars": stars, "at": NOW});
+        let r = seeds(&items, &json!({"tt2": rate(1.0), "tt9": rate(4.5), "tt4": rate(0.0)}), NOW);
+        assert_eq!(r.seeds.iter().map(|s| s.imdb.as_str()).collect::<Vec<_>>(), ["tt9", "tt1", "tt4", "tt2"]);
+        assert_eq!(r.seeds[3].weight, star_weight(1.0));
+        assert!(r.seen.contains(&"tt9".to_string()) && !r.watched.contains(&"tt4".to_string()));
     }
 
-    fn detail(id: i64, imdb: &str, genres: &[i64], votes: f64) -> Value {
-        json!({"id": id, "title": format!("T{id}"), "genres": genres.iter().map(|g| json!({"id": g, "name": format!("G{g}")})).collect::<Vec<_>>(),
-               "overview": "A detective hunts a killer across the city", "release_date": "2019-05-01", "vote_count": votes, "vote_average": 7.5,
-               "external_ids": {"imdb_id": imdb}, "poster_path": "/p.jpg"})
+    // ---- A small made-up movie file: three kinds of titles, 120 of each, a little apart from each other.
+
+    struct Made {
+        vectors: Vec<Vec<i8>>,
+        infos: Vec<Info>,
+    }
+
+    const KINDS: [(&str, &[&str]); 3] = [("crime", &["Crime", "Thriller"]), ("space", &["Science Fiction", "Adventure"]), ("comedy", &["Comedy"])];
+
+    impl Made {
+        fn new() -> Made {
+            let (mut vectors, mut infos) = (Vec::new(), Vec::new());
+            for n in 0..360u32 {
+                let kind = (n % 3) as usize;
+                let noise = |d: u32| (fnv(&format!("{n}|{d}")) % 1000) as f32 / 1000.0 - 0.5;
+                let v: Vector = (0..32).map(|d| if d as usize / 10 == kind { 1.0 } else { 0.0 } + 1.4 * noise(d)).collect();
+                vectors.push(normal(v).iter().map(|x| (x * 127.0).round() as i8).collect());
+                infos.push(Info {
+                    imdb: format!("tt{n}"),
+                    series: n % 5 == 0,
+                    name: format!("{} {n}", KINDS[kind].0),
+                    year: 2000,
+                    genres: KINDS[kind].1.iter().map(|g| g.to_string()).collect(),
+                    popularity: 1.0 - n as f32 / 360.0,
+                });
+            }
+            Made { vectors, infos }
+        }
+    }
+
+    impl Titles for Made {
+        fn len(&self) -> usize {
+            self.vectors.len()
+        }
+        fn find(&self, imdb: &str) -> Option<usize> {
+            self.infos.iter().position(|i| i.imdb == imdb)
+        }
+        fn vector(&self, i: usize) -> &[i8] {
+            &self.vectors[i]
+        }
+        fn info(&self, i: usize) -> Info {
+            self.infos[i].clone()
+        }
+    }
+
+    fn watched(ids: &[u32]) -> Vec<Value> {
+        ids.iter().map(|i| json!({"_id": format!("tt{i}"), "type": "movie", "name": "x", "state": {"timesWatched": 1, "lastWatched": "2027-01-10T08:00:00.000Z"}})).collect()
+    }
+
+    fn args(ids: &[u32], ratings: Value) -> Args {
+        Args { items: watched(ids), ratings, now: NOW, day: "2026-12-25".into(), ..Default::default() }
+    }
+
+    fn count(items: &[Pick], kind: &str) -> usize {
+        items.iter().filter(|p| p.name.starts_with(kind)).count()
     }
 
     #[test]
-    fn rows_end_to_end() {
-        let recs: Vec<Value> = (100..130).map(|i| json!({"id": i})).collect();
-        let mut d = detail(1, "tt1", &[18, 80], 100.0);
-        d["recommendations"] = json!({"results": recs});
-        d["similar"] = json!({"results": [{"id": 200}]});
-        let found = vec![SeedFound { seed: Seed { imdb: "tt1".into(), kind: "movie".into(), name: "Seven".into(), weight: 1.0, liked: false }, key: "movie:1".into(), d }];
-        let trending = vec![json!({"id": 300, "media_type": "tv"}), json!({"id": 1, "media_type": "movie"}), json!({"id": 301, "media_type": "person"})];
-        let fetch = plan(&found, &trending, "2026-12-23");
-        assert_eq!(fetch.len(), 21 + 1);
-        assert_eq!((fetch[0].kind.as_str(), fetch[0].id), ("movie", 100));
-        assert_eq!((fetch[21].kind.as_str(), fetch[21].id), ("tv", 300));
-        let details: Vec<Value> = fetch
-            .iter()
-            .map(|f| if f.id == 105 { Value::Null } else { detail(f.id, &format!("tt{}", f.id), if f.id % 2 == 0 { &[18] } else { &[35] }, 80.0) })
-            .collect();
-        let r = rows(&found, &trending, "2026-12-23", &["tt101".into()], &details);
-        assert_eq!(r[0].id, "top");
-        assert_eq!(r[0].items.len(), 20);
-        let all: Vec<&str> = r.iter().flat_map(|row| row.items.iter().map(|p| p.id.as_str())).collect();
-        assert!(!all.contains(&"tt101") && !all.contains(&"tt105"));
-        let unique: HashSet<&&str> = all.iter().collect();
-        assert_eq!(unique.len(), all.len());
-        assert_eq!(r[0].items[0].poster.as_deref(), Some("https://image.tmdb.org/t/p/w342/p.jpg"));
-        assert_eq!(r[0].items[0].imdb_rating.as_deref(), Some("7.5"));
-        // Same day, same picks.
-        let again = rows(&found, &trending, "2026-12-23", &["tt101".into()], &details);
-        assert_eq!(serde_json::to_string(&again).unwrap(), serde_json::to_string(&r).unwrap());
+    fn everything_you_watched_leads_to_the_picks() {
+        let t = Made::new();
+        // Four crime, two space, one comedy.
+        let r = for_you(Some(&t), &args(&[3, 6, 9, 12, 1, 4, 2], Value::Null));
+        assert_eq!(r.state, "ok");
+        let top = &r.rows[0];
+        assert_eq!((top.title.as_str(), top.items.len()), ("Top picks for you", 20));
+        let (crime, space, comedy) = (count(&top.items, "crime"), count(&top.items, "space"), count(&top.items, "comedy"));
+        assert!(crime > space && space > comedy && comedy >= 1, "{crime} {space} {comedy}");
+        let titles: Vec<&str> = r.rows.iter().map(|r| r.title.as_str()).collect();
+        let row = r.rows.iter().find(|r| r.title.contains("Crime")).unwrap_or_else(|| panic!("{titles:?}"));
+        assert_eq!(count(&row.items, "crime"), row.items.len());
+        assert!(!titles.iter().any(|t| t.contains("Because")));
+        let all: Vec<&str> = r.rows.iter().flat_map(|r| r.items.iter().map(|p| p.id.as_str())).collect();
+        assert_eq!(all.iter().collect::<HashSet<_>>().len(), all.len());
+        assert!(!["tt3", "tt1", "tt2"].iter().any(|i| all.contains(i)));
+    }
+
+    #[test]
+    fn stars_steer() {
+        let t = Made::new();
+        let ids = [3, 6, 1, 4];
+        let crime = |ratings: Value| count(&for_you(Some(&t), &args(&ids, ratings)).rows[0].items, "crime");
+        let rate = |a: f64| json!({"tt3": {"stars": a, "type": "movie", "at": NOW}, "tt6": {"stars": a, "type": "movie", "at": NOW}});
+        let (hated, unrated, loved) = (crime(rate(0.5)), crime(Value::Null), crime(rate(5.0)));
+        assert!(hated <= 2 && hated < unrated && unrated < loved, "{hated} {unrated} {loved}");
+    }
+
+    #[test]
+    fn same_day_same_picks() {
+        let t = Made::new();
+        let on = |day: &str| serde_json::to_string(&for_you(Some(&t), &Args { day: day.into(), ..args(&[3, 6, 1], Value::Null) }).rows).unwrap();
+        assert_eq!(on("2026-12-25"), on("2026-12-25"));
+        assert_ne!(on("2026-12-25"), on("2026-12-26"));
+    }
+
+    #[test]
+    fn more_like_this_row() {
+        let t = Made::new();
+        let r = more_like_this(Some(&t), &Args { imdb: "tt10".into(), ..args(&[1, 4, 3], Value::Null) });
+        let items = &r.rows[0].items;
+        assert_eq!((r.rows[0].title.as_str(), items.len()), ("More like this", 20));
+        assert_eq!(count(items, "space"), 20);
+        assert!(!items.iter().any(|p| ["tt10", "tt1", "tt4"].contains(&p.id.as_str())));
+        assert_eq!(items[0].poster, format!("https://images.metahub.space/poster/small/{}/img", items[0].id));
+        // Nothing watched yet still works; a title the file doesn't have gets no row.
+        assert_eq!(more_like_this(Some(&t), &Args { imdb: "tt10".into(), ..Default::default() }).rows.len(), 1);
+        assert!(more_like_this(Some(&t), &Args { imdb: "tt99999".into(), ..Default::default() }).rows.is_empty());
+    }
+
+    #[test]
+    fn nothing_to_go_by() {
+        let t = Made::new();
+        assert_eq!(for_you(Some(&t), &args(&[], Value::Null)).state, "noHistory");
+        assert_eq!(for_you(Some(&t), &args(&[88888], Value::Null)).state, "noHistory");
+        assert_eq!(for_you(None, &args(&[3], Value::Null)).state, "noData");
+        assert_eq!(more_like_this(None, &Args { imdb: "tt3".into(), ..Default::default() }).state, "noData");
+        // One title is enough.
+        assert_eq!(for_you(Some(&t), &args(&[3], Value::Null)).rows[0].items.len(), 20);
     }
 }

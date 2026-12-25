@@ -15,3 +15,16 @@ export const savedProfile = (): any => {
         return null;
     }
 };
+
+export const LIBRARY_KEY = 'codio.engine.library';
+
+// The whole library as the engine last saved it (a second after a change), removed and temp titles too, as Stremio's
+// own library items.
+export const savedLibrary = (): any[] => {
+    try {
+        const items = JSON.parse(window.localStorage.getItem(LIBRARY_KEY) ?? '{}')?.items ?? {};
+        return Object.keys(items).filter((k) => items[k] && typeof items[k] === 'object').map((k) => ({ ...items[k], _id: String(items[k]._id ?? k) }));
+    } catch (_e) {
+        return [];
+    }
+};

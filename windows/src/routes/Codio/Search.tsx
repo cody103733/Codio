@@ -5,6 +5,7 @@ import classnames from 'classnames';
 import { useSearchParams } from 'react-router-dom';
 
 import { searchCatalogs, homeCatalogs, loadCatalog, type Addon, type Meta } from './api';
+import { savedLibrary } from 'codio/engine/saved';
 import { codioCore } from 'codio/autoplay/core';
 import { NavBar, PosterGrid, Spinner, styles } from './components';
 import { limits } from 'codio/engine/limits';
@@ -68,13 +69,7 @@ const knownTitles = async (addons: Addon[]): Promise<string[]> => {
         ])))
             .then((all) => all.flat().map((m) => m.name));
     }
-    const library: string[] = [];
-    ['library', 'library_recent'].forEach((key) => {
-        try {
-            const items = JSON.parse(window.localStorage.getItem(key) ?? '{}')?.items ?? {};
-            Object.values(items).forEach((it: any) => { if (it && typeof it.name === 'string') library.push(it.name); });
-        } catch (_e) { /* no library yet */ }
-    });
+    const library = savedLibrary().map((it) => it.name).filter((n) => typeof n === 'string');
     return [...(await popularTitles), ...library];
 };
 

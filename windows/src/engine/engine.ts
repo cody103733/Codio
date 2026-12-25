@@ -4,10 +4,9 @@
 // The saved shapes are Stremio's own. The first start copies what the web engine had saved and leaves that untouched,
 // so it stays there as a backup.
 
-import { PROFILE_KEY } from './saved';
+import { LIBRARY_KEY, PROFILE_KEY } from './saved';
 import { limits } from './limits';
 
-const LIBRARY_KEY = 'codio.engine.library';
 const EPISODES_KEY = 'codio.engine.episodes';
 const TRACKS_KEY = 'codio.engine.tracks';
 const CINEMETA = 'https://v3-cinemeta.strem.io/manifest.json';

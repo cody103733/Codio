@@ -69,6 +69,15 @@ final class PlayerScreen extends Screen {
         }
     }
 
+    /** Another episode comes after this one (or may: a show's episodes haven't loaded). */
+    boolean hasNext() {
+        return next != null || !"movie".equals(meta.type) && meta.videos.isEmpty();
+    }
+
+    String videoId() {
+        return videoId;
+    }
+
     /** The player moved on to another episode (binge watching). */
     void setVideo(String vid) {
         if (vid == null || vid.equals(videoId)) return;

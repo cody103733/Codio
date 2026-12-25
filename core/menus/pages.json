@@ -88,10 +88,6 @@
       "label": "Movies, shows or a topic"
     },
     {
-      "id": "topicKey",
-      "label": "Add your TMDB key in Settings to find titles by topic."
-    },
-    {
       "id": "recent",
       "label": "Recent searches"
     },
@@ -147,6 +143,10 @@
       "label@phones": "Library",
       "labelOn": "✓ Library",
       "labelOn@phones": "Library"
+    },
+    {
+      "id": "rate",
+      "label": "Rate"
     },
     {
       "id": "trailer",

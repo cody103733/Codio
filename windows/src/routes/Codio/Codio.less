@@ -1066,6 +1066,13 @@
         height: calc(@u * 480);
     }
 
+    // "More like this", under the episodes or a movie's buttons; the page moves up to it (Detail.tsx).
+    .detail-more {
+        position: absolute;
+        left: 0;
+        right: 0;
+    }
+
     .season-strip {
         height: calc(@u * 92);
     }
@@ -2425,15 +2432,8 @@
     }
 }
 
-// ---- For You (DESIGN.md "For You"): Home's layout, with why each pick is there.
+// ---- For You (DESIGN.md "For You"): Home's layout.
 .foryou {
-    .foryou-reason {
-        font-size: calc(@u * 24);
-        font-weight: 700;
-        color: @red-soft;
-        margin-bottom: calc(@u * 14);
-    }
-
     .foryou-empty {
         position: absolute;
         inset: 0;
@@ -2457,4 +2457,73 @@
         font-size: calc(@u * 27);
         color: @body;
     }
+}
+
+// ---- Rating a title (Rating.tsx)
+.rate {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: fade(#000, 70%);
+    animation: codio-fade 160ms ease both;
+}
+
+.rate-card {
+    width: calc(@u * 860);
+    padding: calc(@u * 52);
+    border-radius: calc(@u * 20);
+    background: @card;
+    text-align: center;
+}
+
+.rate-title {
+    font-size: calc(@u * 40);
+    font-weight: 700;
+}
+
+.rate-name {
+    margin-top: calc(@u * 8);
+    font-size: calc(@u * 27);
+    color: @dim;
+}
+
+.rate-stars {
+    display: flex;
+    width: 100%;
+    margin: calc(@u * 32) 0 calc(@u * 20) 0;
+    border-radius: calc(@u * 16);
+
+    &:focus-visible {
+        background: @raised;
+    }
+}
+
+.rate-star {
+    flex: 1;
+    min-width: 0;
+    height: calc(@u * 128);
+    pointer-events: none;
+}
+
+.rate-star-empty {
+    fill: #333;
+}
+
+.rate-star-full {
+    fill: @red;
+}
+
+.rate-word {
+    font-size: calc(@u * 34);
+    font-weight: 700;
+}
+
+.rate-buttons {
+    display: flex;
+    justify-content: center;
+    gap: calc(@u * 20);
+    margin-top: calc(@u * 36);
 }
