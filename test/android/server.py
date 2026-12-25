@@ -112,7 +112,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.clip("dense.mp4", rate=8000000)
         if path in ("/film/cdte/2.mp4", "/film/cdtk/2.mp4"):
             return self.clip("ahead-1080p.mp4")
-        film = re.search(r"cdt[e-hjkpx]", path)
+        film = re.search(r"cdt[e-kpx]", path)
         if film and path.startswith("/meta/"):
             return self.json(meta4(film.group(0)))
         if film and path.startswith("/stream/"):
@@ -120,14 +120,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path == "/film/cdtj/1080p.mp4":
             return self.clip("film.mp4", rate=6000000)
         # After a jump into the middle of it: cdtf and cdtp (picked by hand) take the request and never send anything, to
-        # whoever asks in the first 19 s. cdtg fills the player's buffer slowly, cdth even more so.
-        if path in ("/film/cdtf/1080p.mp4", "/film/cdtp/1080p.mp4", "/film/cdtg/1080p.mp4", "/film/cdth/1080p.mp4"):
+        # whoever asks in the first 19 s. cdtg fills the player's buffer slowly, cdth even more so, cdti thinks for 10 s first.
+        if path in ("/film/cdtf/1080p.mp4", "/film/cdtp/1080p.mp4", "/film/cdtg/1080p.mp4", "/film/cdth/1080p.mp4", "/film/cdti/1080p.mp4"):
             m = re.match(r"bytes=(\d+)-", self.headers.get("Range", ""))
             middle = m and 60000000 < int(m.group(1)) < 250000000
             if middle and path[9] in "fp" and time.time() - held(path + " middle") < 19:
                 time.sleep(150)
                 self.close_connection = True
                 return None
+            if middle and path[9] == "i":
+                time.sleep(10)
             return self.clip("film.mp4", rate=6000000, trickle={"g": 32000, "h": 20000}.get(path[9], 0) if middle else 0)
         if path == "/film/cdtx/1080p.mp4":
             return self.clip("ahead-1080p.mp4", ends=15000000)
