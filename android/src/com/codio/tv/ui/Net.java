@@ -61,12 +61,27 @@ public final class Net {
 
     /** An addon's answer: gives up after the core's addonMs, so a hung addon can't leave a row, a search or Play waiting. */
     public static String addon(String url) throws IOException {
-        return new String(getBytes(url, limit("addonMs", 5000)), StandardCharsets.UTF_8);
+        return addon(url, true);
     }
 
     /** addon(), past the HTTP cache: what the addon says now. */
     public static String addonNow(String url) throws IOException {
-        return new String(getBytes(url, limit("addonMs", 5000), false), StandardCharsets.UTF_8);
+        return addon(url, false);
+    }
+
+    private static String addon(String url, boolean httpCache) throws IOException {
+        long began = android.os.SystemClock.elapsedRealtime();
+        boolean ok = false;
+        try {
+            byte[] b = getBytes(url, limit("addonMs", 5000), httpCache);
+            ok = true;
+            return new String(b, StandardCharsets.UTF_8);
+        } catch (Missing e) {
+            ok = true;
+            throw e;
+        } finally {
+            AddonHealth.heard(url, ok, android.os.SystemClock.elapsedRealtime() - began);
+        }
     }
 
     /** Asks for a file's first bytes: {status, type, total (bytes of the whole file, 0 when it doesn't say)}. */

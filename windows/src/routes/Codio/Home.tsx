@@ -8,6 +8,7 @@ import { homeCatalogs, loadCatalog, rowTitle, dedupe, backgroundOf, logoOf, info
 import { NavBar, Backdrop, TitleArt, Poster, Strip, Spinner, CodioButton, styles } from './components';
 import { useAddons, useContinueWatching, useHomeScroll, useOpen } from './useCodio';
 import BrandLogo from 'codio/app/BrandLogo';
+import { checkAll } from 'codio/engine/health';
 
 type RowState = { items: Meta[], loading: boolean, done: boolean, failed: boolean, requested: boolean };
 
@@ -107,6 +108,7 @@ const RowMore = ({ onVisible }: { onVisible: () => void }) => {
 };
 
 const Home = () => {
+    useEffect(() => checkAll(false), []);
     const addons = useAddons();
     const catalogs = useMemo(() => homeCatalogs(addons), [addons]);
     const continueWatching = useContinueWatching();

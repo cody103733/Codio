@@ -125,6 +125,13 @@ final class AddonsScreen extends Screen {
     @Override
     void onShow() {
         nav.focus = nav.current;
+        AddonHealth.changed = tv::kick;
+        AddonHealth.checkAll(true);
+    }
+
+    @Override
+    void onHide() {
+        AddonHealth.changed = null;
     }
 
     @Override
@@ -235,7 +242,9 @@ final class AddonsScreen extends Screen {
         }
         String desc = m.optString("description", "").replace("\n", " ");
         if (types.length() > 0) desc = types + (desc.isEmpty() ? "" : "  ·  " + desc);
-        tv.tSmall.setColor(focused ? Theme.ON_FOCUS_DIM : Theme.TEXT_DIM);
+        String out = tv.store.isInstalled(d.optString("transportUrl")) ? AddonHealth.text(d.optString("transportUrl")) : null;
+        if (out != null) desc = out;
+        tv.tSmall.setColor(out != null ? (focused ? Theme.RED : Theme.RED_SOFT) : focused ? Theme.ON_FOCUS_DIM : Theme.TEXT_DIM);
         tv.drawWrapped(c, desc, tv.tSmall, tx, y + 66, LIST_W - (tx - LIST_X) - 40, 2);
         tv.tSmall.setColor(Theme.TEXT_DIM);
     }

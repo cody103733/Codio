@@ -106,6 +106,7 @@ struct AccountPage: View {
 struct AddonsPage: View {
     @EnvironmentObject var engine: Engine
     @EnvironmentObject var store: Store
+    @ObservedObject private var health = AddonHealth.shared
     @State private var showAddAddon = false
     @State private var addonLink = ""
 
@@ -119,6 +120,8 @@ struct AddonsPage: View {
             }
         }
         .settingsPage("Addons")
+        // Addons that don't answer are asked again when the page opens.
+        .onAppear { health.checkAll(true) }
         .alert("Add an addon", isPresented: $showAddAddon) {
             TextField("Addon link", text: $addonLink).textInputAutocapitalization(.never).keyboardType(.URL)
             Button("Install") { Task { await installAddon() } }
@@ -137,6 +140,9 @@ struct AddonsPage: View {
                 Text(jstr(manifest, "name") ?? "Addon").foregroundColor(.white)
                 if let desc = jstr(manifest, "description") {
                     Text(desc).font(.caption).foregroundColor(Theme.dim).lineLimit(2)
+                }
+                if let out = health.texts()[Addon(transportUrl: jstr(d, "transportUrl") ?? "", manifest: [:]).base] {
+                    Text(out).font(.caption).foregroundColor(Theme.redSoft)
                 }
             }
             Spacer()

@@ -77,12 +77,17 @@ final class PhoneSettings extends PhoneUi.Page {
     @Override
     void onShow() {
         Vault.listeners.add(syncChanged);
+        if (page == ADDONS) {
+            AddonHealth.changed = this::fill;
+            AddonHealth.checkAll(true);
+        }
         refresh();
     }
 
     @Override
     void onHide() {
         Vault.listeners.remove(syncChanged);
+        if (page == ADDONS) AddonHealth.changed = null;
     }
 
     @Override
@@ -746,6 +751,12 @@ final class PhoneSettings extends PhoneUi.Page {
                 dv.setEllipsize(android.text.TextUtils.TruncateAt.END);
                 dv.setPadding(0, dp(2), 0, 0);
                 t.addView(dv);
+            }
+            String out = AddonHealth.text(d.optString("transportUrl"));
+            if (out != null) {
+                TextView ov = PhoneKit.text(ctx(), out, 12, Theme.RED_SOFT, PhoneKit.REGULAR);
+                ov.setPadding(0, dp(2), 0, 0);
+                t.addView(ov);
             }
             r.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
             if (prot) {

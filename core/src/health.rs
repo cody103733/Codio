@@ -95,6 +95,10 @@ impl State {
         self.0["down"].as_object().expect("made in read()")
     }
 
+    fn is_out(&self, x: &Ask) -> bool {
+        self.down().contains_key(&x.key()) || self.silent(&x.base)
+    }
+
     /// Nothing of any kind came from this addon since something of it went out.
     fn silent(&self, base: &str) -> bool {
         let heard = self.time("bases", base).unwrap_or(i64::MIN);
@@ -156,9 +160,10 @@ fn due(d: &Value, now: i64) -> bool {
     now >= int(d, "next") || now < int(d, "at")
 }
 
-/// `addonPlan {state, urls, must, now}` -> `{state, plan, save}`: for each request "ask" (and wait for it), "check"
+/// `addonPlan {state, urls, must, peers, now}` -> `{state, plan, save}`: for each request "ask" (and wait for it), "check"
 /// (send it, but don't wait: it was out and this is its next try) or "skip". `must`: the viewer is after exactly this,
-/// so when nothing is left to wait for, everything is asked after all.
+/// so when nothing is left to wait for, everything is asked after all. `peers`: the manifest addresses of the addons
+/// that offer the same kind of thing (Home's rows are asked for one by one): when all of those are out, it is asked too.
 pub fn plan(a: &Value) -> Value {
     let now = whole(a, "now");
     let mut s = State::read(&a["state"]);
@@ -175,7 +180,14 @@ pub fn plan(a: &Value) -> Value {
             None => "ask",
         })
         .collect();
-    if a["must"].as_bool().unwrap_or(false) && !plan.contains(&"ask") {
+    let alone = match (a["peers"].as_array(), asks.iter().flatten().next()) {
+        (Some(peers), Some(x)) => peers.iter().filter_map(Value::as_str).all(|p| {
+            let base = p.strip_suffix("/manifest.json").unwrap_or(p).to_string();
+            s.is_out(&Ask { base, resource: x.resource, host: String::new() })
+        }),
+        _ => false,
+    };
+    if (alone || a["must"].as_bool().unwrap_or(false)) && !plan.contains(&"ask") {
         plan.iter_mut().for_each(|p| *p = "ask");
     }
     let mut save = false;
@@ -390,6 +402,13 @@ mod tests {
         let mut a = App::dead();
         assert_eq!(a.plan(&[DEAD], true, T + 1000), ["ask"]);
         assert_eq!(a.plan(&[DEAD], false, T + 1000), ["skip"]);
+        // Home's rows, one by one: skipped while another addon has rows, asked when no other does.
+        let mut row = |peers: Value| {
+            let list = "https://dead.example/key=1/catalog/movie/top.json";
+            plan(&json!({"state": a.0, "urls": [list], "peers": peers, "now": T + 1000}))["plan"][0].clone()
+        };
+        assert_eq!(row(json!(["https://dead.example/key=1/manifest.json", "https://good.example/manifest.json"])), "check");
+        assert_eq!(row(json!(["https://dead.example/key=1/manifest.json"])), "ask");
     }
 
     #[test]

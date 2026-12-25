@@ -3,6 +3,7 @@ package com.codio.tv;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.codio.tv.ui.AddonHealth;
 import com.codio.tv.ui.AddonSubs;
 import com.codio.tv.ui.Engine;
 import com.codio.tv.ui.Net;
@@ -312,20 +313,28 @@ final class Playback {
             Log.e(TAG, "no addon requests", e);
             reqs = new JSONArray();
         }
-        pending = reqs.length();
+        // Addons that don't answer lately (ui/AddonHealth) aren't waited for; what they send after all still counts.
+        JSONArray urls = new JSONArray();
+        for (int i = 0; i < reqs.length(); i++) urls.put(reqs.optJSONObject(i).optString("url"));
+        final String[] plan = AddonHealth.plan(urls, true);
+        pending = 0;
+        for (String p : plan) if (p.equals("ask")) pending++;
+        if (pending < plan.length) Log.i(TAG, "sources: waiting for " + pending + " of " + plan.length + " addons, the others don't answer lately");
         refresh();
         if (pending == 0) {
             if (active) fail("None of your addons has sources for this.");
             return;
         }
         for (int i = 0; i < reqs.length(); i++) {
+            if (plan[i].equals("skip")) continue;
+            final boolean late = plan[i].equals("check");
             final JSONObject r = reqs.optJSONObject(i);
-            Net.IO.execute(new Runnable() {
+            (late ? AddonHealth.CHECKS : Net.IO).execute(new Runnable() {
                 @Override
                 public void run() {
                     JSONArray got = null;
                     try {
-                        JSONObject answer = new JSONObject(Net.addon(r.getString("url")));
+                        JSONObject answer = new JSONObject(late ? Net.addonNow(r.getString("url")) : Net.addon(r.getString("url")));
                         got = (JSONArray) SharedCore.call("addonStreams", new JSONObject().put("answer", answer).put("addon", r.optString("addon")));
                     } catch (Exception e) {
                         Log.w(TAG, r.optString("addon") + ": no sources (" + e.getMessage() + ")");
@@ -335,7 +344,7 @@ final class Playback {
                         @Override
                         public void run() {
                             if (s != session) return;
-                            pending--;
+                            if (!late) pending--;
                             if (list != null) for (int j = 0; j < list.length(); j++) streams.add(list.optJSONObject(j));
                             if (firstAt == 0 && !streams.isEmpty()) {
                                 firstAt = System.currentTimeMillis();
@@ -711,6 +720,7 @@ final class Playback {
                 .put("resource", "stream").put("type", m.type).put("id", vid));
         for (int i = 0; i < reqs.length(); i++) {
             JSONObject r = reqs.optJSONObject(i);
+            if (!AddonHealth.wait(r.optString("url"), false)) continue;
             try {
                 JSONArray got = (JSONArray) SharedCore.call("addonStreams", new JSONObject()
                         .put("answer", new JSONObject(Net.addonNow(r.getString("url")))).put("addon", r.optString("addon")));

@@ -130,6 +130,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         com.codio.tv.ui.Pictures.init(getCacheDir());
         if (nativeUi) {
             store = new com.codio.tv.ui.Store(getFilesDir());
+            com.codio.tv.ui.AddonHealth.init(uiPrefs, store, this::tellViewer);
             if (com.codio.tv.ui.Engine.ON) startEngine();
             tvUi = BuildConfig.PHONE ? new com.codio.tv.ui.PhoneUi(this, store, new NativeHost())
                     : new com.codio.tv.ui.TvView(this, store, new NativeHost());
@@ -655,6 +656,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         } catch (Exception e) {
             Log.w(TAG, "notification permission not asked: " + e);
         }
+    }
+
+    private void tellViewer(String text) {
+        if (tvUi instanceof com.codio.tv.ui.TvView) ((com.codio.tv.ui.TvView) tvUi).toast(text);
+        else if (tvUi instanceof com.codio.tv.ui.PhoneUi) ((com.codio.tv.ui.PhoneUi) tvUi).toast(text);
     }
 
     @Override
@@ -2179,8 +2185,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
 
             @Override
             public void toast(String text) {
-                if (tvUi instanceof com.codio.tv.ui.TvView) ((com.codio.tv.ui.TvView) tvUi).toast(text);
-                else if (tvUi instanceof com.codio.tv.ui.PhoneUi) ((com.codio.tv.ui.PhoneUi) tvUi).toast(text);
+                tellViewer(text);
             }
 
             @Override

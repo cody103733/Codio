@@ -4,6 +4,7 @@
 import Engine, { core, fetchJson, type Json } from './engine';
 import { decodeStream, encodeStream, playerLink, previewOf, toMetaItem, videoLink, videoMarks, withLinks, isLive } from './content';
 import PlayerModel from './player';
+import { check, plan } from './health';
 
 const PAGE = 100;
 const META_KEPT = 10 * 60000;
@@ -54,6 +55,17 @@ const createNativeTransport = (): CoreTransport => {
         core('addonRequests', { addons: engine.addons(), resource, type, id }).map((r: Json) => ({
             addon: engine.addons().find((a) => a.transportUrl === r.transportUrl), url: r.url, content: { type: 'Loading' },
         }));
+    const OUT = { type: 'Err', content: { type: 'Other', content: 'Not answering lately', message: 'Not answering lately' } };
+    /**
+     * Asks each addon for its part. One that doesn't answer lately (./health) isn't waited for: it counts as failed from
+     * the start, and what it sends after all is still added.
+     */
+    const askAll = (d: Details, list: Loading[], answer: (from: Loading, late: boolean) => Promise<Json>) => {
+        plan(list.map((from) => from.url), true).forEach((p, i) => {
+            if (p !== 'ask') list[i].content = OUT;
+            if (p !== 'skip') settle(d, list[i], answer(list[i], p === 'check'));
+        });
+    };
     const settle = (d: Details, from: Loading, answer: Promise<Json>) => {
         const done = (content: Json) => {
             from.content = content;
@@ -67,7 +79,8 @@ const createNativeTransport = (): CoreTransport => {
     const askStreams = (d: Details, path: Json) => {
         d.streamsFor = path.id;
         d.streams = ask('stream', path.type, path.id);
-        d.streams.forEach((from) => settle(d, from, fetchJson(from.url).then((answer) => core('addonStreams', { answer, addon: from.addon.manifest?.name ?? 'Addon' }))));
+        askAll(d, d.streams, (from, late) => fetchJson(from.url, late ? { cache: 'no-cache' } : {})
+            .then((answer) => core('addonStreams', { answer, addon: from.addon.manifest?.name ?? 'Addon' })));
     };
     const loadDetails = ({ metaPath, streamPath, guessStream }: Json) => {
         const same = details?.selected.metaPath.id === metaPath.id && details?.selected.metaPath.type === metaPath.type;
@@ -76,7 +89,7 @@ const createNativeTransport = (): CoreTransport => {
         details = d;
         if (!same || d.metas.every((m) => m.content.type === 'Err')) {
             d.metas = ask('meta', metaPath.type, metaPath.id);
-            d.metas.forEach((from) => settle(d, from, metaAt(from.url).then((meta) => {
+            askAll(d, d.metas, (from) => metaAt(from.url).then((meta) => {
                 // A channel or a single video has one thing to play: its sources load with the page.
                 if (details === d && guessStream && !d.selected.streamPath) {
                     const id = isLive(meta) ? meta.id : meta.behaviorHints.defaultVideoId;
@@ -86,7 +99,7 @@ const createNativeTransport = (): CoreTransport => {
                     }
                 }
                 return meta;
-            })));
+            }));
         }
         if (!streamPath) {
             d.streams = [];
@@ -107,6 +120,14 @@ const createNativeTransport = (): CoreTransport => {
         linked.set(answer, { at: key, list });
         return list;
     };
+    /** Without the addons that don't answer lately (those due for another try get it in the background). */
+    const waitedFor = (list: Loading[]): Loading[] => {
+        const plans = plan(list.map((from) => from.url), false);
+        return list.filter((from, i) => {
+            if (plans[i] === 'check') check(from.url);
+            return plans[i] === 'ask';
+        });
+    };
     /** The sources of what plays: what its page found (slow addons answer after Play), or what the addons say now. */
     const playerSources = async (again: boolean): Promise<Json[]> => {
         const { streamRequest, metaRequest } = player.selected() ?? {};
@@ -116,7 +137,7 @@ const createNativeTransport = (): CoreTransport => {
         const answers: { base: string, streams: Json[] }[] = known ?
             known.filter((s) => s.content.type === 'Ready').map((s) => ({ base: s.addon.transportUrl, streams: s.content.content }))
             :
-            await Promise.all(ask('stream', type, videoId).map(async (from) => ({
+            await Promise.all(waitedFor(ask('stream', type, videoId)).map(async (from) => ({
                 base: from.addon.transportUrl,
                 streams: await fetchJson(from.url, { cache: 'no-cache' })
                     .then((answer) => core('addonStreams', { answer, addon: from.addon.manifest?.name ?? 'Addon' }), () => []),

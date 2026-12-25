@@ -75,7 +75,7 @@ struct DiscoverView: View {
     private func loadMore() async {
         guard let c = catalog, !loading, more else { return }
         loading = true
-        let got = await store.load(c, genre: genre, skip: items.count)
+        let got = await store.load(c, genre: genre, skip: items.count, must: true)
         loading = false
         let known = Set(items.map { $0.id })
         let fresh = got.filter { !known.contains($0.id) }

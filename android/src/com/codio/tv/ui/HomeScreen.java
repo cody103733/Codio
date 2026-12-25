@@ -34,6 +34,7 @@ final class HomeScreen extends Screen {
     @Override
     void onShow() {
         nav.focus = nav.current;
+        AddonHealth.checkAll(false);
         build();
     }
 

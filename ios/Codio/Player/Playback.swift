@@ -210,17 +210,19 @@ final class Playback {
     private func fetch(_ s: Int) {
         guard let m = meta else { return }
         let reqs = requests(m, videoId)
-        pending = reqs.count
+        // Addons that don't answer lately (AddonHealth) aren't waited for; what they send after all still counts.
+        let plan = AddonHealth.shared.plan(reqs.map { jstr($0, "url") ?? "" }, must: true)
+        pending = plan.filter { $0 == .ask }.count
         publish()
         if reqs.isEmpty {
             if active { fail("None of your addons has sources for this.") }
             return
         }
-        for r in reqs {
+        for (r, p) in zip(reqs, plan) where p != .skip {
             Task {
-                let got = await ask(r)
+                let got = await ask(r, now: p == .check)
                 guard s == session else { return }
-                pending -= 1
+                if p == .ask { pending -= 1 }
                 streams += got
                 if firstAt == nil, !streams.isEmpty {
                     firstAt = Date()
@@ -293,7 +295,9 @@ final class Playback {
             var pending = 0
         }
         let found = Found()
-        let reqs = requests(m, vid)
+        let all = requests(m, vid)
+        let plan = AddonHealth.shared.plan(all.map { jstr($0, "url") ?? "" }, must: true)
+        let reqs = zip(all, plan).filter { $0.1 == .ask }.map { $0.0 }
         found.pending = reqs.count
         for r in reqs {
             Task {
@@ -510,7 +514,7 @@ final class Playback {
             var list = have
             if askAddons {
                 list = []
-                for r in requests(m, vid) { list += await ask(r, now: true) }
+                for r in requests(m, vid) where AddonHealth.shared.worthWaiting(jstr(r, "url") ?? "", must: false) { list += await ask(r, now: true) }
                 guard attempt == at, active else { return }
             }
             let all = list
