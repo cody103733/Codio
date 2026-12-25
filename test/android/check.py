@@ -98,6 +98,15 @@ def keys(*names):
         time.sleep(0.4)
 
 
+def trust():
+    """Android takes the test addon's https certificate."""
+    certs = "/system/etc/security/cacerts"
+    adb("push", "ca.pem", "/data/local/tmp/ca.pem")
+    name = subprocess.run(["openssl", "x509", "-in", "ca.pem", "-noout", "-subject_hash_old"], capture_output=True, text=True).stdout.strip() + ".0"
+    print(sh("mkdir -p /data/local/tmp/certs && cp %s/* /data/local/tmp/certs/ && cp /data/local/tmp/ca.pem /data/local/tmp/certs/%s && mount -t tmpfs tmpfs %s"
+             " && cp /data/local/tmp/certs/* %s/ && chmod 644 %s/* && chcon -R u:object_r:system_file:s0 %s; ls %s | wc -l" % (certs, name, certs, certs, certs, certs, certs)))
+
+
 def library():
     try:
         return json.loads(sh("cat %s/files/engine/library.json" % DATA))["items"]
@@ -281,11 +290,7 @@ if PART in ("", "ahead") and KIND == "tv":
     # while Up Next shows. Only https sources are looked at ahead of time, so the test addon's certificate is trusted first.
     text += log()
     stop()
-    certs = "/system/etc/security/cacerts"
-    adb("push", "ca.pem", "/data/local/tmp/ca.pem")
-    name = subprocess.run(["openssl", "x509", "-in", "ca.pem", "-noout", "-subject_hash_old"], capture_output=True, text=True).stdout.strip() + ".0"
-    print(sh("mkdir -p /data/local/tmp/certs && cp %s/* /data/local/tmp/certs/ && cp /data/local/tmp/ca.pem /data/local/tmp/certs/%s && mount -t tmpfs tmpfs %s"
-             " && cp /data/local/tmp/certs/* %s/ && chmod 644 %s/* && chcon -R u:object_r:system_file:s0 %s; ls %s | wc -l" % (certs, name, certs, certs, certs, certs, certs)))
+    trust()
     adb("logcat", "-c")
     start("--es open_show cdt3 --es open_type series --es open_name Ahead")
     time.sleep(15)
@@ -331,6 +336,45 @@ if PART in ("", "ahead") and KIND == "tv":
     ahead = ((int(m.group(1)) * 60 + float(m.group(2))) - file[0]) % 3600 if m and file else -1
     check("episode 3's file was fetched before it started", 1 < ahead < 60, "%.1f s before" % ahead)
     check("still running after the episodes", bool(sh("pidof " + PKG).strip()))
+if PART in ("", "spot") and KIND == "tv":
+    # A spot saved with another, longer file: 500 s into a file of 75 s. Going on from there would end it at once.
+    text += log()
+    stop()
+    trust()
+    now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+    items = {show: {"_id": show, "_ctime": now, "_mtime": now, "name": "Spot show", "type": "series", "poster": "", "posterShape": "poster", "removed": False,
+                    "temp": False, "behaviorHints": {}, "state": {
+                        "timeOffset": offset, "duration": duration, "timeWatched": offset, "overallTimeWatched": offset, "timesWatched": 0, "flaggedWatched": 0,
+                        "lastWatched": now, "noNotif": False, "video_id": show + ":1:1", "watched": ""}}
+             for show, offset, duration in (("cdt4", 500000, 600000), ("cdt5", 500000, 600000), ("cdt6", 40000, 75000))}
+    for show, wait_for in (("cdt4", "known before Play"), ("cdt5", "known after Play"), ("cdt6", "a good spot")):
+        print("---", show, wait_for)
+        stop()
+        put(DATA + "/files/engine/library.json", json.dumps(dict(json.loads(sh("cat %s/files/engine/library.json" % DATA) or "{}"), items=items)))
+        adb("logcat", "-c")
+        start("--es open_show %s --es open_type series --es open_name Spot" % show)
+        time.sleep(15)
+        shot(show + "-detail")
+        known = "start of the file kept (75s long)" in log()
+        check("the file's length is " + ("not known yet" if show == "cdt5" else "known") + " when Play is pressed", known != (show == "cdt5"))
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        if show == "cdt6":
+            wait("a good spot is gone on from", r"starting source 1/1 1080p from 40s", 30)
+        else:
+            wait("the spot past the end is noticed", r"the saved spot \(500s\) is past the end of this file: from the start", 60)
+            wait("the video starts from the beginning", r"starting source 1/1 1080p\s*\n", 20)
+        if wait("its picture runs", r"picture running.*", 240):
+            time.sleep(12)
+            shot(show + "-playing")
+            check("it plays on", "end-file: eof" not in log())
+            # Back leaves the video, and the spot is saved.
+            sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+            time.sleep(6)
+            state = library().get(show, {}).get("state", {})
+            at = state.get("timeOffset") or 0
+            check("the spot saved now is a real one", (40000 if show == "cdt6" else 1000) < at < 75000 and state.get("timesWatched") == 0, state)
+        print("\n".join(l for l in log().splitlines() if re.search(r"starting source|saved spot|end-file|picture running|a source didn't|CodioTiming", l)))
+        text += log()
 if PART in ("", "pages"):
     # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
     adb("logcat", "-c")

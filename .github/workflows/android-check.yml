@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "Only this part (episodes, long, pages, topic, music, dead, ahead); empty runs all"
+        description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot); empty runs all"
         default: ""
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         on: [tv, phone, tv9]
-        part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead", "ahead"]') }}
+        part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead", "ahead", "spot"]') }}
         include:
           - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-1.32.1-test-armv7.apk, old: "" }
           - { on: phone, kind: phone, api: 30, apk: Codio-Phone-1.26.1-test.apk, old: "" }
