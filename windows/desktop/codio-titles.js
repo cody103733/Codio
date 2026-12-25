@@ -1,7 +1,7 @@
 // Codio for Windows: the movie data and the small search model behind For You, More like this and searching by topic
-// (titles/README.md). Two files from Codio's GitHub page, kept on this PC; looks for newer ones once a week.
+// (titles/README.md), and the music data behind music by mood (tunes/). Files from Codio's GitHub page, kept on this PC; looks for newer ones once a week.
 //
-//   GET /api/titles         -> { titles: file name or null, model: ..., busy } (starts looking when it's time)
+//   GET /api/titles         -> { titles: file name or null, model: ..., tunes: ..., busy } (starts looking when it's time)
 //   GET /api/titles/<name>  -> the file
 // Every request needs the header X-Codio: 1, so other web pages can't use these.
 
@@ -16,8 +16,10 @@ const DIR = path.join(process.env.LOCALAPPDATA || os.tmpdir(), 'Codio', 'movie-d
 const LIST = path.join(DIR, 'titles.json');
 const WEEK = 7 * 24 * 3600 * 1000;
 const HOUR = 3600 * 1000;
-const NAME_RE = /^(titles|model)-\w+\.bin$/;
+const NAME_RE = /^(titles|model|tunes)-\w+\.bin$/;
 const KINDS = ['titles', 'model'];
+// Comes along when the list has it.
+const ALL = [...KINDS, 'tunes'];
 
 let busy = false;
 let tried = 0;
@@ -48,7 +50,7 @@ const refresh = async () => {
     };
     const about = await get('titles.json');
     const list = JSON.parse(about.toString('utf8'));
-    for (const kind of KINDS) {
+    for (const kind of ALL) {
         if (!list[kind]) continue;
         const { file, size } = list[kind];
         if (!NAME_RE.test(file)) throw new Error(`odd file name ${file}`);
@@ -82,7 +84,7 @@ const handle = (request, response, pathname) => {
     if (pathname === '/api/titles') {
         look();
         response.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-        response.end(JSON.stringify({ titles: newest('titles'), model: newest('model'), busy }));
+        response.end(JSON.stringify({ titles: newest('titles'), model: newest('model'), tunes: newest('tunes'), busy }));
         return true;
     }
     const name = pathname.slice('/api/titles/'.length);

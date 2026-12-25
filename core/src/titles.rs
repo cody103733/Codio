@@ -75,6 +75,8 @@ pub struct Titles {
     vectors: usize,
     pub tags: Vec<String>,
     tag_vectors: usize,
+    /// Where the file ends; the music data (tunes.rs) has more after it.
+    end: usize,
     by_imdb: Vec<(u32, u32)>,
     /// What the titles of one country have in common, by its tag; worked out when first asked for.
     origins: OnceLock<Vec<(usize, Vec<f32>)>>,
@@ -140,8 +142,9 @@ impl Titles {
         c.take(len.checked_mul(dim)?)?;
         let tag_vectors = c.at;
         c.take(tag_count.checked_mul(dim)?)?;
+        let end = c.at;
         let mut t = Titles {
-            len, dim, version: version.to_string(), mean, records, names, tag_ids, vectors, tags: vec![], tag_vectors, by_imdb: vec![], origins: OnceLock::new(), bytes,
+            end, len, dim, version: version.to_string(), mean, records, names, tag_ids, vectors, tags: vec![], tag_vectors, by_imdb: vec![], origins: OnceLock::new(), bytes,
         };
         t.tags = (0..tag_count).map(|i| String::from_utf8_lossy(t.piece(&tag_names, i)).into_owned()).collect();
         t.by_imdb = (0..len).map(|i| (t.number(i, 0), i as u32)).collect();
@@ -151,6 +154,11 @@ impl Titles {
             return None;
         }
         Some(t)
+    }
+
+    /// What comes after the titles.
+    pub(crate) fn rest(&self) -> &[u8] {
+        &self.bytes[self.end..]
     }
 
     fn piece(&self, b: &Blob, i: usize) -> &[u8] {

@@ -1,1 +1,1 @@
-An addon that is down no longer keeps you waiting. When one doesn't answer within 5 seconds, Codio stops waiting for it, tells you once, and checks it again by itself in the background; it's back as soon as it answers. Settings > Addons shows which addons are out.
+New: search music by mood. Type "rainy day jazz", "80s synth pop" or "music like Norah Jones" and Codio finds artists and albums that fit. Music's For you page now picks from everything you play and heart together. It all runs on the device; about 20 MB of music data downloads by itself after the update.

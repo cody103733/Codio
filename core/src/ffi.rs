@@ -396,13 +396,17 @@ fn dispatch(req: Request) -> Result<Value, String> {
         "titlesOpen" => {
             use crate::titles::{map, set_encoder, set_titles};
             let open = |k: &str, set: fn(crate::titles::Bytes) -> bool| req.args[k].as_str().map(|p| map(p).is_some_and(set));
-            Ok(json!({ "titles": open("titles", set_titles), "model": open("model", set_encoder) }))
+            Ok(json!({ "titles": open("titles", set_titles), "model": open("model", set_encoder), "tunes": open("tunes", crate::tunes::set_tunes) }))
         }
         // {version, count, model}: what is open
         "titlesInfo" => {
             let t = crate::titles::titles();
             Ok(json!({ "version": t.as_ref().map(|t| t.version().to_string()), "count": t.map_or(0, |t| t.len()), "model": crate::titles::encoder().is_some() }))
         }
+        // Music by mood ("rainy day jazz", "like Norah Jones"): null when the words are a name
+        "musicMood" => Ok(crate::tunes::mood(&serde_json::from_value(req.args).map_err(err)?).unwrap_or(Value::Null)),
+        // Artists and albums picked from what you play and heart
+        "musicForYou" => Ok(crate::tunes::for_you(&serde_json::from_value(req.args).map_err(err)?)),
         // Searching by topic ("christmas movies"): null when the words are no topic
         "topicSearch" => {
             let a: crate::topic::Args = serde_json::from_value(req.args).map_err(err)?;
@@ -568,14 +572,18 @@ mod wasm {
         reply.as_mut_ptr()
     }
 
-    /// Opens the movie data (kind 0) or the search model (kind 1); 1 when it's a good file.
+    /// Opens the movie data (kind 0), the search model (kind 1) or the music data (kind 2); 1 when it's a good file.
     ///
     /// # Safety
     /// `ptr..ptr+len` must be the file, written into memory from `codio_alloc(len)`. The core keeps it.
     #[no_mangle]
     pub unsafe extern "C" fn codio_open(kind: u32, ptr: *mut u8, len: usize) -> u32 {
         let bytes = crate::titles::Bytes::Memory(Vec::from_raw_parts(ptr, len, len.max(1)));
-        u32::from(if kind == 0 { crate::titles::set_titles(bytes) } else { crate::titles::set_encoder(bytes) })
+        u32::from(match kind {
+            0 => crate::titles::set_titles(bytes),
+            1 => crate::titles::set_encoder(bytes),
+            _ => crate::tunes::set_tunes(bytes),
+        })
     }
 
     /// The length of the last reply from `codio_call`.

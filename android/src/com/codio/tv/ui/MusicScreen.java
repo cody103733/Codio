@@ -7,6 +7,7 @@ import com.codio.tv.music.ListenBrainz;
 import com.codio.tv.music.Model;
 import com.codio.tv.music.MusicNet;
 import com.codio.tv.music.MusicPlayer;
+import com.codio.tv.music.Picks;
 import com.codio.tv.music.Taste;
 
 import java.util.ArrayList;
@@ -367,6 +368,12 @@ final class MusicScreen extends MusicPage {
         // Artists like your favorites: For you shows them, Browse puts their music first.
         loadForYou();
         if (part == MusicSections.FOR_YOU) {
+            Picks.load(new Runnable() {
+                @Override
+                public void run() {
+                    rebuild();
+                }
+            });
             loadFresh();
             loadMix();
         } else if (part == MusicSections.BROWSE) loadBrowse();
@@ -393,11 +400,16 @@ final class MusicScreen extends MusicPage {
         if (mixRaw == null) mixRaw = DailyMix.saved();
         if (mixRaw != null) own(out, "Daily mix", Taste.visibleTracks(mixRaw));
         row(out, "Recently played", Taste.visibleTracks(MusicPlayer.recent()));
-        if (seeds.size() > 0 && sims.size() > 0) row(out, "Because you played " + seeds.get(0).name, Taste.visibleArtists(sims.get(0)));
+        // Picked from everything you play and heart together; the rows from similar artists stand in while there is no music data.
+        List<Picks.Row> picks = Picks.rows();
+        if (picks.size() > 0) row(out, picks.get(0).title, picks.get(0).visible());
+        if (picks.isEmpty() && seeds.size() > 0 && sims.size() > 0) row(out, "Because you played " + seeds.get(0).name, Taste.visibleArtists(sims.get(0)));
         if (seeds.size() > 0 && more != null) row(out, "More from " + seeds.get(0).name, Taste.visibleAlbums(more));
         List<Model.Album> theirs = new ArrayList<Model.Album>();
         if (fresh != null) for (Model.Album a : Taste.visibleAlbums(fresh)) if (a.artistMbid != null && liked.contains(a.artistMbid)) theirs.add(a);
         row(out, "New from artists you like", first(theirs, 24));
+        for (int i = 1; i < picks.size(); i++) row(out, picks.get(i).title, picks.get(i).visible());
+        if (!picks.isEmpty()) return;
         if (seeds.size() > 1 && sims.size() > 1) row(out, "Because you played " + seeds.get(1).name, Taste.visibleArtists(sims.get(1)));
         row(out, "Similar to your favorites", merged);
     }

@@ -17,17 +17,17 @@ const SHOWN: usize = 60;
 
 const MOVIE_WORDS: &[&str] = &["movie", "movies", "film", "films", "flick", "flicks"];
 const SHOW_WORDS: &[&str] = &["show", "shows", "series", "tv", "sitcom", "sitcoms"];
-const FILLER: &[&str] = &[
+pub(crate) const FILLER: &[&str] = &[
     "a", "an", "the", "any", "some", "of", "with", "about", "for", "from", "in", "on", "to", "and", "that", "are", "is", "or", "set",
     "watch", "me", "my", "i", "want", "where", "which", "something", "please", "find", "based", "like", "someone", "somebody", "people", "gets", "goes", "going", "being", "has", "have", "who", "when", "while", "you", "your",
 ];
 /// "A list, please": says nothing about the subject.
-const LIST: &[&str] = &["best", "top", "good", "great", "popular", "famous", "favorite", "favourite", "really"];
-const NEW: &[&str] = &["new", "newest", "latest", "recent"];
+pub(crate) const LIST: &[&str] = &["best", "top", "good", "great", "popular", "famous", "favorite", "favourite", "really"];
+pub(crate) const NEW: &[&str] = &["new", "newest", "latest", "recent"];
 
 /// What people type -> the tag in the movie data.
 #[rustfmt::skip]
-const SAME: &[(&str, &str)] = &[
+pub(crate) const SAME: &[(&str, &str)] = &[
     ("xmas", "christmas"), ("christmassy", "christmas"), ("x mas", "christmas"),
     ("make you cry", "tearjerker"), ("makes you cry", "tearjerker"), ("make me cry", "tearjerker"), ("tear jerker", "tearjerker"), ("sad", "tearjerker"),
     ("hilarious", "funny"), ("laugh", "funny"), ("frightening", "scary"), ("terrifying", "scary"),
@@ -46,7 +46,7 @@ const SAME: &[(&str, &str)] = &[
 ];
 
 /// Countries are a must, not a matter of more or less.
-const NATIONS: &[&str] = &[
+pub(crate) const NATIONS: &[&str] = &[
     "american", "british", "canadian", "australian", "irish", "french", "german", "italian", "spanish", "japanese", "south korean", "korean", "indian",
     "chinese", "hong kong", "taiwanese", "mexican", "brazilian", "argentine", "swedish", "danish", "norwegian", "finnish", "dutch", "belgian", "polish",
     "russian", "turkish", "israeli", "thai", "indonesian", "filipino", "south african", "iranian", "new zealand",
@@ -62,7 +62,7 @@ pub struct Args {
     pub day: String,
 }
 
-fn words_of(query: &str) -> Vec<String> {
+pub(crate) fn words_of(query: &str) -> Vec<String> {
     let plain: String = query
         .chars()
         .filter(|c| !matches!(c, '\'' | '\u{2019}' | '\u{2018}'))
@@ -91,23 +91,24 @@ fn stem(w: &str) -> String {
     }
 }
 
-fn key(text: &str) -> String {
+pub(crate) fn key(text: &str) -> String {
     words_of(text).iter().map(|w| stem(w)).collect::<Vec<_>>().join(" ")
 }
 
 /// The tags by their words, made once for each data file.
-struct Index {
+pub(crate) struct Index {
     version: String,
-    by_key: HashMap<String, usize>,
-    keys: Vec<String>,
+    pub(crate) by_key: HashMap<String, usize>,
+    pub(crate) keys: Vec<String>,
 }
 
-fn index(t: &Titles) -> std::sync::Arc<Index> {
+pub(crate) fn index(t: &Titles) -> std::sync::Arc<Index> {
     use std::sync::{Arc, Mutex};
-    static LAST: Mutex<Option<Arc<Index>>> = Mutex::new(None);
+    /// The movie data's and the music data's.
+    static LAST: Mutex<Vec<Arc<Index>>> = Mutex::new(Vec::new());
     let version = format!("{}/{}/{}", t.version(), t.len(), t.tags.len());
     let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
-    if let Some(i) = last.as_ref().filter(|i| i.version == version) {
+    if let Some(i) = last.iter().find(|i| i.version == version) {
         return i.clone();
     }
     let keys: Vec<String> = t.tags.iter().map(|g| key(g)).collect();
@@ -116,12 +117,15 @@ fn index(t: &Titles) -> std::sync::Arc<Index> {
         by_key.entry(k.clone()).or_insert(i);
     });
     let i = Arc::new(Index { version, by_key, keys });
-    *last = Some(i.clone());
+    if last.len() >= 2 {
+        last.remove(0);
+    }
+    last.push(i.clone());
     i
 }
 
 /// "80s", "1980s", "eighties" -> 1980-1989.
-fn decade(w: &str) -> Option<(u16, u16)> {
+pub(crate) fn decade(w: &str) -> Option<(u16, u16)> {
     let named = ["twenties", "thirties", "forties", "fifties", "sixties", "seventies", "eighties", "nineties"];
     let from = if let Some(i) = named.iter().position(|n| *n == w) {
         1920 + 10 * i as u16
@@ -141,7 +145,7 @@ fn decade(w: &str) -> Option<(u16, u16)> {
 }
 
 #[derive(Debug, PartialEq)]
-enum Part {
+pub(crate) enum Part {
     /// A tag of the movie data.
     Tag(usize),
     /// Words that are none.
@@ -284,7 +288,7 @@ fn parse(query: &str, day: &str, t: &Titles, x: &Index) -> Option<Plan> {
 }
 
 /// How well each tag fits a part, 0 to 1.
-fn fits(part: &Part, t: &Titles, x: &Index) -> (Vec<f32>, Option<Vec<f32>>) {
+pub(crate) fn fits(part: &Part, t: &Titles, x: &Index) -> (Vec<f32>, Option<Vec<f32>>) {
     let (text, vector, own) = match part {
         Part::Tag(g) => (x.keys[*g].clone(), Some(t.tag_vector(*g).iter().map(|v| *v as f32 / 127.0).collect::<Vec<_>>()), Some(*g)),
         Part::Loose(s) => (key(s), crate::titles::encoder().map(|e| e.encode(s)).filter(|v| v.len() == t.dim()), None),

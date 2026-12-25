@@ -17,14 +17,15 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * The movie data and the small search model behind For You, More like this and searching by topic (titles/README.md):
- * two files from Codio's GitHub page, kept on the device and opened by the shared core. Looks for newer ones once a
+ * The movie data and the small search model behind For You, More like this and searching by topic (titles/README.md),
+ * and the music data behind music by mood (tunes/): files from Codio's GitHub page, kept on the device and opened by the shared core. Looks for newer ones once a
  * week, on phones only on Wi-Fi.
  */
 public final class MovieData {
     private static final String BASE = "https://github.com/cody103733/Codio/releases/download/movie-data/";
     private static final long WEEK = 7L * 24 * 3600 * 1000;
-    private static final String[] KINDS = {"titles", "model"};
+    /** "tunes" comes along when the list has it. */
+    private static final String[] KINDS = {"titles", "model", "tunes"};
 
     private MovieData() {}
 
@@ -48,7 +49,9 @@ public final class MovieData {
         boolean all = true;
         for (String kind : KINDS) {
             File f = newest(dir, kind);
-            all &= f != null && open(kind, f);
+            boolean good = f != null && open(kind, f);
+            // Without music data there is nothing to fetch before the list is looked at again.
+            if (!kind.equals("tunes") || f != null) all &= good;
         }
         if (all && Math.abs(System.currentTimeMillis() - list.lastModified()) < WEEK) return;
         ConnectivityManager net = (ConnectivityManager) app.getSystemService(Context.CONNECTIVITY_SERVICE);
@@ -88,7 +91,10 @@ public final class MovieData {
     private static boolean open(String kind, File f) {
         try {
             JSONObject r = (JSONObject) SharedCore.call("titlesOpen", new JSONObject().put(kind, f.getPath()));
-            if (r.optBoolean(kind)) return true;
+            if (r.optBoolean(kind)) {
+                if (kind.equals("tunes")) com.codio.tv.music.Picks.dataOpened();
+                return true;
+            }
             f.delete();
         } catch (Exception e) {
             Log.w("data", "couldn't open " + f.getName() + ": " + e.getMessage());

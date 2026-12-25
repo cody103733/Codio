@@ -1,11 +1,12 @@
 """Runs the Codio APK in an emulator: takes over from the old version (or starts fresh), plays an episode from the
 test addon, lets it run into the next one and to the end, and prints what happened. Needs adb root (google_apis image).
 
-The test has five parts that can run side by side: "episodes" (subtitles, next episode), "long" (switching sources, the
-menus), "pages" (For You, Search, rating) "topic" (the published movie data
-arrives, and a search by topic uses it) and "dead" (an addon that never answers). Without PART in the environment all run.
+The test has six parts that can run side by side: "episodes" (subtitles, next episode), "long" (switching sources, the
+menus), "pages" (For You, Search, rating), "topic" (the published movie data arrives, and a search by topic uses it),
+"music" (the same for the music data: picks from what was played, and a search by mood) and "dead" (an addon that never
+answers). Without PART in the environment all run.
 
-[PART=episodes|long|pages|topic|dead] python3 test/android/check.py tv|phone new.apk [old.apk]"""
+[PART=episodes|long|pages|topic|music|dead] python3 test/android/check.py tv|phone new.apk [old.apk]"""
 import base64
 import json
 import os
@@ -387,6 +388,57 @@ if PART in ("", "topic"):
     check("still running after the topic search", bool(sh("pidof " + PKG).strip()))
     text += log()
     check("the topic search worked", "topic search failed" not in text and "movie data:" not in text)
+    stop()
+if PART in ("", "music"):
+    # The real music data from the public release, with someone who plays jazz and French house.
+    stop()
+    played = {"985c709c-7771-4de3-9024-7bda29ebe3f9": "Norah Jones", "67d2cb7a-9ddb-4a7f-82bf-5a2d1a038e98": "Diana Krall",
+              "056e4f3e-d505-4dad-8ec1-d04f521cbb56": "Daft Punk"}
+    taste = {"plays": {i: {"name": n, "count": 20, "last": int(time.time() * 1000)} for i, n in played.items()}}
+    put(DATA + "/shared_prefs/codio_music.xml", '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="codioMusicTaste">%s</string>'
+        '<string name="tvMusicSearches">rainy day jazz</string></map>\n' % json.dumps(taste))
+    adb("logcat", "-c")
+    start()
+    end = time.time() + 240
+    while time.time() < end and not re.search(r"tunes-\w+\.bin\s*$", sh("ls %s/files/movie-data" % DATA), re.M):
+        time.sleep(5)
+    print(sh("ls -l %s/files/movie-data" % DATA))
+    check("the music data arrived", re.search(r"tunes-\w+\.bin\s*$", sh("ls %s/files/movie-data" % DATA), re.M) is not None)
+    time.sleep(10)
+
+    def seen(name, *words):
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+        ui = sh("cat /sdcard/ui.xml")
+        print("on screen:", re.findall(r'(?:text|content-desc)="([^"]+)"', ui)[:40])
+        check(name, all(w in ui for w in words))
+
+    if KIND == "tv":
+        keys(*["UP"] * 6, *["RIGHT"] * 4, "CENTER")
+        time.sleep(15)
+        shot("music-picks")
+        # Search is the fifth button; Back leaves its keyboard, and the last search is next to "Type a search".
+        keys(*["RIGHT"] * 4, "CENTER")
+        time.sleep(2)
+        shot("music-search")
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(1)
+        keys("RIGHT", "CENTER")
+        time.sleep(10)
+    else:
+        check("Music opens", tap("Music"))
+        time.sleep(15)
+        seen("picks from what was played", "Artists for you", "Albums for you")
+        shot("music-picks")
+        check("the search field is there", tap("songs or a mood"))
+        time.sleep(1)
+        sh("input text rainy%sday%sjazz")
+        sh("input keyevent KEYCODE_ENTER")
+        time.sleep(10)
+        seen("music by mood", "rainy day jazz\u201d")
+    shot("music-mood")
+    check("still running after the music", bool(sh("pidof " + PKG).strip()))
+    text += log()
+    check("music by mood worked", "picks: " not in text and "mood: " not in text)
     stop()
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
 print("--- app log ---")

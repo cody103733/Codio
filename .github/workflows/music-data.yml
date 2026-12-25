@@ -1,0 +1,53 @@
+name: Refresh the music data
+
+# Makes a fresh tunes-<date>.bin (tunes/README.md) every Monday, after the movie data, and puts it on the same release,
+# "movie-data", where the apps find both. Also when the scripts or the descriptions change.
+
+on:
+  push:
+    branches: [main]
+    paths: ['tunes/**', '.github/workflows/music-data.yml']
+  schedule:
+    - cron: '17 10 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: music-data
+
+jobs:
+  music:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # What was collected is kept for a month, then collected again.
+      - run: echo "MONTH=$(date +%Y-%m)" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        with:
+          path: work
+          key: music-data-${{ env.MONTH }}-${{ github.run_id }}
+          restore-keys: music-data-${{ env.MONTH }}-
+
+      - name: Collect
+        run: mkdir -p work && python3 -u tunes/collect.py work
+
+      - name: Build
+        run: |
+          pip install -q numpy onnxruntime tokenizers
+          mkdir -p model && curl -fsSL https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz | tar xz -C model --strip-components=1
+          python3 -u tunes/make.py work model tunes.bin
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: work
+          key: music-data-${{ env.MONTH }}-${{ github.run_id }}
+
+      - name: Publish
+        run: python3 tunes/publish.py tunes.bin

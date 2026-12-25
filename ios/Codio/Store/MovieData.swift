@@ -1,11 +1,12 @@
 import Foundation
 
-/// The movie data and the small search model behind For You, More like this and searching by topic (titles/README.md):
-/// two files from Codio's GitHub page, kept on the iPhone and opened by the shared core. Looks for newer ones once a
+/// The movie data and the small search model behind For You, More like this and searching by topic (titles/README.md),
+/// and the music data behind music by mood (tunes/): files from Codio's GitHub page, kept on the iPhone and opened by the shared core. Looks for newer ones once a
 /// week, on Wi-Fi only.
 enum MovieData {
     private static let base = "https://github.com/cody103733/Codio/releases/download/movie-data/"
-    private static let kinds = ["titles", "model"]
+    /// "tunes" comes along when the list has it.
+    private static let kinds = ["titles", "model", "tunes"]
 
     private struct Failed: Error { let why: String }
 
@@ -32,7 +33,7 @@ enum MovieData {
         var all = true
         for kind in kinds {
             guard let name = files(kind).last else {
-                all = false
+                if kind != "tunes" { all = false }
                 continue
             }
             if !open(kind, dir.appendingPathComponent(name)) { all = false }
@@ -77,7 +78,10 @@ enum MovieData {
 
     private static func open(_ kind: String, _ file: URL) -> Bool {
         let r = Core.call("titlesOpen", [kind: file.path]) as? JSON
-        if r?[kind] as? Bool == true { return true }
+        if r?[kind] as? Bool == true {
+            if kind == "tunes" { Task { @MainActor in MusicPicks.shared.dataOpened() } }
+            return true
+        }
         try? FileManager.default.removeItem(at: file)
         return false
     }

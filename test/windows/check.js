@@ -33,13 +33,21 @@ const until = async (what, seconds) => {
 
 // ---- the app's own files
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-// CODIO_DATA=<folder with titles.bin and model.bin>: the search by topic is checked on the real movie data too.
+// CODIO_DATA=<folder with titles.bin, model.bin and tunes.bin>: the search by topic and music by mood are checked on the real data too.
 const DATA = process.env.CODIO_DATA || null;
+// What was played in Music, for the picks.
+const TASTE = {
+    plays: {
+        '985c709c-7771-4de3-9024-7bda29ebe3f9': { name: 'Norah Jones', count: 30, last: 1798100000000 },
+        '67d2cb7a-9ddb-4a7f-82bf-5a2d1a038e98': { name: 'Diana Krall', count: 12, last: 1798100000000 },
+        '056e4f3e-d505-4dad-8ec1-d04f521cbb56': { name: 'Daft Punk', count: 25, last: 1798100000000 },
+    },
+};
 const files = http.createServer((q, r) => {
     if (DATA && q.url.startsWith('/api/titles')) {
-        const kind = (/^\/api\/titles\/(titles|model)-/.exec(q.url) || [])[1];
+        const kind = (/^\/api\/titles\/(titles|model|tunes)-/.exec(q.url) || [])[1];
         r.writeHead(200);
-        r.end(kind ? fs.readFileSync(path.join(DATA, `${kind}.bin`)) : JSON.stringify({ titles: 'titles-1.bin', model: 'model-1.bin', busy: false }));
+        r.end(kind ? fs.readFileSync(path.join(DATA, `${kind}.bin`)) : JSON.stringify({ titles: 'titles-1.bin', model: 'model-1.bin', tunes: fs.existsSync(path.join(DATA, 'tunes.bin')) ? 'tunes-1.bin' : null, busy: false }));
         return;
     }
     const file = path.join(BUILD, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
@@ -244,6 +252,17 @@ const main = async () => {
     check('made from the library and the ratings as they are now', await page.evaluate(() => window.askedForYou.items.some((i) => i._id === 'cdt3') && window.askedForYou.ratings.cdt1.stars === 3.5));
     await shot('foryou-picks');
 
+    const music = async () => {
+        await go('/music');
+        await page.evaluate((t) => localStorage.setItem('codioMusicTaste', JSON.stringify(t)), TASTE);
+        await page.reload();
+        check('Music picks artists and albums from what was played', await until(async () => /Artists for you/i.test(await body()) && /Albums for you/i.test(await body()), 25), (await body()).slice(0, 400));
+        await shot('music-picks');
+        await page.fill('input[placeholder^="Search artists"]', 'rainy day jazz');
+        await page.keyboard.press('Enter');
+        check('music by mood finds albums', await until(async () => /Albums for .rainy day jazz/i.test(await body()), 10), (await body()).slice(0, 400));
+        await shot('music-mood');
+    };
     if (DATA) {
         await until(async () => page.evaluate(() => { const i = window.CodioCore.call('titlesInfo', {}); return i.count > 0 && i.model; }), 20);
         const took = await page.evaluate(() => { const at = performance.now(); window.CodioCore.call('topicSearch', { query: 'spooky movies for kids', kind: 'both', day: '2026-12-25' }); return performance.now() - at; });
@@ -251,6 +270,7 @@ const main = async () => {
         await go('/search?search=christmas%20movies');
         check('searching by topic finds Christmas movies', await until(async () => /Home Alone/.test(await body()) && /Elf/.test(await body()), 8), (await body()).slice(0, 300));
         await shot('topic');
+        if (fs.existsSync(path.join(DATA, 'tunes.bin'))) await music();
     }
 
     await go('/addons');

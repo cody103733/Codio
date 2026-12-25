@@ -12,7 +12,7 @@ final class Legal {
             + "Codio hosts no videos or music. Everything plays from addons you add, and you are responsible for them "
             + "and for following the law where you live. Provided as is, with no warranty.\n\n"
             + "This product uses the TMDB API but is not endorsed or certified by TMDB.\n\n"
-            + "Movie data from Wikipedia contributors (CC BY-SA 4.0) and Wikidata. Search model: all-MiniLM-L6-v2 "
+            + "Movie and music data from Wikipedia contributors (CC BY-SA 4.0) and Wikidata. Search model: all-MiniLM-L6-v2 "
             + "(Apache 2.0).\n\n"
             + "Source, licenses, notices and privacy: github.com/cody103733/Codio";
 }

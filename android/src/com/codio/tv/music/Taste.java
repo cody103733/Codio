@@ -108,6 +108,11 @@ public final class Taste {
         }
     }
 
+    /** Everything as it is saved (JSON). */
+    static String saved() {
+        return MusicNet.prefs().getString(KEY, "{}");
+    }
+
     private static void readMap(JSONObject o, Map<String, String> into) {
         if (o == null) return;
         for (Iterator<String> it = o.keys(); it.hasNext(); ) {

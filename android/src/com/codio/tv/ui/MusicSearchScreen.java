@@ -4,6 +4,7 @@ import com.codio.tv.music.Addons;
 import com.codio.tv.music.Model;
 import com.codio.tv.music.MusicBrainz;
 import com.codio.tv.music.MusicNet;
+import com.codio.tv.music.Picks;
 import com.codio.tv.music.Taste;
 
 import java.util.ArrayList;
@@ -17,6 +18,8 @@ final class MusicSearchScreen extends MusicPage {
     private int request;
     private Model.Results mb = new Model.Results();
     private final List<Model.Results> fromAddons = new ArrayList<Model.Results>();
+    /** What fits the words as a mood; null when they are a name. */
+    private Picks.Mood mood;
     private boolean searching, asked;
 
     MusicSearchScreen(TvView tv) {
@@ -54,7 +57,7 @@ final class MusicSearchScreen extends MusicPage {
     }
 
     private void type() {
-        tv.push(new TextEntryScreen(tv, "Search music", "Artists, albums and songs", query, false, new TextEntryScreen.Done() {
+        tv.push(new TextEntryScreen(tv, "Search music", "Artists, albums, songs or a mood", query, false, new TextEntryScreen.Done() {
             @Override
             public void done(String text) {
                 if (text.length() > 0) search(text);
@@ -78,7 +81,7 @@ final class MusicSearchScreen extends MusicPage {
 
     @Override
     String note() {
-        if (query.length() == 0) return "Search for an artist, an album or a song.";
+        if (query.length() == 0) return "Search for an artist, an album, a song, or a mood like “rainy day jazz”.";
         if (searching && strips.isEmpty()) return "Searching for “" + query + "”…";
         if (!searching && strips.isEmpty()) return "Nothing found for “" + query + "”.";
         return "Results for “" + query + "”";
@@ -90,6 +93,7 @@ final class MusicSearchScreen extends MusicPage {
         headFocus = 0;
         final int id = ++request;
         mb = new Model.Results();
+        mood = null;
         fromAddons.clear();
         searching = busy = true;
         zone = HEAD;
@@ -97,7 +101,7 @@ final class MusicSearchScreen extends MusicPage {
         final String text = q;
         final List<Model.Addon> addons = new ArrayList<Model.Addon>();
         for (Model.Addon a : Addons.load()) if (a.has("search")) addons.add(a);
-        final int[] left = {1 + addons.size()};
+        final int[] left = {2 + addons.size()};
         final Runnable one = new Runnable() {
             @Override
             public void run() {
@@ -136,6 +140,19 @@ final class MusicSearchScreen extends MusicPage {
                 });
             }
         });
+        final org.json.JSONArray hidden = Picks.hidden();
+        MusicNet.async(new MusicNet.Job<Picks.Mood>() {
+            @Override
+            public Picks.Mood run() {
+                return Picks.mood(text, hidden);
+            }
+        }, new MusicNet.Done<Picks.Mood>() {
+            @Override
+            public void done(Picks.Mood value, Exception error) {
+                if (id == request) mood = value;
+                one.run();
+            }
+        });
         for (final Model.Addon a : addons) {
             MusicNet.async(new MusicNet.Job<Model.Results>() {
                 @Override
@@ -164,9 +181,15 @@ final class MusicSearchScreen extends MusicPage {
             tracks.addAll(r.tracks);
         }
         List<MusicStrip> out = new ArrayList<MusicStrip>();
+        if (mood != null && mood.first) addMood(out);
         if (!artists.isEmpty()) out.add(new MusicStrip("Artists", artists));
         if (!albums.isEmpty()) out.add(new MusicStrip("Albums", albums));
         if (!tracks.isEmpty()) out.add(new MusicStrip("Songs", tracks));
+        if (mood != null && !mood.first) addMood(out);
         setStrips(out);
+    }
+
+    private void addMood(List<MusicStrip> out) {
+        for (Picks.Row r : mood.rows) if (!r.visible().isEmpty()) out.add(new MusicStrip(r.title, r.visible()));
     }
 }

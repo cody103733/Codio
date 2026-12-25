@@ -120,6 +120,7 @@ struct MusicView: View {
     @ObservedObject private var addons = MusicAddons.shared
     @ObservedObject private var taste = MusicTaste.shared
     @ObservedObject private var home = MusicHome.shared
+    @ObservedObject private var picks = MusicPicks.shared
     @ObservedObject private var player = MusicPlayer.shared
     @ObservedObject private var account = MusicAccount.shared
     @State private var part = MusicPart.start
@@ -127,6 +128,8 @@ struct MusicView: View {
     @State private var findPodcasts = MusicPart.start == .podcasts
     @State private var query = ""
     @State private var results: MusicResults?
+    /// What fits the words as a mood; nil when they are a name.
+    @State private var mood: MusicPicks.Mood?
     @State private var searching = false
     @State private var searchTask: Task<Void, Never>?
     @State private var searchGen = 0
@@ -189,7 +192,7 @@ struct MusicView: View {
                 NavigationLink { MusicSettingsView() } label: { Image(systemName: "slider.horizontal.3") }
             }
         }
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: findPodcasts ? "Search podcasts" : "Artists, albums and songs")
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: findPodcasts ? "Search podcasts" : "Artists, albums, songs or a mood")
         .onChange(of: query) { _ in
             if !typing { findPodcasts = part == .podcasts }
             scheduleSearch()
@@ -207,6 +210,7 @@ struct MusicView: View {
         }
         .task(id: addons.list.map(\.url).joined()) { await home.loadCatalogs(addons.list) }
         // Artists like your favorites: For you shows them, Browse puts their music first.
+        .task(id: picks.signature(taste.data)) { await picks.load(taste.data) }
         .task(id: personalKey) { await home.loadPersonal(seeds, taste: taste.data) }
     }
 
@@ -225,6 +229,7 @@ struct MusicView: View {
         let q = query.trimmingCharacters(in: .whitespaces)
         guard !q.isEmpty, !findPodcasts else {
             results = nil
+            mood = nil
             searching = false
             return
         }
@@ -236,6 +241,10 @@ struct MusicView: View {
             if Task.isCancelled || gen != searchGen { return }
             searching = true
             results = nil
+            mood = nil
+            let felt = await picks.mood(q, taste.data)
+            if Task.isCancelled || gen != searchGen { return }
+            mood = felt
             // Results show as each source answers: addons (fast) and MusicBrainz (artists, albums, songs in turn).
             let acc = SearchParts()
             var jobs: [Task<Void, Never>] = []
@@ -258,6 +267,7 @@ struct MusicView: View {
     }
 
     @ViewBuilder private var searchResults: some View {
+        if let m = mood, m.first { pickRows(m.rows) }
         if let r = results, !r.isEmpty {
             let artists = r.artists
             let albums = r.albums
@@ -276,13 +286,21 @@ struct MusicView: View {
             }
         } else if searching {
             HStack { Spacer(); ProgressView().tint(Theme.red); Spacer() }.padding(.top, 40)
-        } else if results != nil {
+        } else if results != nil, mood == nil {
             Text("Nothing found for \u{201C}\(query.trimmingCharacters(in: .whitespaces))\u{201D}")
                 .foregroundColor(Theme.dim).frame(maxWidth: .infinity).padding(.top, 40)
         }
+        if let m = mood, !m.first { pickRows(m.rows) }
     }
 
     // MARK: The rows
+
+    @ViewBuilder private func pickRows(_ rows: [MusicPicks.Row]) -> some View {
+        ForEach(rows) { r in
+            artistRow(r.title, r.artists)
+            albumRow(r.title, taste.data.visible(r.albums))
+        }
+    }
 
     /// playAll: your own list, a tap plays it from there; else a tap plays that song and then songs like it.
     private func songRow(_ title: String, _ list: [MusicTrack], playAll: Bool = false) -> some View {
@@ -378,13 +396,20 @@ struct MusicView: View {
 
         songRow("Daily mix", mix, playAll: true)
         songRow("Recently played", recent)
+        // Picked from everything you play and heart together; the rows from similar artists stand in while there is no
+        // music data.
+        pickRows(Array(picks.rows.prefix(1)))
         if let first = s.first {
-            artistRow("Because you played \(first.name)", home.similar[first.id] ?? [])
+            if picks.rows.isEmpty { artistRow("Because you played \(first.name)", home.similar[first.id] ?? []) }
             albumRow("More from \(first.name)", t.visible(home.more[first.id] ?? []))
         }
         albumRow("New from artists you like", theirs)
-        if s.count > 1 { artistRow("Because you played \(s[1].name)", home.similar[s[1].id] ?? []) }
-        artistRow("Similar to your favorites", merged)
+        if picks.rows.isEmpty {
+            if s.count > 1 { artistRow("Because you played \(s[1].name)", home.similar[s[1].id] ?? []) }
+            artistRow("Similar to your favorites", merged)
+        } else {
+            pickRows(Array(picks.rows.dropFirst()))
+        }
         if s.isEmpty {
             note("Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.")
             if mix.isEmpty && recent.isEmpty {
