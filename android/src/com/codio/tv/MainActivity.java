@@ -134,6 +134,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             tvUi = BuildConfig.PHONE ? new com.codio.tv.ui.PhoneUi(this, store, new NativeHost())
                     : new com.codio.tv.ui.TvView(this, store, new NativeHost());
             tvUi.showHome();
+            com.codio.tv.ui.MovieData.start(this);
             if (pendingSearch != null) {
                 final String q = pendingSearch;
                 pendingSearch = null;

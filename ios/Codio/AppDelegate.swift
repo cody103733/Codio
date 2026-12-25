@@ -19,6 +19,7 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 
         // New episode alerts: the background check and the notification taps.
         NewEpisodes.registerBackground()
+        MovieData.start()
 
         let window = UIWindow(frame: UIScreen.main.bounds)
         window.backgroundColor = .black

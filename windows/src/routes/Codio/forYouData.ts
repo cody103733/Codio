@@ -13,7 +13,7 @@ export type ForYouResult = { day: string, mix: number, sig: string, rows: PickRo
 
 const storeKey = () => `codioForYou2|${profileId()}`;
 
-const today = () => {
+export const today = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
@@ -42,7 +42,7 @@ export const needsBuild = (): boolean => {
 };
 
 // Fields the pages expect that the core leaves out.
-const toMeta = (p: any): Meta => ({
+export const toMeta = (p: any): Meta => ({
     logo: null, runtime: null, cast: [], videos: [], genres: [], releaseInfo: null, imdbRating: null, description: null, ...p,
 });
 const toRows = (rows: any[]): PickRow[] => rows.map((r) => ({ id: r.id, title: r.title, items: r.items.map(toMeta) }));

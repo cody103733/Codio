@@ -187,7 +187,7 @@ final class SearchScreen extends Screen {
             c.save();
             c.clipRect(RX - 30, 0, TvView.W, TvView.H);
             grid.draw(this, c, RX, RY - sy, zone == RESULTS, dt);
-            String line = search.fixed != null && !grid.items.isEmpty() ? "Showing results for “" + search.fixed + "”" : search.note;
+            String line = search.fixed != null && !grid.items.isEmpty() ? "Showing results for “" + search.fixed + "”" : null;
             if (line != null) {
                 tv.tBody.setColor(Theme.TEXT_DIM);
                 c.drawText(tv.fit(line, tv.tBody, 1100), RX, RY - 30 - sy, tv.tBody);

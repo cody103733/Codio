@@ -265,10 +265,6 @@ final class PhoneSearch extends PhoneUi.Page {
                     });
                     box.addView(instead);
                     grid.setHeader(box);
-                } else if (search.note != null) {
-                    TextView note = PhoneKit.text(ctx(), search.note, 15, Theme.TEXT_DIM, PhoneKit.REGULAR);
-                    note.setPadding(dp(16), dp(4), dp(16), dp(8));
-                    grid.setHeader(note);
                 } else {
                     grid.setHeader(null);
                 }

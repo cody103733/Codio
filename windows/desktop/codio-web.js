@@ -16,6 +16,7 @@ const WEB_DIR = path.resolve(__dirname, 'web');
 const downloads = require('./codio-downloads.js');
 const updates = require('./codio-update.js');
 const music = require('./codio-music.js');
+const titles = require('./codio-titles.js');
 const sendTv = require('./codio-send.js');
 
 // Versions before 1.30 kept the interface in a service worker's cache. This worker takes its place once: it empties
@@ -146,6 +147,7 @@ const serve = (request, response) => {
         }
         if (updates.handle(request, response, url.pathname)) return;
         if (music.handle(request, response, url.pathname)) return;
+        if (titles.handle(request, response, url.pathname)) return;
         if (sendTv.handle(request, response, url.pathname)) return;
         if (downloads.handle(request, response, url.pathname)) return;
         pathname = decodeURIComponent(new URL(request.url, BASE_URL).pathname);

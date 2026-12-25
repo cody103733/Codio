@@ -14,8 +14,6 @@ struct SearchView: View {
     /// The spelling fix searched for instead ("Showing results for …"), and the query it came from.
     @State private var fixed: String?
     @State private var exact = false
-    /// The words are a topic, but there is no TMDB key to look it up with: what to tell the viewer.
-    @State private var note: String?
     /// Recent searches (newest first), listed while nothing is typed. A search is kept once it found something.
     @State private var recent: [String] = UserDefaults.standard.stringArray(forKey: "recent_searches") ?? []
 
@@ -27,9 +25,6 @@ struct SearchView: View {
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, 16)
-                if let n = note, !query.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Text(n).font(.subheadline).foregroundColor(Theme.dim).padding(.horizontal, 16)
-                }
                 if query.trimmingCharacters(in: .whitespaces).isEmpty {
                     if !recent.isEmpty { recentList }
                     PosterGrid(items: browse)
@@ -124,46 +119,21 @@ struct SearchView: View {
             searching = true
             results = []
             fixed = nil
-            note = nil
             // Each catalog's list as it came (Cinemeta: most popular first); the shared core (core/src/search.rs)
             // makes one list of them: best match first, then by popularity, movies and shows taking turns.
             let cats = Array(store.searchCatalogs().filter({ wanted($0.type) }).prefix(6))
             var lists: [[Meta]] = []
-            // The words are a topic ("christmas movies"): TMDB's titles about it as well (core/src/topic.rs). When
-            // those come first, they are shown first, so nothing moves.
-            var topic: [Meta] = []
-            var place = 2
-            if let first = topicStep(q, [:]) {
-                if first["needsKey"] as? Bool == true {
-                    note = Menus.label(Menus.searchHint, "topicKey")
-                } else {
-                    place = jint(first, "place") ?? 2
-                    if place < 2 {
-                        topic = await topicTitles(q, first) { results = $0 }
-                        if Task.isCancelled { return }
-                    }
-                }
-                if place == 2, first["needsKey"] as? Bool != true {
-                    async let about = topicTitles(q, first) { _ in }
-                    for cat in cats {
-                        let found = await store.load(cat, query: q).filter { wanted($0.type) }
-                        if Task.isCancelled { return }
-                        lists.append(found)
-                        results = merged(q, lists).items
-                    }
-                    topic = await about
-                    if Task.isCancelled { return }
-                    results = merged(q, lists, topic, place).items
-                }
+            // The words are a topic ("christmas movies"): titles about it from the movie data (core/src/topic.rs).
+            let (topic, place) = await Self.byTopic(q, kind)
+            if Task.isCancelled { return }
+            if place < 2, !topic.isEmpty { results = topic }
+            for cat in cats {
+                let found = await store.load(cat, query: q).filter { wanted($0.type) }
+                if Task.isCancelled { return }
+                lists.append(found)
+                results = merged(q, lists, topic, place).items
             }
-            if lists.isEmpty {
-                for cat in cats {
-                    let found = await store.load(cat, query: q).filter { wanted($0.type) }
-                    if Task.isCancelled { return }
-                    lists.append(found)
-                    results = merged(q, lists, topic, place).items
-                }
-            }
+            if cats.isEmpty { results = topic }
             // Nothing close: fix the spelling from titles Codio knows (popular ones, the library) and search that.
             if !exact, topic.isEmpty, merged(q, lists).best >= 3 {
                 let titles = popular.map(\.name) + store.library.values.map(\.meta.name)
@@ -184,27 +154,15 @@ struct SearchView: View {
         }
     }
 
-    /// One step of the core's topic search: what to ask TMDB next and the titles so far; nil when `q` is no topic.
-    private func topicStep(_ q: String, _ answers: JSON) -> JSON? {
-        Core.call("topicSearch", ["query": q, "kind": kind, "day": ForYou.today(), "hasKey": TMDB.key != nil, "answers": answers]) as? JSON
-    }
-
-    /// Follows the core's steps: the keywords, the titles, then their IMDb ids in two goes (`found`: the first ones).
-    @MainActor
-    private func topicTitles(_ q: String, _ first: JSON, found: ([Meta]) -> Void) async -> [Meta] {
-        var answers: JSON = [:]
-        var step = first
-        var items: [Meta] = []
-        for _ in 0..<8 {
-            guard let need = step["need"] as? [String], !need.isEmpty, !Task.isCancelled else { break }
-            let got = await ForYou.shared.parallel(need) { await ForYou.shared.get($0) }
-            for (path, answer) in zip(need, got) { answers[path] = answer ?? NSNull() }
-            guard !Task.isCancelled, let next = topicStep(q, answers) else { break }
-            step = next
-            items = (step["items"] as? [JSON] ?? []).map { Meta.parse($0) }
-            if !items.isEmpty { found(items) }
-        }
-        return items
+    /// Titles about the words and where they go among those found by name; none when the words are no topic. It compares
+    /// the whole movie list, so never on the main thread.
+    private nonisolated static func byTopic(_ q: String, _ kind: String) async -> ([Meta], Int) {
+        let r = await Task.detached(priority: .userInitiated) { () -> Data? in
+            guard let r = Core.call("topicSearch", ["query": q, "kind": kind, "day": ForYou.today()]) as? JSON else { return nil }
+            return try? JSONSerialization.data(withJSONObject: r)
+        }.value
+        guard let r, let o = (try? JSONSerialization.jsonObject(with: r)) as? JSON else { return ([], 2) }
+        return ((o["items"] as? [JSON] ?? []).map { Meta.parse($0) }, jint(o, "place") ?? 2)
     }
 
     private func merged(_ q: String, _ lists: [[Meta]], _ topic: [Meta] = [], _ place: Int = 2) -> (items: [Meta], best: Int) {

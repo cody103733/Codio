@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import { EngineProvider } from './engine';
 import App from './app/App';
+import { startMovieData } from './engine/movieData';
 
 // The core loads in a few milliseconds; the app starts once it has, since the engine ranks and checks with it.
 const core = (window as any).CodioCore;
@@ -25,4 +26,4 @@ ready.catch(() => { /* the app starts anyway; the error log has it */ }).then(()
             </EngineProvider>
         </HashRouter>
     </React.StrictMode>
-));
+)).then(startMovieData);

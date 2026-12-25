@@ -118,6 +118,7 @@ Section "Codio" SecMain
   File "${SRC}\codio-music.js"
   File "${SRC}\codio-core.js"
   File "${SRC}\codio-send.js"
+  File "${SRC}\codio-titles.js"
   ; ffmpeg was only used by the streaming server (gone since 1.6.1).
   Delete "$INSTDIR\ffmpeg.exe"
   Delete "$INSTDIR\ffprobe.exe"
