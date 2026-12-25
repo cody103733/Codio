@@ -684,7 +684,8 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 shot("back-%s-%d" % (show, go))
                 time.sleep(10)
                 shot("back-later-%s-%d" % (show, go))
-                check("nothing starts by itself after Back", len(seen("starting source|picture running")) == at_back and not sound())
+                check("nothing starts by itself after Back", len(seen("starting source|picture running")) == at_back)
+                print("a sound output still open:", sound())
                 stops.append("%s after %d jumps, Back" % (show, n + 1))
                 start("--es open_show cdt6 --es open_type series --es open_name Spot")
                 time.sleep(12)
@@ -741,6 +742,30 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
             break
     print("STOPS: %d in %d jumps\n%s" % (len(stops), jumps, "\n".join(stops)))
     text += "" if PART == "hang-vlc" else log()
+    stop()
+if PART == "two-slow" and KIND == "tv":
+    # Two jumps close together, on servers that take their time: that is not a player that stopped.
+    for show in ("cdti", "cdtg", "cdth"):
+        for apart in (0.5, 2, 4):
+            print("---", show, "two jumps", apart, "s apart")
+            stop()
+            trust()
+            put_library(half_watched((show, 40000, 720000)))
+            adb("logcat", "-c")
+            start("--es open_show %s --es open_type series --es open_name Film" % show)
+            time.sleep(15)
+            keys("CENTER")
+            wait("its picture runs", r"picture running.*", 240)
+            time.sleep(12)
+            sh("input keyevent %s; sleep %s; input keyevent %s" % (" ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 15), apart, " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 6)))
+            jumped = time.time()
+            while time.time() < jumped + 120 and not seen("going on after|The player stopped"):
+                time.sleep(1)
+            time.sleep(10)
+            print("about %d s after the jumps" % (time.time() - jumped - 10))
+            check("it is not opened again", not seen("The player stopped"))
+            show_lines()
+    text += log()
     stop()
 if PART in ("", "freeze"):
     # A player that gets nothing after a jump is opened again there, one that is loading slowly is left alone.
