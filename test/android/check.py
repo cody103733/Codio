@@ -687,6 +687,14 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
             stops.append("%s after %d jumps: %s, %s" % (show, n + 1, " + ".join(re.search(HELP, l).group(0) for l in help) or "nothing done",
                          "picture %.1f s after the jump" % (stamp(ran[-1]) - stamp(before)) if ran else "no new picture"))
             print("STOPPED", stops[-1], flush=True)
+            if help and not ran:
+                # Where every thread of the app is.
+                sh("rm -f /data/anr/*; kill -3 $(pidof %s)" % PKG)
+                time.sleep(6)
+                trace = sh("cat /data/anr/*")
+                for part in trace.split("\n\n"):
+                    if re.match(r'"(main|codio-vlc.*|codio.*|Vlc.*)"', part.strip()):
+                        print("THREAD\n" + part.strip()[:3500])
             print("\n".join(seen("stopped after|libVLC hangs|new player|old player|going on after|picture running|starting source|loadfile|stats 10s|subtitles on|ANR")[-14:]))
             shot("stopped-%s-%d-%d" % (show, go, n))
             if back:
