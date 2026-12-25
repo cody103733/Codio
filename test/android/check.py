@@ -507,6 +507,8 @@ if PART in ("", "jump") and KIND == "tv":
     memory("40 s later")
     print("feed downloads:", len(re.findall("feed: new download", log())))
     check("the shared read-ahead is used", "feed: new download" in log())
+    # (10 s back right after the long jump is about 4 MB before the place it landed on.)
+    check("a step back adds what comes before", "feed: a step back" in log())
     check("it still plays", "end-file" not in log() and len(re.findall("starting source", log())) == 1)
     print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed:|jump by|stutter|CodioTiming", l)))
 
