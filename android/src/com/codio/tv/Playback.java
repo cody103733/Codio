@@ -1180,5 +1180,6 @@ final class Playback {
         attempt++;
         PlayerShell p = host.player();
         if (p != null) p.handle("mpv-command", new JSONArray().put("stop"));
+        StreamFeed.clear();
     }
 }

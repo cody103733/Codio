@@ -15,6 +15,8 @@ import java.util.List;
  * reopening the file at positions a few MB apart (audio and video read separately), and a fresh connection each time
  * meant it never got ahead. Here one connection keeps downloading up to AHEAD past the furthest reader, keeps BEHIND
  * of already-read data, and any request that starts inside (or just past) that window is served from it.
+ * VLC's requests come here too (body(), through StreamHead): a short jump then finds its place in the window instead of
+ * downloading it again.
  */
 final class StreamFeed {
     private static final String TAG = "CodioDV";
@@ -22,7 +24,8 @@ final class StreamFeed {
     // AHEAD past the furthest reader; data a reader still needs is kept while it's at most MAX_GAP behind the furthest
     // (the player reads audio and video at two places ~20 MB apart, and dropping the slower one froze the picture);
     // with nobody reading, BEHIND stays for a quick reopen.
-    private static final long AHEAD = 32L << 20, BEHIND = 48L << 20, MAX_GAP = 64L << 20, JOIN_GAP = 6L << 20;
+    private static final long AHEAD = Math.max(32L << 20, Math.min(48L << 20, Runtime.getRuntime().maxMemory() / 10));
+    private static final long BEHIND = 48L << 20, MAX_GAP = 64L << 20, JOIN_GAP = 6L << 20;
     private static final int MAX_FEEDS = 2;
     private static final long IDLE_AHEAD = 2L << 20;
     private static final long IDLE_MS = 20000;
@@ -37,6 +40,8 @@ final class StreamFeed {
     private long total = -1;    // file size
     private String contentType;
     private boolean eof, dead;
+    /** The player jumped away: nothing more is downloaded unless it comes back. */
+    private boolean left;
     private int readers;
     private final List<long[]> positions = new ArrayList<>(); // where each active reader is
     private long lastUsed = SystemClock.uptimeMillis();
@@ -59,7 +64,12 @@ final class StreamFeed {
         } catch (Exception e) {
             return false;
         }
-        StreamFeed f = find(target, start);
+        return serve(target, start, last, out, false);
+    }
+
+    /** one: the player reads at one place at a time (VLC), so a request somewhere else means it has left the old one. */
+    static boolean serve(String target, long start, long last, OutputStream out, boolean one) throws IOException {
+        StreamFeed f = find(target, start, one);
         if (!f.waitStarted()) {
             f.release();
             return false;
@@ -72,7 +82,34 @@ final class StreamFeed {
         return true;
     }
 
-    private static StreamFeed find(String target, long start) {
+    /** Only what is in the file from..last, for an answer whose start was sent already. size = what the file has to have. */
+    static void body(String target, long from, long last, long size, OutputStream out) throws IOException {
+        StreamFeed f = find(target, from, true);
+        try {
+            if (!f.waitStarted()) throw new IOException("no download");
+            synchronized (f) {
+                if (f.total != size) throw new IOException("not the same file any more");
+            }
+            f.send(from, last, out);
+        } finally {
+            f.release();
+        }
+    }
+
+    /** The player will be here in a moment: the download starts. */
+    static void soon(String target, long from) {
+        find(target, from, true).release();
+    }
+
+    /** Leaving the player: the memory is free again. */
+    static void clear() {
+        synchronized (feeds) {
+            for (StreamFeed f : feeds) f.kill();
+            feeds.clear();
+        }
+    }
+
+    private static StreamFeed find(String target, long start, boolean one) {
         synchronized (feeds) {
             StreamFeed best = null;
             for (StreamFeed f : feeds) {
@@ -108,8 +145,15 @@ final class StreamFeed {
                 best.startDownload();
                 Log.e(TAG, "feed: new download at " + (start >> 20) + " MB");
             }
+            if (one) for (StreamFeed f : feeds) {
+                synchronized (f) {
+                    if (f != best) f.left = true;
+                }
+            }
             synchronized (best) {
                 best.readers++;
+                best.left = false;
+                best.notifyAll();
                 best.lastUsed = SystemClock.uptimeMillis();
                 if (start > best.furthest) best.furthest = start;
             }
@@ -146,6 +190,10 @@ final class StreamFeed {
         sb.append("Content-Length: ").append(last - start + 1).append("\r\n");
         sb.append("Cache-Control: no-store\r\nConnection: close\r\n\r\n");
         out.write(sb.toString().getBytes(StandardCharsets.ISO_8859_1));
+        send(start, last, out);
+    }
+
+    private void send(long start, long last, OutputStream out) throws IOException {
         long pos = start;
         byte[] buf = new byte[CHUNK];
         long[] me = {start};
@@ -157,6 +205,7 @@ final class StreamFeed {
             int n;
             synchronized (this) {
                 while (pos >= end && !eof && !dead) {
+                    if (pos > furthest) furthest = pos;
                     try {
                         wait(1000);
                     } catch (InterruptedException e) {
@@ -255,7 +304,41 @@ final class StreamFeed {
         }, "codio-feed").start();
     }
 
+    /** A connection that breaks is made again from where it was, a few times. */
     private void download() throws IOException {
+        for (int tries = 0; ; ) {
+            long was;
+            synchronized (this) {
+                was = end;
+            }
+            try {
+                fill();
+                return;
+            } catch (IOException e) {
+                synchronized (this) {
+                    if (dead || total < 0) throw e;
+                    if (end > was) tries = 0;
+                }
+                if (++tries > 3) throw e;
+                Log.e(TAG, "feed: connection lost at " + (end >> 20) + " MB, trying again: " + e.getClass().getSimpleName());
+                HttpURLConnection c;
+                synchronized (this) {
+                    c = conn;
+                    conn = null;
+                }
+                if (c != null) c.disconnect();
+                SystemClock.sleep(300L * tries);
+            }
+        }
+    }
+
+    private long ahead() {
+        // (Never quite nothing: a reader that is still there after all gets its next bytes.)
+        if (left) return 1;
+        return readers == 0 && SystemClock.uptimeMillis() - lastUsed > 3000 ? IDLE_AHEAD : AHEAD;
+    }
+
+    private void fill() throws IOException {
         long start;
         synchronized (this) {
             start = end;
@@ -286,7 +369,7 @@ final class StreamFeed {
                 // Wait for room: AHEAD past the furthest reader. Stop when nobody has used this for a while.
                 // Nobody reading (between the player's reopens, or a one-off look at the file's index): only a
                 // little ahead, so idle downloads don't take bandwidth from the one the picture needs.
-                while (!dead && end - furthest >= (readers == 0 && SystemClock.uptimeMillis() - lastUsed > 3000 ? IDLE_AHEAD : AHEAD)) {
+                while (!dead && end - furthest >= ahead()) {
                     if (readers == 0 && SystemClock.uptimeMillis() - lastUsed > IDLE_MS) return;
                     try {
                         wait(500);
@@ -323,6 +406,7 @@ final class StreamFeed {
             int n = in.read(chunk, at, CHUNK - at);
             synchronized (this) {
                 if (n <= 0) {
+                    if (end < total) throw new IOException("cut off");
                     eof = true;
                     notifyAll();
                     return;

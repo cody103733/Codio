@@ -28,6 +28,8 @@ final class StreamHead {
     /** The player has read this much of a kept part: it stays, so the rest is asked for ahead of time. */
     private static final long PATIENCE = 8000;
     private static final int COMMITTED = 1024 * 1024;
+    /** With this much left of a kept part, the download of what follows starts. */
+    private static final int SOON = 8 * 1024 * 1024;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-(\\d+)/(\\d+)");
     private static final Pattern RANGE = Pattern.compile("bytes=(\\d+)-(\\d*)");
 
@@ -452,6 +454,11 @@ final class StreamHead {
         return b;
     }
 
+    /** The player reads through StreamFeed: it holds a hundred MB, too much where memory is short. */
+    private static boolean feeds(Entry e) {
+        return !com.codio.tv.ui.Images.lowRam && e.head != null && e.total > 0;
+    }
+
     /**
      * Answers a player's request from the kept parts, then from the server where they end. False = nothing was sent
      * (the file or that place isn't here). An IOException after that means the player hung up, or the server did.
@@ -473,7 +480,8 @@ final class StreamHead {
         Part head = e.head, tail = e.tail, spot = e.spot;
         Part p = head != null && head.has(from) ? head : tail != null && tail.has(from) ? tail : spot != null && spot.has(from) ? spot : null;
         if (p == null) e.playing = true;
-        if (p == null || last < from) return false;
+        if (last < from) return false;
+        if (p == null) return feeds(e) && range != null && StreamFeed.serve(target, from, last, out, true);
         StringBuilder sb = new StringBuilder(range != null ? "HTTP/1.1 206 Partial Content\r\n" : "HTTP/1.1 200 OK\r\n");
         if (range != null) sb.append("Content-Range: bytes ").append(from).append('-').append(last).append('/').append(e.total).append("\r\n");
         if (e.type != null) sb.append("Content-Type: ").append(e.type).append("\r\n");
@@ -485,13 +493,21 @@ final class StreamHead {
 
         long next = Math.max(from, p.end()); // (it may have been cut off before from just now)
         String rest = next <= last ? "bytes=" + next + "-" + last : null;
+        // From one place on, everything comes from one download that reads ahead (not while the player only looks at the
+        // start before it goes to its place).
+        final boolean feed = feeds(e) && !(p == head && e.spotFor >= 0);
+        boolean soon = false;
         Future<HttpURLConnection> more = null;
         try {
             int at = (int) (from - p.from), end = (int) (Math.min(last + 1, next) - p.from), sent = 0;
             while (at < end) {
                 // Most requests are a look at a few KB: only a player that keeps reading gets a connection of its own.
                 // (Nor one that reads ahead from the start before it goes to its place.)
-                if (more == null && rest != null && sent >= COMMITTED && !(p == head && e.spotFor >= 0)) more = open(target, rest, pool);
+                if (feed && !soon && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
+                    soon = true;
+                    StreamFeed.soon(target, next);
+                }
+                if (!feed && more == null && rest != null && sent >= COMMITTED && !(p == head && e.spotFor >= 0)) more = open(target, rest, pool);
                 int here = p.await(at);
                 if (here <= at) {
                     // Cut off: from here on it comes from the server.
@@ -506,7 +522,9 @@ final class StreamHead {
                 at += n;
                 sent += n;
             }
-            if (rest != null) {
+            if (rest != null && feed) {
+                StreamFeed.body(target, next, last, e.total, out);
+            } else if (rest != null) {
                 if (more == null) more = open(target, rest, pool);
                 HttpURLConnection c;
                 try {
