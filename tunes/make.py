@@ -96,7 +96,7 @@ def main(work, model, out):
     v = unit(1.5 * unit(sound) + unit(story))
     mean = v.mean(0)
 
-    tmp = f"{work}/pack"
+    tmp = os.path.abspath(f"{work}/pack")
     os.makedirs(tmp, exist_ok=True)
     json.dump({"version": int(time.strftime("%Y%m%d", time.gmtime())), "tags": vocabulary, "list": chosen}, open(f"{tmp}/tunes.json", "w"))
     np.concatenate([mean[None], tag_vectors, v]).astype("<f4").tofile(f"{tmp}/vectors.f32")
