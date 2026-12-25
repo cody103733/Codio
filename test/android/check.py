@@ -605,7 +605,7 @@ def sound():
     return bool(re.search(r"AudioPlaybackConfiguration.*u/pid:%s/\d+ state:started" % uid, sh("dumpsys audio")))
 
 
-def show_lines(what="starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=6000):
+def show_lines(what="TESTLOAD|starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=9000):
     print("\n".join(l for l in log().splitlines() if re.search(what, l))[-most:])
 
 
@@ -670,7 +670,7 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 check("Codio's screen goes on after Home", moves_again(40))
                 check("the video has a picture after Home", bool(ran) and sound())
                 shot("home-playing-%s-%d" % (show, go))
-                print("\n".join(seen("stopped after|libVLC|new player|old player|starting source|loadfile|picture running|stats 10s|ANR")[-16:]))
+                print("\n".join(seen("TESTLOAD|stopped after|libVLC|new player|old player|starting source|loadfile|picture running|stats 10s|ANR")[-16:]))
                 break
             if PART == "hang-back" and help:
                 sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
@@ -696,7 +696,7 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 check("its picture moves", moves_again(20))
                 check("with sound", sound())
                 shot("other-playing-%s-%d" % (show, go))
-                print("\n".join(seen("stopped after|libVLC|new player|old player|starting source|loadfile|picture running|ANR")[-12:]))
+                print("\n".join(seen("TESTLOAD|stopped after|libVLC|new player|old player|starting source|loadfile|picture running|ANR")[-12:]))
                 break
             time.sleep(35)
             help = seen(HELP)[helped:]
@@ -713,7 +713,7 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 for part in trace.split("\n\n"):
                     if re.match(r'"(main|codio-vlc.*|codio.*|Vlc.*)"', part.strip()):
                         print("THREAD\n" + part.strip()[:3500])
-            print("\n".join(seen("stopped after|libVLC|new player|old player|going on after|picture running|starting source|loadfile|stats 10s|subtitles on|ANR")[-14:]))
+            print("\n".join(seen("TESTLOAD|stopped after|libVLC|new player|old player|going on after|picture running|starting source|loadfile|stats 10s|subtitles on|ANR")[-14:]))
             shot("stopped-%s-%d-%d" % (show, go, n))
             if back:
                 check("after it: the picture moves", moves_again(20))
