@@ -923,14 +923,22 @@ public final class Store {
         return out;
     }
 
-    public void loadCatalog(final Catalog cat, final String genre, final int skip, final String query, final Callback<List<Meta>> cb) {
+    /** A list among others (Home, Search): comes back empty at once while its addon is out (AddonHealth). */
+    public void loadCatalog(Catalog cat, String genre, int skip, String query, Callback<List<Meta>> cb) {
+        loadCatalog(cat, genre, skip, query, false, cb);
+    }
+
+    /** must: the viewer opened exactly this list, so its addon is asked even when it is out. */
+    public void loadCatalog(final Catalog cat, final String genre, final int skip, final String query, final boolean must, final Callback<List<Meta>> cb) {
         Net.IO.execute(new Runnable() {
             @Override
             public void run() {
                 List<Meta> out = new ArrayList<>();
                 Exception err = null;
                 try {
-                    JSONObject r = new JSONObject(Net.addon(cat.url(genre, skip, query)));
+                    String url = cat.url(genre, skip, query);
+                    if (!AddonHealth.waitList(url, must)) throw new java.io.IOException("its addon isn't answering");
+                    JSONObject r = new JSONObject(Net.addon(url));
                     JSONArray metas = r.optJSONArray("metas");
                     if (metas != null) {
                         for (int i = 0; i < metas.length(); i++) {
@@ -995,10 +1003,17 @@ public final class Store {
             public void run() {
                 Exception err = null;
                 Meta found = null;
+                // Addons that are out come last: only when no other addon knows the title.
+                List<String> urls = new ArrayList<>(), last = new ArrayList<>();
                 for (Addon a : list) {
                     if (!a.supports("meta", m.type, m.id)) continue;
+                    String url = a.base + "/meta/" + enc(m.type) + "/" + enc(m.id) + ".json";
+                    (AddonHealth.wait(url, false) ? urls : last).add(url);
+                }
+                urls.addAll(last);
+                for (String url : urls) {
                     try {
-                        JSONObject r = new JSONObject(Net.addon(a.base + "/meta/" + enc(m.type) + "/" + enc(m.id) + ".json"));
+                        JSONObject r = new JSONObject(Net.addon(url));
                         JSONObject o = r.optJSONObject("meta");
                         if (o != null) {
                             found = Meta.parse(o);
@@ -1006,7 +1021,7 @@ public final class Store {
                         }
                     } catch (Exception e) {
                         err = e;
-                        Log.w(TAG, "meta from " + a.name + " failed: " + e);
+                        Log.w(TAG, "meta from " + Net.shortUrl(url) + " failed: " + e);
                     }
                 }
                 final Meta f = found;

@@ -73,7 +73,7 @@ final class DiscoverScreen extends Screen {
         final Store.Catalog c = catalogs.get(cat);
         final int id = ++request;
         loading = true;
-        tv.store.loadCatalog(c, genres.isEmpty() ? null : genres.get(genre), grid.items.size(), null, new Store.Callback<List<Store.Meta>>() {
+        tv.store.loadCatalog(c, genres.isEmpty() ? null : genres.get(genre), grid.items.size(), null, true, new Store.Callback<List<Store.Meta>>() {
             @Override
             public void done(List<Store.Meta> result, Exception error) {
                 if (id != request) return;

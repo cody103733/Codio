@@ -1,7 +1,7 @@
 // Codio browse screens: addon catalogs and metadata, fetched straight from the addons
 // (same data layer as Codio for Android TV, so both apps show the same rows).
 
-import { limits } from 'codio/engine/limits';
+import { askAddon, worthWaitingList } from 'codio/engine/health';
 
 export type Addon = {
     transportUrl: string,
@@ -234,18 +234,18 @@ const getJson = (url: string): Promise<any> => {
     const hit = cache.get(url);
     if (hit) return hit;
     // An addon that never answers would leave its row (or a search) waiting for ever.
-    const request = fetch(url, { signal: AbortSignal.timeout(limits().addonMs) }).then((response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return response.json();
-    });
+    const request = askAddon(url);
     cache.set(url, request);
     request.catch(() => cache.delete(url));
     if (cache.size > 300) cache.delete(cache.keys().next().value as string);
     return request;
 };
 
-export const loadCatalog = async (c: Catalog, genre: string | null, skip: number, search: string | null): Promise<Meta[]> => {
-    const json = await getJson(catalogUrl(c, genre, skip, search));
+/** must: the viewer opened exactly this list, so its addon is asked even when it doesn't answer lately. */
+export const loadCatalog = async (c: Catalog, genre: string | null, skip: number, search: string | null, must = false): Promise<Meta[]> => {
+    const url = catalogUrl(c, genre, skip, search);
+    if (!cache.has(url) && !worthWaitingList(url, must)) throw new Error('Its addon isn\'t answering');
+    const json = await getJson(url);
     const metas = Array.isArray(json?.metas) ? json.metas : [];
     return metas
         .filter((m: any) => m && typeof m === 'object')

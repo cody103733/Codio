@@ -1,10 +1,11 @@
 """Runs the Codio APK in an emulator: takes over from the old version (or starts fresh), plays an episode from the
 test addon, lets it run into the next one and to the end, and prints what happened. Needs adb root (google_apis image).
 
-The test has three parts that can run side by side: "episodes" (subtitles, next episode), "long" (switching sources, the
-menus), "pages" (For You, Search, rating) and "topic" (the published movie data arrives, and a search by topic uses it). Without PART in the environment all run.
+The test has five parts that can run side by side: "episodes" (subtitles, next episode), "long" (switching sources, the
+menus), "pages" (For You, Search, rating) "topic" (the published movie data
+arrives, and a search by topic uses it) and "dead" (an addon that never answers). Without PART in the environment all run.
 
-[PART=episodes|long|pages|topic] python3 test/android/check.py tv|phone new.apk [old.apk]"""
+[PART=episodes|long|pages|topic|dead] python3 test/android/check.py tv|phone new.apk [old.apk]"""
 import base64
 import json
 import os
@@ -320,6 +321,38 @@ if PART in ("", "pages"):
     time.sleep(2)
     shot("title")
     check("still running after rating", bool(sh("pidof " + PKG).strip()))
+if PART in ("", "dead"):
+    # An addon that never answers: noticed on Home (Cinemeta's rows show that the connection works), then not waited for.
+    dead = json.loads(subprocess.run(["curl", "-s", "http://127.0.0.1:8000/dead/manifest.json"], capture_output=True, text=True).stdout)
+    # First in the list: TV's Home only loads the rows near the screen.
+    profile["addons"].insert(0, {"manifest": dead, "transportUrl": "http://10.0.2.2:8000/dead/manifest.json", "flags": {}})
+    put(DATA + "/files/engine/profile.json", json.dumps(profile))
+    adb("logcat", "-c")
+    start()
+    wait("it says that the addon is out", r"Codio dead isn't answering.*", 60)
+    shot("dead-notice")
+    if KIND == "phone":
+        check("Settings opens", tap("Settings"))
+        time.sleep(3)
+        check("the Addons page opens", tap("Addons"))
+        time.sleep(3)
+        shot("dead-addons")
+        sh("uiautomator dump /sdcard/ui.xml")
+        check("the Addons page says so", "Codio isn't waiting for it" in sh("cat /sdcard/ui.xml").replace("&apos;", "'"))
+    text += log()
+    stop()
+    adb("logcat", "-c")
+    start("--es open_show cdt1 --es open_type series --es open_name Test")
+    wait("its sources aren't waited for, after a restart too", r"waiting for 1 of 2 addons", 30)
+    time.sleep(12)
+    if KIND == "tv":
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+    else:
+        check("Play is on the page", tap("Play  ?S1 E1"))
+    wait("auto-play starts a source", r"starting source 1/\d.*", 20)
+    check("it is said only once", "Codio dead isn't answering" not in log())
+    text += log()
+    stop()
 text += log()
 if PART in ("", "topic"):
     # The real movie data from the public release: it comes by itself, then "christmas movies" finds films by their topic.

@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import classnames from 'classnames';
 import { useModel, useProfile, useEngine } from 'codio/engine';
 import { usePlatform } from 'codio/app/shell';
+import { checkAll, downTexts, onHealth } from 'codio/engine/health';
 import { typeLabel } from './api';
 import { NavBar, Chip, CodioButton, Spinner, Strip, styles } from './components';
 
@@ -20,7 +21,7 @@ const describe = (manifest: any) => {
     return [manifest?.version ? `v${manifest.version}` : null, types.length > 0 ? types.join(', ') : null].filter(Boolean).join(' · ');
 };
 
-const AddonRow = ({ addon, installed, onInstall, onUninstall, onConfigure }: { addon: Descriptor, installed: boolean, onInstall: () => void, onUninstall: () => void, onConfigure: (() => void) | null }) => {
+const AddonRow = ({ addon, installed, out, onInstall, onUninstall, onConfigure }: { addon: Descriptor, installed: boolean, out?: string, onInstall: () => void, onUninstall: () => void, onConfigure: (() => void) | null }) => {
     const [logoFailed, setLogoFailed] = useState(false);
     const manifest = addon.manifest ?? {};
     const locked = !!addon.flags?.protected;
@@ -36,6 +37,7 @@ const AddonRow = ({ addon, installed, onInstall, onUninstall, onConfigure }: { a
             <div className={styles['addon-text']}>
                 <div className={styles['addon-name']}>{manifest.name ?? addon.transportUrl}</div>
                 <div className={styles['addon-meta']}>{describe(manifest)}</div>
+                {out ? <div className={styles['addon-out']}>{out}</div> : null}
                 {manifest.description ? <div className={classnames(styles['addon-description'], styles['lines-2'])}>{manifest.description}</div> : null}
             </div>
             <div className={styles['addon-actions']}>
@@ -76,6 +78,18 @@ const Addons = () => {
     } : { action: 'Unload' }, [source]);
     const remote = (useModel as any)({ model: 'remote_addons', action: remoteAction, deps: ['ctx'] }) as any;
     const remoteContent = remote?.catalog?.content ?? null;
+
+    // Addons that don't answer: opening the page asks them again.
+    const [out, setOut] = useState(downTexts);
+    useEffect(() => {
+        const stop = onHealth(() => setOut(downTexts()));
+        const timer = setInterval(() => setOut(downTexts()), 20000);
+        checkAll(true);
+        return () => {
+            stop();
+            clearInterval(timer);
+        };
+    }, []);
 
     // Install by link.
     const [link, setLink] = useState('');
@@ -158,6 +172,7 @@ const Addons = () => {
                                     addon={addon}
                                     installed={installedUrls.has(addon.transportUrl)}
                                     onInstall={() => install(addon)}
+                                    out={installedUrls.has(addon.transportUrl) ? out[addon.transportUrl.replace(/\/manifest\.json$/, '')] : undefined}
                                     onUninstall={() => uninstall(installed.find((a) => a.transportUrl === addon.transportUrl) ?? addon)}
                                     onConfigure={configure(addon)}
                                 />

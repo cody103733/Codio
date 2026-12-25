@@ -161,6 +161,7 @@ final class PhoneHome extends PhoneUi.Page {
 
     @Override
     void onShow() {
+        AddonHealth.checkAll(false);
         rebuild();
     }
 

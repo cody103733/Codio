@@ -11,6 +11,7 @@ pub mod download;
 pub mod encoder;
 pub mod episode;
 pub mod foryou;
+pub mod health;
 pub mod ffi;
 pub mod language;
 pub mod library;

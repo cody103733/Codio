@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.31.0",
-    "versionCode": 108,
+    "version": "1.31.1",
+    "versionCode": 109,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "New: search by topic. Type \"christmas movies\", \"80s horror\" or \"movies that make you cry\" and Codio finds them by what they're about, not by their name. For You is new too: picks from everything you've watched and rated together. Give stars to what you watch (half stars too), and every title has a More like this row at the bottom. It all runs on the device; about 45 MB of movie data downloads by itself after the update. Subtitles now stay off unless you turn them on, and the Automatic choice works again. Fixed: opening For You could close the app."
+    "notes": "An addon that is down no longer keeps you waiting. When one doesn't answer within 5 seconds, Codio stops waiting for it, tells you once, and checks it again by itself in the background; it's back as soon as it answers. Settings > Addons shows which addons are out."
   },
   "phone": {
-    "version": "1.25.0",
-    "versionCode": 66,
+    "version": "1.25.1",
+    "versionCode": 67,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "New: search by topic. Type \"christmas movies\", \"80s horror\" or \"movies that make you cry\" and Codio finds them by what they're about, not by their name. For You is new too: picks from everything you've watched and rated together. Give stars to what you watch (half stars too), and every title has a More like this row at the bottom. It all runs on the device; about 45 MB of movie data downloads by itself after the update, on Wi-Fi. Subtitles now stay off unless you turn them on, and the Automatic choice works again. Fixed: opening For You could close the app."
+    "notes": "An addon that is down no longer keeps you waiting. When one doesn't answer within 5 seconds, Codio stops waiting for it, tells you once, and checks it again by itself in the background; it's back as soon as it answers. Settings > Addons shows which addons are out."
   },
   "windows": {
     "version": "1.33.0",

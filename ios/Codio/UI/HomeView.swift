@@ -103,6 +103,7 @@ struct HomeView: View {
     }
 
     private func load() async {
+        AddonHealth.shared.checkAll(false)
         guard loadedFor != store.generation, !loading else { return }
         loading = true
         defer { loading = false }

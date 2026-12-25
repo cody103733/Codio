@@ -13,7 +13,8 @@ import PageError from 'codio/routes/Codio/PageError';
 import SendReceiver from 'codio/routes/Codio/sendReceiver';
 import hideBootScreen from './bootScreen';
 import Pages from './Pages';
-import { ToastProvider } from './toast';
+import { onNotice } from 'codio/engine/health';
+import { ToastProvider, useToast } from './toast';
 import useGoBack from './useGoBack';
 import { useFullscreen } from './fullscreen';
 import './App.less';
@@ -21,6 +22,13 @@ import './App.less';
 const typing = (target: EventTarget | null) => {
     const element = target as HTMLElement | null;
     return !!element && (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.isContentEditable);
+};
+
+/** Says so when an addon stops answering. */
+const AddonNotices = () => {
+    const toast = useToast();
+    useEffect(() => onNotice((message) => toast.show({ type: 'info', title: 'Addons', message, timeout: 6000 })), [toast]);
+    return null;
 };
 
 const App = () => {
@@ -67,6 +75,7 @@ const App = () => {
     return (
         <AccessGate>
             <ToastProvider>
+                <AddonNotices />
                 <DownloadWorker />
                 <PageError><SendReceiver /></PageError>
                 <PageError><MiniPlayer /></PageError>

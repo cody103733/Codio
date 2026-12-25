@@ -6,6 +6,7 @@
 
 import { LIBRARY_KEY, PROFILE_KEY } from './saved';
 import { limits } from './limits';
+import { askAddon, setAddons } from './health';
 
 const EPISODES_KEY = 'codio.engine.episodes';
 const TRACKS_KEY = 'codio.engine.tracks';
@@ -52,19 +53,7 @@ const write = (key: string, value: Json) => {
 };
 
 /** A request that gives up after a while: a server that accepts it and never answers would hold it for good. */
-export const fetchJson = async (url: string, init: RequestInit = {}, ms = limits().addonMs): Promise<Json> => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), ms);
-    try {
-        const response = await fetch(url, { ...init, signal: controller.signal });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        return await response.json();
-    } catch (e: any) {
-        throw e?.name === 'AbortError' ? new Error(`no answer in ${ms / 1000} seconds`) : e;
-    } finally {
-        clearTimeout(timer);
-    }
-};
+export const fetchJson: (url: string, init?: RequestInit, ms?: number) => Promise<Json> = askAddon;
 
 export type Listener = {
     /** The profile ("ctx") or the library changed. */
@@ -91,6 +80,7 @@ export default class Engine {
     }
 
     start() {
+        setAddons(() => this.addons());
         const saved = read(PROFILE_KEY);
         if (saved && typeof saved === 'object') {
             this.profile = saved;
