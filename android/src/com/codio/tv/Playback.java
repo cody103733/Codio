@@ -120,6 +120,8 @@ final class Playback {
     /** Nothing has moved since a jump, for this long (-1: it plays); from here on it has to get going. */
     private long frozenMs = -1;
     private double frozenAt;
+    /** This player says how far it has loaded (the one for Dolby Vision doesn't: a slow start would look like a freeze). */
+    private boolean saysLoading;
     /** Reopened in a row at about this place. */
     private int reopened;
     private double reopenedAt;
@@ -644,6 +646,7 @@ final class Playback {
         target = from;
         odd = -1;
         frozenMs = -1;
+        saysLoading = false;
         startedAt = System.currentTimeMillis();
         if (followed != p) {
             followed = p;
@@ -757,7 +760,7 @@ final class Playback {
 
     /** Called every WATCH_MS (counted, not timed: a device that slept in between has not waited). */
     private boolean frozen() {
-        if (frozenMs < 0) return false;
+        if (frozenMs < 0 || !saysLoading) return false;
         double at = target >= 0 ? target : time;
         if (paused || duration > 0 && at > duration - 10) frozenMs = 0;
         else frozenMs += WATCH_MS;
@@ -1128,7 +1131,10 @@ final class Playback {
             String name = a.optString("name");
             Object data = a.opt("data");
             if ("pause".equals(name)) paused = Boolean.TRUE.equals(data);
-            else if ("cache-buffering-state".equals(name) && frozenMs > 0) frozenMs = 0; // it is loading
+            else if ("cache-buffering-state".equals(name) && data instanceof Number) {
+                saysLoading = true;
+                if (frozenMs > 0) frozenMs = 0; // it is loading
+            }
             else if ("track-list".equals(name) && data instanceof JSONArray) {
                 tracks = (JSONArray) data;
                 subs.tracks(tracks);
