@@ -15,6 +15,7 @@ final class Row {
     final List<Store.Meta> items = new ArrayList<>();
     int focus = 0, prevFocus = -1;
     boolean loading, done, failed, requested;
+    private final android.graphics.RectF waiting = new android.graphics.RectF();
     final Smooth scroll = new Smooth(0.085f, 0.4f);
     final Smooth grow = new Smooth(0.07f, 0.01f);
 
@@ -82,6 +83,11 @@ final class Row {
                 for (int i = 0; i < 8; i++) {
                     float x = TvView.MARGIN + i * STEP;
                     c.drawRoundRect(x, py, x + PW, py + PH, 12, 12, tv.fill);
+                }
+                // Where the viewer is, until the titles are there.
+                if (focusedRow) {
+                    waiting.set(TvView.MARGIN, py, TvView.MARGIN + PW, py + PH);
+                    tv.ring(c, waiting, 12, g);
                 }
             }
             return;

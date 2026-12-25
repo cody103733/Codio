@@ -112,7 +112,8 @@ final class SourcesScreen extends Screen {
 
         // Left column: quality badge, with "Best match" / "Instant" under it.
         String q = qualityLabel(s.quality);
-        String tag = s.rank == 0 ? "Best match" : s.cached ? "Instant" : null;
+        String tag = s.rank == 0 ? "Best match" : s.cached ? "Instant"
+                : s.name != null && s.name.indexOf(0x2B07) >= 0 ? "Not ready" : null; // (a down arrow: the debrid service has to fetch it first)
         float badgeH = 48, smallCap = tv.tSmall.getTextSize() * 0.72f;
         float colH = (q != null ? badgeH : 0) + (tag != null ? (q != null ? 14 : 0) + smallCap : 0);
         float cy = y + (boxH - colH) / 2;

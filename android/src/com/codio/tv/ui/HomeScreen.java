@@ -17,6 +17,7 @@ final class HomeScreen extends Screen {
     private Row cw;
     private int zone = HERO;
     private Row focusRow = null;
+    private int lastRow = 0;
     private int heroButton = 0;
     private Store.Meta hero;
     private int builtFor = -1;
@@ -143,16 +144,19 @@ final class HomeScreen extends Screen {
         int fi = focusIndex(list);
         if (zone >= 0 && fi < 0) {
             zone = list.isEmpty() ? HERO : 0;
-            focusRow = list.isEmpty() ? null : list.get(0);
-            fi = focusRow == null ? -1 : 0;
+            // (The row turned out to have nothing in it: the one that took its place.)
+            fi = Math.min(lastRow, list.size() - 1);
+            focusRow = fi < 0 ? null : list.get(fi);
             if (focusRow == null) zone = HERO;
         }
+        lastRow = Math.max(0, fi);
         Store.Meta featured = zone >= 0 && focusRow != null ? focusRow.focused() : hero;
         backdrop.show(backgroundOf(featured), zone >= 0 ? 380 : 0);
         backdrop.draw(c, dt, true);
 
-        if (zone >= 0 && featured != null) {
-            drawInfo(c, featured, 150, false);
+        if (zone >= 0) {
+            // (Nothing while the row's titles are still loading: the banner would lie under the rows.)
+            if (featured != null) drawInfo(c, featured, 150, false);
         } else if (hero != null) {
             drawInfo(c, hero, 200, true);
         } else if (list.isEmpty() || !tv.store.hasAddons()) {

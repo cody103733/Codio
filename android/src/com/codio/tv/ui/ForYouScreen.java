@@ -83,8 +83,15 @@ final class ForYouScreen extends Screen {
             float y0 = step(rowsY, dt);
             for (int i = 0; i < rows.size(); i++) {
                 float y = y0 + i * Row.HEIGHT;
-                if (y > TvView.H || y + Row.HEIGHT < ROWS_Y - 20) continue;
+                if (y > TvView.H || y + Row.HEIGHT < ROWS_Y) continue;
+                // Rows above the focused one go away under the title's text, as on Home, not over it.
+                boolean clip = y < ROWS_Y - 20;
+                if (clip) {
+                    c.save();
+                    c.clipRect(0, ROWS_Y - 34, TvView.W, TvView.H);
+                }
                 rows.get(i).draw(this, c, y, zone >= 0 && i == focusRow, dt);
+                if (clip) c.restore();
             }
         }
         nav.draw(c, zone == NAV);
