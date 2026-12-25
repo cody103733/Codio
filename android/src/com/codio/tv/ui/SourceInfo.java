@@ -55,7 +55,7 @@ final class SourceInfo {
     private static String sound(String t) {
         String s = null;
         if (has(t, "true-?hd")) s = "Dolby TrueHD";
-        else if (has(t, "dts[ ._:-]?x")) s = "DTS:X";
+        else if (has(t, "dts[ ._:-]?x(?!26)")) s = "DTS:X";
         else if (has(t, "dts[ ._-]?hd(?:[ ._-]?ma)?|dts-?ma")) s = "DTS-HD";
         else if (has(t, "ddp|dd\\+|e-?ac-?3|dolby digital plus")) s = "Dolby Digital+";
         else if (has(t, "dts")) s = "DTS";

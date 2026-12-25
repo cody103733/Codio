@@ -24,6 +24,7 @@ final class StreamHead {
     /** From the place to go on from: a few seconds of a 4K film. Not much is left for it on a TV with little memory. */
     private static final int SPOT = 24 * 1024 * 1024, SPOT_LOW_RAM = 8 * 1024 * 1024, SPOT_BEFORE = 64 * 1024;
     /** The player has read this much of a kept part: it stays, so the rest is asked for ahead of time. */
+    private static final long PATIENCE = 8000;
     private static final int COMMITTED = 1024 * 1024;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-(\\d+)/(\\d+)");
     private static final Pattern RANGE = Pattern.compile("bytes=(\\d+)-(\\d*)");
@@ -47,6 +48,28 @@ final class StreamHead {
         long total;
         String type;
         volatile Part head, tail, spot;
+        /** fetch() is through with it, whatever came of that. */
+        private boolean done;
+
+        synchronized void done() {
+            done = true;
+            notifyAll();
+        }
+
+        synchronized void arrived() {
+            notifyAll();
+        }
+
+        /** Until this place in the file is here, or it is clear that it won't be; not for ever. */
+        synchronized void await(long at) {
+            long until = SystemClock.uptimeMillis() + PATIENCE, left;
+            try {
+                while (!done && !(head != null && head.has(at)) && (left = until - SystemClock.uptimeMillis()) > 0) wait(left);
+            } catch (InterruptedException x) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
         /** The place in the file spot was fetched for (or is being). */
         long spotFor = -1;
         /** A player has it open: what is still on its way must not hold up what the player asks for. */
@@ -103,10 +126,45 @@ final class StreamHead {
         }
     }
 
+    /**
+     * Play was pressed for a file that isn't here: its start and index are fetched after all, and the player's requests
+     * wait for them (serve()). It would ask for the same parts, one by one, and take seconds to read an index that
+     * hasn't been shortened.
+     */
+    static void starting(final String target) {
+        if (knows(target)) return;
+        final Entry e = new Entry(target);
+        entry = e;
+        // Not on the shared threads: addons that take their time can keep those busy.
+        new Thread("codio-start") {
+            @Override
+            public void run() {
+                try {
+                    fetch(e);
+                } catch (Exception x) {
+                    Log.i("CodioTiming", "start of the file not kept: " + x.getClass().getSimpleName());
+                }
+            }
+        }.start();
+    }
+
     /** Fetches the parts. Blocks. Returns the HTTP code of the first answer. */
     static int fetch(String target) throws IOException {
         Entry e = new Entry(target);
         entry = e;
+        return fetch(e);
+    }
+
+    private static int fetch(Entry e) throws IOException {
+        try {
+            return parts(e);
+        } finally {
+            e.done();
+        }
+    }
+
+    private static int parts(Entry e) throws IOException {
+        String target = e.target;
         long t0 = SystemClock.uptimeMillis();
         HttpURLConnection c = LocalServer.openUpstream(target, "bytes=0-" + (HEAD - 1));
         int code;
@@ -118,6 +176,7 @@ final class StreamHead {
             e.total = Long.parseLong(m.group(3));
             e.type = c.getContentType();
             e.head = new Part(0, read(c.getInputStream(), (int) Math.min(HEAD, e.total), e));
+            e.arrived();
         } finally {
             c.disconnect();
         }
@@ -159,11 +218,15 @@ final class StreamHead {
     static boolean serve(final String target, String range, OutputStream out, java.net.Socket client, ExecutorService pool) throws IOException {
         Entry e = entry;
         if (e == null || !e.target.equals(target)) return false;
-        long from = 0, last = e.total - 1;
-        if (range != null) {
-            Matcher m = RANGE.matcher(range.trim());
+        long from = 0;
+        Matcher m = range != null ? RANGE.matcher(range.trim()) : null;
+        if (m != null) {
             if (!m.matches()) return false;
             from = Long.parseLong(m.group(1));
+        }
+        e.await(from);
+        long last = e.total - 1;
+        if (m != null) {
             if (!m.group(2).isEmpty()) last = Math.min(last, Long.parseLong(m.group(2)));
         }
         e.playing = true;
@@ -200,8 +263,8 @@ final class StreamHead {
                 } catch (Exception x) {
                     throw new IOException("couldn't carry on: " + x.getMessage());
                 }
-                Matcher m = CONTENT_RANGE.matcher(String.valueOf(c.getHeaderField("Content-Range")));
-                if (c.getResponseCode() != 206 || !m.matches() || Long.parseLong(m.group(1)) != next || Long.parseLong(m.group(3)) != e.total) {
+                Matcher r = CONTENT_RANGE.matcher(String.valueOf(c.getHeaderField("Content-Range")));
+                if (c.getResponseCode() != 206 || !r.matches() || Long.parseLong(r.group(1)) != next || Long.parseLong(r.group(3)) != e.total) {
                     if (entry == e) entry = null; // not the same file any more
                     throw new IOException("the rest of the file isn't there");
                 }

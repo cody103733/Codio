@@ -505,6 +505,7 @@ final class Playback {
         started = false;
         finished = false;
         playingUrl = c.optString("link");
+        if (!BuildConfig.PHONE && playingUrl.startsWith("https://")) StreamHead.starting(playingUrl);
         String q = c.optString("quality", "");
         host.status("starting", "Starting" + (q.isEmpty() || "null".equals(q) ? "" : " in " + ("2160p".equals(q) ? "4K" : q)) + "…");
         double from = spot >= 0 ? spot : resumeAt();

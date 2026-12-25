@@ -271,12 +271,12 @@ final class DetailScreen extends Screen {
         String url = v.thumbnail != null ? v.thumbnail : HomeScreen.backgroundOf(meta);
         Bitmap b = tv.images.get(url, Math.round(EW * 1.06f * tv.scale()), Math.round(EH * 1.06f * tv.scale()), 10 * tv.scale());
         er.set(dx, dy, dx + dw, dy + dh);
-        if (b != null) {
-            c.drawBitmap(b, null, er, tv.bmp);
-        } else {
+        float in = b != null ? tv.images.arrived(b) : 0;
+        if (in < 1) {
             tv.fill.setColor(Theme.RAISED);
             c.drawRoundRect(er, 10, 10, tv.fill);
         }
+        if (b != null) tv.picture(c, b, er, in);
         Store.LibraryEntry e = tv.store.libraryEntry(meta.id);
         if (e != null && v.id.equals(e.videoId) && e.duration > 0) {
             tv.fill.setColor(Theme.SCRIM);

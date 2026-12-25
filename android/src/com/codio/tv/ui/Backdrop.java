@@ -92,6 +92,13 @@ final class Backdrop {
                 // A picture already in memory on the screen's first frame shows at once (no fade up from black).
                 mix = fresh && next != null ? 1 : 0;
                 if (next == null) want = null;
+            } else if (shown != null && SystemClock.uptimeMillis() >= wantSince + 700) {
+                // It takes a while: better no picture than the last title's behind this one's name.
+                previous = shown;
+                shown = null;
+                mix = 0;
+            } else if (shown != null) {
+                tv.soon(200);
             }
         }
         fresh = false;
@@ -103,7 +110,7 @@ final class Backdrop {
             tv.moving();
         }
         if (prev != null) {
-            p.setAlpha(full255);
+            p.setAlpha(cur != null ? full255 : Math.round(full255 * (1 - mix)));
             c.drawBitmap(prev, null, full, p);
         }
         if (cur != null) {

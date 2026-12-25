@@ -807,8 +807,13 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         float dx = x - (dw - w) / 2, dy = y - (dh - h) / 2;
         Bitmap b = images.get(m.poster, Math.round(fw * scale), Math.round(fh * scale), 12 * scale);
         r.set(dx, dy, dx + dw, dy + dh);
+        float in = b != null ? images.arrived(b) : 0;
+        if (b != null && in < 1) {
+            fill.setColor(Theme.RAISED);
+            c.drawRoundRect(r, 12, 12, fill);
+        }
         if (b != null) {
-            c.drawBitmap(b, null, r, bmp);
+            picture(c, b, r, in);
         } else {
             fill.setColor(Theme.RAISED);
             c.drawRoundRect(r, 12, 12, fill);
@@ -840,19 +845,39 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         if (focus > 0.01f) ring(c, r, 14, focus);
     }
 
+    /** A picture, see-through while it fades in (see Images.arrived). */
+    void picture(Canvas c, Bitmap b, RectF where, float in) {
+        if (in < 1) {
+            bmp.setAlpha((int) (255 * in));
+            moving();
+        }
+        c.drawBitmap(b, null, where, bmp);
+        bmp.setAlpha(255);
+    }
+
+    /**
+     * A title's logo with its bottom left at x, bottom, or its name in type of this size (its first line at nameY) when
+     * there is none, or while it takes long.
+     */
+    void drawLogoOrName(Canvas c, Store.Meta m, float x, float bottom, int lw, int lh, float nameY, float size, float nameW) {
+        String url = HomeScreen.logoOf(m);
+        int w = Math.round(lw * scale), h = Math.round(lh * scale);
+        Bitmap logo = url != null ? images.logo(url, w, h) : null;
+        if (logo != null) {
+            r.set(x, bottom - logo.getHeight() / scale, x + logo.getWidth() / scale, bottom);
+            picture(c, logo, r, images.arrived(logo));
+        } else if (images.late(url, w, h, true)) {
+            tHero.setTextSize(size);
+            drawWrapped(c, m.name, tHero, x, nameY, nameW, 2);
+            tHero.setTextSize(64);
+        } else {
+            soon(200);
+        }
+    }
+
     /** A title's logo picture with its bottom left at x, y + 200; its name in big type until (or unless) there is one. */
     void drawTitleArt(Canvas c, Store.Meta meta, float x, float y) {
-        String logoUrl = HomeScreen.logoOf(meta);
-        Bitmap logo = logoUrl != null ? images.logo(logoUrl, Math.round(640 * scale), Math.round(200 * scale)) : null;
-        if (logo != null) {
-            float w = logo.getWidth() / scale, h = logo.getHeight() / scale;
-            r.set(x, y + 200 - h, x + w, y + 200);
-            c.drawBitmap(logo, null, r, bmp);
-        } else if (logoUrl == null || images.isFailed(logoUrl)) {
-            tHero.setTextSize(72);
-            drawWrapped(c, meta.name, tHero, x, y + 30, 1100, 2);
-            tHero.setTextSize(64);
-        }
+        drawLogoOrName(c, meta, x, y + 200, 640, 200, y + 30, 72, 1100);
     }
 
     void ring(Canvas c, RectF rect, float radius, float alpha) {

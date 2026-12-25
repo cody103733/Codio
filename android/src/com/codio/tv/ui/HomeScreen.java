@@ -1,8 +1,6 @@
 package com.codio.tv.ui;
 
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.RectF;
 import android.view.KeyEvent;
 
 import java.util.ArrayList;
@@ -182,7 +180,6 @@ final class HomeScreen extends Screen {
         nav.draw(c, zone == NAV);
     }
 
-    private final RectF lr = new RectF();
     /** The info line of the title shown last (it's drawn on every frame). */
     private Store.Meta lineOf;
     private boolean lineFull;
@@ -192,17 +189,7 @@ final class HomeScreen extends Screen {
     private void drawInfo(Canvas c, Store.Meta m, float y, boolean banner) {
         float x = TvView.MARGIN;
         int lw = banner ? 680 : 560, lh = banner ? 220 : 160;
-        String logoUrl = logoOf(m);
-        Bitmap logo = logoUrl != null ? tv.images.logo(logoUrl, Math.round(lw * tv.scale()), Math.round(lh * tv.scale())) : null;
-        if (logo != null) {
-            float w = logo.getWidth() / tv.scale(), h = logo.getHeight() / tv.scale();
-            lr.set(x, y + lh - h, x + w, y + lh);
-            c.drawBitmap(logo, null, lr, tv.bmp);
-        } else if (logoUrl == null || tv.images.isFailed(logoUrl)) {
-            tv.tHero.setTextSize(banner ? 76 : 60);
-            tv.drawWrapped(c, m.name, tv.tHero, x, y + lh - (banner ? 180 : 150), 1000, 2);
-            tv.tHero.setTextSize(64);
-        }
+        tv.drawLogoOrName(c, m, x, y + lh, lw, lh, y + lh - (banner ? 180 : 150), banner ? 76 : 60, 1000);
         float ty = y + lh + 52;
         if (m != lineOf || m.full != lineFull) {
             String meta = m.metaLine(), genres = m.genreLine();

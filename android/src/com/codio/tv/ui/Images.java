@@ -40,11 +40,13 @@ public final class Images {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Listener listener;
     private int busy = 0;
-    private static final int WORKERS = 3;
+    /** Mostly waiting for servers; decoding is what a TV with little memory has less room for. */
+    private static final int WORKERS = Runtime.getRuntime().availableProcessors() >= 4 ? 5 : 3;
     private static final int MAX_QUEUE = 60;
 
     private static final class Job {
         String key, url;
+        final long asked = SystemClock.uptimeMillis();
         int w, h;
         float radius;
         boolean opaque;
@@ -100,6 +102,28 @@ public final class Images {
         return url != null && failed.containsKey(url);
     }
 
+    /** Pictures that have just come in: they fade in instead of popping up. Identity counts, not what's in them. */
+    private final Map<Bitmap, Long> fresh = new java.util.IdentityHashMap<>();
+    private static final float FADE_MS = 180;
+
+    /** How far a picture has faded in, 0 to 1 (1 = there for a while already). */
+    public float arrived(Bitmap b) {
+        if (fresh.isEmpty()) return 1;
+        Long at = fresh.get(b);
+        if (at == null) return 1;
+        float f = (SystemClock.uptimeMillis() - at) / FADE_MS;
+        if (f < 1) return Math.max(0.05f, f);
+        fresh.remove(b);
+        return 1;
+    }
+
+    /** Asked for a while ago and still not here (or it failed): time to show something else in its place. */
+    public boolean late(String url, int w, int h, boolean fit) {
+        if (url == null || isFailed(url)) return true;
+        Job j = pending.get(key(url.startsWith("//") ? "https:" + url : url, w, h, fit));
+        return j != null && SystemClock.uptimeMillis() - j.asked > 700;
+    }
+
     /** Peek without loading. */
     public Bitmap cached(String url, int w, int h, boolean fit) {
         return url == null ? null : cache.get(key(url, w, h, fit));
@@ -141,7 +165,7 @@ public final class Images {
     }
 
     private void pump() {
-        while (busy < WORKERS && !queue.isEmpty()) {
+        while (busy < (lowRam ? 3 : WORKERS) && !queue.isEmpty()) {
             final Job j = queue.pollLast();
             busy++;
             POOL.execute(new Runnable() {
@@ -165,6 +189,8 @@ public final class Images {
                             if (result != null) {
                                 failed.remove(j.url);
                                 cache.put(j.key, result);
+                                if (fresh.size() > 100) fresh.clear();
+                                fresh.put(result, SystemClock.uptimeMillis());
                                 listener.imageReady();
                             } else {
                                 failed.put(j.url, retryAt);
