@@ -86,6 +86,8 @@ final class Playback {
     private boolean active;
     /** Where this source started and when: a clock far past that right away is still the previous video's. */
     private double startedFrom;
+    /** The saved spot was past the end of this file, so it plays from the start: the library hears of it once it runs. */
+    private boolean rewound;
     private long startedAt;
     /** The player whose values are followed already (asking again would repeat the previous video's). */
     private PlayerShell followed;
@@ -604,10 +606,12 @@ final class Playback {
         host.status("starting", "Starting" + (q.isEmpty() || "null".equals(q) ? "" : " in " + ("2160p".equals(q) ? "4K" : q)) + "…");
         double from = spot >= 0 ? spot : resumeAt();
         final boolean moved = spot >= 0;
+        rewound = false;
         if (pastEnd(link, from, moved)) {
             Log.w(TAG, (moved ? "the spot (" : "the saved spot (") + Math.round(from) + "s) is past the end of this file");
             // Moving to another source in the last moments: they stay the last moments.
             from = moved ? Math.max(0, StreamHead.seconds(link) - 5) : 0;
+            rewound = !moved;
         }
         fresh = false;
         looking = false;
@@ -1061,6 +1065,12 @@ final class Playback {
                 if (!started && t > 0) {
                     started = true;
                     failed = false; // it was only slow
+                    if (rewound) {
+                        // (Progress only moves the spot forward: with the old one left there, none of this would count.)
+                        rewound = false;
+                        savedAt = System.currentTimeMillis(); // no save at the same moment, from the old spot
+                        spotTo(0, StreamHead.seconds(playingUrl));
+                    }
                     host.started(meta, videoId);
                     sameTracks();
                 }
@@ -1142,8 +1152,13 @@ final class Playback {
     void seeked(final double seconds) {
         if (!active || !started) return;
         time = seconds;
+        spotTo(seconds, duration);
+    }
+
+    /** Moves the library's spot, back too; length in seconds. */
+    private void spotTo(final double seconds, double length) {
         final String id = meta.id;
-        final double d = duration * 1000;
+        final double d = Math.max(0, length) * 1000;
         Net.IO.execute(new Runnable() {
             @Override
             public void run() {
