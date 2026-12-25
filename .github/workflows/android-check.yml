@@ -14,6 +14,9 @@ on:
       dir:
         description: "Folder the APKs are in"
         default: test-build
+      boxes:
+        description: "on: leave Android's own boxes over the app"
+        default: ""
 
 jobs:
   check:
@@ -70,6 +73,6 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} ${{ inputs.dir || 'test-build' }}/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
+          script: BOXES=${{ inputs.boxes }} PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} ${{ inputs.dir || 'test-build' }}/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
       - if: always()
         run: cat addon.log

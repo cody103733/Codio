@@ -89,7 +89,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.json(streams4(spot.group(0)))
         if path.startswith("/spot/"):
             if "cdt5" in path:
-                time.sleep(max(0, held(path) + 18 - time.time()))
+                time.sleep(max(0, held(path) + 27 - time.time()))
             return self.clip("ahead-1080p.mp4")
         if path.startswith("/meta/"):
             return self.json(META3 if "cdt3" in path else META2 if "cdt2" in path else META)
@@ -100,7 +100,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.json(streams3(n))
         if path in ("/ahead/1/1080p.mp4", "/ahead/2/1080p.mp4"):
             if "/1/" in path:
-                time.sleep(max(0, held(path) + 18 - time.time()))
+                time.sleep(max(0, held(path) + 27 - time.time()))
             return self.clip("standin.mp4")
         if path.startswith("/ahead/"):
             return self.clip("ahead-1080p.mp4" if "1080p" in path else "ahead.mp4")

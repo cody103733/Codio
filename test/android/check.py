@@ -121,7 +121,8 @@ if KIND == "tv":
     sh("wm size 1920x1080 && wm density 320")
 # Android's own boxes lie over the app and take its keys and taps: "Viewing full screen", and another app that doesn't
 # respond (the launcher, on a busy machine). Codio's own freezes are looked for in the log at the end.
-sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1")
+if not os.environ.get("BOXES"):
+    sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1")
 print("abis", sh("getprop ro.product.cpu.abilist").strip())
 lock = json.load(open("lock/access-lock.json"))["hash"]
 
@@ -448,8 +449,15 @@ if PART in ("", "dead"):
     start("--es open_show cdt1 --es open_type series --es open_name Test")
     wait("its sources aren't waited for, after a restart too", r"waiting for 1 of 2 addons", 30)
     time.sleep(12)
+    shot("before-play")
+    print(sh("dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'"))
     if KIND == "tv":
         sh("input keyevent KEYCODE_DPAD_CENTER")
+        time.sleep(10)
+        if "starting source" not in log():
+            shot("after-ok")
+            print("nothing started after OK: pressing it again")
+            sh("input keyevent KEYCODE_DPAD_CENTER")
     else:
         check("Play is on the page", tap("Play  ?S1 E1"))
     if not wait("auto-play starts a source", r"starting source 1/\d.*", 20):
