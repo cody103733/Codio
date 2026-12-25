@@ -602,7 +602,11 @@ def moves_again(seconds):
 def sound():
     """Codio's own sound is running."""
     uid = sh("stat -c %u " + DATA).strip()
-    return bool(re.search(r"AudioPlaybackConfiguration.*u/pid:%s/\d+ state:started" % uid, sh("dumpsys audio")))
+    found = re.findall(r"AudioPlaybackConfiguration.*", sh("dumpsys audio"))
+    if any(re.search(r"u/pid:%s/\d+ state:started" % uid, l) for l in found):
+        return True
+    print("no sound of", uid, "in", found)
+    return False
 
 
 def show_lines(what="TESTLOAD|starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=9000):
