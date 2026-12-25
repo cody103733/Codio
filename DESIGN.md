@@ -294,7 +294,7 @@ keep the day's rows.
   hours of watching, 0.3 for a movie seen again), started 0.25, given up on 0.05, only in the Library 0.2. Older
   watching counts less, never under half.
 - Your titles are grouped by likeness. A candidate's score is how near it is to your six nearest titles, to all of your
-  taste at once, and away from what you disliked (0.8), and how well known it is (0.2), with a small daily shake.
+  taste at once, and away from what you disliked (0.7), and how well known it is (0.3), with a small daily shake.
 - Rows: "Top picks for you" (20: every group gets its share, and two are well-known titles a bit outside your usual), a
   row per bigger group named after its genres, "Something different", "More you might like". Each title once; titles you
   watched, saved or rated are left out.
@@ -303,6 +303,11 @@ keep the day's rows.
 
 **More like this**: a row at the bottom of every title's page, under the episodes on a show. The nearest titles to that
 one, leaning a little towards your taste. No row when the data file doesn't know the title.
+- What a title is about decides, and then who it's for: genres in common and movie or show count too, so a horror fan gets
+  no cartoons about ghosts. Most of what only says where a title is from is left out, or one Korean thriller would bring a
+  page of Korean romances. Well-known titles win from unknown ones that are about as close.
+- "Something different" is well-known titles just outside your usual. Sexploitation is never suggested, only found by name.
+- Trying picks on the real file: `cargo run --release --example picks -- titles.bin "Heat=5" "Cats=1"` (in `core/`).
 
 ## Ratings
 

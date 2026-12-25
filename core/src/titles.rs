@@ -76,7 +76,19 @@ pub struct Titles {
     pub tags: Vec<String>,
     tag_vectors: usize,
     by_imdb: Vec<(u32, u32)>,
+    /// What the titles of one country have in common, by its tag; worked out when first asked for.
+    origins: OnceLock<Vec<(usize, Vec<f32>)>>,
 }
+
+/// Country tags (titles/tags.py) whose titles look alike for where they're from more than for what they're about.
+/// American and British ones don't: most titles are.
+const COUNTRIES: [&str; 36] = [
+    "french", "german", "italian", "spanish", "japanese", "korean", "indian", "chinese", "hong kong", "taiwanese", "mexican", "brazilian", "argentine",
+    "swedish", "danish", "norwegian", "finnish", "dutch", "belgian", "swiss", "austrian", "polish", "czech", "russian", "hungarian", "turkish", "israeli",
+    "thai", "indonesian", "filipino", "south african", "egyptian", "iranian", "irish", "australian", "new zealand",
+];
+/// How much of a title's country is taken out of what it is about. Not all: it is a part of the taste too.
+const COUNTRY_OUT: f32 = 0.6;
 
 /// Pieces of different lengths, one after another, with a table of where each starts.
 struct Blob {
@@ -129,7 +141,7 @@ impl Titles {
         let tag_vectors = c.at;
         c.take(tag_count.checked_mul(dim)?)?;
         let mut t = Titles {
-            len, dim, version: version.to_string(), mean, records, names, tag_ids, vectors, tags: vec![], tag_vectors, by_imdb: vec![], bytes,
+            len, dim, version: version.to_string(), mean, records, names, tag_ids, vectors, tags: vec![], tag_vectors, by_imdb: vec![], origins: OnceLock::new(), bytes,
         };
         t.tags = (0..tag_count).map(|i| String::from_utf8_lossy(t.piece(&tag_names, i)).into_owned()).collect();
         t.by_imdb = (0..len).map(|i| (t.number(i, 0), i as u32)).collect();
@@ -178,6 +190,45 @@ impl Titles {
     /// What a title is about: length 127 or so, the average of all titles taken out, so unrelated ones are near 0.
     pub fn vector(&self, i: usize) -> &[i8] {
         signed(&self.bytes[self.vectors + i * self.dim..self.vectors + (i + 1) * self.dim])
+    }
+
+    fn origins(&self) -> &[(usize, Vec<f32>)] {
+        self.origins.get_or_init(|| {
+            let mut sums: Vec<(usize, usize, Vec<f32>)> =
+                self.tags.iter().enumerate().filter(|(_, t)| COUNTRIES.contains(&t.as_str())).map(|(n, _)| (n, 0, vec![0.0; self.dim])).collect();
+            for i in 0..self.len {
+                for tag in self.tags_of(i) {
+                    if let Ok(at) = sums.binary_search_by_key(&tag, |s| s.0) {
+                        sums[at].1 += 1;
+                        sums[at].2.iter_mut().zip(self.vector(i)).for_each(|(s, x)| *s += *x as f32);
+                    }
+                }
+            }
+            // A handful of titles share more than their country.
+            sums.retain(|s| s.1 >= 40);
+            sums.into_iter().map(|(tag, _, mut v)| { crate::encoder::unit(&mut v); (tag, v) }).collect()
+        })
+    }
+
+    /// `vector` as numbers of length 1, with most of what the title's country gives it taken out: compare this with other
+    /// titles' vectors, or a Korean thriller is most like Korean romances.
+    pub fn about(&self, i: usize) -> Vec<f32> {
+        let mut v: Vec<f32> = self.vector(i).iter().map(|x| *x as f32).collect();
+        crate::encoder::unit(&mut v);
+        for tag in self.tags_of(i) {
+            if let Some((_, o)) = self.origins().iter().find(|o| o.0 == tag) {
+                let part = COUNTRY_OUT * v.iter().zip(o).map(|(a, b)| a * b).sum::<f32>();
+                v.iter_mut().zip(o).for_each(|(x, o)| *x -= part * o);
+            }
+        }
+        crate::encoder::unit(&mut v);
+        v
+    }
+
+    /// Made to be sexy and little known for anything else ("sexploitation"): found by name, never suggested out of the blue.
+    pub fn explicit(&self, i: usize) -> bool {
+        const TAGS: [&str; 4] = ["sexploitation", "commedia sexy", "sex and zen", "porn"];
+        self.popularity(i) < 0.5 && self.tags_of(i).any(|t| TAGS.iter().any(|x| self.tags[t].contains(x)))
     }
 
     pub fn tag_vector(&self, tag: usize) -> &[i8] {
@@ -337,6 +388,15 @@ impl crate::foryou::Titles for Titles {
     fn vector(&self, i: usize) -> &[i8] {
         self.vector(i)
     }
+    fn popularity(&self, i: usize) -> f32 {
+        self.popularity(i)
+    }
+    fn about(&self, i: usize) -> Vec<f32> {
+        self.about(i)
+    }
+    fn explicit(&self, i: usize) -> bool {
+        self.explicit(i)
+    }
     fn info(&self, i: usize) -> crate::foryou::Info {
         let n = self.info(i);
         crate::foryou::Info {
@@ -353,6 +413,26 @@ impl crate::foryou::Titles for Titles {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_country_is_no_theme() {
+        // First number: Korean. The others: thriller, romance.
+        let t = |n: usize, v: [f32; 3], tags: &[&str]| Source {
+            imdb: format!("tt{:07}", n + 1), name: format!("T{n}"), year: 2000, popularity: 0.4, series: false, genres: vec!["Drama".into()],
+            tags: tags.iter().map(|s| s.to_string()).collect(), vector: v.to_vec(),
+        };
+        let mut list: Vec<Source> = (0..60).map(|n| t(n, if n % 2 == 0 { [0.9, 0.4, 0.0] } else { [0.9, 0.0, 0.4] }, &["korean"])).collect();
+        list.push(t(60, [0.0, 1.0, 0.0], &["sexploitation"]));
+        let tags = [("korean".to_string(), vec![1.0, 0.0, 0.0]), ("sexploitation".to_string(), vec![0.0, 1.0, 0.0])];
+        let t = Titles::open(Bytes::Memory(pack(&list, &tags, &[0.0; 3], 20261225))).unwrap();
+        let of_thriller = |v: &[f32]| (likeness(v, t.vector(60)), likeness(v, t.vector(1)));
+        let plain: Vec<f32> = t.vector(0).iter().map(|x| *x as f32 / 127.0).collect();
+        let (thriller, romance) = of_thriller(&plain);
+        assert!(thriller < romance);
+        let (thriller, romance) = of_thriller(&t.about(0));
+        assert!(thriller > romance, "{thriller} {romance}");
+        assert!(t.explicit(60) && !t.explicit(0));
+    }
 
     fn sample() -> Vec<u8> {
         let t = |imdb: &str, name: &str, v: [f32; 3], tags: &[&str]| Source {
