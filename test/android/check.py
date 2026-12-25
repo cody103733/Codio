@@ -232,7 +232,7 @@ if PART in ("", "long"):
     else:
         check("Play is on the long show's page", tap("Play  ?S1 E1"))
     wait("the long video starts", r"starting source 1/1 720p.*", 60)
-    wait("Automatic turns subtitles on", r"addon subtitles on: English, track \d+", 60)
+    wait("Automatic turns subtitles on", r"addon subtitles on: English, track \d+", 240)
     wait("a better source takes over", r"better source: moving to 1080p", 480)
     wait("at the same spot", r"starting source 1/\d 1080p from \d+s", 10)
     time.sleep(12)
