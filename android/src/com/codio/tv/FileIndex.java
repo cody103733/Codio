@@ -22,6 +22,10 @@ final class FileIndex {
         return at >= b.length && at < total && total - at <= max ? at : -1;
     }
 
+    static boolean isMkv(byte[] b) {
+        return b.length > 4 && int32(b, 0) == 0x1A45DFA3;
+    }
+
     /** MKV: the first of the things its SeekHead points to in the last megabytes (Cues, Tags, Attachments, Chapters). */
     private static long mkv(byte[] b, long total, int max) {
         int[] p = {0};

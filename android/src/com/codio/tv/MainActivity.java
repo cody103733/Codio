@@ -2029,7 +2029,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                             StreamHead.fetchSpot(best.url, from);
                             return;
                         }
-                        code = StreamHead.fetch(best.url);
+                        code = StreamHead.fetch(best.url, from);
                         if (StreamHead.standIn(best.url)) {
                             main.post(new Runnable() {
                                 @Override

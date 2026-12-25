@@ -493,6 +493,16 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         }
     };
 
+    /** On Home, something half watched kept focus: chances are it goes on, so its sources are looked up already. */
+    private final Runnable warmSources = new Runnable() {
+        @Override
+        public void run() {
+            if (dwellOn == null || Images.lowRam || stack.isEmpty() || !(top() instanceof HomeScreen)) return;
+            Store.LibraryEntry e = store.libraryEntry(dwellOn.id);
+            if (e != null && e.offset > 0 && e.videoId != null) host.prefetch(dwellOn, e.videoId);
+        }
+    };
+
     /**
      * The poster with focus (called while drawing): once it has kept focus for a moment, its details are fetched, so
      * OK opens a complete title page instead of one that fills in a second later.
@@ -501,6 +511,8 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         if (m == dwellOn) return;
         dwellOn = m;
         removeCallbacks(warmDwell);
+        removeCallbacks(warmSources);
+        if (m != null) postDelayed(warmSources, 900);
         if (m != null && !m.full) postDelayed(warmDwell, 350);
     }
 

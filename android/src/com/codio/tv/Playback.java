@@ -318,7 +318,7 @@ final class Playback {
                             String link = top != null ? top.optString("link") : "";
                             if (top == null || !top.optBoolean("cached") || !link.startsWith("https://") || StreamHead.knows(link)) return;
                             // (Not here: Play now would have to wait for it to rank anything.)
-                            StreamHead.starting(link, new Runnable() {
+                            StreamHead.starting(link, 0, new Runnable() {
                                 @Override
                                 public void run() {
                                     // A stand-in clip: skipped when the episode starts.
@@ -578,7 +578,7 @@ final class Playback {
                 skip(NOT_READY);
                 return;
             }
-            StreamHead.starting(link, new Runnable() {
+            StreamHead.starting(link, spot >= 0 ? spot : resumeAt(), new Runnable() {
                 @Override
                 public void run() {
                     main.post(new Runnable() {
