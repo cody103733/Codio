@@ -350,8 +350,8 @@ if PART in ("", "spot") and KIND == "tv":
                     "temp": False, "behaviorHints": {}, "state": {
                         "timeOffset": offset, "duration": duration, "timeWatched": 0, "overallTimeWatched": 0, "timesWatched": 0, "flaggedWatched": 0,
                         "lastWatched": now, "noNotif": False, "video_id": show + ":1:1", "watched": ""}}
-             for show, offset, duration in (("cdt4", 500000, 600000), ("cdt5", 500000, 600000), ("cdt6", 40000, 75000))}
-    for show, wait_for in (("cdt4", "known before Play"), ("cdt5", "known after Play"), ("cdt6", "a good spot")):
+             for show, offset, duration in (("cdt4", 500000, 600000), ("cdt5", 500000, 600000), ("cdt6", 40000, 75000), ("cdt7", 500000, 600000))}
+    for show, wait_for in (("cdt4", "known before Play"), ("cdt5", "known after Play"), ("cdt6", "a good spot"), ("cdt7", "watched to the end")):
         print("---", show, wait_for)
         stop()
         put(DATA + "/files/engine/library.json", json.dumps(dict(json.loads(sh("cat %s/files/engine/library.json" % DATA) or "{}"), items=items)))
@@ -371,12 +371,23 @@ if PART in ("", "spot") and KIND == "tv":
             time.sleep(12)
             shot(show + "-playing")
             check("it plays on", "end-file: eof" not in log())
+            if show == "cdt7":
+                end = time.time() + 120
+                while time.time() < end and len(re.findall(r"starting source 1/1 1080p", log())) < 2:
+                    time.sleep(2)
+                time.sleep(5)
+                state = library().get(show, {}).get("state", {})
+                check("the episode counts as watched", state.get("timesWatched") == 1, state)
+                check("the show moves to the next episode", state.get("video_id") == "cdt7:1:2" and (state.get("timeOffset") or 0) < 60000, state.get("video_id"))
             # Back leaves the video, and the spot is saved.
             sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
             time.sleep(6)
             state = library().get(show, {}).get("state", {})
             at = state.get("timeOffset") or 0
-            check("the spot saved now is a real one", (40000 if show == "cdt6" else 1000) < at < 75000 and state.get("timesWatched") == 0, state)
+            check("the spot saved now is a real one", (40000 if show == "cdt6" else 1000) < at < 75000, state)
+            check("with the file's own length", abs((state.get("duration") or 0) - 75000) < 1500, state.get("duration"))
+            if show != "cdt7":
+                check("not watched yet", state.get("timesWatched") == 0)
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|saved spot|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
 if PART in ("", "pages"):

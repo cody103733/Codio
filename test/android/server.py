@@ -37,14 +37,15 @@ META3 = {"meta": {"id": "cdt3", "type": "series", "name": "Ahead show", "videos"
 
 
 # One episode each, for spots saved with another file: cdt4's file answers at once, cdt5's only after Play was pressed,
-# cdt6's spot is a good one.
+# cdt6's spot is a good one, cdt7 is watched to its end and has an episode after it.
 def meta4(show):
     return {"meta": {"id": show, "type": "series", "name": "Spot show", "videos": [
-        {"id": show + ":1:1", "season": 1, "episode": 1, "title": "Part 1", "released": "2020-01-01T00:00:00.000Z"}]}}
+        {"id": "%s:1:%d" % (show, n), "season": 1, "episode": n, "title": "Part %d" % n, "released": "2020-01-0%dT00:00:00.000Z" % n}
+        for n in ((1, 2) if show == "cdt7" else (1,))]}}
 
 
 def streams4(show):
-    return {"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB.mp4", "url": "https://10.0.2.2:8443/spot/%s/1080p.mp4" % show}]}
+    return {"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB.mp4", "url": "https://10.0.2.2:8443/spot/%s/1080p.mp4" % show.replace(":", "-")}]}
 
 
 def streams3(n):
@@ -82,11 +83,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/late/stream/"):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
-        spot = re.search(r"cdt[456]", path)
+        spot = re.search(r"cdt[4567]", path)
         if spot and path.startswith("/meta/"):
             return self.json(meta4(spot.group(0)))
         if spot and path.startswith("/stream/"):
-            return self.json(streams4(spot.group(0)))
+            return self.json(streams4(re.search(r"cdt\d(:\d+)*", path).group(0)))
         if path.startswith("/spot/"):
             if "cdt5" in path:
                 time.sleep(max(0, held(path) + 27 - time.time()))
