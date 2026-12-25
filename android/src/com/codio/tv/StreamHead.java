@@ -80,11 +80,17 @@ final class StreamHead {
         } finally {
             c.disconnect();
         }
-        long at = indexAt(e.head.data, e.total);
+        long at = FileIndex.at(e.head.data, e.total, TAIL_MAX);
         if (at > 0 && entry == e) {
             c = LocalServer.openUpstream(target, "bytes=" + at + "-" + (e.total - 1));
             try {
-                if (c.getResponseCode() == 206) e.tail = new Part(at, read(c.getInputStream(), (int) (e.total - at), e));
+                if (c.getResponseCode() == 206) {
+                    byte[] end = read(c.getInputStream(), (int) (e.total - at), e);
+                    long t1 = SystemClock.uptimeMillis();
+                    String cut = FileIndex.shorten(e.head.data, end);
+                    if (cut != null) Log.i("CodioTiming", "index shortened, " + cut + " in " + (SystemClock.uptimeMillis() - t1) + " ms");
+                    e.tail = new Part(at, end);
+                }
             } finally {
                 c.disconnect();
             }
@@ -188,95 +194,5 @@ final class StreamHead {
                 }
             }
         });
-    }
-
-    // ---------------------------------------------------------------- where the index is
-
-    /** Where the last part of the file with its index starts; -1 when that is in the head already, unknown or too big. */
-    static long indexAt(byte[] b, long total) {
-        long at = -1;
-        try {
-            at = b.length > 4 && int32(b, 0) == 0x1A45DFA3 ? mkv(b, total) : mp4(b, total);
-        } catch (RuntimeException ignored) {
-            // Not a file this reads.
-        }
-        return at >= b.length && at < total && total - at <= TAIL_MAX ? at : -1;
-    }
-
-    /** MKV: the first of the things its SeekHead points to in the last megabytes (Cues, Tags, Attachments, Chapters). */
-    private static long mkv(byte[] b, long total) {
-        int[] p = {0};
-        id(b, p);
-        int header = (int) size(b, p);
-        p[0] += header;
-        if (id(b, p) != 0x18538067) return -1;
-        size(b, p);
-        final int segment = p[0];
-        while (p[0] < b.length - 12) {
-            int id = id(b, p);
-            long size = size(b, p);
-            if (id == 0x1F43B675) return -1; // the first Cluster: no SeekHead
-            if (id != 0x114D9B74) {
-                p[0] = (int) Math.min(b.length, p[0] + size);
-                continue;
-            }
-            long best = -1;
-            int end = (int) Math.min(b.length, p[0] + size);
-            while (p[0] < end) {
-                int entryId = id(b, p);
-                long entrySize = size(b, p);
-                int entryEnd = (int) Math.min(end, p[0] + entrySize);
-                if (entryId == 0x4DBB) {
-                    while (p[0] < entryEnd) {
-                        int k = id(b, p);
-                        int n = (int) size(b, p);
-                        if (k == 0x53AC) {
-                            long pos = 0;
-                            for (int i = 0; i < n; i++) pos = pos << 8 | b[p[0] + i] & 0xFF;
-                            pos += segment;
-                            if (pos >= b.length && total - pos <= TAIL_MAX && (best < 0 || pos < best)) best = pos;
-                        }
-                        p[0] += n;
-                    }
-                }
-                p[0] = entryEnd;
-            }
-            return best;
-        }
-        return -1;
-    }
-
-    /** MP4: what comes after the video data (the moov box), when it isn't in front of it. */
-    private static long mp4(byte[] b, long total) {
-        long at = 0;
-        while (at + 16 <= b.length) {
-            int i = (int) at;
-            long size = int32(b, i) & 0xFFFFFFFFL;
-            int type = int32(b, i + 4);
-            if (size == 1) size = (long) int32(b, i + 8) << 32 | int32(b, i + 12) & 0xFFFFFFFFL;
-            if (size < 8 || type == 0x6D6F6F76) return -1; // moov is in front
-            if (type == 0x6D646174) return at + size;
-            at += size;
-        }
-        return -1;
-    }
-
-    private static int int32(byte[] b, int i) {
-        return (b[i] & 0xFF) << 24 | (b[i + 1] & 0xFF) << 16 | (b[i + 2] & 0xFF) << 8 | b[i + 3] & 0xFF;
-    }
-
-    /** An EBML element id at p, marker bits included. */
-    private static int id(byte[] b, int[] p) {
-        int n = Integer.numberOfLeadingZeros(b[p[0]] & 0xFF) - 23, v = 0;
-        for (int i = 0; i < n; i++) v = v << 8 | b[p[0]++] & 0xFF;
-        return v;
-    }
-
-    /** An EBML size at p. */
-    private static long size(byte[] b, int[] p) {
-        int first = b[p[0]++] & 0xFF, n = Integer.numberOfLeadingZeros(first) - 24;
-        long v = first & (0x7F >> n);
-        for (int i = 0; i < n; i++) v = v << 8 | b[p[0]++] & 0xFF;
-        return v;
     }
 }
