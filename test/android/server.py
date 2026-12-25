@@ -50,7 +50,7 @@ def meta4(show):
 
 def streams4(show):
     return {"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB." + ("mkv" if show[:4] in ("cdt0", "cdt8") else "mp4"),
-                         "url": "https://10.0.2.2:8443/spot/%s/1080p.%s" % (show.replace(":", "-"), "mkv" if show[:4] in ("cdt0", "cdt8") else "mp4")}]}
+                         "url": FILMS + "/spot/%s/1080p.%s" % (show.replace(":", "-"), "mkv" if show[:4] in ("cdt0", "cdt8") else "mp4")}]}
 
 
 # Half watched, and Play is pressed while the file's start is still coming from a slow server: cdt8 is an MKV with its index

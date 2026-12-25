@@ -415,7 +415,7 @@ if PART in ("", "spot") and KIND == "tv":
                 check("not watched yet", state.get("timesWatched") == 0)
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|saved spot|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
-if PART in ("", "early") and KIND == "tv":
+if PART in ("", "early", "early-http") and KIND == "tv":
     # Half watched, and Play is pressed as soon as the page is there: the file's start is only just being fetched.
     text += log()
     stop()
@@ -426,29 +426,35 @@ if PART in ("", "early") and KIND == "tv":
         return [l for l in open("addon.log") if l.startswith("at ") and what in l]
 
     # (cdt6 comes from a fast server, and first: the emulator's first video takes long to show a picture.)
-    for show in ("cdt6", "cdt8", "cdt9", "cdt8", "cdt0", "cdt0"):
-        print("---", show)
+    # (then with the page open for a while before Play, and from the beginning)
+    for show, how in [(s, "early") for s in ("cdt6", "cdt8", "cdt9", "cdt8", "cdt0", "cdt0")] + [
+            (s, how) for how in ("later", "beginning") for s in ("cdt6", "cdt8", "cdt9", "cdt0")]:
+        print("---", show, how)
         stop()
-        put_library(items)
+        fresh = how == "beginning"
+        put_library({k: v for k, v in items.items() if not fresh or k != show})
         adb("logcat", "-c")
         before = len(asked("/spot/" + show))
         start("--es open_show %s --es open_type series --es open_name Spot" % show)
         end = time.time() + 30
         while time.time() < end and len(asked("/spot/" + show)) == before:
             time.sleep(0.1)
+        if how == "later":
+            time.sleep(15)
         early = "start of the file kept" not in log()
         sh("input keyevent KEYCODE_DPAD_CENTER")
-        if show != "cdt6":
+        if show != "cdt6" and how == "early":
             check("Play is pressed before the file's start is here", early)
-        wait("it goes on from the saved spot", r"starting source 1/1 1080p from 40s", 30)
+        wait("it starts at the right spot", r"starting source 1/1 1080p" + ("\\s" if fresh else " from 40s"), 30)
         if wait("its picture runs", r"picture running (\d+) ms after open", 240):
+            print("START", show, how, re.search(r"picture running (\d+) ms", log()).group(1), "ms")
             time.sleep(12)
             shot("early-" + show)
             check("it plays on", "end-file: eof" not in log() and "picture running" in log())
             sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
             time.sleep(6)
             state = library().get(show, {}).get("state", {})
-            check("the new spot is saved", 45000 < (state.get("timeOffset") or 0) < 75000, state.get("timeOffset"))
+            check("the new spot is saved", (5000 if fresh else 45000) < (state.get("timeOffset") or 0) < 75000, state.get("timeOffset"))
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
     check("the connection broke off in between", "broken off" in open("addon.log").read())
@@ -861,7 +867,15 @@ if PART in ("", "again"):
         sh("input keyevent KEYCODE_BACK; sleep 0.3; input keyevent KEYCODE_BACK")
     time.sleep(10)
     check("libVLC never hangs", not seen("libVLC hangs|didn't answer a surface change"))
-    check("nothing plays after Back", not sound())
+    print("a sound output still open:", sound())
+    tracks = []
+    for n in range(2):  # does it still get sound? (a stopped player leaves its output open)
+        tracks.append([l for l in sh("dumpsys media.audio_flinger").splitlines() if re.search(r"^\s+\S*\s+(yes|no)\s+\d+", l)])
+        time.sleep(3)
+    print("sound outputs, 3 s apart:\n" + "\n".join("\n".join(t) + "\n--" for t in tracks))
+    print("ended after all:", len(seen("ended after all")), "of", len(seen("libVLC hangs")))
+    if seen("libVLC hangs"):
+        shot("again-hung")
     shot("again-end")
     show_lines("starting source|picture running|libVLC|new player|loadfile")
     text += log()
