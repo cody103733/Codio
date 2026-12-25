@@ -69,9 +69,10 @@ final class RateScreen extends Screen {
             case TvView.OK:
                 // A held OK that opened this page must not save at once.
                 if (e != null && e.getRepeatCount() > 0) return true;
-                tv.pop();
+                // Saved first: the page below reads the rating as it comes back.
                 if (!below) tv.toast(Ratings.save(meta, now.stars));
                 else if (rated) tv.toast(Ratings.save(meta, 0));
+                tv.pop();
                 return true;
             default:
                 return false;

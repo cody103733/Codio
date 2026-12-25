@@ -67,7 +67,7 @@ magnifier) and Settings (two sliders) are icons on the right, next to the avatar
 lit. The numbers each page passes for "current" (`NavBar`) are fixed, whatever the order drawn. Phones: Home, Search,
 Music, Library, Settings along the bottom; For You, Shows and Movies are pills on Home.
 
-Title pages, same order everywhere: Play, Library, Trailer, Send to TV (phones), Sources; the download button sits under
+Title pages, same order everywhere: Play, Library, Rate, Trailer, Send to TV (phones), Sources; the download button sits under
 Play on phones and before Sources on Windows. The list itself is titled "Choose a source". The title's logo stands for
 its name; the name is written out only when there is no logo.
 
@@ -260,32 +260,42 @@ filters, with the same "Next: …" line beside it. The rules, the same in every 
 
 ## For You
 
-Picks made for each profile from what it watches, worked out on the device (no AI service; only TMDB lookups with
-the viewer's own key). TV and Windows: a "For You" section in the top bar after Home. Phones: a "For You" pill before
-Shows and Movies at the top of Home (iPhone and Android phone alike). The page is Home's layout: the first pick big
-with a red line saying why it is there ("Because you watched Severance"), then rows. Without a TMDB key it says so and
-points to Settings. The rules, the same in every app (`android/src/com/codio/tv/ui/ForYou.java`,
-`ios/Codio/Store/ForYou.swift`, `windows/src/routes/Codio/forYouData.ts`):
+Picks made for each profile from everything it watched and rated, all together, worked out on the device. Nothing about
+the viewer leaves it. TV and Windows: a "For You" section in the top bar after Home. Phones: a "For You" pill before
+Shows and Movies at the top of Home. The page is Home's layout: the first pick big, then rows. No pick says why it is
+there: many titles lead to each one, never a single "because you watched". The rules are in the shared core
+(`core/src/foryou.rs`, calls `forYouSeeds`, `forYou`, `moreLikeThis`); the apps hand it the library and the ratings and
+keep the day's rows.
 
-- Seeds (taste profile): Library movies and shows (IMDb ids). Finished 1, started 0.45, only in the Library 0.3, plus up
-  to 0.6 for 10 hours of watching (`overallTimeWatched`), times an age fade (half after 60 days, never under 35 %).
-  iPhone stars count most: 5 = 2.2, 4 = 1.4, 3 = 0.5, 1-2 = -1.5 (pushes similar titles down). The 12 strongest.
-- Candidates: TMDB `/{movie|tv}/{id}?append_to_response=keywords,credits,recommendations,similar` per seed; each of the
-  first 20 recommendations adds `weight × (1 - rank/25)`, similar titles 0.6 of that. The best 60 get their details
-  (`keywords,credits,external_ids`); titles already watched, in the Library or rated are left out.
-- Embeddings: every title becomes 512 numbers by feature hashing (FNV-1a 32 bit, index = hash % 512, sign = top bit) of
-  genres (1), keywords (1.2, 20), top 6 cast (0.5), director / creator (0.9), language (0.4), decade (0.3), movie or
-  show (0.3) and plot words of 4+ letters that aren't common words (0.35, 40), each times IDF `ln(1 + n/df)` over the
-  titles looked at, then normalised. Taste = the seeds' vectors summed by weight. Closeness = cosine.
-- Score: `0.45 × recommended (÷ best) + 0.45 × closeness (÷ best) + 0.1 × TMDB rating/10`, times a daily shake
-  `0.85 + 0.3 × r`, where r = FNV("YYYY-MM-DD|imdb") / 2^32: the same order all day, a new mix tomorrow.
-- Wildcards: recommended titles past the first 20 that are less close than the median, and TMDB trending this week in
-  your top 6 genres, taken in the day's random order. Two go into Top picks (6th and 13th place).
-- Rows: "Top picks for you" (20), "Because you watched X" for the three strongest seeds (iPhone: "liked" when rated 4+),
-  "Something different" (the other wildcards, 10), "More you might like" (20). A row needs 4 titles. Each title once.
-- Kept per profile for the day (Android prefs / iPhone UserDefaults `foryou_v1|<profile>`, Windows localStorage
-  `codioForYou|<profile>`) and shown at once; built again on a new day, or when the top 6 seeds changed and the last
-  build is over 30 minutes old. Pull to refresh / "New picks" builds now.
+- What titles are like comes from the movie data file: a vector per title, made ahead of time from its description. Near
+  vectors, alike titles. Until the file is on the device, the page says the picks aren't ready.
+- Your taste: up to 40 titles with weights. Stars count most: 5 = 2.2, 4 = 1.0, 3 = 0.35, 2.5 = 0, and below that more
+  negative down to -1.6 at half a star, which pushes similar titles away. Unrated: finished 0.6 (up to 0.4 more for 10
+  hours of watching, 0.3 for a movie seen again), started 0.25, given up on 0.05, only in the Library 0.2. Older
+  watching counts less, never under half.
+- Your titles are grouped by likeness. A candidate's score is how near it is to your six nearest titles, to all of your
+  taste at once, and away from what you disliked (0.8), and how well known it is (0.2), with a small daily shake.
+- Rows: "Top picks for you" (20: every group gets its share, and two are well-known titles a bit outside your usual), a
+  row per bigger group named after its genres, "Something different", "More you might like". Each title once; titles you
+  watched, saved or rated are left out.
+- Kept per profile for the day; made again on a new day or when something new was watched or rated. "New picks" (phones,
+  Windows) mixes them again.
+
+**More like this**: a row at the bottom of every title's page, under the episodes on a show. The nearest titles to that
+one, leaning a little towards your taste. No row when the data file doesn't know the title.
+
+## Ratings
+
+Half to five stars, in half steps, on every app. The rules are in the shared core (`core/src/rating.rs`): what each
+number is called, how the control moves, when to ask, how two devices' lists are joined. Kept per profile, and synced
+with the sync passcode. The control always opens at 2.5, or at the title's rating, and is as big as the device allows:
+
+- TV: a page of its own. Left and right move half a star, OK saves, Down reaches Remove rating / Not now.
+- Phones: tap the stars or slide a finger over them (each half star ticks), or use − and +, then Save.
+- Windows: the stars follow the pointer and a click saves; left, right and Enter do the same.
+
+Opened by Rate on a title's page. "How was it?" opens by itself once per title, after 88 % of a movie or of a show's last
+episode.
 
 ## Trailers
 

@@ -14,7 +14,7 @@ See also [DISCLAIMER.md](DISCLAIMER.md) (no content hosted, your responsibility 
 
 Codio ships no content and no add-ons, apart from the official default add-ons that Stremio's engine includes (such as the Cinemeta catalog). It plays only http(s) sources from add-ons the user installs, never torrents. It has no code to remove or get around DRM or other copy protection. The Stremio player code it inherits only knows the standard browser hooks for licensed DRM, as upstream does.
 
-Cast photos, recommendations and trailers use the TMDB API with the user's own key. This product uses the TMDB API but is not endorsed or certified by TMDB.
+Cast photos and trailers use the TMDB API with the user's own key. This product uses the TMDB API but is not endorsed or certified by TMDB.
 
 ## What's here
 

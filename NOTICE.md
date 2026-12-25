@@ -47,7 +47,7 @@ Codio ships none of the data below; the apps fetch it while you use them. Each s
 
 | Service | Used for | Attribution and terms |
 | --- | --- | --- |
-| [TMDB](https://www.themoviedb.org) | Cast photos, recommendations, trailer ids (with the user's own API key) | This product uses the TMDB API but is not endorsed or certified by TMDB. The apps show this notice next to the TMDB key setting and in About. [TMDB API terms](https://www.themoviedb.org/api-terms-of-use) |
+| [TMDB](https://www.themoviedb.org) | Cast photos, trailer ids (with the user's own API key) | This product uses the TMDB API but is not endorsed or certified by TMDB. The apps show this notice next to the TMDB key setting and in About. [TMDB API terms](https://www.themoviedb.org/api-terms-of-use) |
 | Stremio and its default addons (Cinemeta, `images.metahub.space`) | Account, library, catalogs and artwork, through Stremio's engine | [Stremio terms](https://www.stremio.com/tos) |
 | [YouTube](https://www.youtube.com) | Trailers, played in the YouTube app or YouTube's own embedded player, never downloaded | [YouTube Terms of Service](https://www.youtube.com/t/terms) |
 | [IntroDB](https://introdb.app) | Intro, recap and credit times for Skip Intro | Community data from introdb.app |
