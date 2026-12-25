@@ -12,8 +12,8 @@ import java.util.List;
 final class DetailScreen extends Screen {
     private static final int BUTTONS = 0, SEASONS = 1, EPISODES = 2;
     /** The buttons (Trailer only when there is one); their order and words come from the shared core (see Menus). */
-    private static final int PLAY = 0, LIBRARY = 1, TRAILER = 2, SOURCES = 3;
-    private static final String[] BUTTON_IDS = {"play", "library", "trailer", "sources"};
+    private static final int PLAY = 0, LIBRARY = 1, TRAILER = 2, SOURCES = 3, RATE = 4;
+    private static final String[] BUTTON_IDS = {"play", "library", "trailer", "sources", "rate"};
     private static final float EW = 352, EH = 198, ESTEP = 376;
 
     private final Store.Meta meta;
@@ -29,6 +29,7 @@ final class DetailScreen extends Screen {
     private final Smooth sscroll = new Smooth(0.085f, 0.4f);
     private final Smooth grow = new Smooth(0.07f, 0.01f);
     private final Smooth lift = new Smooth(0.1f, 0.4f);
+    private String rateLabel;
     private String trailer; // YouTube id, null until one is found
 
     private void findTrailer() {
@@ -209,7 +210,7 @@ final class DetailScreen extends Screen {
         for (Menus.Item b : Menus.list("titleButtons")) {
             int i = java.util.Arrays.asList(BUTTON_IDS).indexOf(b.id);
             if (i < 0 || i == TRAILER && trailer == null) continue;
-            String label = i == PLAY ? playLabel(b.label) : i == LIBRARY && tv.store.inLibrary(meta.id) ? b.labelOn : b.label;
+            String label = i == PLAY ? playLabel(b.label) : i == LIBRARY && tv.store.inLibrary(meta.id) ? b.labelOn : i == RATE ? rateLabel : b.label;
             bx += tv.drawButton(c, bx, by, label, i == PLAY, zone == BUTTONS && button == i, i == PLAY) + 20;
         }
         // What Play will pick, once the sources are in (they load as soon as this page opens).
@@ -304,6 +305,7 @@ final class DetailScreen extends Screen {
                     if (button == PLAY) play();
                     else if (button == SOURCES) chooseSource();
                     else if (button == LIBRARY) toggleLibrary();
+                    else if (button == RATE) tv.push(new RateScreen(tv, meta, false));
                     else if (trailer != null) Trailer.play(tv.getContext(), trailer, true);
                 }
                 return true;
@@ -382,6 +384,7 @@ final class DetailScreen extends Screen {
 
     @Override
     void onShow() {
+        rateLabel = Ratings.view(Ratings.stars(meta.id)).button;
         prefetchNow();
         // Back from playback: progress may have moved on.
         if (!loading && isSeries()) {

@@ -24,7 +24,7 @@ final class PhoneDetail extends PhoneUi.Page {
     private LinearLayout col, episodesBox, seasonStrip;
     private ImageView backdrop, logo;
     private TextView title, metaLine, desc, cast, playBtn, dlBtn, status;
-    private PhoneIcons listIcon;
+    private PhoneIcons listIcon, rateIcon;
     private View trailerBtn;
     private String trailer; // YouTube id, null until one is found
     private ProgressBar spin;
@@ -134,6 +134,9 @@ final class PhoneDetail extends PhoneUi.Page {
                         }
                     });
                     break;
+                case "rate":
+                    rateIcon = action(actions, PhoneIcons.STAR, b.label, () -> PhoneRateSheet.open(ui, meta, false, this::refresh));
+                    break;
                 case "trailer":
                     trailerBtn = (View) action(actions, PhoneIcons.TRAILER, b.label, new Runnable() {
                         @Override
@@ -212,7 +215,8 @@ final class PhoneDetail extends PhoneUi.Page {
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, dp(6), 0, 0);
         box.addView(t);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(74), -2);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+        lp.gravity = Gravity.TOP;
         row.addView(box, lp);
         return icon;
     }
@@ -296,6 +300,12 @@ final class PhoneDetail extends PhoneUi.Page {
         if (playBtn == null) return;
         playBtn.setText("▶  " + playLabel());
         if (listIcon != null) listIcon.set(ui.store.inLibrary(meta.id) ? PhoneIcons.CHECK : PhoneIcons.PLUS);
+        if (rateIcon != null) {
+            Ratings.View v = Ratings.view(Ratings.stars(meta.id));
+            rateIcon.set(v.stars > 0 ? PhoneIcons.STAR_ON : PhoneIcons.STAR);
+            TextView words = (TextView) ((LinearLayout) rateIcon.getParent()).getChildAt(1);
+            words.setText(v.stars > 0 ? v.button : Menus.label("titleButtons", "rate"));
+        }
         updateDownloadButton();
         for (EpisodeRow r : episodeRows) r.update();
     }

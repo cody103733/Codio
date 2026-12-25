@@ -145,38 +145,21 @@ fn dispatch(req: Request) -> Result<Value, String> {
             struct A {
                 items: Vec<Value>,
                 #[serde(default)]
-                ratings: Vec<crate::foryou::Rating>,
+                ratings: Value,
                 now: f64,
             }
             let a: A = serde_json::from_value(req.args).map_err(err)?;
             serde_json::to_value(crate::foryou::seeds(&a.items, &a.ratings, a.now)).map_err(err)
         }
-        "forYouPlan" => {
-            #[derive(Deserialize)]
-            struct A {
-                seeds: Vec<crate::foryou::SeedFound>,
-                #[serde(default)]
-                trending: Vec<Value>,
-                day: String,
-            }
-            let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::plan(&a.seeds, &a.trending, &a.day)).map_err(err)
+        "ratingView" => Ok(crate::rating::view(req.args["stars"].as_f64().unwrap_or(0.0))),
+        "ratingControl" => Ok(crate::rating::control(&req.args)),
+        "ratingSave" => Ok(crate::rating::save(&req.args)),
+        "ratingAsk" => Ok(crate::rating::ask(&req.args)),
+        "forYouNext" => {
+            let a: crate::foryou::NextArgs = serde_json::from_value(req.args).map_err(err)?;
+            serde_json::to_value(crate::foryou::next(&a)).map_err(err)
         }
-        "forYouRows" => {
-            #[derive(Deserialize)]
-            struct A {
-                seeds: Vec<crate::foryou::SeedFound>,
-                #[serde(default)]
-                trending: Vec<Value>,
-                day: String,
-                #[serde(default)]
-                seen: Vec<String>,
-                #[serde(default)]
-                details: Vec<Value>,
-            }
-            let a: A = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::rows(&a.seeds, &a.trending, &a.day, &a.seen, &a.details)).map_err(err)
-        }
+        "forYouSlim" => Ok(crate::foryou::slim(req.args["path"].as_str().unwrap_or(""), &req.args["json"])),
         "newEpisodesFollow" => {
             #[derive(Deserialize)]
             struct A {

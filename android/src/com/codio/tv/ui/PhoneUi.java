@@ -408,6 +408,8 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
     public void hidePlayer() {
         Stats.stopped();
         if (player == null) return;
+        final Store.Meta watched = player.meta();
+        boolean rate = Ratings.ask(watched, player.hasNext());
         player.closing();
         removeView(player);
         player = null;
@@ -419,6 +421,7 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
         pipChanged();
         Page t = top();
         if (t != null) t.refresh();
+        if (rate) PhoneRateSheet.open(this, watched, true, null);
     }
 
     @SuppressWarnings("deprecation")
@@ -442,6 +445,7 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
                 playerState.prop(o.optString("name"), o.opt("data"));
                 if (player != null && "time-pos".equals(o.optString("name")) && o.opt("data") instanceof Number) {
                     Stats.tick(player.meta(), ((Number) o.opt("data")).doubleValue());
+                    Ratings.played(player.videoId(), playerState);
                     if (player.offline()) OfflineProgress.tick(player.videoId(), ((Number) o.opt("data")).doubleValue());
                 }
                 break;

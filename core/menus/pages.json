@@ -145,6 +145,10 @@
       "labelOn@phones": "Library"
     },
     {
+      "id": "rate",
+      "label": "Rate"
+    },
+    {
       "id": "trailer",
       "label": "Trailer"
     },

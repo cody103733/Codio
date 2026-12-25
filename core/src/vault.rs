@@ -22,7 +22,7 @@ pub const LEGACY_TMDB_ID: &str = "codio:tmdb";
 pub const ITERATIONS: u32 = 600_000;
 pub const MIN_PASSCODE: usize = 6;
 /// The synced items, in the order they are merged.
-pub const NAMES: [&str; 5] = ["tmdbKey", "musicAddons", "listenBrainz", "musicBrainzServer", "lastfmKey"];
+pub const NAMES: [&str; 6] = ["tmdbKey", "musicAddons", "listenBrainz", "musicBrainzServer", "lastfmKey", "ratings"];
 
 // ---------------------------------------------------------------- the passcode and its key
 
@@ -168,11 +168,12 @@ fn addon_list(v: &Value) -> Vec<Value> {
         .unwrap_or_default()
 }
 
-/// An item's fingerprint: the addon links in order, the ListenBrainz token, the trimmed text otherwise.
+/// An item's fingerprint: the addon links in order, the ListenBrainz token, a hash of the ratings, the trimmed text otherwise.
 pub fn print(name: &str, v: &Value) -> String {
     match name {
         "musicAddons" => addon_list(v).iter().map(|a| a["url"].as_str().unwrap_or("")).collect::<Vec<_>>().join("\n"),
         "listenBrainz" => v.get("token").and_then(Value::as_str).unwrap_or("").to_string(),
+        "ratings" => crate::rating::print(v),
         _ => v.as_str().map(|s| trim_js(s).to_string()).unwrap_or_default(),
     }
 }
@@ -225,6 +226,12 @@ pub fn merge(local: &Value, remote: &Value, before: &Value, now: f64) -> Value {
         let r_at = r.and_then(|r| r.get("at")).and_then(Value::as_f64).unwrap_or(now);
         let (value, at) = match (&rv, before.get(n)) {
             (None, _) => (local_v.clone(), now),
+            // Every rating has its own time: always the newest of each, whichever device it was given on.
+            (Some(rv), _) if n == "ratings" => {
+                let v = crate::rating::join(rv, &local_v);
+                let at = if print(n, &v) == print(n, rv) { r_at } else { now };
+                (v, at)
+            }
             (Some(rv), None) => {
                 let v = join(n, rv, &local_v);
                 let at = if print(n, &v) == print(n, rv) { r_at } else { now };
@@ -380,6 +387,20 @@ mod tests {
     }
 
     #[test]
+    fn merge_ratings_keeps_the_newest_of_each() {
+        let local = json!({"ratings": {"tt1": {"stars": 4, "at": 5}, "tt2": {"stars": 1, "at": 1}}});
+        let remote = json!({"ratings": {"value": {"tt2": {"stars": 3.5, "at": 2}, "tt3": {"stars": 5, "at": 1}}, "at": 2}});
+        let m = merge(&local, &remote, &json!({"ratings": "old"}), 9.0);
+        let all = &m["items"]["ratings"]["value"];
+        assert_eq!((&all["tt1"]["stars"], &all["tt2"]["stars"], &all["tt3"]["stars"]), (&json!(4), &json!(3.5), &json!(5)));
+        assert_eq!(&m["apply"]["ratings"], all);
+        assert_eq!(m["write"], true);
+        // Both have everything: nothing to do.
+        let again = merge(&json!({"ratings": all}), &json!({"ratings": m["items"]["ratings"]}), &m["prints"], 10.0);
+        assert!(again["apply"]["ratings"].is_null());
+    }
+
+    #[test]
     fn merge_first_box_takes_this_device() {
         let local = json!({"tmdbKey": " k1 ", "musicAddons": [addon("a")], "listenBrainz": null});
         let m = merge(&local, &Value::Null, &Value::Null, 5.0);
@@ -421,8 +442,9 @@ mod tests {
             "musicAddons": {"value": [addon("a")], "at": 7},
             "musicBrainzServer": {"value": "", "at": 7},
             "lastfmKey": {"value": "", "at": 7},
+            "ratings": {"value": {}, "at": 7},
         });
-        let before = json!({"tmdbKey": "old", "listenBrainz": "t1", "musicAddons": "a", "musicBrainzServer": "", "lastfmKey": ""});
+        let before = json!({"tmdbKey": "old", "listenBrainz": "t1", "musicAddons": "a", "musicBrainzServer": "", "lastfmKey": "", "ratings": ""});
         // Nothing changed here: the account's values are taken, the box stays as it is.
         let local = json!({"tmdbKey": "old", "listenBrainz": {"token": "t1", "user": "u"}, "musicAddons": [addon("a")], "musicBrainzServer": "", "lastfmKey": ""});
         assert!(!changed_here(&local, &before));

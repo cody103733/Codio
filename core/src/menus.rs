@@ -358,7 +358,7 @@ mod tests {
         assert_eq!(ids(&pages("windows").unwrap()["libraryFilters"]), ["all", "movie", "series", "downloads", "calendar"]);
         assert_eq!(label(&tv["titleButtons"], "library"), "+ Library");
         assert_eq!(label(&ph["titleButtons"], "library"), "Library");
-        assert_eq!(ids(&ph["titleButtons"]), ["play", "download", "library", "trailer", "sendToTv", "sources"]);
+        assert_eq!(ids(&ph["titleButtons"]), ["play", "download", "library", "rate", "trailer", "sendToTv", "sources"]);
         assert_eq!(label(&tv["musicSections"], "yours"), "Your music");
         assert_eq!(label(&tv["searchKinds"], "series"), "Shows");
     }
