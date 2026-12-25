@@ -1,10 +1,10 @@
 """Runs the Codio APK in an emulator: takes over from the old version (or starts fresh), plays an episode from the
 test addon, lets it run into the next one and to the end, and prints what happened. Needs adb root (google_apis image).
 
-The test has two parts that can run side by side: "episodes" (subtitles, next episode) and "long" (switching sources, the
-menus). Without PART in the environment both run.
+The test has three parts that can run side by side: "episodes" (subtitles, next episode), "long" (switching sources, the
+menus) and "pages" (For You, Search, rating). Without PART in the environment all run.
 
-[PART=episodes|long] python3 test/android/check.py tv|phone new.apk [old.apk]"""
+[PART=episodes|long|pages] python3 test/android/check.py tv|phone new.apk [old.apk]"""
 import base64
 import json
 import os
@@ -90,6 +90,12 @@ def tap(text):
     return True
 
 
+def keys(*names):
+    for n in names:
+        sh("input keyevent KEYCODE_DPAD_" + n)
+        time.sleep(0.4)
+
+
 def library():
     try:
         return json.loads(sh("cat %s/files/engine/library.json" % DATA))["items"]
@@ -139,7 +145,7 @@ profile["addons"].append({"manifest": manifest, "transportUrl": "http://10.0.2.2
 put(DATA + "/files/engine/profile.json", json.dumps(profile))
 put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 120, "fasterStartV1": True}))
 text = ""
-if PART != "long":
+if PART in ("", "episodes"):
     adb("logcat", "-c")
     start("--es open_show cdt1 --es open_type series --es open_name Test")
     time.sleep(15)
@@ -208,7 +214,7 @@ if PART != "long":
     check("both episodes count as watched", state.get("timesWatched") == 2, state)
     print("library", json.dumps(library().get("cdt1")))
 
-if PART != "episodes":
+if PART in ("", "long"):
     # A longer video: a better source turns up while it plays, takes over, stops answering, and the first one goes on.
     text += log()
     stop()
@@ -246,12 +252,6 @@ if PART != "episodes":
     time.sleep(12)
 
 
-    def keys(*names):
-        for n in names:
-            sh("input keyevent KEYCODE_DPAD_" + n)
-            time.sleep(0.4)
-
-
     if KIND == "tv":
         keys(*["UP"] * 6, *["RIGHT"] * 4, "CENTER")
         time.sleep(12)
@@ -274,6 +274,52 @@ if PART != "episodes":
         time.sleep(4)
         shot("settings")
     check("still running after the menus", bool(sh("pidof " + PKG).strip()))
+if PART in ("", "pages"):
+    # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
+    adb("logcat", "-c")
+    start()
+    time.sleep(12)
+    if KIND == "tv":
+        keys(*["UP"] * 6, "RIGHT", "CENTER")
+    else:
+        check("For You opens", tap("For You"))
+    time.sleep(8)
+    shot("for-you")
+    check("still running after For You", bool(sh("pidof " + PKG).strip()))
+    text += log()
+    stop()
+    adb("logcat", "-c")
+    if KIND == "tv":
+        start("-a android.intent.action.SEARCH --es query matrix")
+        time.sleep(18)
+    else:
+        start()
+        time.sleep(12)
+        check("Search opens", tap("Search"))
+        time.sleep(2)
+        check("the search field is there", tap("Movies, shows or a topic"))
+        time.sleep(1)
+        sh("input text matrix")
+        time.sleep(12)
+    shot("search")
+    check("still running after Search", bool(sh("pidof " + PKG).strip()))
+    text += log()
+    stop()
+    adb("logcat", "-c")
+    start("--es open_show cdt1 --es open_type series --es open_name Test")
+    time.sleep(15)
+    if KIND == "phone":
+        check("Rate is on the page", tap("Rate"))
+        time.sleep(3)
+        shot("rate")
+        check("a rating is saved", tap("Save"))
+    else:
+        keys("RIGHT", "RIGHT", "CENTER")
+        time.sleep(3)
+        shot("rate")
+    time.sleep(2)
+    shot("title")
+    check("still running after rating", bool(sh("pidof " + PKG).strip()))
 text += log()
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
 print("--- app log ---")
