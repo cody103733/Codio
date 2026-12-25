@@ -646,7 +646,8 @@ if PART in ("hang", "hang-http", "hang-vlc") and KIND == "tv":
             time.sleep(35)
             help = seen("Nothing moves after a jump|Opening it again")[helped:]
             moved = [l for l in seen("going on after|picture running") if help and stamp(l) > stamp(help[0])]
-            back = moves_again(30)
+            # (After "Opening it again" only a new picture counts: the loading circle moves too.)
+            back = bool(moved) if any("Opening" in l for l in help) else moves_again(30)
             stops.append("%s after %d jumps: %s, %s" % (show, n + 1, "opened again" if any("Opening" in l for l in help) else "jumped again" if help else "nothing done",
                          "moving %.1f s after the jump was repeated" % (stamp(moved[-1 if len(help) > 1 else 0]) - stamp(help[0])) if moved else "no sign of moving in the log"))
             print("STOPPED", stops[-1], flush=True)
