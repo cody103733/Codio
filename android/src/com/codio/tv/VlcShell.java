@@ -49,7 +49,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
     /** The subtitle look (Store.subtitleStyle) the current libVLC was started with. */
     private String builtStyle = "";
     private final MpvShell.Sink sink;
-    private final Handler worker;
+    private volatile Handler worker;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final SurfaceView videoView;
     private final SurfaceView subsView;
@@ -225,6 +225,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         try {
             detached.await(3, java.util.concurrent.TimeUnit.SECONDS);
             old.stop();
+            if (player != old) return; // it hung, and was replaced meanwhile
             LibVLC lib = new LibVLC(context, options(context, prefs, style));
             MediaPlayer mp = new MediaPlayer(lib);
             player = mp;
@@ -423,6 +424,23 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
     // ---------------------------------------------------------------- web UI -> VLC
 
     @Override public boolean handle(String method, Object params) {
+        String cmd = "mpv-command".equals(method) && params instanceof JSONArray ? ((JSONArray) params).optString(0) : "";
+        // (A stop counts too: after it the file before it must not be opened any more.)
+        if ("loadfile".equals(cmd) || "stop".equals(cmd)) synchronized (askedLock) {
+            asked++;
+        }
+        if ("loadfile".equals(cmd)) {
+            final int mine = asked;
+            final Object again = params;
+            main.postDelayed(new Runnable() {
+                @Override public void run() {
+                    Task t = task;
+                    if (mine != asked || opened >= mine || t == null || android.os.SystemClock.uptimeMillis() - t.since < STUCK_MS - 500) return;
+                    replacePlayer();
+                    handle("mpv-command", again);
+                }
+            }, STUCK_MS);
+        }
         return ShellProtocol.dispatch(method, params, worker, commands);
     }
 
@@ -432,13 +450,118 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         }
 
         @Override public void setProp(String name, Object value) {
-            VlcShell.this.setProp(name, value);
+            Task t = new Task();
+            task = t;
+            try {
+                VlcShell.this.setProp(name, value);
+            } finally {
+                if (task == t) task = null;
+            }
         }
 
         @Override public void command(String[] cmd) {
-            VlcShell.this.command(cmd);
+            Task t = new Task();
+            int n = asked;
+            task = t;
+            try {
+                VlcShell.this.command(cmd);
+            } finally {
+                if (task == t) {
+                    task = null;
+                    if (cmd.length > 0 && "loadfile".equals(cmd[0])) opened = n;
+                }
+            }
         }
     };
+
+    // ---------------------------------------------------------------- a libVLC that hangs
+
+    /**
+     * Seldom, after two quick jumps, libVLC's own thread waits for the video decoder for good. Whatever stops that
+     * player or opens a file in it then waits too, so nothing would play until the app is started again.
+     */
+    private static final long STUCK_MS = 5000;
+
+    /** What the worker is busy with. */
+    private static final class Task {
+        final long since = android.os.SystemClock.uptimeMillis();
+    }
+
+    private volatile Task task;
+    private final Object askedLock = new Object();
+    /** loadfile and stop commands: how many were asked for, and the last one of them when a file last got opened. */
+    private volatile int asked, opened;
+
+    /** Main thread. The stuck player is left behind with its thread; a new one gets new surfaces. */
+    private void replacePlayer() {
+        Log.e(TAG, "libVLC hangs: going on with a new player");
+        final MediaPlayer old = player;
+        final LibVLC oldVlc = vlc;
+        Handler was = worker;
+        was.removeCallbacksAndMessages(null);
+        was.getLooper().quit();
+        task = null;
+        HandlerThread thread = new HandlerThread("codio-vlc");
+        thread.start();
+        worker = new Handler(thread.getLooper());
+        worker.post(new Runnable() {
+            @Override public void run() {
+                try {
+                    String style = com.codio.tv.ui.Store.subtitleStyle();
+                    final LibVLC lib = new LibVLC(context, options(context, prefs, style));
+                    final MediaPlayer mp = new MediaPlayer(lib);
+                    final int videoShown = videoView.getVisibility(), subsShown = subsView.getVisibility();
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            try {
+                                old.setEventListener(null);
+                                old.getVLCVout().detachViews();
+                            } catch (Throwable t) {
+                                Log.w(TAG, "old player not detached", t);
+                            }
+                            vlc = lib;
+                            player = mp;
+                            mp.setEventListener(VlcShell.this);
+                            // The old decoder still holds the surface: a new one comes with showing the view again.
+                            videoView.setVisibility(View.GONE);
+                            subsView.setVisibility(View.GONE);
+                        }
+                    });
+                    for (int i = 0; i < 40 && (player != mp || surfaces()); i++) android.os.SystemClock.sleep(50);
+                    main.post(new Runnable() {
+                        @Override public void run() {
+                            videoView.setVisibility(videoShown);
+                            subsView.setVisibility(subsShown);
+                        }
+                    });
+                    // (installSurfaceWatch attaches them)
+                    for (int i = 0; i < 60 && !mp.getVLCVout().areViewsAttached(); i++) android.os.SystemClock.sleep(50);
+                    builtStyle = style;
+                    Log.i(TAG, "new player ready, views attached: " + mp.getVLCVout().areViewsAttached());
+                } catch (Throwable t) {
+                    Log.e(TAG, "no new player", t);
+                }
+                Thread end = new Thread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            if (player == old) return;
+                            old.stop();
+                            old.release();
+                            oldVlc.release();
+                            Log.i(TAG, "the old player ended after all");
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }, "codio-vlc-old");
+                end.setDaemon(true);
+                end.start();
+            }
+        });
+    }
+
+    private boolean surfaces() {
+        return videoView.getHolder().getSurface().isValid() || subsView.getHolder().getSurface().isValid();
+    }
 
     private void observe(String name) {
         Object replay;
@@ -716,9 +839,11 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         media.addOption(":file-caching=3000");
         if (startAt > 0) media.addOption(":start-time=" + startAt);
         if (!mediaOpts.isEmpty()) for (String x : mediaOpts.split("\\s+")) media.addOption(x.startsWith(":") ? x : ":" + x);
-        player.setMedia(media);
+        MediaPlayer mine = player;
+        mine.setMedia(media);
         media.release();
-        player.play();
+        if (player != mine) return; // it hung, and was replaced meanwhile
+        mine.play();
         Log.i(TAG, "loadfile #" + id + (startAt > 0 ? " from " + startAt + "s" : ""));
         worker.removeCallbacks(statsLogger);
         statsPrev = null;
@@ -869,7 +994,9 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         }
         sendVideoReady(id, false);
         if (wasActive) {
-            player.stop();
+            MediaPlayer mine = player;
+            mine.stop();
+            if (player != mine) return; // it hung, and was replaced meanwhile
             sink.onPlayingChanged(false);
         }
         setVideoSize(0, 0);

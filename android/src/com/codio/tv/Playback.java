@@ -112,9 +112,9 @@ final class Playback {
     private double spot = -1;
     // ---- a jump the player never comes back from (VLC, seldom: its clock says 0 and nothing moves any more)
     private static final long FROZEN_MS = 20000;
-    /** Before that the jump is asked for once more, which may be all it takes. */
-    private static final long AGAIN_MS = 8000;
-    private boolean askedAgain;
+    /** The same when it says that it has loaded all it needs: then it isn't the connection. */
+    private static final long LOADED_MS = 8000;
+    private boolean loadedAll;
     /** When the loading figure last moved (uptime), 0 = not since the start. */
     private long loadedAt;
     /** Where the last jump went until the clock gets there, in seconds (-1: it has). */
@@ -651,7 +651,7 @@ final class Playback {
         target = from;
         odd = -1;
         frozenMs = -1;
-        saysLoading = askedAgain = false;
+        saysLoading = loadedAll = false;
         loadedAt = 0;
         startedAt = System.currentTimeMillis();
         if (followed != p) {
@@ -770,17 +770,7 @@ final class Playback {
         double at = target >= 0 ? target : time;
         if (paused || duration > 0 && at > duration - 10) frozenMs = 0;
         else frozenMs += WATCH_MS;
-        PlayerShell p = host.player();
-        if (frozenMs >= AGAIN_MS && !askedAgain && p != null) {
-            askedAgain = true;
-            Log.w(TAG, "Nothing moves after a jump. Asking for " + Math.round(at) + "s again.");
-            try {
-                p.handle("mpv-set-prop", new JSONArray().put("time-pos").put(at));
-            } catch (Exception e) {
-                Log.w(TAG, "jump not repeated", e);
-            }
-        }
-        return frozenMs >= FROZEN_MS && mayReopen(at);
+        return frozenMs >= (loadedAll ? LOADED_MS : FROZEN_MS) && mayReopen(at);
     }
 
     /** Slow, but data is still coming in: opening it again would only throw that away. */
@@ -1154,6 +1144,7 @@ final class Playback {
             if ("pause".equals(name)) paused = Boolean.TRUE.equals(data);
             else if ("cache-buffering-state".equals(name) && data instanceof Number) {
                 saysLoading = true;
+                loadedAll = ((Number) data).doubleValue() >= 100;
                 loadedAt = android.os.SystemClock.uptimeMillis();
                 if (frozenMs > 0) frozenMs = 0; // it is loading
             }
@@ -1262,7 +1253,7 @@ final class Playback {
         time = target = frozenAt = seconds;
         odd = -1;
         frozenMs = 0;
-        askedAgain = false;
+        loadedAll = false;
         spotTo(seconds, duration);
     }
 
