@@ -609,6 +609,10 @@ def sound():
     return False
 
 
+def seen(what):
+    return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
+
+
 def show_lines(what="TESTLOAD|starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=9000):
     print("\n".join(l for l in log().splitlines() if re.search(what, l))[-most:])
 
@@ -627,9 +631,6 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
 
     def stamp(l):
         return sum(float(x) * y for x, y in zip(re.search(r"(\d\d):(\d\d):(\d\d\.\d+)", l).groups(), (3600, 60, 1)))
-
-    def seen(what):
-        return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
 
     for go, (show, at, length) in enumerate((("cdtj", 300, 720), ("cdte", 640, 720)) * 2):
         text += "" if PART == "hang-vlc" else log()
@@ -680,10 +681,10 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
                 at_back = len(seen("starting source|picture running"))
                 print("STOPPED", show, n + 1, "Back about %.1f s after the jump" % (time.time() - jumped))
-                time.sleep(2)
-                shot("back-%s-%d" % (show, go))
-                time.sleep(10)
-                shot("back-later-%s-%d" % (show, go))
+                for n in range(12):  # (a picture a second: the player is replaced meanwhile)
+                    shot("back-%s-%d-%02d" % (show, go, n))
+                    time.sleep(0.4)
+                print("new player before the other video:", len([l for l in seen("libVLC hangs") if stamp(l) > stamp(help[0])]))
                 check("nothing starts by itself after Back", len(seen("starting source|picture running")) == at_back)
                 print("a sound output still open:", sound())
                 stops.append("%s after %d jumps, Back" % (show, n + 1))
@@ -691,6 +692,7 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 time.sleep(12)
                 shot("other-%s-%d" % (show, go))
                 sh("input keyevent KEYCODE_DPAD_CENTER")
+                print("OK pressed for the other video")
                 end = time.time() + 60
                 ran = []
                 while time.time() < end and not ran:
@@ -698,6 +700,8 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                     ran = [l for l in seen("picture running") if stamp(l) > stamp(help[0])]
                 check("the other video plays", bool(ran), "%.1f s after the freeze was noticed" % (stamp(ran[0]) - stamp(help[0])) if ran else "")
                 time.sleep(8)
+                for a, b in zip(seen("starting source 1/1 1080p$|starting source 1/1 1080p from")[-1:], ran):
+                    print("the other video took %.1f s" % (stamp(b) - stamp(a)))
                 check("its picture moves", moves_again(20))
                 check("with sound", sound())
                 shot("other-playing-%s-%d" % (show, go))
@@ -827,6 +831,40 @@ if PART in ("", "freeze"):
         check("the spot saved is where the jump went", low < (state.get("timeOffset") or 0) < high, state.get("timeOffset"))
         show_lines()
         text += log()
+    stop()
+if PART in ("", "again"):
+    # Back out of a video and open another one right away, over and over.
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtj", 300000, 720000), ("cdt6", 20000, 75000)))
+    adb("logcat", "-c")
+    start()
+    for n in range(8):
+        show = ("cdtj", "cdt6")[n % 2]
+        opened = len(seen("picture running"))
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
+        time.sleep(10 if n < 2 else 5)
+        if KIND == "phone":
+            check("Play is on the page", tap("(?:Play|Resume|Continue)[^\"]*E1"))
+        else:
+            keys("CENTER")
+        end = time.time() + 60
+        while time.time() < end and len(seen("picture running")) <= opened:
+            time.sleep(0.5)
+        check("video %d plays" % (n + 1), len(seen("picture running")) > opened)
+        # (once a little later, once right away, once after a jump)
+        if n % 3 == 0:
+            time.sleep(6)
+        elif n % 3 == 1 and KIND == "tv":
+            sh("input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 3))
+        sh("input keyevent KEYCODE_BACK; sleep 0.3; input keyevent KEYCODE_BACK")
+    time.sleep(10)
+    check("libVLC never hangs", not seen("libVLC hangs|didn't answer a surface change"))
+    check("nothing plays after Back", not sound())
+    shot("again-end")
+    show_lines("starting source|picture running|libVLC|new player|loadfile")
+    text += log()
     stop()
 if PART in ("", "home"):
     # Home while a video plays, and while it is paused: picture, sound and spot are there again afterwards.
