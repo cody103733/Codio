@@ -59,6 +59,8 @@ jobs:
           ffmpeg -loglevel error -i ahead-1080p.mp4 -map 0 -c copy ahead-1080p.mkv
           [[ "${{ matrix.part }}" != jump && "${{ matrix.part }}" != end ]] || ffmpeg -loglevel error -f lavfi -i testsrc2=s=1920x1080:r=12 -f lavfi -i sine=440 -t 720 -c:v libx264 -preset ultrafast -g 24 \
             -b:v 3000k -minrate 3000k -maxrate 3000k -bufsize 3000k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4
+          [ "${{ matrix.part }}" != end ] || ffmpeg -loglevel error -f lavfi -i testsrc2=s=1920x1080:r=12 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -g 24 \
+            -b:v 16000k -minrate 16000k -maxrate 16000k -bufsize 16000k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart dense.mp4
           openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Codio test CA" -keyout ca.key -out ca.pem -addext "keyUsage=critical,keyCertSign"
           openssl req -newkey rsa:2048 -nodes -subj "/CN=10.0.2.2" -keyout server.key -out server.csr
           printf 'subjectAltName=IP:10.0.2.2\nextendedKeyUsage=serverAuth\n' > server.ext
