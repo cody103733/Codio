@@ -1425,8 +1425,15 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             // A seek in Codio's own controls: the core saves the new spot too (a rewind is then kept for Resume).
             if (com.codio.tv.ui.Engine.ON && playback != null && "mpv-set-prop".equals(method) && params != null && "time-pos".equals(params.optString(0)))
                 playback.seeked(params.optDouble(1, 0));
+            else if (com.codio.tv.ui.Engine.ON && playback != null && "mpv-set-prop".equals(method) && params != null
+                    && ("aid".equals(params.optString(0)) || "sid".equals(params.optString(0)))) playback.picked(params.optString(0), params.opt(1));
             else if ("mpv-set-prop".equals(method) && params != null && "time-pos".equals(params.optString(0)) && !offlinePlaying)
                 js("window.__codioNativeSeek && window.__codioNativeSeek()");
+        }
+
+        @Override
+        public com.codio.tv.ui.AddonSubs subtitles() {
+            return com.codio.tv.ui.Engine.ON && playback != null && playback.active() && !offlinePlaying ? playback.subs : null;
         }
 
         @Override
@@ -2125,6 +2132,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             @Override
             public PlayerShell player() {
                 return mpv;
+            }
+
+            @Override
+            public android.content.SharedPreferences prefs() {
+                return getSharedPreferences("codio", MODE_PRIVATE);
             }
 
             @Override

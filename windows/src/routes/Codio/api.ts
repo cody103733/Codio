@@ -29,6 +29,7 @@ export type Video = {
     overview: string | null,
     season: number,
     episode: number,
+    released: string | null,
 };
 
 export type Meta = {

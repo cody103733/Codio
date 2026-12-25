@@ -211,6 +211,18 @@ buttons Play now and Watch credits (on TV: OK plays, Back keeps watching). The r
   season 2), and tries files that seem to be another show (right episode, no word of the show's name) only after all
   others. The rules are in `web/src/common/AutoPlay/episode.ts` (the Android/iPhone shim has the same, `__codioSourceFit`).
 
+- The next episode is only one that is out: the last one that has aired ends on the title's page, and Play there goes on to
+  the next once it is out (the core's `nextVideo` and `playTarget`). A season never runs on into the specials.
+
+## Sound and subtitles in the player
+
+- The subtitle menu lists the video's own subtitles, then those of the subtitle addons ("English · OpenSubtitles"), the
+  viewer's languages first. On phones the addons' list opens from "Subtitles from your addons". The addons are asked when
+  the list opens, and a file goes to the player only once it is picked: every added file makes starting and seeking slower.
+- What the viewer picks (a sound track, subtitles, or subtitles off) is kept for that show or movie and found again by
+  language in the next episode, whichever source plays: the file's own track first, then an addon's subtitles. Nothing is
+  kept for a title until something is picked in the menu (core/src/tracks.rs; Windows: useTracks.ts).
+
 ## Switching sources while watching
 
 - Switch sources while watching (on by default, under Smart auto-play) looks for a source that fits the settings better:

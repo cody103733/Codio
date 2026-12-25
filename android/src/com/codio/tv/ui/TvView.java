@@ -96,6 +96,9 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         /** The viewer picked a subtitle track themselves. */
         void userPick();
 
+        /** The addons' subtitles for the video that plays; null when they can't be asked (a download, the old engine). */
+        AddonSubs subtitles();
+
         /** Send an action to Codio's core (the web UI's engine), e.g. {"action":"Ctx","args":{...}}. */
         void dispatch(org.json.JSONObject action);
 

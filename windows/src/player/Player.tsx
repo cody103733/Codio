@@ -10,6 +10,7 @@ import classnames from 'classnames';
 import { useNavigate, useParams } from 'react-router';
 import { useEngine, useModel, useProfile } from 'codio/engine';
 import { useRouteActive } from 'codio/app/routeActive';
+import { hasLater } from 'codio/engine/content';
 import { askAfter } from 'codio/routes/Codio/ratings';
 import { useToast } from 'codio/app/toast';
 import { useFullscreen } from 'codio/app/fullscreen';
@@ -131,13 +132,13 @@ const Player = () => {
     useEffect(() => () => backend.stop(), []);
 
     // How far this video got: closing the player near the end of a movie or a show's last episode asks for stars.
-    const watched = useRef({ videoId, part: 0, meta, hasNext: !!nextVideo });
-    if (watched.current.videoId !== videoId) watched.current = { videoId, part: 0, meta: null, hasNext: true };
-    if (meta) Object.assign(watched.current, { meta, hasNext: !!nextVideo });
+    const watched = useRef({ videoId, part: 0, meta });
+    if (watched.current.videoId !== videoId) watched.current = { videoId, part: 0, meta: null };
+    if (meta) watched.current.meta = meta;
     if (state.time !== null && (state.duration ?? 0) > 0) watched.current.part = Math.max(watched.current.part, state.time / state.duration!);
     useEffect(() => () => {
-        const { meta: m, part, hasNext } = watched.current;
-        if (m) askAfter({ id: m.id, type: m.type, name: m.name }, part, hasNext);
+        const { meta: m, part, videoId: id } = watched.current;
+        if (m) askAfter({ id: m.id, type: m.type, name: m.name }, part, !!id && hasLater(m, id));
     }, []);
 
     // Subtitle look changed in Settings while a video plays.

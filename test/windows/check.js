@@ -58,6 +58,7 @@ const manifests = {
     other: addon('Check other', { resources: ['stream'] }),
 };
 const episodes = [1, 2].map((n) => ({ id: `cdt1:1:${n}`, season: 1, episode: n, title: `Part ${n}`, released: `2020-01-0${n}T00:00:00.000Z` }));
+episodes.push({ id: 'cdt1:1:3', season: 1, episode: 3, title: 'Not out yet', released: '2099-01-01T00:00:00.000Z' });
 const show = { id: 'cdt1', type: 'series', name: 'Check show', videos: [...episodes].reverse() };
 const news = { id: 'cdt2', type: 'series', name: 'Check news', videos: [{ id: 'cdt2:1:1', season: 1, episode: 1, title: 'Fresh', released: new Date(Date.now() - DAY).toISOString() }] };
 const now = Date.now();
@@ -97,7 +98,7 @@ const addons = http.createServer((q, r) => {
     if (m && m[2] === 'stream') return json({ streams: [
         { name: 'Broken 1080p', title: 'Check.Show.S01.1080p.WEB.mkv', url: `${base}/missing.webm`, behaviorHints: { bingeGroup: 'a' } },
         { name: 'Torrent 1080p', infoHash: 'dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c' },
-        { name: 'Good 720p', title: 'Check.Show.S01.720p.WEB.webm', url: `${base}/clip.webm?${url.slice(-7, -5)}`, behaviorHints: { filename: 'Check.Show.S01.720p.webm', bingeGroup: 'b' } },
+        { name: 'Good 720p', title: 'Check.Show.S01.720p.WEB.webm', url: `${base}/clip.webm?${url.slice(-7, -5)}`, behaviorHints: { filename: 'Check.Show.S01.720p.webm', bingeGroup: `b${url.slice(-7, -5)}` } },
     ] });
     if (url === '/s.srt') { r.writeHead(200, { 'Content-Type': 'text/plain', 'Access-Control-Allow-Origin': '*' }); r.end('1\n00:00:01,000 --> 00:00:29,000\nHello\n'); return; }
     if (url.startsWith('/clip.webm')) {
@@ -169,6 +170,8 @@ const main = async () => {
     await page.click('button[aria-label="Subtitles"]');
     check('the subtitles menu lists the addon\'s subtitles', await until(async () => /From addons/i.test(await body()), 5), (await body()).slice(0, 300));
     await shot('player-subtitles');
+    await page.getByText('Check subs').first().click();
+    check('picked subtitles are kept for the show', await until(async () => (await state('player')).streamState?.subtitleTrack?.language === 'eng', 5));
     await page.keyboard.press('Escape');
     await page.keyboard.press(' ');
     check('Space pauses', await until(() => page.evaluate(() => document.querySelector('video').paused), 3));
@@ -176,6 +179,8 @@ const main = async () => {
     check('and plays again', await until(() => page.evaluate(() => !document.querySelector('video').paused), 3));
     check('the spot is kept while it plays', await until(async () => (await saved('cdt1')).state.timeOffset > 15000, 12), JSON.stringify((await saved('cdt1')).state));
     check('the next episode starts by itself', await until(async () => (await state('player')).selected?.streamRequest?.path.id === 'cdt1:1:2' && await clock() > 0, 45), await page.evaluate(() => location.hash.slice(0, 200)));
+    check('the picked subtitle language goes on to another release', (await state('player')).streamState?.subtitleTrack?.language === 'eng', JSON.stringify((await state('player')).streamState));
+    check('an episode that isn\'t out yet is not up next', (await state('player')).nextVideo === null);
     check('it starts at its beginning', await clock() < 6, String(await clock()));
     const marks = await until(async () => { const v = (await state('player')).metaItem.content.videos; return v[0].watched && !v[1].watched; }, 5);
     check('the first episode is marked watched', marks);
@@ -191,7 +196,7 @@ const main = async () => {
     await shot('library');
     await go('/detail/series/cdt1');
     await until(async () => (await state('meta_details')).metaItem?.content.type === 'Ready', 8);
-    const toggle = page.getByText('Library', { exact: false }).last();
+    const toggle = page.getByText('Library', { exact: false }).locator('visible=true').last(); // not the page before's top bar
     await toggle.click();
     check('taken off the Library', await until(async () => (await saved('cdt1')).removed === true, 5));
     await toggle.click();

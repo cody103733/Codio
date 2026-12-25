@@ -146,7 +146,7 @@ export default class PlayerModel {
 
     // ---------------------------------------------------------------- sound, subtitle and speed choices
 
-    /** The choices made for this title: all of them for the same file, the ones that carry over for the same release. */
+    /** The choices made for this title: all of them for the same file, the ones that carry over for any other. */
     private savedTracks(metaId: string | null, stream: Json): Json | null {
         const saved = metaId ? this.engine.tracks(metaId) : null;
         if (!saved?.state) return null;
@@ -154,7 +154,9 @@ export default class PlayerModel {
         if (saved.url === stream?.url) return state;
         const group = stream?.behaviorHints?.bingeGroup;
         if (group && saved.group === group) return this.sameLanguages(state);
-        return typeof state.playbackSpeed === 'number' ? { playbackSpeed: state.playbackSpeed } : null;
+        // Another release: its tracks are numbered differently and its picture can have another shape, so only languages count.
+        const { videoScale: _v, subtitleTrack, ...rest } = this.sameLanguages(state);
+        return { ...rest, ...(subtitleTrack?.language ? { subtitleTrack } : {}) };
     }
 
     /** What was picked in one file, for another file of the same video: the languages, not the delays. */

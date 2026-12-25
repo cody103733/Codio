@@ -75,11 +75,34 @@ final class Playback {
     private var aid: Any = NSNull(), sid: Any = NSNull()
     /// The sound and subtitles that were on, to find again in the next source.
     private var keepTracks: JSON?
+    /// The addon subtitles that were on, for the next source of the same video.
+    private var keepSubs: AddonSubs.Row?
+    /// The viewer picked sound or subtitles in this file: what was remembered no longer counts.
+    private var pickedSound = false, pickedSubs = false
+    /// The addons' subtitles for the video that plays.
+    let subs = AddonSubs()
 
     init(store: Store, engine: NativeEngine, host: Host) {
         self.store = store
         self.engine = engine
         self.host = host
+        subs.video = AddonSubs.Video(
+            request: { [weak self] in
+                guard let self = self, let m = self.meta else { return [:] }
+                let playing = self.streams.first { jstr($0, "url") == self.playingUrl }
+                return ["addons": self.addons, "type": m.type, "id": self.videoId, "stream": playing.map { $0 as Any } ?? NSNull()]
+            },
+            languages: { [weak self] in
+                guard let self = self else { return [:] }
+                return ["saved": self.remembered.map { $0 as Any } ?? NSNull(), "settings": self.store.settings]
+            },
+            add: { [weak self] url in self?.host.shell()?.handle(method: "mpv-command", params: ["sub-add", url]) },
+            select: { [weak self] id in self?.setTrack("sid", id) },
+            chosen: { [weak self] row in
+                self?.pickedSubs = true
+                self?.remember("sid", nil, row)
+            },
+            toast: { [weak self] text in self?.host.toast(text) })
     }
 
     // MARK: - starting
@@ -146,6 +169,7 @@ final class Playback {
         session += 1
         meta = m
         videoId = vid ?? m.id
+        subs.reset()
         autoPlay = settings()
         streams = []
         ranked = []
@@ -163,6 +187,7 @@ final class Playback {
         spot = nil
         bad = []
         keepTracks = nil
+        keepSubs = nil
         looking = false
     }
 
@@ -175,13 +200,7 @@ final class Playback {
     }
 
     private func playTarget(_ m: Meta) -> JSON {
-        let videos: [JSON] = m.videos.map { ["id": $0.id, "season": $0.season, "episode": $0.episode] }
-        var entry: Any = NSNull()
-        if let e = store.entry(m.id) {
-            entry = ["videoId": e.videoId.map { $0 as Any } ?? NSNull(), "offset": e.offset, "duration": e.duration] as JSON
-        }
-        return (Core.call("playTarget", ["type": m.type, "id": m.id, "videos": videos, "full": m.full, "entry": entry]) as? JSON)
-            ?? ["wait": !m.full]
+        store.playTarget(m) ?? ["wait": !m.full]
     }
 
     private var addons: [Any] { (store.profile["addons"] as? [Any]) ?? [] }
@@ -377,6 +396,10 @@ final class Playback {
         ideal = false
         paused = false
         width = 0; height = 0
+        tracks = []
+        subs.newFile()
+        pickedSound = false
+        pickedSubs = false
         watchState = NSNull()
         watchedAt = Date()
         clog("starting source \(i + 1)/\(list.count)\(q.map { " " + $0 } ?? "")\(from > 0 ? " from \(Int(from))s" : "")", area: "play")
@@ -400,7 +423,8 @@ final class Playback {
                 if attempt == at, !started, active { skip("This source did not start within \(timeout)s.") }
             }
         }
-        // Addon subtitles are not added up front: VLC opens every added file, which made starting and seeking slow.
+        // Addon subtitles are only added once picked (AddonSubs): VLC opens every added file, which made starting and
+        // seeking slow.
     }
 
     /// Where to start: the library's spot for this episode, unless it was nearly over.
@@ -442,6 +466,7 @@ final class Playback {
     private func leaveSpot() {
         spot = time
         keepTracks = ["before": tracks, "aid": aid, "sid": sid]
+        keepSubs = subs.current((sid as? NSNumber)?.intValue ?? -1)
         if progressed, !finished { save(stopping: false) }
     }
 
@@ -592,23 +617,94 @@ final class Playback {
         return true
     }
 
-    /// The new source's own tracks are known a moment after it starts.
+    /// The sound and subtitles go on as they were: from the source before this one, or else as they were last picked for
+    /// this show or movie. The file's own tracks are known a moment after it starts.
     private func sameTracks() {
-        guard var k = keepTracks else { return }
+        let keep = keepTracks, addon = keepSubs
         keepTracks = nil
+        keepSubs = nil
         let at = attempt
         Task {
             try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard attempt == at, active, let shell = host.shell() else { return }
+            guard attempt == at, active else { return }
+            guard var k = keep else {
+                recall(at)
+                return
+            }
             k["after"] = tracks
             guard let r = Core.call("matchTracks", k) as? JSON else { return }
-            // Counts as the viewer's pick: it was.
-            shell.userPickAt = Date()
-            for (kind, now) in [("aid", aid), ("sid", sid)] {
-                guard let to = r[kind], !(to is NSNull), "\(to)" != "\(now)" else { continue }
-                shell.handle(method: "mpv-set-prop", params: [kind, to])
+            if !pickedSound { setTrack("aid", r["aid"]) }
+            if pickedSubs { return }
+            if let row = addon { subs.play(row) } else { setTrack("sid", r["sid"]) }
+        }
+    }
+
+    /// What was picked for this show, in this file (core/src/tracks.rs); the addons are asked when the file doesn't have it.
+    private func recall(_ at: Int) {
+        guard let saved = remembered else { return }
+        // A track VLC can't play here is no match.
+        let usable = tracks.filter { !(jstr($0, "title") ?? "").hasSuffix(VlcShell.noSoundNote) }
+        let rows: Any = subs.rows.map { $0.map { $0.json } as Any } ?? NSNull()
+        guard let r = Core.call("recallTracks", ["saved": saved, "tracks": usable, "aid": aid, "rows": rows] as JSON) as? JSON else { return }
+        if !pickedSound { setTrack("aid", r["aid"]) }
+        if pickedSubs { return }
+        setTrack("sid", r["sid"])
+        if let add = r["add"] as? JSON {
+            if let row = subs.rows?.first(where: { $0.url == jstr(add, "url") }) { subs.play(row) }
+        } else if jbool(r, "ask") == true {
+            subs.load { [weak self] in
+                guard let self = self, self.attempt == at, self.active else { return }
+                self.recall(at)
             }
         }
+    }
+
+    /// Turns a track on ("no": subtitles off); null leaves things as they are. Counts as the viewer's pick: it was.
+    private func setTrack(_ kind: String, _ id: Any?) {
+        guard let shell = host.shell(), let id = id, !(id is NSNull) else { return }
+        let now = kind == "aid" ? aid : sid
+        if "\(id)" == "\(now)" || ("\(id)" == "no" && now is NSNull) { return }
+        shell.userPickAt = Date()
+        if kind == "aid" { shell.audioPicked = true }
+        shell.handle(method: "mpv-set-prop", params: [kind, id])
+    }
+
+    /// Shows and movies whose sound and subtitles are remembered.
+    private static let picksKept = 200
+    private var picksKey: String { store.perProfile("track_picks") }
+
+    /// The picks per title: {id: {at, pick}}.
+    private var picks: JSON { (UserDefaults.standard.dictionary(forKey: picksKey)) ?? [:] }
+
+    private var remembered: JSON? {
+        guard let m = meta, let text = jstr(picks[m.id] as? JSON, "pick") else { return nil }
+        return (try? JSONSerialization.jsonObject(with: Data(text.utf8))) as? JSON
+    }
+
+    /// The viewer picked sound or subtitles in the player's menu: kind "aid" or "sid", id a track's number or "no".
+    func picked(_ kind: String, _ id: Any?) {
+        guard active, started else { return }
+        if kind == "aid" {
+            pickedSound = true
+        } else {
+            pickedSubs = true
+            subs.cancel()
+        }
+        remember(kind, id as? Int, nil)
+    }
+
+    private func remember(_ kind: String, _ id: Int?, _ addon: AddonSubs.Row?) {
+        guard let m = meta else { return }
+        let args: JSON = ["saved": remembered.map { $0 as Any } ?? NSNull(), "kind": kind, "id": id.map { $0 as Any } ?? NSNull(),
+                          "tracks": tracks, "addon": addon.map { $0.json as Any } ?? NSNull()]
+        // Kept as text: UserDefaults can't hold JSON's nulls.
+        guard let now = Core.call("rememberTracks", args), let data = try? JSONSerialization.data(withJSONObject: now),
+              let text = String(data: data, encoding: .utf8) else { return }
+        var all = picks
+        all[m.id] = ["at": Date().timeIntervalSince1970, "pick": text] as JSON
+        if all.count > Playback.picksKept,
+           let oldest = all.min(by: { (jdouble($0.value as? JSON, "at") ?? 0) < (jdouble($1.value as? JSON, "at") ?? 0) }) { all[oldest.key] = nil }
+        UserDefaults.standard.set(all, forKey: picksKey)
     }
 
     /// "The end" well before the end: the server cut the file off.
@@ -638,6 +734,7 @@ final class Playback {
                 paused = (a["data"] as? Bool) ?? false
             } else if prop == "track-list", let l = a["data"] as? [JSON] {
                 tracks = l
+                subs.tracks(l)
             } else if prop == "aid" {
                 aid = (a["data"] as? NSNumber).map { $0 as Any } ?? NSNull()
             } else if prop == "sid" {
@@ -670,8 +767,7 @@ final class Playback {
     private func save(stopping: Bool) {
         savedAt = Date()
         guard let m = meta else { return }
-        let videos: [JSON] = m.videos.map { v in ["id": v.id, "season": v.season, "episode": v.episode, "released": v.released.map { $0 as Any } ?? NSNull()] }
-        guard var item = engine.progress(Store.preview(m), videos, videoId, timeMs: time * 1000, durationMs: duration * 1000) else { return }
+        guard var item = engine.progress(Store.preview(m), m.videoMarks, videoId, timeMs: time * 1000, durationMs: duration * 1000) else { return }
         if stopping {
             let next = nextVideoId()
             item = (Core.call("libraryStopped", ["item": item, "nextVideoId": next.map { $0 as Any } ?? NSNull(), "progressed": progressed, "failed": failed]) as? JSON) ?? item
@@ -680,8 +776,7 @@ final class Playback {
     }
 
     private func nextVideoId() -> String? {
-        guard let m = meta, let i = m.videos.firstIndex(where: { $0.id == videoId }), i + 1 < m.videos.count else { return nil }
-        return m.videos[i + 1].id
+        meta?.next(after: videoId)?.id
     }
 
     /// The video plays, but none of its sound can (Dolby TrueHD, which VLC for iPhone comes without): auto-play goes on

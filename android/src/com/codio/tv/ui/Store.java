@@ -3,6 +3,7 @@ package com.codio.tv.ui;
 import android.os.Handler;
 import android.os.Looper;
 import com.codio.tv.Log;
+import com.codio.tv.SharedCore;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -203,6 +204,55 @@ public final class Store {
             return m;
         }
 
+        /** The parts of each video the shared core's rules need. */
+        public JSONArray videoMarks() {
+            JSONArray out = new JSONArray();
+            try {
+                for (Video v : videos) out.put(new JSONObject().put("id", v.id).put("season", v.season).put("episode", v.episode)
+                        .put("released", v.released != null ? v.released : JSONObject.NULL));
+            } catch (Exception ignored) {
+            }
+            return out;
+        }
+
+        // The last answer of next(): the player's screens ask all the time.
+        private String nextOf;
+        private int nextCount;
+        private long nextAt;
+        private Video next;
+
+        /** The episode after this one, once it is out (the shared core's nextVideo); null after the last one. */
+        public synchronized Video next(String videoId) {
+            if (videoId == null || videos.isEmpty()) return null;
+            long now = System.currentTimeMillis();
+            if (videoId.equals(nextOf) && nextCount == videos.size() && now - nextAt < 60000) return next;
+            Object id = null;
+            try {
+                id = SharedCore.call("nextVideo", new JSONObject().put("videos", videoMarks()).put("videoId", videoId).put("now", now));
+            } catch (Exception e) {
+                Log.e(TvView.TAG, "next episode", e);
+            }
+            next = null;
+            for (Video v : videos) if (v.id.equals(id)) next = v;
+            nextOf = videoId;
+            nextCount = videos.size();
+            nextAt = now;
+            return next;
+        }
+
+        /** There are episodes after this one, out yet or not. */
+        public boolean hasLater(String videoId) {
+            if (videoId == null || videos.isEmpty()) return false;
+            try {
+                return SharedCore.call("nextVideo", new JSONObject().put("videos", videoMarks()).put("videoId", videoId).put("now", FAR)) instanceof String;
+            } catch (Exception e) {
+                return next(videoId) != null;
+            }
+        }
+
+        /** The year 2096: every announced episode is out. */
+        private static final long FAR = 4000000000000L;
+
         /** "2003 · 3h 21min · ★ 8.9" */
         public String metaLine() {
             StringBuilder sb = new StringBuilder();
@@ -250,6 +300,8 @@ public final class Store {
         public double overall;
         public String lastWatched, mtime;
         public boolean removed, temp;
+        /** That episode (videoId) has been watched to its end, or nearly. */
+        public boolean watched;
         /** Name/poster as saved in the library. */
         public Meta meta;
     }
@@ -625,6 +677,7 @@ public final class Store {
                     e.offset = st.optDouble("timeOffset", 0);
                     e.duration = st.optDouble("duration", 0);
                     e.overall = st.optDouble("overallTimeWatched", 0);
+                    e.watched = st.optInt("flaggedWatched", 0) > 0;
                     e.videoId = st.isNull("video_id") ? null : st.optString("video_id", null);
                     e.lastWatched = st.isNull("lastWatched") ? null : st.optString("lastWatched", null);
                 }
@@ -775,6 +828,38 @@ public final class Store {
         } catch (Exception e) {
             return new JSONObject();
         }
+    }
+
+    /** What Play on a title plays, by the shared core's rule (playTarget): {videoId}, or {wait} before a show's episodes are in. */
+    public JSONObject playTarget(Meta m) throws Exception {
+        LibraryEntry e = libraryEntry(m.id);
+        String last = e != null ? e.videoId : m.lastVideoId;
+        Object entry = last == null ? JSONObject.NULL : new JSONObject().put("videoId", last).put("offset", e != null ? e.offset : 0)
+                .put("duration", e != null ? e.duration : 0).put("watched", e != null && e.watched);
+        return (JSONObject) SharedCore.call("playTarget", new JSONObject().put("type", m.type).put("id", m.id).put("videos", m.videoMarks())
+                .put("full", m.full).put("now", System.currentTimeMillis()).put("entry", entry));
+    }
+
+    private String targetKey;
+    private Video target;
+
+    /** The episode Play starts on a show: the one being watched, the next one, or the first. Screens ask this while drawing. */
+    public synchronized Video playEpisode(Meta m) {
+        if (m.videos.isEmpty()) return null;
+        LibraryEntry e = libraryEntry(m.id);
+        String key = m.id + "|" + m.videos.size() + "|" + (e != null ? e.videoId + "|" + e.offset + "|" + e.duration + "|" + e.watched : m.lastVideoId)
+                + "|" + System.currentTimeMillis() / 60000;
+        if (key.equals(targetKey)) return target;
+        Video found = null;
+        try {
+            String id = playTarget(m).optString("videoId");
+            for (Video v : m.videos) if (v.id.equals(id)) found = v;
+        } catch (Exception ex) {
+            Log.e(TvView.TAG, "play target", ex);
+        }
+        targetKey = key;
+        target = found != null ? found : m.videos.get(0);
+        return target;
     }
 
     /** Optimistic local change after Add/Remove, until the web UI saves the library again. */

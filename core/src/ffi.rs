@@ -315,6 +315,7 @@ fn dispatch(req: Request) -> Result<Value, String> {
         }
         "addonStreams" => Ok(json!(crate::autoplay::streams(&req.args["answer"], req.args["addon"].as_str().unwrap_or("Addon")))),
         "autoplayReady" => Ok(json!(crate::autoplay::ready(&req.args))),
+        "nextVideo" => Ok(json!(crate::episode::next_video(req.args["videos"].as_array().map(|v| v.as_slice()).unwrap_or(&[]), req.args["videoId"].as_str().unwrap_or(""), req.args["now"].as_f64()).and_then(|v| v["id"].as_str()))),
         "playTarget" => Ok(crate::episode::play_target(&req.args)),
         "netLimits" => Ok(crate::sources::limits()),
         "qualities" => Ok(crate::sources::qualities()),
@@ -324,7 +325,13 @@ fn dispatch(req: Request) -> Result<Value, String> {
         // While a video plays (core/src/watch.rs)
         "sourceWatch" => Ok(crate::watch::watch(&req.args)),
         "sourceProbe" => Ok(json!(crate::watch::probe(&req.args))),
-        "matchTracks" => Ok(crate::watch::match_tracks(&req.args)),
+        // Sound and subtitles in the player (core/src/tracks.rs)
+        "matchTracks" => Ok(crate::tracks::match_tracks(&req.args)),
+        "subtitleRequests" => Ok(json!(crate::tracks::requests(&req.args))),
+        "subtitleLanguages" => Ok(json!(crate::tracks::languages(&req.args))),
+        "subtitleRows" => Ok(json!(crate::tracks::rows(&req.args))),
+        "rememberTracks" => Ok(crate::tracks::remember(&req.args)),
+        "recallTracks" => Ok(crate::tracks::recall(&req.args)),
         "sourceSwitch" => {
             let a = &req.args;
             let read = |v: &Value| serde_json::from_value::<Stream>(v.clone()).ok();

@@ -9,12 +9,14 @@ import time
 
 ROOT = "http://10.0.2.2:8000"
 MANIFEST = {"id": "codio.test", "version": "1.0.0", "name": "Codio test", "description": "Emulator check", "types": ["series"],
-            "catalogs": [], "idPrefixes": ["cdt"], "resources": ["meta", "stream"]}
+            "catalogs": [], "idPrefixes": ["cdt"], "resources": ["meta", "stream", "subtitles"]}
 META = {"meta": {"id": "cdt1", "type": "series", "name": "Test show", "videos": [
-    {"id": "cdt1:1:%d" % n, "season": 1, "episode": n, "title": "Part %d" % n, "released": "2020-01-0%dT00:00:00.000Z" % n} for n in (1, 2)]}}
+    {"id": "cdt1:1:%d" % n, "season": 1, "episode": n, "title": "Part %d" % n, "released": "2020-01-0%dT00:00:00.000Z" % n} for n in (1, 2)]
+    + [{"id": "cdt1:1:3", "season": 1, "episode": 3, "title": "Not out yet", "released": "2099-01-01T00:00:00.000Z"}]}}
+SUBTITLES = {"subtitles": [{"id": "1", "url": ROOT + "/subtitle/spa", "lang": "spa"}, {"id": "2", "url": ROOT + "/subtitle/eng", "lang": "eng"}]}
 STREAMS = {"streams": [
     {"name": "Broken 1080p", "title": "Test.Show.S01.1080p.WEB.mkv", "url": ROOT + "/missing-1080p.mkv"},
-    {"name": "Test 720p", "title": "Test.Show.S01.720p.WEB.mp4", "url": ROOT + "/clip-720p.mp4"}]}
+    {"name": "Test 720p", "title": "Test.Show.S01.720p.WEB.mkv", "url": ROOT + "/clip-720p.mkv"}]}
 LATE = {"id": "codio.late", "version": "1.0.0", "name": "Codio late", "description": "Emulator check", "types": ["series"],
         "catalogs": [], "idPrefixes": ["cdt2"], "resources": ["stream"]}
 META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos": [
@@ -45,8 +47,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.clip("long-720p.mp4")
         if path == "/long-1080p.mp4":
             return self.clip("long-1080p.mp4", DEAD_FROM)
-        if path == "/clip-720p.mp4":
-            return self.clip()
+        if path == "/clip-720p.mkv":
+            return self.clip("clip.mkv")
+        if path.startswith("/subtitles/"):
+            return self.json(SUBTITLES)
+        if path.startswith("/subtitle/"):
+            return self.reply("text/plain", "".join("%d\n00:0%d:%02d,000 --> 00:0%d:%02d,500\nADDON SUBTITLES %s %d\n\n" % (
+                n + 1, n * 2 // 60, n * 2 % 60, (n * 2 + 1) // 60, (n * 2 + 1) % 60, path[-3:], n) for n in range(45)).encode())
         self.send_response(404)
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -54,15 +61,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
     do_HEAD = do_GET
 
     def json(self, o):
-        body = json.dumps(o).encode()
+        self.reply("application/json", json.dumps(o).encode())
+
+    def reply(self, kind, body):
         self.send_response(200)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", kind)
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self, name="clip.mp4", alive=1.0):
+    def clip(self, name, alive=1.0):
         size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
