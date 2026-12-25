@@ -14,9 +14,8 @@ on:
 permissions:
   contents: write
 
-# Shared with movie-data.yml: both write titles.json.
 concurrency:
-  group: movie-data
+  group: music-data
 
 jobs:
   music:

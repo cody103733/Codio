@@ -83,7 +83,11 @@ final class AddonSubs: ObservableObject {
         if let d = done { then.append(d) }
         guard !loading else { return }
         loading = true
-        let s = session, reqs = asked()
+        let s = session, all = asked()
+        // Not from addons that don't answer lately, unless there is no other.
+        let plan = AddonHealth.shared.plan(all.map { jstr($0, "url") ?? "" }, must: true)
+        for (r, p) in zip(all, plan) where p == .check { AddonHealth.shared.check(jstr(r, "url") ?? "") }
+        let reqs = zip(all, plan).filter { $0.1 == .ask }.map { $0.0 }
         let who = video?.languages() ?? [:]
         Task {
             // All addons at once; each has the core's time limit.

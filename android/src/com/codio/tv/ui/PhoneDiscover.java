@@ -141,7 +141,7 @@ final class PhoneDiscover extends PhoneUi.Page {
         final int id = request;
         loading = true;
         empty.setText("");
-        ui.store.loadCatalog(c, genre >= 0 && genre < c.genres.size() ? c.genres.get(genre) : null, grid.items.size(), null, new Store.Callback<List<Store.Meta>>() {
+        ui.store.loadCatalog(c, genre >= 0 && genre < c.genres.size() ? c.genres.get(genre) : null, grid.items.size(), null, true, new Store.Callback<List<Store.Meta>>() {
             @Override
             public void done(List<Store.Meta> result, Exception error) {
                 if (id != request) return;

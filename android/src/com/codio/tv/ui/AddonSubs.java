@@ -148,7 +148,13 @@ public final class AddonSubs {
             show(new JSONArray());
             return;
         }
+        JSONArray urls = new JSONArray();
+        for (int i = 0; i < reqs.length(); i++) urls.put(reqs.optJSONObject(i).optString("url"));
+        String[] plan = AddonHealth.plan(urls, true);
+        for (String p : plan) if (!p.equals("ask")) left[0]--;
         for (int i = 0; i < reqs.length(); i++) {
+            if (plan[i].equals("check")) AddonHealth.check(urls.optString(i));
+            if (!plan[i].equals("ask")) continue;
             final int n = i;
             final JSONObject r = reqs.optJSONObject(i);
             ASK.execute(new Runnable() {

@@ -19,6 +19,9 @@ STREAMS = {"streams": [
     {"name": "Test 720p", "title": "Test.Show.S01.720p.WEB.mkv", "url": ROOT + "/clip-720p.mkv"}]}
 LATE = {"id": "codio.late", "version": "1.0.0", "name": "Codio late", "description": "Emulator check", "types": ["series"],
         "catalogs": [], "idPrefixes": ["cdt2"], "resources": ["stream"]}
+# Takes every request and never answers.
+DEAD = {"id": "codio.dead", "version": "1.0.0", "name": "Codio dead", "description": "Emulator check", "types": ["series", "movie"],
+        "catalogs": [{"type": "movie", "id": "dead", "name": "Dead"}], "idPrefixes": ["cdt"], "resources": ["catalog", "stream", "subtitles"]}
 META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos": [
     {"id": "cdt2:1:1", "season": 1, "episode": 1, "title": "Part 1", "released": "2020-01-01T00:00:00.000Z"}]}}
 STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": ROOT + "/long-720p.mp4"}]}
@@ -34,6 +37,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/manifest.json":
             return self.json(MANIFEST)
+        if path == "/dead/manifest.json":
+            return self.json(DEAD)
+        if path.startswith("/dead/"):
+            time.sleep(30)
+            self.close_connection = True
+            return None
         if path == "/late/manifest.json":
             return self.json(LATE)
         if path.startswith("/late/stream/"):

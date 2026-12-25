@@ -258,6 +258,19 @@ buttons Play now and Watch credits (on TV: OK plays, Back keeps watching). The r
 - A picture that stands still for 30 seconds, or a source the player gives up on, moves to the next source. Repeated
   waits for the internet move to a lighter file, and the lower limit is kept for the next hour.
 
+## Addons that don't answer
+
+The rules are the shared core's (`core/src/health.rs`), the same on every app.
+
+- An addon gets 5 seconds. When it leaves a request unanswered that long while other servers do answer, a short notice says
+  "<name> isn't answering. Codio won't wait for it until it's back.", at most once in 12 hours per addon.
+- From then on nothing waits for it: Play, the Sources list, Home, Search, title pages and the subtitle list go on with the
+  others. Its sources still join the list when they do come. Only when no other addon could help, or in Discover on one of
+  its own lists, it is asked and waited for as usual.
+- It is asked again in the background after 1, 5, 15 and then every 30 minutes, at the next moment Codio needs addons (Home
+  opening, a title opening). An answer puts it back without a word.
+- Settings > Addons shows the state in red under its name, with the next check. Opening the page asks it at once.
+
 ## Still watching?
 
 Off unless turned on (Settings > Playback > Still watching?: Off, after 2, 3 or 5 episodes). When on, episodes that start

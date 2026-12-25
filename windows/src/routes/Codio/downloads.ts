@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useEngine } from 'codio/engine';
+import { check, plan } from 'codio/engine/health';
 import { clearQueue } from 'codio/autoplay';
 import { codioCore } from 'codio/autoplay/core';
 import { CINEMETA, qualityLabel, type Addon } from './api';
@@ -167,13 +168,19 @@ const streamAddons = (addons: Addon[], type: string, id: string) => addons.filte
 });
 
 const findStreams = async (addons: Addon[], type: string, videoId: string): Promise<any[]> => {
-    const list = streamAddons(addons, type, videoId);
+    const all = streamAddons(addons, type, videoId);
+    const addressOf = (a: any) => `${String(a.transportUrl).replace(/\/manifest\.json$/, '')}/stream/${encodeURIComponent(type)}/${encodeURIComponent(videoId)}.json`;
+    // Not those that don't answer lately (engine/health.ts), unless there is no other.
+    const plans = plan(all.map(addressOf), true);
+    const list = all.filter((a, i) => {
+        if (plans[i] === 'check') check(addressOf(a));
+        return plans[i] === 'ask';
+    });
     const results = await Promise.all(list.map(async (a: any) => {
-        const base = String(a.transportUrl).replace(/\/manifest\.json$/, '');
         try {
             const controller = new AbortController();
             const t = setTimeout(() => controller.abort(), 25000);
-            const response = await fetch(`${base}/stream/${encodeURIComponent(type)}/${encodeURIComponent(videoId)}.json`, { signal: controller.signal });
+            const response = await fetch(addressOf(a), { signal: controller.signal });
             clearTimeout(t);
             const data = await response.json();
             return (Array.isArray(data?.streams) ? data.streams : []).map((s: any) => ({ ...s, addonUrl: a.transportUrl }));

@@ -19,7 +19,7 @@ listen from ListenBrainz (CC0). MusicBrainz' own genres and tags are not used: t
 release. By hand:
 
     pip install numpy onnxruntime tokenizers
-    python3 tunes/collect.py WORK                    lists, listeners, page texts (about an hour the first time)
+    python3 tunes/collect.py WORK                    lists, listeners, page texts (up to two hours the first time)
     python3 tunes/make.py WORK MODEL tunes.bin       tags, vectors, the file
     cargo run --release --example moods -- tunes.bin model.bin "rainy day jazz"      (in core/) try it
     cargo run --release --example moods -- tunes.bin model.bin --taste taste.json    try the picks

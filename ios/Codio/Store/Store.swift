@@ -255,8 +255,10 @@ final class Store: ObservableObject {
         return out
     }
 
-    func load(_ cat: Catalog, genre: String? = nil, skip: Int = 0, query: String? = nil) async -> [Meta] {
-        guard let r = try? await Net.addon(cat.url(genre: genre, skip: skip, query: query)) as? JSON else { return [] }
+    /// must: the viewer opened exactly this list, so its addon is asked even when it doesn't answer lately (AddonHealth).
+    func load(_ cat: Catalog, genre: String? = nil, skip: Int = 0, query: String? = nil, must: Bool = false) async -> [Meta] {
+        let url = cat.url(genre: genre, skip: skip, query: query)
+        guard AddonHealth.shared.worthWaitingList(url, must: must), let r = try? await Net.addon(url) as? JSON else { return [] }
         return ((r["metas"] as? [JSON]) ?? []).compactMap { o in
             let m = Meta.parse(o)
             if m.id.isEmpty { return nil }
@@ -272,8 +274,12 @@ final class Store: ObservableObject {
             m.merge(c)
             return
         }
-        for a in addons where a.supports("meta", type: m.type, id: m.id) {
-            if let r = try? await Net.addon(a.base + "/meta/" + urlEnc(m.type) + "/" + urlEnc(m.id) + ".json") as? JSON,
+        // Addons that don't answer lately come last: only when no other addon knows the title.
+        let urls = addons.filter { $0.supports("meta", type: m.type, id: m.id) }
+            .map { $0.base + "/meta/" + urlEnc(m.type) + "/" + urlEnc(m.id) + ".json" }
+        let first = urls.filter { AddonHealth.shared.worthWaiting($0, must: false) }
+        for url in first + urls.filter({ !first.contains($0) }) {
+            if let r = try? await Net.addon(url) as? JSON,
                let o = r["meta"] as? JSON {
                 let f = Meta.parse(o)
                 if metaCache.count >= 60 { metaCache.removeAll() }
@@ -350,7 +356,17 @@ enum Net {
     }()
 
     static func addon(_ url: String, now: Bool = false) async throws -> Any {
-        try await json(url, on: addonSession, now: now)
+        let began = ProcessInfo.processInfo.systemUptime
+        do {
+            let answer = try await json(url, on: addonSession, now: now)
+            await AddonHealth.shared.heard(url, ok: true, ms: (ProcessInfo.processInfo.systemUptime - began) * 1000)
+            return answer
+        } catch {
+            // "I don't have this" is an answer too.
+            let ok = (error as? URLError)?.code == .fileDoesNotExist
+            await AddonHealth.shared.heard(url, ok: ok, ms: (ProcessInfo.processInfo.systemUptime - began) * 1000)
+            throw error
+        }
     }
 
     /// now: past the HTTP cache.
@@ -358,7 +374,9 @@ enum Net {
         guard let u = URL(string: url) else { throw URLError(.badURL) }
         let (data, response) = try await session.data(for: URLRequest(url: u, cachePolicy: now ? .reloadIgnoringLocalCacheData : .useProtocolCachePolicy,
                                                                       timeoutInterval: session.configuration.timeoutIntervalForRequest))
-        if let h = response as? HTTPURLResponse, h.statusCode / 100 != 2 { throw URLError(.badServerResponse) }
+        if let h = response as? HTTPURLResponse, h.statusCode / 100 != 2 {
+            throw URLError(h.statusCode == 404 || h.statusCode == 410 ? .fileDoesNotExist : .badServerResponse)
+        }
         return try JSONSerialization.jsonObject(with: data)
     }
 }

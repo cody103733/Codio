@@ -44,7 +44,7 @@ const Discover = ({ type: fixedType }: { type?: string }) => {
         if (!catalog) return;
         const id = ++request.current;
         setStatus({ loading: true, done: false, failed: false });
-        loadCatalog(catalog, genre, reset ? 0 : items.length, null).then((list) => {
+        loadCatalog(catalog, genre, reset ? 0 : items.length, null, true).then((list) => {
             if (id !== request.current) return;
             setItems((current) => reset ? dedupe([], list) : dedupe(current, list));
             setStatus({ loading: false, done: list.length === 0 || !catalog.skip, failed: false });

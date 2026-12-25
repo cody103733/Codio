@@ -9,6 +9,7 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 |---|---|---|
 | Source ranking for auto-play (quality order, instant first, bitrate limit, Dolby Vision, language, episode check) | `src/rank.rs` | all 4 apps |
 | Does a source fit the episode / show it was found for | `src/episode.rs` | all 4 apps |
+| Addons that don't answer: who is waited for, when they are asked again | `src/health.rs` | all 4 apps |
 | Watching the source while it plays: stopped, too slow, a better match | `src/watch.rs` | all 4 apps |
 | Audio language of a source | `src/language.rs` | all 4 apps |
 | Quality, size and debrid cache state from a source's text | `src/quality.rs` | all 4 apps |
@@ -81,6 +82,17 @@ bigger (1.66 MB instead of 1.37 MB), which every app loads at start.
 - `rememberTracks` {saved, kind, id, tracks, addon}: what the viewer picked in the menu, to keep for the show.
 - `recallTracks` {saved, tracks, aid, rows, auto, settings}: that choice (or what Automatic subtitles turn on) in another file: tracks to select, or an addon's subtitles.
 - `nextVideo` {videos, videoId, now}: the next episode's id, once it is out (null before that, and after the last one).
+
+### Addons that don't answer (src/health.rs)
+
+The app keeps `state` (start with `{}`), sends it with every call, takes the new one from the answer and writes it to
+disk when `save` is true. `now` and `ms` are milliseconds.
+
+- `addonPlan` {state, urls, must, peers, now} -> {state, plan, save}: per request "ask" (and wait), "check" (send it, wait
+  for nothing) or "skip".
+- `addonHeard` {state, url, name, ok, ms, now} -> {state, save, notice}: after every addon request.
+- `addonChecks` {state, addons, all, now} -> {state, urls, save}: what to ask again in the background.
+- `addonsDown` {state, now} -> {address: text}: the lines on the Addons page.
 
 ### Ranking calls
 

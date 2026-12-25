@@ -199,5 +199,7 @@ if __name__ == "__main__":
     for kind in KINDS:
         about(work, kind, [o["id"] for o in found.values() if o["kind"] == kind])
     # Best known first, so a stopped run has the ones that matter.
-    fetch_texts(work, sorted(found, key=lambda t: -found[t]["heard"]))
+    # Twice: Wikipedia turns some away when it's busy.
+    for _ in range(2):
+        fetch_texts(work, sorted(found, key=lambda t: -found[t]["heard"]))
     print(len(found), "pages", flush=True)

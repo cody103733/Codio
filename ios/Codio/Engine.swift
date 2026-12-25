@@ -103,6 +103,8 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
 
     override init() {
         super.init()
+        AddonHealth.shared.addons = { [weak self] in self?.store.addons ?? [] }
+        AddonHealth.shared.tell = { [weak self] text in self?.show(toast: text) }
         SleepTimer.shared.stopVideo = { [weak self] in self?.sleepNow() }
         // Watching downloads counts toward the account: once their progress is in it, the core pulls the library.
         OfflineProgress.onPushed = { [weak self] in self?.ctx("SyncLibraryWithAPI") }
