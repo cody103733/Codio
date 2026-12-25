@@ -526,11 +526,11 @@ final class StreamHead {
             while (at < end) {
                 // Most requests are a look at a few KB: only a player that keeps reading gets a connection of its own.
                 // (Nor one that reads ahead from the start before it goes to its place.)
-                if (feed && !soon && !(p == head && (e.glance || e.went)) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
+                if (feed && !soon && !(p == head && e.went) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
                     soon = true;
                     StreamFeed.soon(target, next);
                 }
-                if (!feed && more == null && rest != null && sent >= COMMITTED && !(p == head && (e.glance || e.went))) more = open(target, rest, pool);
+                if (!feed && more == null && rest != null && sent >= COMMITTED && !(p == head && e.went)) more = open(target, rest, pool);
                 int here = p.await(at);
                 if (here <= at) {
                     // Cut off: from here on it comes from the server.
@@ -581,7 +581,7 @@ final class StreamHead {
 
     private static boolean wait(Entry e, long since) {
         long now = SystemClock.uptimeMillis(), answered = e.answered;
-        return now - since < (e.went ? 10000 : 1500) && (!e.went || answered == 0 || now - answered < 1500);
+        return e.went && now - since < 10000 && (answered == 0 || now - answered < 1500);
     }
 
     private static boolean startOrEnd(Entry e, long at) {
@@ -590,14 +590,15 @@ final class StreamHead {
     }
 
     /**
-     * The player has all of the kept start and will go to its place any moment: more of the start would only take
-     * bandwidth from that. Unless it stays.
+     * The player has all of the kept start and has asked for its place: more of the start would only take bandwidth
+     * from that. (Before it asks, it gets more at once: VLC reads a little past the kept start before it goes on, and
+     * waiting to see whether it leaves made every resume 1.5 seconds slower.)
      */
     private static void untilGone(Entry e, java.net.Socket client) throws IOException {
         long since = SystemClock.uptimeMillis();
         try {
             client.setSoTimeout(50);
-            while ((e.glance || e.went) && entry == e && wait(e, since)) {
+            while (entry == e && wait(e, since)) {
                 try {
                     if (client.getInputStream().read() < 0) throw new IOException("the player has gone on");
                 } catch (java.net.SocketTimeoutException x) {
