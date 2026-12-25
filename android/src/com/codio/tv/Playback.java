@@ -587,7 +587,8 @@ final class Playback {
                             if (picking && StreamHead.standIn(link) && index + 1 < trying.length()) {
                                 started = false; // nothing of it counts
                                 skip(NOT_READY);
-                            } else if (pastEnd(link, startedFrom, spot >= 0)) {
+                            } else if (pastEnd(link, startedFrom, spot >= 0)
+                                    && (!started || finished || pastEnd(link, time, spot >= 0))) { // (not jumped back since)
                                 started = false;
                                 start(index);
                             }

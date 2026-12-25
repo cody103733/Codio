@@ -61,6 +61,11 @@ final class StreamHead {
             notifyAll();
         }
 
+        /** Until fetch() is through, however long that takes (its connections have time limits of their own). */
+        synchronized void awaitDone() throws InterruptedException {
+            while (!done) wait();
+        }
+
         /** Until this place in the file is here, or it is clear that it won't be; not for ever. */
         synchronized void await(long at) {
             long until = SystemClock.uptimeMillis() + PATIENCE, left;
@@ -158,7 +163,7 @@ final class StreamHead {
             @Override
             public void run() {
                 try {
-                    if (here) e.await(Long.MAX_VALUE);
+                    if (here) e.awaitDone();
                     else fetch(e);
                 } catch (Exception x) {
                     Log.i("CodioTiming", "start of the file not kept: " + x.getClass().getSimpleName());
