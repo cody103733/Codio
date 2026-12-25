@@ -33,7 +33,15 @@ const until = async (what, seconds) => {
 
 // ---- the app's own files
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
+// CODIO_DATA=<folder with titles.bin and model.bin>: the search by topic is checked on the real movie data too.
+const DATA = process.env.CODIO_DATA || null;
 const files = http.createServer((q, r) => {
+    if (DATA && q.url.startsWith('/api/titles')) {
+        const kind = (/^\/api\/titles\/(titles|model)-/.exec(q.url) || [])[1];
+        r.writeHead(200);
+        r.end(kind ? fs.readFileSync(path.join(DATA, `${kind}.bin`)) : JSON.stringify({ titles: 'titles-1.bin', model: 'model-1.bin', busy: false }));
+        return;
+    }
     const file = path.join(BUILD, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
     if (!file.startsWith(BUILD) || !fs.existsSync(file)) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' });
@@ -228,6 +236,15 @@ const main = async () => {
     check('For You shows the picks', await until(async () => /Top picks for you/.test(await body()) && /Crime · Drama/.test(await body()), 8), (await body()).slice(0, 300));
     check('made from the library and the ratings as they are now', await page.evaluate(() => window.askedForYou.items.some((i) => i._id === 'cdt3') && window.askedForYou.ratings.cdt1.stars === 3.5));
     await shot('foryou-picks');
+
+    if (DATA) {
+        await until(async () => page.evaluate(() => { const i = window.CodioCore.call('titlesInfo', {}); return i.count > 0 && i.model; }), 20);
+        const took = await page.evaluate(() => { const at = performance.now(); window.CodioCore.call('topicSearch', { query: 'spooky movies for kids', kind: 'both', day: '2026-12-25' }); return performance.now() - at; });
+        console.log(`a search by topic takes ${Math.round(took)} ms`);
+        await go('/search?search=christmas%20movies');
+        check('searching by topic finds Christmas movies', await until(async () => /Home Alone/.test(await body()) && /Elf/.test(await body()), 8), (await body()).slice(0, 300));
+        await shot('topic');
+    }
 
     await go('/addons');
     await page.fill('input[placeholder^="Paste an addon link"]', `${base}/other/manifest.json`);
