@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.30.0",
-    "versionCode": 107,
+    "version": "1.31.1",
+    "versionCode": 109,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "New: subtitles from your subtitle addons, in the player's subtitle menu, for videos that have none of their own. The sound and subtitles you pick are remembered for each show, so the next episode starts with them. Fixed: Up Next and Play no longer go on to an episode that isn't out yet."
+    "notes": "An addon that is down no longer keeps you waiting. When one doesn't answer within 5 seconds, Codio stops waiting for it, tells you once, and checks it again by itself in the background; it's back as soon as it answers. Settings > Addons shows which addons are out."
   },
   "phone": {
-    "version": "1.24.0",
-    "versionCode": 65,
+    "version": "1.25.1",
+    "versionCode": 67,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "New: subtitles from your subtitle addons, in the player's subtitle menu, for videos that have none of their own. The sound and subtitles you pick are remembered for each show, so the next episode starts with them. Fixed: Up Next and Play no longer go on to an episode that isn't out yet. Also fixed: the player could miss the video's length and its own sound and subtitle tracks."
+    "notes": "An addon that is down no longer keeps you waiting. When one doesn't answer within 5 seconds, Codio stops waiting for it, tells you once, and checks it again by itself in the background; it's back as soon as it answers. Settings > Addons shows which addons are out."
   },
   "windows": {
     "version": "1.32.0",
