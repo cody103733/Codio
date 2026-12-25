@@ -133,9 +133,13 @@ public final class AddonHealth {
     }
 
     private static String name(String url) {
+        // Another addon's address can be the start of this one's (the same server with and without settings in it).
         Store s = store;
-        if (s != null) for (Store.Addon a : s.addons()) if (url.startsWith(a.base + "/")) return a.name;
-        return "";
+        Store.Addon best = null;
+        if (s != null) for (Store.Addon a : s.addons()) {
+            if (url.startsWith(a.base + "/") && (best == null || a.base.length() > best.base.length())) best = a;
+        }
+        return best != null ? best.name : "";
     }
 
     static void check(final String url) {

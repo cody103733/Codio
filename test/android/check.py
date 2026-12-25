@@ -324,7 +324,8 @@ if PART in ("", "pages"):
 if PART in ("", "dead"):
     # An addon that never answers: noticed on Home (Cinemeta's rows show that the connection works), then not waited for.
     dead = json.loads(subprocess.run(["curl", "-s", "http://127.0.0.1:8000/dead/manifest.json"], capture_output=True, text=True).stdout)
-    profile["addons"].append({"manifest": dead, "transportUrl": "http://10.0.2.2:8000/dead/manifest.json", "flags": {}})
+    # First in the list: TV's Home only loads the rows near the screen.
+    profile["addons"].insert(0, {"manifest": dead, "transportUrl": "http://10.0.2.2:8000/dead/manifest.json", "flags": {}})
     put(DATA + "/files/engine/profile.json", json.dumps(profile))
     adb("logcat", "-c")
     start()

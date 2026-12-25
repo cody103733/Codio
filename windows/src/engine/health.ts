@@ -60,7 +60,9 @@ export const plan = (urls: string[], must: boolean, peers?: string[]): Plan[] =>
 /** How a request ended. ok: the server answered, also when it has nothing. */
 export const heard = (url: string, ok: boolean, ms: number) => {
     if (!ADDON_REQUEST.test(url)) return;
-    const of = addons().find((a) => url.startsWith(`${a.transportUrl.replace(/\/manifest\.json$/, '')}/`));
+    // Another addon's address can be the start of this one's (the same server with and without settings in it).
+    const baseOf = (a: Installed) => a.transportUrl.replace(/\/manifest\.json$/, '');
+    const [of] = addons().filter((a) => url.startsWith(`${baseOf(a)}/`)).sort((a, b) => baseOf(b).length - baseOf(a).length);
     const text = call('addonHeard', { url, name: of?.manifest?.name ?? '', ok, ms })?.notice;
     if (text) {
         console.warn(`Codio: ${text}`);

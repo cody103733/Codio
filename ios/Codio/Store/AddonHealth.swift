@@ -59,7 +59,8 @@ final class AddonHealth: ObservableObject {
 
     /// How a request ended. ok: the server answered, also when it has nothing.
     func heard(_ url: String, ok: Bool, ms: Double) {
-        let name = addons().first { url.hasPrefix($0.base + "/") }?.name ?? ""
+        // Another addon's address can be the start of this one's (the same server with and without settings in it).
+        let name = addons().filter { url.hasPrefix($0.base + "/") }.max { $0.base.count < $1.base.count }?.name ?? ""
         guard let text = jstr(call("addonHeard", ["url": url, "name": name, "ok": ok, "ms": ms.rounded()]), "notice") else { return }
         clog(text, "W", area: "addons")
         tell(text)

@@ -43,7 +43,9 @@ const addons = http.createServer((q, r) => {
     await new Promise((d) => files.listen(0, '127.0.0.1', d));
     await new Promise((d) => addons.listen(0, '127.0.0.1', d));
     const port = addons.address().port, home = `http://127.0.0.1:${files.address().port}/`;
-    const list = ['dead', 'good'].map((n) => ({ transportUrl: `http://${n}.test:${port}/manifest.json`, manifest: manifests[n], flags: {} }));
+    const list = ['dead', 'good'].map((n) => ({ transportUrl: `http://${n}.test:${port}/settings/manifest.json`, manifest: manifests[n], flags: {} }));
+    // On the same server, and its address is the start of the dead one's: not the one to name.
+    list.unshift({ transportUrl: `http://dead.test:${port}/manifest.json`, manifest: { ...manifest('Bystander', []), catalogs: [] }, flags: {} });
     const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP *.test 127.0.0.1'] });
     const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
     if (process.env.VERBOSE) page.on('console', (m) => console.log('  ', m.type(), m.text().slice(0, 220)));
