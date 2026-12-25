@@ -19,11 +19,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [tv, phone]
+        on: [tv, phone, tv9]
         part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead"]') }}
         include:
-          - { kind: tv, apk: Codio-AndroidTV-armv7.apk, old: "" }
-          - { kind: phone, apk: Codio-Phone.apk, old: "" }
+          - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-1.32.1-test-armv7.apk, old: "" }
+          - { on: phone, kind: phone, api: 30, apk: Codio-Phone-1.26.1-test.apk, old: "" }
+          - { on: tv9, kind: tv, api: 28, apk: Codio-AndroidTV-1.32.1-test-x86_64.apk, old: "" }
     steps:
       - uses: actions/checkout@v4
       - name: Allow KVM
@@ -48,13 +49,13 @@ jobs:
           nohup python3 test/android/server.py > addon.log 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 30
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           profile: pixel_4
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} builds/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
+          script: PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} test-build/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
       - if: always()
         run: cat addon.log
