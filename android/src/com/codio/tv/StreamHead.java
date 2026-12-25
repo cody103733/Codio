@@ -490,7 +490,8 @@ final class StreamHead {
             int at = (int) (from - p.from), end = (int) (Math.min(last + 1, next) - p.from), sent = 0;
             while (at < end) {
                 // Most requests are a look at a few KB: only a player that keeps reading gets a connection of its own.
-                if (more == null && rest != null && sent >= COMMITTED) more = open(target, rest, pool);
+                // (Nor one that reads ahead from the start before it goes to its place.)
+                if (more == null && rest != null && sent >= COMMITTED && !(p == head && e.spotFor >= 0)) more = open(target, rest, pool);
                 int here = p.await(at);
                 if (here <= at) {
                     // Cut off: from here on it comes from the server.
@@ -523,7 +524,6 @@ final class StreamHead {
                     e.spot = null;
                     e.spotFor = -1;
                 }
-                if (p != spot) e.playing = true;
                 p = spot = null;
                 InputStream in = c.getInputStream();
                 byte[] buf = new byte[256 * 1024];
