@@ -348,7 +348,7 @@ if PART in ("", "spot") and KIND == "tv":
     now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
     items = {show: {"_id": show, "_ctime": now, "_mtime": now, "name": "Spot show", "type": "series", "poster": "", "posterShape": "poster", "removed": False,
                     "temp": False, "behaviorHints": {}, "state": {
-                        "timeOffset": offset, "duration": duration, "timeWatched": offset, "overallTimeWatched": offset, "timesWatched": 0, "flaggedWatched": 0,
+                        "timeOffset": offset, "duration": duration, "timeWatched": 0, "overallTimeWatched": 0, "timesWatched": 0, "flaggedWatched": 0,
                         "lastWatched": now, "noNotif": False, "video_id": show + ":1:1", "watched": ""}}
              for show, offset, duration in (("cdt4", 500000, 600000), ("cdt5", 500000, 600000), ("cdt6", 40000, 75000))}
     for show, wait_for in (("cdt4", "known before Play"), ("cdt5", "known after Play"), ("cdt6", "a good spot")):
