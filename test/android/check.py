@@ -417,8 +417,9 @@ if PART in ("", "music"):
         time.sleep(15)
         shot("music-picks")
         # Search is the fifth button; Back leaves its keyboard, and the last search is next to "Type a search".
-        keys("DOWN", *["RIGHT"] * 4, "CENTER")
+        keys(*["RIGHT"] * 4, "CENTER")
         time.sleep(2)
+        shot("music-search")
         sh("input keyevent KEYCODE_BACK")
         time.sleep(1)
         keys("RIGHT", "CENTER")
