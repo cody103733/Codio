@@ -2,8 +2,12 @@ name: Refresh the movie data
 
 # Makes a fresh titles-<date>.bin (titles/README.md) every Monday and puts it on the release "movie-data", where the
 # apps find it. The release keeps the file before it as well, for apps that are downloading it right now.
+# Also when the scripts or the descriptions change.
 
 on:
+  push:
+    branches: [main, claude/project-thread-fpav0m]
+    paths: ['titles/**', '.github/workflows/movie-data.yml']
   schedule:
     - cron: '17 6 * * 1'
   workflow_dispatch:
@@ -17,7 +21,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 340
+    timeout-minutes: 180
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -35,13 +39,16 @@ jobs:
         run: |
           mkdir -p work
           rm -f work/list_*.csv
-          gh release download movie-data -p views.json.gz -O views.json.gz && gunzip -c views.json.gz > work/views.json
-          # Whatever is there after 4 hours is good enough.
-          timeout 4h python3 titles/gather.py work fresh || [ $? -eq 124 ]
+          # The very first time there is no release yet: titles/views.json.gz is what it starts from.
+          MODE=fresh
+          gh release download movie-data -p views.json.gz -O views.json.gz || { cp titles/views.json.gz . && MODE=; }
+          gunzip -c views.json.gz > work/views.json
+          # Whatever is there after an hour and a half is good enough.
+          timeout 90m python3 titles/gather.py work $MODE || [ $? -eq 124 ]
 
       - name: Build
         run: |
-          pip install -q numpy onnxruntime tokenizers
+          pip install -q numpy onnx onnxruntime tokenizers
           mkdir -p model && curl -fsSL https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz | tar xz -C model --strip-components=1
           python3 titles/build.py work model titles.bin
 
@@ -51,4 +58,10 @@ jobs:
           key: movie-data-${{ env.MONTH }}-${{ github.run_id }}
 
       - name: Publish
-        run: python3 titles/publish.py titles.bin work/views.json
+        run: |
+          if gh release download movie-data -p titles.json -O now.json && grep -q '"model"' now.json; then
+            python3 titles/publish.py titles.bin work/views.json
+          else
+            python3 titles/model.py model model.bin
+            python3 titles/publish.py titles.bin work/views.json model.bin
+          fi
