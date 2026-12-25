@@ -975,7 +975,7 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     // Shared shaders for the backdrop fades (design-space coordinates).
     final Paint leftShade = shade(new LinearGradient(0, 0, 1250, 0, new int[]{0xF2000000, 0xB3000000, 0x00000000}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
     final Paint bottomShade = shade(new LinearGradient(0, 0, 0, H, new int[]{0x00000000, 0x00000000, 0xE6000000, 0xFF000000}, new float[]{0, 0.35f, 0.72f, 1}, Shader.TileMode.CLAMP));
-    final Paint topShade = shade(new LinearGradient(0, 0, 0, 180, new int[]{0xB3000000, 0x00000000}, null, Shader.TileMode.CLAMP));
+    final Paint topShade = shade(new LinearGradient(0, 0, 0, 180, new int[]{0xF0000000, 0xCC000000, 0x00000000}, new float[]{0, 0.5f, 1}, Shader.TileMode.CLAMP));
 
     private static Paint shade(Shader s) {
         Paint p = new Paint();

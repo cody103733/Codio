@@ -257,7 +257,8 @@ public final class Store {
         public String metaLine() {
             StringBuilder sb = new StringBuilder();
             if (releaseInfo != null) sb.append(releaseInfo);
-            if (runtime != null) sb.append(sb.length() > 0 ? "  ·  " : "").append(runtime);
+            // Some shows are listed with a length of "1 min": better none.
+            if (runtime != null && !("series".equals(type) && runtime.matches("[0-4] ?min"))) sb.append(sb.length() > 0 ? "  ·  " : "").append(runtime);
             if (imdbRating != null && !imdbRating.isEmpty()) sb.append(sb.length() > 0 ? "  ·  " : "").append("★ ").append(imdbRating);
             return sb.toString();
         }

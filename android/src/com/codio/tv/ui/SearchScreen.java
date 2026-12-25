@@ -131,7 +131,11 @@ final class SearchScreen extends Screen {
         tv.tTitle.setTextSize(44);
         if (q.isEmpty()) {
             tv.tTitle.setColor(Theme.TEXT_FAINT);
-            c.drawText(Menus.label("searchHint", "field"), KX, 232, tv.tTitle);
+            String hint = Menus.label("searchHint", "field");
+            // The whole hint, smaller when the mic key takes part of the line.
+            float room = voice ? 410 : 560, wide = tv.tTitle.measureText(hint);
+            if (wide > room) tv.tTitle.setTextSize(44 * room / wide);
+            c.drawText(hint, KX, 232, tv.tTitle);
             tv.tTitle.setColor(Color.WHITE);
         } else {
             c.drawText(tv.fit(q, tv.tTitle, voice ? 410 : 560), KX, 232, tv.tTitle);

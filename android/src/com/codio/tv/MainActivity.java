@@ -1998,28 +1998,29 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
     private final java.util.Set<String> warmed = new java.util.HashSet<>();
 
     /**
-     * With the sources in, ask the top pick's link once in the background when it's an instant (debrid-cached)
-     * one: the addon then prepares the download link before Play is pressed, instead of after.
+     * With the sources in, open the top pick once in the background when it's an instant (debrid-cached) one: the
+     * addon then prepares the download link before Play is pressed, instead of after. On a TV the parts of the file
+     * the player starts with come along (StreamHead); phones may be on mobile data.
      */
     private void warmTopSource(com.codio.tv.ui.Store.Sources s) {
         final com.codio.tv.ui.Store.Source best = s.best();
-        if (best == null || !best.cached || best.url == null || !best.url.startsWith("http") || !warmed.add(best.url)) return;
+        if (best == null || !best.cached || best.url == null || !best.url.startsWith("http")) return;
+        final boolean parts = !BuildConfig.PHONE && best.url.startsWith("https://");
+        if (!warmed.add(best.url) && (!parts || StreamHead.knows(best.url))) return;
         com.codio.tv.ui.Net.IO.execute(new Runnable() {
             @Override
             public void run() {
                 long t0 = System.currentTimeMillis();
                 try {
-                    java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(best.url).openConnection();
-                    c.setRequestProperty("Range", "bytes=0-1");
-                    c.setConnectTimeout(15000);
-                    c.setReadTimeout(20000);
-                    c.setInstanceFollowRedirects(true);
-                    int code = c.getResponseCode();
-                    try {
-                        c.getInputStream().close();
-                    } catch (Exception ignored) {
+                    int code;
+                    if (parts) {
+                        if (StreamHead.knows(best.url)) return;
+                        code = StreamHead.fetch(best.url);
+                    } else {
+                        java.net.HttpURLConnection c = LocalServer.openUpstream(best.url, "bytes=0-1");
+                        code = c.getResponseCode();
+                        c.disconnect();
                     }
-                    c.disconnect();
                     Log.i(TAG, "top source ready (" + code + ") in " + (System.currentTimeMillis() - t0) + " ms");
                 } catch (Exception e) {
                     Log.i(TAG, "top source warm-up failed after " + (System.currentTimeMillis() - t0) + " ms: " + e.getClass().getSimpleName());
