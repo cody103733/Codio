@@ -187,7 +187,7 @@ Settings are kept short:
 5. **Account** (TV, Windows): sign in or out, Who's watching, Cast photos (TMDB key), Sync passcode (rules in `SYNC.md`)
 6. **About**: Updates, Error log (share it; rules in `LOGGING.md`), Legal, and the version as "Codio 1.2.3 for Android TV / Android / iPhone / Windows"
 
-Choices read as plain values ("On", "Off", "Plays automatically", "4 seconds (balanced)"). The canonical wording is in
+Choices read as plain values ("On", "Off", "Plays automatically", "2 seconds (standard)"). The canonical wording is in
 `android/src/com/codio/tv/ui/Setting.java`.
 
 ## Phones

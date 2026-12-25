@@ -110,6 +110,9 @@ final class Playback {
     private boolean fresh;
     /** Where the next source starts, in seconds, when it takes over from one that played (-1: the library's spot). */
     private double spot = -1;
+    /** The address that stopped in the middle last, and how far it had got: twice at one place, and others go first. */
+    private String stoppedUrl;
+    private double stoppedAt;
     /** Addresses that didn't play, for this movie/episode. */
     private final java.util.Set<String> bad = new java.util.HashSet<>();
     private int width, height;
@@ -869,15 +872,23 @@ final class Playback {
 
     /**
      * The source stopped in the middle: the next one that answers goes on from the same spot. `ended`: the player gave
-     * up (then the same address is tried again first, its link may only have dropped); otherwise the picture stands
+     * up (then the same address is tried again first, its link may only have dropped; last when it got no further than
+     * the time before, that part of the file is broken there); otherwise the picture stands
      * still, and nothing changes until another source answers (the internet itself may be gone for a moment).
      */
     private boolean lost(final String reason, final boolean ended) {
         if (trying == null || looking && !ended || !autoPlay.optBoolean("skipOnError", true)) return false;
         final List<JSONObject> list = new ArrayList<>();
         JSONObject current = trying.optJSONObject(index);
-        if (ended && current != null && System.currentTimeMillis() - startedAt > 60000) list.add(current);
+        boolean again = ended && current != null && System.currentTimeMillis() - startedAt > 60000;
+        boolean stuck = again && playingUrl != null && playingUrl.equals(stoppedUrl) && Math.abs(time - stoppedAt) < 30;
+        if (ended) {
+            stoppedUrl = playingUrl;
+            stoppedAt = time;
+        }
+        if (again && !stuck) list.add(current);
         if (picking) for (int i = index + 1; i < trying.length(); i++) list.add(trying.optJSONObject(i));
+        if (stuck) list.add(current);
         if (list.isEmpty()) return false;
         Log.w(TAG, reason + " At " + Math.round(time) + "s, " + list.size() + " to try.");
         if (ended) {
@@ -1180,5 +1191,6 @@ final class Playback {
         attempt++;
         PlayerShell p = host.player();
         if (p != null) p.handle("mpv-command", new JSONArray().put("stop"));
+        StreamFeed.clear();
     }
 }

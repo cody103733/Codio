@@ -561,16 +561,16 @@
           "key": "start_buffer_ms",
           "label": "Start-up buffer",
           "extra": true,
-          "help": "How much video Codio loads before the picture starts. Shorter starts faster; longer rides out a shaky connection better. Applies to the next thing you play.",
-          "default": 4000,
+          "help": "How much video Codio loads before the picture starts. Shorter starts faster; longer rides out a shaky connection better. Applies to the next thing you play. Until you choose, Codio takes 4 seconds where it can't read ahead.",
+          "default": 2000,
           "values": [
             2000,
             4000,
             8000
           ],
           "labels": [
-            "2 seconds (fastest)",
-            "4 seconds (balanced)",
+            "2 seconds (standard)",
+            "4 seconds (safer)",
             "8 seconds (smoothest)"
           ]
         },

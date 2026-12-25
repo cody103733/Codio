@@ -226,6 +226,15 @@ final class LocalServer {
                 return;
             }
         }
+        // StreamHead has moved on to the next episode while this one still plays: its jumps go on through the read-ahead.
+        if (!head && wantRange != null && StreamFeed.reads(target)) {
+            try {
+                if (StreamFeed.serve(target, wantRange, out, true)) return;
+            } catch (IOException e) {
+                Log.d(TAG, "feed reader ended: " + e.getMessage());
+                return;
+            }
+        }
         HttpURLConnection c = null;
         boolean sent = false;
         try {

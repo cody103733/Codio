@@ -33,12 +33,15 @@ final class DetailScreen extends Screen {
     private Row more;
     private String rateLabel;
     private String trailer; // YouTube id, null until one is found
+    /** Not known yet whether there is a trailer: its place is kept, so Sources doesn't move away under a press. */
+    private boolean trailerSought = true;
 
     private void findTrailer() {
         Trailer.find(meta, new Trailer.Done() {
             @Override
             public void done(String id) {
                 trailer = id;
+                trailerSought = false;
                 tv.kick();
             }
         });
@@ -212,7 +215,11 @@ final class DetailScreen extends Screen {
         float bx = x;
         for (Menus.Item b : Menus.list("titleButtons")) {
             int i = java.util.Arrays.asList(BUTTON_IDS).indexOf(b.id);
-            if (i < 0 || i == TRAILER && trailer == null) continue;
+            if (i < 0) continue;
+            if (i == TRAILER && trailer == null) {
+                if (trailerSought) bx += tv.drawEmptyButton(c, bx, by, b.label) + 20;
+                continue;
+            }
             String label = i == PLAY ? playLabel(b.label) : i == LIBRARY && tv.store.inLibrary(meta.id) ? b.labelOn : i == RATE ? rateLabel : b.label;
             bx += tv.drawButton(c, bx, by, label, i == PLAY, zone == BUTTONS && button == i, i == PLAY) + 20;
         }

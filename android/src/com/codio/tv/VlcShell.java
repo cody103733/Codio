@@ -591,14 +591,36 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
      * Big jumps (the seek bar, chapters, skipping an intro) land on the nearest keyframe, which starts much sooner on
      * 4K streams than decoding up to the exact frame; short skips stay exact (keyframes can be seconds apart).
      */
+    private volatile long jumpAt;
+    private int jumpBy;
+    /** The picture is waiting for data since then (after the start). */
+    private long waitingSince;
+
+    /** For judging jumps and stutters from the log. Main thread. */
+    private void waited(boolean buffering) {
+        long now = android.os.SystemClock.uptimeMillis();
+        if (buffering) {
+            if (waitingSince == 0 && timingStart == 0) waitingSince = now;
+        } else if (waitingSince > 0) {
+            if (jumpAt > 0) Log.i("CodioTiming", "jump by " + jumpBy + "s: going on after " + (now - jumpAt) + " ms");
+            else if (now - waitingSince > 50) Log.i("CodioTiming", "stutter: waited " + (now - waitingSince) + " ms for data");
+            waitingSince = jumpAt = 0;
+        }
+    }
+
     private void seekTo(long ms) {
         long now = player.getTime();
         boolean far = now >= 0 && Math.abs(ms - now) > 60000;
+        jumpAt = android.os.SystemClock.uptimeMillis();
+        jumpBy = Math.round((ms - now) / 1000f);
         player.setTime(ms, far);
     }
 
-    private int startBufferMs() {
-        int fallback = BuildConfig.PHONE ? 3000 : 4000;
+    private int startBufferMs(String url) {
+        // The read-ahead behind the local proxy (StreamFeed) covers what a short buffer doesn't; without it, more is safer.
+        String origin = MpvShell.streamProxy;
+        boolean ahead = origin != null && url != null && url.startsWith(origin) && !com.codio.tv.ui.Images.lowRam;
+        int fallback = BuildConfig.PHONE ? 3000 : ahead ? 2000 : 4000;
         if (prefs == null || BuildConfig.PHONE) return fallback;
         try {
             return prefs.getInt("start_buffer_ms", fallback);
@@ -690,7 +712,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         media.setHWDecoderEnabled(hardware, hardware);
         // VLC fills this much buffer before the picture starts, so it is a direct trade between start time and
         // smoothness on a marginal connection. TV: Settings > Start-up buffer (a test switch in mediaOpts still wins).
-        media.addOption(":network-caching=" + startBufferMs());
+        media.addOption(":network-caching=" + startBufferMs(url));
         media.addOption(":file-caching=3000");
         if (startAt > 0) media.addOption(":start-time=" + startAt);
         if (!mediaOpts.isEmpty()) for (String x : mediaOpts.split("\\s+")) media.addOption(x.startsWith(":") ? x : ":" + x);
@@ -871,6 +893,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                     Log.e("CodioTiming", "buffer full " + (android.os.SystemClock.uptimeMillis() - timingStart) + " ms after open");
                 }
                 boolean buffering = e.getBuffering() < 100f;
+                waited(buffering);
                 forward("paused-for-cache", buffering);
                 forward("cache-buffering-state", (double) e.getBuffering());
                 break;

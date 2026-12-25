@@ -929,6 +929,15 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         return w;
     }
 
+    /** The place of a button that may still come, as wide as it will be. */
+    float drawEmptyButton(Canvas c, float x, float y, String label) {
+        float w = 76 + tLabel.measureText(label);
+        r.set(x, y, x + w, y + 72);
+        fill.setColor(Theme.GLASS);
+        c.drawRoundRect(r, 10, 10, fill);
+        return w;
+    }
+
     /** Filter chip; returns its width. */
     float drawChip(Canvas c, float x, float y, String label, boolean focused, boolean selected) {
         float h = 56, pad = 26;
