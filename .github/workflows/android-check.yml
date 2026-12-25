@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot, early, jump); empty runs all"
+        description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot, early, jump, long-http); empty runs all"
         default: ""
       dir:
         description: "Folder the APKs are in"
@@ -66,7 +66,7 @@ jobs:
           cat server.crt server.key > server.pem
           ls -la *.mp4
           [ -z "${{ matrix.old }}" ] || curl -sSLo old.apk "https://raw.githubusercontent.com/${{ github.repository }}/main/builds/${{ matrix.old }}"
-          nohup python3 -u test/android/server.py > addon.log 2>&1 &
+          PART=${{ matrix.part }} nohup python3 -u test/android/server.py > addon.log 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

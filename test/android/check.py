@@ -121,6 +121,15 @@ def put_library(items):
     put(DATA + "/files/engine/library.json", json.dumps(dict(json.loads(sh("cat %s/files/engine/library.json" % DATA) or "{}"), items=items)))
 
 
+def memory(when):
+    """What the app takes (PSS), and whether Android was running low."""
+    info = sh("dumpsys meminfo " + PKG)
+    parts = {k: int(v) // 1024 for k, v in re.findall(r"^ *(Java Heap|Native Heap|Graphics|Private Other|TOTAL(?: PSS)?):\s+(\d+)", info, re.M)}
+    print("MEMORY", when, "MB:", parts)
+    low = [l for l in log().splitlines() if re.search(r"lowmemorykiller|OutOfMemory|onTrimMemory|Clamp target GC|Low on memory|am_low_memory", l)]
+    print("low memory lines:", len(low), low[-3:])
+
+
 def library():
     try:
         return json.loads(sh("cat %s/files/engine/library.json" % DATA))["items"]
@@ -243,7 +252,7 @@ if PART in ("", "episodes"):
     check("both episodes count as watched", state.get("timesWatched") == 2, state)
     print("library", json.dumps(library().get("cdt1")))
 
-if PART in ("", "long"):
+if PART in ("", "long", "long-http"):
     # A longer video: a better source turns up while it plays, takes over, stops answering, and the first one goes on.
     text += log()
     stop()
@@ -272,6 +281,10 @@ if PART in ("", "long"):
     wait("the other source goes on from there", r"starting source \d/\d 720p from \d+s", 60)
     time.sleep(12)
     shot("went-on")
+    memory("after source switching")
+    print("feed lines:", "\n".join(l for l in log().splitlines() if "feed:" in l or "stutter" in l))
+    if KIND == "tv":
+        check("the read-ahead is used for https only", ("feed: new download" in log()) == (PART != "long-http"))
     print("\n".join(re.findall(r"(?:starting source|better source|lighter source|a source didn't).*|.*to try\.", log())))
 
     # The menus come from the shared core: Music, its podcasts, and Settings have to open with something in them.
@@ -473,7 +486,9 @@ if PART in ("", "jump") and KIND == "tv":
     sh("input keyevent KEYCODE_DPAD_CENTER")
     wait("the film starts", r"starting source 1/1 1080p", 30)
     wait("its picture runs", r"picture running.*", 240)
+    memory("at the start of the film")
     time.sleep(30)
+    memory("after 30 s")
     for what, key, times, by in (("10 s back", "DPAD_LEFT", 1, r"-(?:9|1[01])"), ("10 s forward", "DPAD_RIGHT", 1, r"(?:9|1[01])"),
                                  ("5 minutes forward", "MEDIA_FAST_FORWARD", 15, r"(?:29\d|30\d)"), ("10 s back there", "DPAD_LEFT", 1, r"-(?:9|1[01])"),
                                  ("5 minutes back", "MEDIA_REWIND", 15, r"-(?:29\d|30\d)")):
@@ -487,11 +502,17 @@ if PART in ("", "jump") and KIND == "tv":
         time.sleep(8)
         shot("jump-" + what.replace(" ", "-"))
         print("requests to the server for it:", len(asked("/film/cdtj")) - before)
+        memory("after " + what)
+    time.sleep(40)
+    memory("40 s later")
     print("feed downloads:", len(re.findall("feed: new download", log())))
     check("the shared read-ahead is used", "feed: new download" in log())
     check("it still plays", "end-file" not in log() and len(re.findall("starting source", log())) == 1)
     print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed:|jump by|stutter|CodioTiming", l)))
 
+    sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+    time.sleep(10)
+    memory("after leaving the player")
     print("--- cut off")
     text += log()
     stop()

@@ -11,6 +11,8 @@ import time
 import urllib.parse
 
 ROOT = "http://10.0.2.2:8000"
+# The read-ahead is for https sources only: "long-http" goes the other way.
+LONG = ROOT if os.environ.get("PART") == "long-http" else "https://10.0.2.2:8443"
 MANIFEST = {"id": "codio.test", "version": "1.0.0", "name": "Codio test", "description": "Emulator check", "types": ["series"],
             "catalogs": [], "idPrefixes": ["cdt"], "resources": ["meta", "stream", "subtitles"]}
 META = {"meta": {"id": "cdt1", "type": "series", "name": "Test show", "videos": [
@@ -27,8 +29,8 @@ DEAD = {"id": "codio.dead", "version": "1.0.0", "name": "Codio dead", "descripti
         "catalogs": [{"type": "movie", "id": "dead", "name": "Dead"}], "idPrefixes": ["cdt"], "resources": ["catalog", "stream", "subtitles"]}
 META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos": [
     {"id": "cdt2:1:1", "season": 1, "episode": 1, "title": "Part 1", "released": "2020-01-01T00:00:00.000Z"}]}}
-STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": "https://10.0.2.2:8443/long-720p.mp4"}]}
-STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": "https://10.0.2.2:8443/long-1080p.mp4"}]}
+STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": LONG + "/long-720p.mp4"}]}
+STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": LONG + "/long-1080p.mp4"}]}
 DEAD_FROM = 0.55  # the part of the 1080p file that still arrives
 # Three episodes over https. The best source of the first two is a stand-in clip, and the first one's takes its time: Codio
 # only finds out after Play was pressed. The addon is slow for the third one: its sources have to be collected ahead of time.
