@@ -43,7 +43,7 @@ META3 = {"meta": {"id": "cdt3", "type": "series", "name": "Ahead show", "videos"
 def meta4(show):
     return {"meta": {"id": show, "type": "series", "name": "Spot show", "videos": [
         {"id": "%s:1:%d" % (show, n), "season": 1, "episode": n, "title": "Part %d" % n, "released": "2020-01-0%dT00:00:00.000Z" % n}
-        for n in ((1, 2) if show == "cdt7" else (1,))]}}
+        for n in ((1, 2) if show in ("cdt7", "cdte") else (1,))]}}
 
 
 def streams4(show):
@@ -64,7 +64,7 @@ def streams3(n):
                          "url": "https://10.0.2.2:8443/ahead/%d/%s.mp4" % (n, q)} for q in ("1080p", "720p")]}
 
 
-# cdtj is a long film of a normal bitrate, for jumps. cdtx's best source always breaks off at the same place.
+# cdtj is a long film of a normal bitrate, for jumps. cdte is an episode like that with a short one after it. cdtx's best source always breaks off at the same place.
 def streams5(show):
     return {"streams": [{"name": "⚡ Instant %s" % q, "title": "Film.Show.S01E01.%s.WEB.mp4" % q, "url": "https://10.0.2.2:8443/film/%s/%s.mp4" % (show, q)}
                         for q in (("1080p", "720p") if show == "cdtx" else ("1080p",))]}
@@ -100,7 +100,15 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/late/stream/"):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
-        film = re.search(r"cdt[jx]", path)
+        if path.startswith("/stream/") and "cdte" in path:
+            n = re.search(r"(\d)\.json", path).group(1)
+            return self.json({"streams": [{"name": "⚡ Instant 1080p", "title": "Last.Minutes.S01E0%s.1080p.WEB.mp4" % n,
+                                           "url": "https://10.0.2.2:8443/film/cdte/%s.mp4" % n}]})
+        if path == "/film/cdte/1.mp4":
+            return self.clip("film.mp4", rate=6000000)
+        if path == "/film/cdte/2.mp4":
+            return self.clip("ahead-1080p.mp4")
+        film = re.search(r"cdt[ejx]", path)
         if film and path.startswith("/meta/"):
             return self.json(meta4(film.group(0)))
         if film and path.startswith("/stream/"):

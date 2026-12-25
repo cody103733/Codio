@@ -530,6 +530,53 @@ if PART in ("", "jump") and KIND == "tv":
     print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed:|to try|stutter", l)))
     text += log()
     stop()
+if PART in ("", "end") and KIND == "tv":
+    # An episode's last minutes: Up Next has the next one's file started, and jumps in this one still go on through the read-ahead.
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdte", 640000, 720000)))
+    adb("logcat", "-c")
+    start("--es open_show cdte --es open_type series --es open_name Last")
+    time.sleep(15)
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    wait("the episode goes on near its end", r"starting source 1/1 1080p from 640s", 30)
+    wait("its picture runs", r"picture running.*", 240)
+    wait("Up Next gets the next episode ready", r"next episode: 1 sources, 1 to try", 150)
+    wait("the next episode's file is started", r"start of the file kept \(75s long\)", 20)
+    for what, key, times, by in (("10 s back near the end", "DPAD_LEFT", 1, r"-(?:9|1[01])"), ("2 minutes back near the end", "MEDIA_REWIND", 6, r"-(?:11\d|12\d)")):
+        lines, feeds = len(re.findall("jump by %ss" % by, log())), log().count("feed: new download")
+        sh("input keyevent " + " ".join(["KEYCODE_" + key] * times))
+        end, found = time.time() + 60, []
+        while time.time() < end and len(found) <= lines:
+            time.sleep(1)
+            found = re.findall(r"jump by %ss: going on after \d+ ms" % by, log())
+        check(what, len(found) > lines, found[-1] if len(found) > lines else "not seen in 60 s")
+        if times > 1:
+            check("the long jump goes through the read-ahead", log().count("feed: new download") > feeds)
+            time.sleep(15)
+        shot("end-" + what.replace(" ", "-"))
+    check("the episode still plays", "end-file" not in log() and len(re.findall("starting source", log())) == 1)
+    # Back to its end.
+    sh("input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 5))
+    end = time.time() + 150
+    while time.time() < end and len(re.findall("starting source 1/1 1080p", log())) < 2:
+        time.sleep(1)
+    check("the next episode starts", len(re.findall("starting source 1/1 1080p", log())) == 2)
+    end = time.time() + 60
+    while time.time() < end and len(re.findall("picture running", log())) < 2:
+        time.sleep(1)
+    check("the next episode's picture runs", len(re.findall("picture running", log())) >= 2)
+    time.sleep(12)
+    shot("end-next-episode")
+    sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+    time.sleep(6)
+    state = library().get("cdte", {}).get("state", {})
+    check("the next episode is the one kept", state.get("video_id") == "cdte:1:2" and 5000 < (state.get("timeOffset") or 0) < 60000, state)
+    check("still running after the last minutes", bool(sh("pidof " + PKG).strip()))
+    print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed|jump by|stutter|next episode:|a source didn't|CodioTiming", l)))
+    text += log()
+    stop()
 if PART in ("", "pages"):
     # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
     adb("logcat", "-c")
