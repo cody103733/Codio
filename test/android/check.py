@@ -684,8 +684,10 @@ if PART in ("", "freeze"):
             print("moving after about %d s" % (time.time() - jumped))
             check("once was enough", len(re.findall(again, log())) == 1)
         else:
-            moved = moves_again(120)
-            check("the picture moves in the end", moved, "about %d s after the jump" % (time.time() - jumped))
+            # (The loading circle moves too: the log says when the video goes on.)
+            wait("the video goes on in the end", r"jump by \d+s: going on after \d+ ms", 150)
+            print("about %d s after the jump" % (time.time() - jumped))
+            check("the picture moves in the end", moves_again(30))
             if show == "cdtg":
                 check("it is not opened again", not re.search(again, log()))
             else:
