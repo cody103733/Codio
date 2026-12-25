@@ -12,10 +12,10 @@
     "notes": "New: search music by mood. Type \"rainy day jazz\", \"80s synth pop\" or \"music like Norah Jones\" and Codio finds artists and albums that fit. Music's For you page now picks from everything you play and heart together. It all runs on the device; about 20 MB of music data downloads by itself after the update."
   },
   "windows": {
-    "version": "1.33.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.33.0/CodioSetup-1.33.0.exe",
-    "size": 59619615,
-    "sha256": "ea66ce55bb01df30b52174495d7e15aac0f8c3f0f4281518030fd573f3961429",
-    "notes": "New: search by topic. Type \"christmas movies\", \"80s horror\" or \"movies that make you cry\" and Codio finds them by what they're about, not by their name. For You is new too: picks from everything you've watched and rated together. Give stars to what you watch (half stars too), and every title has a More like this row at the bottom. It all runs on the device; about 45 MB of movie data downloads by itself after the update. Subtitles now stay off unless you turn them on."
+    "version": "1.33.1",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.33.1/CodioSetup-1.33.1.exe",
+    "size": 59634873,
+    "sha256": "e84e792e6df66453e3f5574b36d3b30473828dc70cfc5c9b9326a36ec11fa6cb",
+    "notes": "An addon that is down no longer keeps you waiting. When one doesn't answer within 5 seconds, Codio stops waiting for it, tells you once, and checks it again by itself in the background; it's back as soon as it answers. Settings > Addons shows which addons are out."
   }
 }
