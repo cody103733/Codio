@@ -587,7 +587,7 @@ final class Playback {
                             if (picking && StreamHead.standIn(link) && index + 1 < trying.length()) {
                                 started = false; // nothing of it counts
                                 skip(NOT_READY);
-                            } else if (pastEnd(link, startedFrom)) {
+                            } else if (pastEnd(link, startedFrom, spot >= 0)) {
                                 started = false;
                                 start(index);
                             }
@@ -602,9 +602,11 @@ final class Playback {
         String q = c.optString("quality", "");
         host.status("starting", "Starting" + (q.isEmpty() || "null".equals(q) ? "" : " in " + ("2160p".equals(q) ? "4K" : q)) + "…");
         double from = spot >= 0 ? spot : resumeAt();
-        if (pastEnd(link, from)) {
-            Log.w(TAG, "the saved spot (" + Math.round(from) + "s) is past the end of this file: from the start");
-            from = 0;
+        final boolean moved = spot >= 0;
+        if (pastEnd(link, from, moved)) {
+            Log.w(TAG, (moved ? "the spot (" : "the saved spot (") + Math.round(from) + "s) is past the end of this file");
+            // Moving to another source in the last moments: they stay the last moments.
+            from = moved ? Math.max(0, StreamHead.seconds(link) - 5) : 0;
         }
         fresh = false;
         looking = false;
@@ -664,9 +666,9 @@ final class Playback {
     }
 
     /** The spot was saved with another, longer file: going on from there would end this one at once. */
-    private static boolean pastEnd(String link, double from) {
+    private static boolean pastEnd(String link, double from, boolean moved) {
         double length = StreamHead.seconds(link);
-        return length > 0 && from > 1 && from > length * StreamHead.PAST_END;
+        return length > 0 && from > 1 && from > (moved ? length - 2 : length * StreamHead.PAST_END);
     }
 
     private static final String NOT_READY = "This source isn't ready yet.";
