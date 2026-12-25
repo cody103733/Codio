@@ -26,6 +26,11 @@ final class StreamFeed {
     // with nobody reading, BEHIND stays for a quick reopen.
     private static final long AHEAD = Math.max(32L << 20, Math.min(48L << 20, Runtime.getRuntime().maxMemory() / 10));
     private static final long BEHIND = 48L << 20, MAX_GAP = 64L << 20, JOIN_GAP = 6L << 20;
+    /**
+     * For VLC, which reads at one place: this much behind it. It is ahead of the picture by what it has buffered, so ten
+     * seconds back in a 4K film are 80 MB behind it.
+     */
+    private static final long BEHIND_ONE = Math.max(32L << 20, Math.min(96L << 20, Runtime.getRuntime().maxMemory() / 5));
     private static final int MAX_FEEDS = 2;
     private static final long IDLE_AHEAD = 2L << 20;
     private static final long IDLE_MS = 20000;
@@ -40,15 +45,15 @@ final class StreamFeed {
     private long total = -1;    // file size
     private String contentType;
     private boolean eof, dead;
-    /** The player jumped away: nothing more is downloaded unless it comes back. */
-    private boolean left;
+    private final boolean one;
     private int readers;
     private final List<long[]> positions = new ArrayList<>(); // where each active reader is
     private long lastUsed = SystemClock.uptimeMillis();
     private HttpURLConnection conn;
 
-    private StreamFeed(String target, long start) {
+    private StreamFeed(String target, long start, boolean one) {
         this.target = target;
+        this.one = one;
         this.base = this.end = this.furthest = start;
     }
 
@@ -122,6 +127,11 @@ final class StreamFeed {
                 }
             }
             if (best == null) {
+                // VLC jumped away: what it leaves is of no use, and must not take bandwidth or memory from the new place.
+                if (one) {
+                    for (StreamFeed f : feeds) f.kill();
+                    feeds.clear();
+                }
                 // Downloads nobody has read from for a few seconds go first (e.g. the file's index at its end).
                 for (java.util.Iterator<StreamFeed> it = feeds.iterator(); it.hasNext(); ) {
                     StreamFeed f = it.next();
@@ -140,20 +150,13 @@ final class StreamFeed {
                     feeds.remove(old);
                     old.kill();
                 }
-                best = new StreamFeed(target, start);
+                best = new StreamFeed(target, start, one);
                 feeds.add(best);
                 best.startDownload();
                 Log.e(TAG, "feed: new download at " + (start >> 20) + " MB");
             }
-            if (one) for (StreamFeed f : feeds) {
-                synchronized (f) {
-                    if (f != best) f.left = true;
-                }
-            }
             synchronized (best) {
                 best.readers++;
-                best.left = false;
-                best.notifyAll();
                 best.lastUsed = SystemClock.uptimeMillis();
                 if (start > best.furthest) best.furthest = start;
             }
@@ -264,11 +267,13 @@ final class StreamFeed {
     private synchronized void release() {
         readers--;
         lastUsed = SystemClock.uptimeMillis();
+        if (dead && readers == 0) chunks.clear();
     }
 
     private void kill() {
         synchronized (this) {
             dead = true;
+            if (readers == 0) chunks.clear(); // (its thread may hang on to the rest for a while)
             notifyAll();
         }
         Log.e(TAG, "feed: dropped download at " + (end >> 20) + " MB");
@@ -333,8 +338,6 @@ final class StreamFeed {
     }
 
     private long ahead() {
-        // (Never quite nothing: a reader that is still there after all gets its next bytes.)
-        if (left) return 1;
         return readers == 0 && SystemClock.uptimeMillis() - lastUsed > 3000 ? IDLE_AHEAD : AHEAD;
     }
 
@@ -381,7 +384,9 @@ final class StreamFeed {
                 if (readers == 0 && SystemClock.uptimeMillis() - lastUsed > IDLE_MS) return;
                 // Drop what nobody needs any more (see AHEAD / BEHIND / MAX_GAP).
                 long floor;
-                if (positions.isEmpty()) {
+                if (one) {
+                    floor = furthest - BEHIND_ONE;
+                } else if (positions.isEmpty()) {
                     floor = furthest - BEHIND;
                 } else {
                     long slowest = Long.MAX_VALUE;

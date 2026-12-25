@@ -616,8 +616,11 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         player.setTime(ms, far);
     }
 
-    private int startBufferMs() {
-        int fallback = BuildConfig.PHONE ? 3000 : 4000;
+    private int startBufferMs(String url) {
+        // The read-ahead behind the local proxy (StreamFeed) covers what a short buffer doesn't; without it, more is safer.
+        String origin = MpvShell.streamProxy;
+        boolean ahead = origin != null && url != null && url.startsWith(origin) && !com.codio.tv.ui.Images.lowRam;
+        int fallback = BuildConfig.PHONE ? 3000 : ahead ? 2000 : 4000;
         if (prefs == null || BuildConfig.PHONE) return fallback;
         try {
             return prefs.getInt("start_buffer_ms", fallback);
@@ -709,7 +712,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         media.setHWDecoderEnabled(hardware, hardware);
         // VLC fills this much buffer before the picture starts, so it is a direct trade between start time and
         // smoothness on a marginal connection. TV: Settings > Start-up buffer (a test switch in mediaOpts still wins).
-        media.addOption(":network-caching=" + startBufferMs());
+        media.addOption(":network-caching=" + startBufferMs(url));
         media.addOption(":file-caching=3000");
         if (startAt > 0) media.addOption(":start-time=" + startAt);
         if (!mediaOpts.isEmpty()) for (String x : mediaOpts.split("\\s+")) media.addOption(x.startsWith(":") ? x : ":" + x);
