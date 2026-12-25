@@ -22,11 +22,7 @@ struct DetailView: View {
     /// What Play starts: the episode last watched (or the next one), or the first episode.
     private var playTarget: String {
         guard isSeries else { return meta.id }
-        if let e = store.entry(meta.id), let v = e.videoId, meta.video(v) != nil {
-            if e.duration > 0, e.offset / e.duration > 0.92, let n = meta.next(after: v) { return n.id }
-            return v
-        }
-        return meta.videos.first(where: { $0.season > 0 })?.id ?? meta.videos.first?.id ?? meta.id
+        return store.playEpisode(meta)
     }
 
     private var resumeText: String? {

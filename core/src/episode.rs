@@ -470,10 +470,25 @@ mod same_as_regex {
     }
 }
 
-/// What Play/Resume on a title plays: {type, id, videos: [{id, season, episode}], full (details loaded), entry:
-/// {videoId, offset, duration} | null}. Returns {"videoId": ...}, or {"wait": true} for a show whose episode list
-/// hasn't loaded yet: a show's own id is never a video to play (an addon answers it with some other video, and that
-/// progress would be saved over the show's place in the library).
+/// The episode after this one ("Up Next", and what a finished episode goes on to), once it is out: videos in the
+/// show's order as {id, season, episode, released}, now in ms (None: dates aren't looked at). A season never runs on into the specials (season 0) nor
+/// the specials into a season; an episode without a date counts as out.
+pub fn next_video<'a>(videos: &'a [serde_json::Value], id: &str, now: Option<f64>) -> Option<&'a serde_json::Value> {
+    let special = |v: &serde_json::Value| v["season"].as_i64().unwrap_or(0) == 0;
+    let at = videos.iter().position(|v| v["id"].as_str() == Some(id))?;
+    let next = videos[at + 1..].iter().find(|v| special(v) == special(&videos[at]))?;
+    let released = next["released"].as_str().and_then(crate::foryou::parse_iso_ms);
+    match (released, now) {
+        (Some(r), Some(n)) if r > n => None,
+        _ => Some(next),
+    }
+}
+
+/// What Play/Resume on a title plays: {type, id, videos: [{id, season, episode, released}], full (details loaded), now,
+/// entry: {videoId, offset, duration, watched (that episode has its Watched mark)} | null}. Returns {"videoId": ...}, or
+/// {"wait": true} for a show whose episode list hasn't loaded yet: a show's own id is never a video to play (an addon
+/// answers it with some other video, and that progress would be saved over the show's place in the library).
+/// A finished episode goes on to the next one once that is out: the library stays on the finished one until then.
 pub fn play_target(a: &serde_json::Value) -> serde_json::Value {
     use serde_json::json;
     let id = a["id"].as_str().unwrap_or("");
@@ -488,10 +503,12 @@ pub fn play_target(a: &serde_json::Value) -> serde_json::Value {
     let vid = |v: &serde_json::Value| v["id"].as_str().unwrap_or("").to_string();
     let e = &a["entry"];
     if let Some(last) = e["videoId"].as_str() {
-        if let Some(i) = videos.iter().position(|v| v["id"].as_str() == Some(last)) {
+        if videos.iter().any(|v| v["id"].as_str() == Some(last)) {
             let (off, dur) = (e["offset"].as_f64().unwrap_or(0.0), e["duration"].as_f64().unwrap_or(0.0));
-            if dur > 0.0 && off / dur > 0.92 && i + 1 < videos.len() {
-                return json!({ "videoId": vid(&videos[i + 1]) });
+            if (dur > 0.0 && off / dur > 0.92) || (off <= 0.0 && e["watched"].as_bool().unwrap_or(false)) {
+                if let Some(next) = next_video(videos, last, a["now"].as_f64()) {
+                    return json!({ "videoId": vid(next) });
+                }
             }
             return json!({ "videoId": last });
         }
@@ -502,7 +519,7 @@ pub fn play_target(a: &serde_json::Value) -> serde_json::Value {
 
 #[cfg(test)]
 mod play_target_tests {
-    use super::play_target;
+    use super::{next_video, play_target};
     use serde_json::json;
 
     #[test]
@@ -513,5 +530,34 @@ mod play_target_tests {
         let e = json!({"videoId": "tt1:1:1", "offset": 95, "duration": 100});
         assert_eq!(play_target(&json!({"type": "series", "id": "tt1", "videos": vids, "entry": e}))["videoId"], "tt1:1:2");
         assert_eq!(play_target(&json!({"type": "movie", "id": "tt2"}))["videoId"], "tt2");
+    }
+
+    #[test]
+    fn next_only_once_it_is_out() {
+        let now = crate::foryou::parse_iso_ms("2026-12-24T00:00:00.000Z");
+        let vids = json!([
+            {"id": "s1", "season": 0}, {"id": "s2", "season": 0},
+            {"id": "a", "season": 1, "released": "2026-12-10T00:00:00.000Z"}, {"id": "b", "season": 1, "released": "2026-12-17T00:00:00.000Z"},
+            {"id": "c", "season": 2, "released": "2026-12-31T00:00:00.000Z"}, {"id": "d", "season": 2}]);
+        let next = |id: &str| next_video(vids.as_array().unwrap(), id, now).and_then(|v| v["id"].as_str()).map(String::from);
+        assert_eq!(next("a").as_deref(), Some("b"));
+        assert_eq!(next("b"), None); // c is a week away
+        assert_eq!(next("c").as_deref(), Some("d"));
+        assert_eq!((next("d"), next("nope")), (None, None));
+        assert_eq!((next("s1").as_deref(), next("s2")), (Some("s2"), None));
+        // Windows lists the specials last.
+        let last = json!([{"id": "a", "season": 1}, {"id": "s1", "season": 0}]);
+        assert!(next_video(last.as_array().unwrap(), "a", now).is_none());
+
+        let play = |last: &str, offset: f64, watched: bool, now: Option<f64>| {
+            let e = json!({"videoId": last, "offset": offset, "duration": 100, "watched": watched});
+            play_target(&json!({"type": "series", "id": "tt1", "videos": vids, "full": true, "now": now, "entry": e}))["videoId"].as_str().unwrap().to_string()
+        };
+        assert_eq!(play("b", 95.0, true, now), "b");
+        assert_eq!(play("b", 0.0, true, now), "b");
+        // A week later the show goes on.
+        assert_eq!(play("b", 0.0, true, now.map(|n| n + 8.0 * 86_400_000.0)), "c");
+        assert_eq!(play("a", 0.0, false, now), "a");
+        assert_eq!(play("a", 40.0, true, now), "a");
     }
 }

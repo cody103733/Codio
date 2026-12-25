@@ -4,6 +4,7 @@
 #   LIBMPV_AAR  = dev.jdtech.mpv:libmpv AAR from Maven Central
 #   LIBVLC_AAR  = org.videolan.android:libvlc-all AAR from Maven Central (the default player)
 #   VLC_SRC     = Java sources of that libVLC version (its -sources.jar, unpacked and patched: see vlc-src/README)
+#   R8_JAR      = Google's r8.jar with d8 in it; fetched when it isn't there
 #   KEYSTORE    = signing key; keep it, Android only installs updates signed with the same key
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -15,6 +16,7 @@ LIBMPV_AAR="${LIBMPV_AAR:?set LIBMPV_AAR to libmpv-<ver>.aar}"
 LIBVLC_AAR="${LIBVLC_AAR:?set LIBVLC_AAR to libvlc-all-<ver>.aar}"
 VLC_SRC="${VLC_SRC:?set VLC_SRC to the patched libVLC Java sources}"
 KEYSTORE="${KEYSTORE:-$HERE/codio.keystore}"
+R8_JAR="${R8_JAR:-$HOME/.cache/codio/r8-8.5.35.jar}"
 KS_PASS="${KS_PASS:?set KS_PASS to the keystore password}"
 ABIS="${ABIS:-armeabi-v7a arm64-v8a x86_64}"
 OUT="${OUT:-$HERE/out}"
@@ -85,7 +87,17 @@ aapt2 link -o "$B/base.apk" -I "$ANDROID_JAR" --manifest "$MANIFEST" \
 find "$HERE/src" "$B/gen" "$VLC_SRC" -name '*.java' > "$B/sources.txt"
 javac -nowarn --release 8 -encoding UTF-8 -cp "$ANDROID_JAR" -d "$B/obj" @"$B/sources.txt" 2>&1 | grep -v "^warning: \[options\]\|^1 warning\|^3 warnings" || true
 test -f "$B/obj/com/codio/tv/MainActivity.class"
-dalvik-exchange --dex --min-sdk-version=26 --output="$B/dex/classes.dex" "$B/obj"
+# d8 (Google's R8 project) and not Debian's old dalvik-exchange: that one copies lambdas as they are, and Android has no
+# LambdaMetafactory, so the app builds and then crashes at the first lambda.
+if [ ! -f "$R8_JAR" ]; then
+  mkdir -p "$(dirname "$R8_JAR")"
+  curl -fsS -o "$R8_JAR.part" "https://storage.googleapis.com/r8-releases/raw/8.5.35/r8.jar"
+  echo "cb112407ef132dfcb1e5e1a9d4e6fefa89807822e65a9ffbdbb68ee442985405  $R8_JAR.part" | sha256sum -c --quiet
+  mv "$R8_JAR.part" "$R8_JAR"
+fi
+(cd "$B/obj" && zip -q -r -0 "$B/classes.jar" .)
+java -cp "$R8_JAR" com.android.tools.r8.D8 --release --min-api 26 --lib "$ANDROID_JAR" --output "$B/dex" "$B/classes.jar"
+test ! -f "$B/dex/classes2.dex" # step 6 packs one file
 
 # 5. Native libs: libVLC first, then libmpv (whose newer libc++_shared.so serves both)
 unzip -q -o "$LIBVLC_AAR" 'jni/*' -d "$B/vlcaar"

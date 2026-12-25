@@ -82,6 +82,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
     private boolean wantPause = false;
     private int wantSid = -2;             // -2: no preference, -1: off
     private int wantAid = -2;
+    private boolean subsAdded = false;    // a subtitle file was added to this video
     private long timeMs = 0, lengthMs = 0;
     private long lastTimeSent = 0;
     private boolean lengthLogged = false;
@@ -632,6 +633,9 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                     stopPlayback();
                     break;
                 case "sub-add":
+                    synchronized (this) {
+                        subsAdded = true;
+                    }
                     if (cmd.length > 1) player.addSlave(IMedia.Slave.Type.Subtitle, Uri.parse(viaProxy(cmd[1])), true);
                     break;
                 case "audio-add":
@@ -672,6 +676,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
             wantPause = false;
             wantSid = -2;
             wantAid = -2;
+            subsAdded = false;
             timeMs = 0;
             lengthMs = 0;
             lastTimeSent = 0;
@@ -1163,7 +1168,10 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
             if (type == IMedia.Track.Type.Text) {
                 // Like mpv after ShellVideo's "sid no": subtitles stay off until the UI picks a track.
                 int target = sid == -2 ? -1 : sid;
-                if (player.getSpuTrack() != target) player.setSpuTrack(target);
+                if (player.getSpuTrack() != target) {
+                    player.setSpuTrack(target);
+                    if (target < 0) Log.i(TAG, "the file's own subtitles kept off");
+                }
             } else if (type == IMedia.Track.Type.Audio && aid >= 0 && player.getAudioTrack() != aid) {
                 player.setAudioTrack(aid);
             }
@@ -1290,6 +1298,16 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                     o.put("demux-samplerate", ((IMedia.AudioTrack) t).rate);
                 }
                 out.put(o);
+            }
+            boolean more;
+            synchronized (this) {
+                more = subsAdded;
+            }
+            // An added file's subtitles aren't always in the media's own list.
+            MediaPlayer.TrackDescription[] spus = more ? player.getSpuTracks() : null;
+            if (spus != null) for (MediaPlayer.TrackDescription d : spus) {
+                if (d.id < 0 || seen.contains(d.id)) continue;
+                out.put(new JSONObject().put("id", d.id).put("type", "sub").put("external", true).put("selected", d.id == spu));
             }
             forward("track-list", out);
         } catch (Throwable t) {

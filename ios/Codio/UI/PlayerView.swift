@@ -40,6 +40,7 @@ struct PlayerView: View {
     @State private var skip: SkipTimes.Times?
     @State private var skipFor: String?
     @State private var showCast = false
+    @State private var showSubs = false
     @ObservedObject private var sleep = SleepTimer.shared
     /// Segments already auto-skipped in this video, so going back to watch one doesn't skip it again.
     @State private var autoSkipped: Set<String> = []
@@ -110,6 +111,9 @@ struct PlayerView: View {
         }
         .sheet(isPresented: $showCast, onDismiss: { scheduleHide() }) {
             if let m = meta { CastSheet(meta: m) }
+        }
+        .sheet(isPresented: $showSubs, onDismiss: { scheduleHide() }) {
+            if let a = engine.addonSubs { SubtitleSheet(subs: a) }
         }
     }
 
@@ -207,7 +211,9 @@ struct PlayerView: View {
     }
 
     private var trackMenu: some View {
-        Menu {
+        let addon = engine.addonSubs
+        let on = addon?.current(st.sid)
+        return Menu {
             if !st.audio.isEmpty {
                 Section("Audio") {
                     ForEach(st.audio) { t in
@@ -221,12 +227,18 @@ struct PlayerView: View {
                 Button {
                     engine.userPicked()
                     engine.player("mpv-set-prop", ["sid", "no"])
-                } label: { Label("Off", systemImage: st.sid < 0 ? "checkmark" : "") }
-                ForEach(st.subs) { t in
+                } label: { Label("Off", systemImage: st.sid < 0 && on == nil ? "checkmark" : "") }
+                ForEach(st.subs.filter { addon?.owns($0.id) != true }) { t in
                     Button {
                         engine.userPicked()
                         engine.player("mpv-set-prop", ["sid", t.id])
                     } label: { Label(t.label, systemImage: t.id == st.sid ? "checkmark" : "") }
+                }
+                if addon != nil {
+                    Button {
+                        showSubs = true
+                        hideTask?.cancel()
+                    } label: { Label(on.map { "\($0.label) · \($0.detail)" } ?? "From your addons…", systemImage: on != nil ? "checkmark" : "") }
                 }
             }
         } label: {
@@ -596,5 +608,57 @@ private struct TouchSurface: UIViewRepresentable {
             let ended = g.state == .ended || g.state == .cancelled || g.state == .failed
             parent.onPan(t.x, t.y, v.bounds.width, ended)
         }
+    }
+}
+
+/// The addons' subtitles for the video that plays, asked for when this opens.
+struct SubtitleSheet: View {
+    @EnvironmentObject var st: PlayerState
+    @Environment(\.dismiss) private var dismiss
+    @ObservedObject var subs: AddonSubs
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let rows = subs.rows, !rows.isEmpty {
+                    List(rows) { r in
+                        Button {
+                            subs.choose(r)
+                            dismiss()
+                        } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(r.label).foregroundColor(.white)
+                                    Text(r.detail).font(.caption).foregroundColor(Theme.dim)
+                                }
+                                Spacer()
+                                if subs.waitingFor(r) {
+                                    ProgressView().tint(Theme.red)
+                                } else if subs.on(r, st.sid) {
+                                    Image(systemName: "checkmark").foregroundColor(Theme.red)
+                                }
+                            }
+                            .contentShape(Rectangle())
+                        }
+                        .listRowBackground(Theme.raised)
+                    }
+                    .scrollContentBackground(.hidden)
+                } else if subs.rows != nil {
+                    Text("Your addons have no subtitles for this video.").font(.subheadline).foregroundColor(Theme.dim).padding(30)
+                } else {
+                    VStack(spacing: 14) {
+                        ProgressView().tint(Theme.red)
+                        Text("Looking for subtitles…").font(.subheadline).foregroundColor(Theme.dim)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle("Subtitles from your addons")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .navigationBarTrailing) { Button("Done") { dismiss() } } }
+        }
+        .preferredColorScheme(.dark)
+        .onAppear { subs.load() }
     }
 }

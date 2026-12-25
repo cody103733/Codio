@@ -479,15 +479,12 @@ final class PhonePlayer extends FrameLayout {
 
     /** Another episode comes after this one (or may: a show's episodes haven't loaded). */
     boolean hasNext() {
-        return nextVideo() != null || !"movie".equals(meta.type) && meta.videos.isEmpty();
+        return meta.hasLater(videoId) || !"movie".equals(meta.type) && meta.videos.isEmpty();
     }
 
     private Store.Video nextVideo() {
-        Store.Video c = current();
-        if (c == null) return null;
-        int i = meta.videos.indexOf(c);
-        if (i < 0 || i + 1 >= meta.videos.size()) return null;
-        Store.Video n = meta.videos.get(i + 1);
+        Store.Video n = meta.next(videoId);
+        if (n == null) return null;
         if (offline) {
             PhoneDownloads.Entry e = ui.downloads.entry(meta.type, meta.id, n.id);
             if ((e == null || !PhoneDownloads.DONE.equals(e.state)) && !ui.online()) return null;
@@ -620,7 +617,9 @@ final class PhonePlayer extends FrameLayout {
                 }
             });
         }
-        labels.add((st.sid < 0 ? "✓ " : "    ") + "Subtitles: Off");
+        final AddonSubs addon = ui.host.subtitles();
+        AddonSubs.Row on = addon != null ? addon.current(st.sid) : null;
+        labels.add((st.sid < 0 && on == null ? "✓ " : "    ") + "Subtitles: Off");
         picks.add(new Runnable() {
             @Override
             public void run() {
@@ -629,8 +628,9 @@ final class PhonePlayer extends FrameLayout {
                 st.sid = -1;
             }
         });
-        for (int i = 0; i < st.subs.size(); i++) {
-            final PlayerState.Track t = st.subs.get(i);
+        List<PlayerState.Track> own = AddonSubs.own(st.subs, addon);
+        for (int i = 0; i < own.size(); i++) {
+            final PlayerState.Track t = own.get(i);
             labels.add((t.id == st.sid ? "✓ " : "    ") + "Subtitles: " + PlayerState.label(t, i + 1));
             picks.add(new Runnable() {
                 @Override
@@ -638,6 +638,15 @@ final class PhonePlayer extends FrameLayout {
                     ui.host.userPick();
                     ui.host.player("mpv-set-prop", new JSONArray().put("sid").put(t.id));
                     st.sid = t.id;
+                }
+            });
+        }
+        if (addon != null && addon.available()) {
+            labels.add((on != null ? "✓ Subtitles: " + on.label + "  ·  " + on.detail : "    Subtitles from your addons") + "  ›");
+            picks.add(new Runnable() {
+                @Override
+                public void run() {
+                    addonMenu(addon);
                 }
             });
         }
@@ -649,6 +658,41 @@ final class PhonePlayer extends FrameLayout {
                     }
                 })
                 .setNegativeButton("Close", null).show();
+    }
+
+    /** The addons' subtitles, asked for when this opens. */
+    private void addonMenu(final AddonSubs addon) {
+        keepUp();
+        final android.app.Dialog[] looking = {null};
+        final boolean[] shown = {false};
+        addon.load(new Runnable() {
+            @Override
+            public void run() {
+                shown[0] = true;
+                if (closed || looking[0] != null && !looking[0].isShowing()) return; // the viewer closed it meanwhile
+                if (looking[0] != null) looking[0].dismiss();
+                final List<AddonSubs.Row> rows = addon.rows();
+                if (rows.isEmpty()) {
+                    ui.dialog().setTitle("Subtitles from your addons").setMessage("Your addons have no subtitles for this video.")
+                            .setPositiveButton("OK", null).show();
+                    return;
+                }
+                String[] labels = new String[rows.size()];
+                for (int i = 0; i < labels.length; i++) {
+                    AddonSubs.Row r = rows.get(i);
+                    labels[i] = (addon.on(r, st.sid) ? "✓ " : "    ") + r.label + "  ·  " + r.detail;
+                }
+                ui.dialog().setTitle("Subtitles from your addons")
+                        .setItems(labels, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int which) {
+                                addon.choose(rows.get(which));
+                            }
+                        })
+                        .setNegativeButton("Close", null).show();
+            }
+        });
+        if (!shown[0]) looking[0] = ui.dialog().setTitle("Subtitles from your addons").setMessage("Looking for subtitles…").setNegativeButton("Close", null).show();
     }
 
     /** Sleep timer: Off, 15 to 90 minutes, or the end of this episode. The video keeps playing behind it. */

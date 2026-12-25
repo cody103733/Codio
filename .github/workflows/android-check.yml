@@ -4,9 +4,13 @@ name: Check Codio for Android in an emulator
 # runs the ARM builds, so this checks the same files people install.
 on:
   push:
-    branches: [claude/project-thread-ci45h2]
+    branches: [claude/project-thread-ci45h2, claude/project-thread-pprdz1]
     paths: ['.github/workflows/android-check.yml', 'test/android/**', 'builds/*.apk']
   workflow_dispatch:
+    inputs:
+      part:
+        description: "Only this part (episodes, long, pages, topic); empty runs all"
+        default: ""
 
 jobs:
   check:
@@ -15,6 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        kind: [tv, phone]
+        part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic"]') }}
         include:
           - { kind: tv, apk: Codio-AndroidTV-armv7.apk, old: "" }
           - { kind: phone, apk: Codio-Phone.apk, old: "" }
@@ -28,7 +34,10 @@ jobs:
         run: |
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           ffmpeg -loglevel error -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440 -t 90 -c:v libx264 -preset veryfast -g 48 \
-            -pix_fmt yuv420p -c:a aac -movflags +faststart clip.mp4
+            -pix_fmt yuv420p -c:a aac clip.mp4
+          # With subtitles of its own that ask to be on (they have to stay off), only for the foreign parts: an addon's have to find their place beside them.
+          printf '1\n00:00:01,000 --> 00:01:20,000\nFORCED ONES\n' > forced.srt
+          ffmpeg -loglevel error -i clip.mp4 -i forced.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:0 title=Forced -disposition:s:0 default+forced clip.mkv
           # Twelve minutes (the addons are asked again after five), and over 20 MB: anything smaller counts as a "link expired" clip.
           for s in 1280x720 1920x1080; do
             ffmpeg -loglevel error -f lavfi -i testsrc2=s=$s:r=10 -f lavfi -i sine=440 -t 720 -c:v libx264 -preset ultrafast -g 20 \
@@ -46,6 +55,6 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: python3 -u test/android/check.py ${{ matrix.kind }} builds/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
+          script: PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} builds/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
       - if: always()
         run: cat addon.log

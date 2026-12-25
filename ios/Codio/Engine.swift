@@ -601,6 +601,8 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
         // A seek in Codio's own controls: the core saves the new spot too (a rewind is then kept for Resume).
         if NativeEngine.on, method == "mpv-set-prop", params.first as? String == "time-pos", let t = params.last as? Double {
             playback.seeked(t)
+        } else if NativeEngine.on, offlinePlaying == nil, method == "mpv-set-prop", params.first as? String == "sid" {
+            playback.picked("sid", params.last)
         } else if method == "mpv-set-prop", params.first as? String == "time-pos", offlinePlaying == nil {
             js("window.__codioNativeSeek && window.__codioNativeSeek()")
         }
@@ -612,6 +614,13 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     func pickAudio(_ id: Any) {
         shell.audioPicked = true
         shell.handle(method: "mpv-set-prop", params: ["aid", id])
+        if NativeEngine.on, offlinePlaying == nil { playback.picked("aid", id) }
+    }
+
+    /// The addons' subtitles for the video that plays; nil when they can't be asked (a download, the old engine).
+    var addonSubs: AddonSubs? {
+        guard NativeEngine.on, offlinePlaying == nil, playback.active, playback.subs.available else { return nil }
+        return playback.subs
     }
 
     /// Send an action to Codio's core, e.g. ["action": "Ctx", "args": ["action": "AddToLibrary", "args": ...]].
@@ -713,8 +722,9 @@ final class Engine: NSObject, ObservableObject, WKScriptMessageHandler, WKNaviga
     private func maybeAskRating() {
         defer { watchedFrac = 0 }
         guard let m = playMeta else { return }
-        let next = m.type == "series" ? playVideo.flatMap { m.next(after: $0) } : nil
-        if Ratings.shared.ask(m, part: watchedFrac, hasNext: next != nil) { rating = RatingRequest(meta: m, asked: true) }
+        // Not while more is to come, aired or not.
+        let later = m.type == "series" && (playVideo.map { m.video($0) != nil && m.hasLater($0) } ?? false)
+        if Ratings.shared.ask(m, part: watchedFrac, hasNext: later) { rating = RatingRequest(meta: m, asked: true) }
     }
 
     private func showNative() {

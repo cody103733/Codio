@@ -5,13 +5,13 @@
 //!   "slow"  the video keeps stopping to load: move to a lighter file (`switch` with mode "lighter")
 //!   "have"  look for a better match among the sources found when the video started (slow addons answer late)
 //!   "ask"   ask the addons again, then look for a better match
-//! `switch` picks the source, `probe` says whether it really answers with a video before the player is moved to it,
-//! and `match_tracks` finds the sound and subtitles that were on in the new file.
+//! `switch` picks the source, and `probe` says whether it really answers with a video before the player is moved to it.
+//! (`tracks::match_tracks` finds the sound and subtitles that were on in the new file.)
 //!
 //! A source the viewer picked by hand is never swapped.
 
 use crate::episode::source_fit;
-use crate::language::{language_rank, preferred_code};
+use crate::language::language_rank;
 use crate::quality::{is_cached, is_uncached, parse_quality, parse_runtime_minutes, parse_size_gb, Quality};
 use crate::rank::{rank_streams, stream_text, Options, Settings, Stream};
 use serde_json::{json, Value};
@@ -246,39 +246,6 @@ pub fn probe(a: &Value) -> bool {
     (status == 200 || status == 206) && (playlist || !page) && (playlist || total <= 0.0 || total >= 20.0 * 1024.0 * 1024.0)
 }
 
-fn extra(t: &Value) -> bool {
-    let title = t["title"].as_str().unwrap_or("").to_lowercase();
-    ["forced", "sdh", "commentary", "descri", "sign", " cc"].iter().any(|w| title.contains(w))
-}
-
-/// The same sound and subtitles in the new file. {before, after: track lists as the players report them ({id, type,
-/// lang, title}), aid, sid: what was on, null for none} -> {aid, sid}: a track's id, "no" (subtitles off), or null to
-/// leave the player's own choice.
-pub fn match_tracks(a: &Value) -> Value {
-    let list = |v: &Value, kind: &str| -> Vec<Value> { v.as_array().map(|l| l.iter().filter(|t| t["type"] == kind).cloned().collect()).unwrap_or_default() };
-    // preferred_code answers English for what it doesn't know, so a code it can't place is compared as it is.
-    let lang = |t: &Value| {
-        let l = t["lang"].as_str().unwrap_or("").to_lowercase();
-        let l = l.split('-').next().unwrap_or("").to_string();
-        let code = preferred_code(Some(&l));
-        if l.is_empty() || (code == "eng" && l != "en" && l != "eng") { l } else { code.to_string() }
-    };
-    let find = |kind: &str, id: &Value| -> Value {
-        let before = list(&a["before"], kind);
-        let Some(was) = before.iter().find(|t| t["id"].as_f64().is_some() && t["id"].as_f64() == id.as_f64()) else { return Value::Null };
-        let after = list(&a["after"], kind);
-        let same: Vec<&Value> = after.iter().filter(|t| !lang(t).is_empty() && lang(t) == lang(was)).collect();
-        same.iter()
-            .find(|t| !was["title"].is_null() && t["title"] == was["title"])
-            .or_else(|| same.iter().find(|t| extra(t) == extra(was)))
-            .or_else(|| same.first())
-            .map(|t| t["id"].clone())
-            .unwrap_or(Value::Null)
-    };
-    let none = a["sid"].as_f64().is_none_or(|s| s < 0.0);
-    json!({"aid": find("audio", &a["aid"]), "sid": if none { json!("no") } else { find("sub", &a["sid"]) }})
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -430,14 +397,5 @@ mod tests {
         assert!(!probe(&json!({"status": 206, "type": "video/mp4", "total": 2e6})));
         assert!(!probe(&json!({"status": 200, "type": "text/html; charset=utf-8", "total": 0})));
         assert!(!probe(&json!({"status": 404, "type": "video/mp4", "total": 4e9})));
-    }
-
-    #[test]
-    fn same_tracks() {
-        let before = json!([{"id": 1, "type": "audio", "lang": "eng"}, {"id": 2, "type": "audio", "lang": "ja"}, {"id": 1, "type": "sub", "lang": "eng", "title": "SDH"}, {"id": 2, "type": "sub", "lang": "eng"}]);
-        let after = json!([{"id": 1, "type": "audio", "lang": "jpn"}, {"id": 2, "type": "audio", "lang": "eng"}, {"id": 4, "type": "sub", "lang": "en", "title": "Forced"}, {"id": 5, "type": "sub", "lang": "en", "title": "English"}]);
-        assert_eq!(match_tracks(&json!({"before": before, "after": after, "aid": 2, "sid": 2})), json!({"aid": 1, "sid": 5}));
-        assert_eq!(match_tracks(&json!({"before": before, "after": after, "aid": 1, "sid": -1})), json!({"aid": 2, "sid": "no"}));
-        assert_eq!(match_tracks(&json!({"before": before, "after": [], "aid": 1, "sid": 2})), json!({"aid": null, "sid": null}));
     }
 }

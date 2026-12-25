@@ -60,6 +60,9 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     private var startNoted = false
     /// The audio track pickAudio asked VLC for in this video.
     private var askedTrack: String?
+    /// Subtitles were turned on in this video. Until then they stay off, also when the file marks some as default or
+    /// forced: VLC starts those by itself.
+    private var wantsText = false
     private var stallAt: Date?
     private var stallBytes = 0
     private var stalls = 0
@@ -138,12 +141,16 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
     func mediaPlayerTrackAdded(_ trackId: String, with trackType: VLCMedia.TrackType) {
         onMain {
             if trackType == .audio { self.pickAudio() }
+            if trackType == .text { self.keepTextOff() }
             self.sendTracks()
             self.sendSelection()
         }
     }
     func mediaPlayerTrackSelected(_ trackType: VLCMedia.TrackType, selectedId: String, unselectedId: String) {
-        onMain { self.sendSelection() }
+        onMain {
+            if trackType == .text { self.keepTextOff() }
+            self.sendSelection()
+        }
     }
     func mediaPlayerLengthChanged(_ length: Int64) {
         onMain {
@@ -268,7 +275,8 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
                 return
             }
             let tracks = player.textTracks
-            if id >= 1, Int(id) <= tracks.count { tracks[Int(id) - 1].isSelectedExclusively = true } else { player.deselectAllTextTracks() }
+            wantsText = id >= 1 && Int(id) <= tracks.count
+            if wantsText { tracks[Int(id) - 1].isSelectedExclusively = true } else { player.deselectAllTextTracks() }
             sendSelection()
         case "sub-delay":
             let s = VlcShell.num(value, 0)
@@ -288,7 +296,10 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         case "stop":
             stopPlayback()
         case "sub-add":
-            if cmd.count > 1, let url = URL(string: cmd[1]) { _ = player.addPlaybackSlave(url, type: .subtitle, enforce: true) }
+            if cmd.count > 1, let url = URL(string: cmd[1]) {
+                wantsText = true
+                _ = player.addPlaybackSlave(url, type: .subtitle, enforce: true)
+            }
         case "audio-add":
             if cmd.count > 1, let url = URL(string: cmd[1]) { _ = player.addPlaybackSlave(url, type: .audio, enforce: false) }
         case "seek":
@@ -326,6 +337,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         seekAt = nil
         lastValues.removeAll()
         audioPicked = false
+        wantsText = false
         onLoad?()
         loadAt = Date()
         applySubtitleStyle()
@@ -541,6 +553,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
             if pendingStartMs > 0 { jumpToStart() }
             audio?.volume = muted || pendingStartMs > 0 ? 0 : volume
             pickAudio()
+            keepTextOff()
             let names = player.audioTracks.map { ($0.isSelected ? "*" : "") + $0.trackName }
             clog("audio tracks: \(names.isEmpty ? "none" : names.joined(separator: " | ")); sound \(SoundSession.summary)", area: "player")
             sendTracks()
@@ -631,11 +644,19 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         clog("audio track \(i + 1) (\(tracks[i].trackName))", area: "player")
     }
 
+    private func keepTextOff() {
+        guard active, !wantsText, player.textTracks.contains(where: { $0.isSelected }) else { return }
+        player.deselectAllTextTracks()
+        clog("the file's own subtitles kept off", area: "player")
+    }
+
     private func sendSelection() {
         forward("aid", VlcShell.selectedId(player.audioTracks))
         forward("sid", VlcShell.selectedId(player.textTracks))
         forward("vid", VlcShell.selectedId(player.videoTracks))
     }
+
+    static let noSoundNote = " (TrueHD, no sound on iPhone)"
 
     private func sendTracks() {
         var out: [[String: Any]] = []
@@ -643,7 +664,7 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
             for (i, tr) in tracks.enumerated() {
                 var t: [String: Any] = ["id": i + 1, "type": type, "external": false, "selected": tr.isSelected]
                 if !tr.trackName.isEmpty { t["title"] = tr.trackName }
-                if type == "audio", !VlcShell.canPlay(tr) { t["title"] = (tr.trackName.isEmpty ? "TrueHD" : tr.trackName) + " (TrueHD, no sound on iPhone)" }
+                if type == "audio", !VlcShell.canPlay(tr) { t["title"] = (tr.trackName.isEmpty ? "TrueHD" : tr.trackName) + VlcShell.noSoundNote }
                 // The player picks audio by language code, so send the code even when the file only names it.
                 if let code = AudioLang.trackCode(lang: tr.language, name: tr.trackName) {
                     t["lang"] = code

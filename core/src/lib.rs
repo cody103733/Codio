@@ -32,6 +32,7 @@ pub mod station;
 pub mod stats;
 pub mod titles;
 pub mod topic;
+pub mod tracks;
 pub mod trailer;
 pub mod tunes;
 pub mod vault;

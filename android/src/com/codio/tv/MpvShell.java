@@ -357,6 +357,11 @@ final class MpvShell implements PlayerShell, MPVLib.EventObserver, MPVLib.LogObs
             } catch (Throwable t) {
                 Log.w(TAG, "alang failed", t);
             }
+            try {
+                mpv.setPropertyString("sid", "no"); // subtitles stay off until they are turned on
+            } catch (Throwable t) {
+                Log.w(TAG, "sid failed", t);
+            }
         }
         if ("loadfile".equals(name) || "stop".equals(name)) {
             int id;

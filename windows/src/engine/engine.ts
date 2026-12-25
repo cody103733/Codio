@@ -15,13 +15,15 @@ const EPISODES_EVERY = 6 * 3600000;
 
 export type Json = any;
 
-// Stremio's defaults, for a first start and for settings an older profile doesn't have yet.
+const SUBTITLES_OFF_KEY = 'codio.engine.subtitlesOff';
+
+// Stremio's defaults (but no subtitles), for a first start and for settings an older profile doesn't have yet.
 const DEFAULT_SETTINGS = {
     playerType: null, bingeWatching: true, playInBackground: true, hardwareDecoding: true, gpuVideoProcessing: false,
     videoMode: null, hideSpoilers: false, gamepadSupport: false, frameRateMatchingStrategy: 'Disabled',
     nextVideoNotificationDuration: 35000, audioPassthrough: false, streamingServerUrl: 'http://127.0.0.1:11470/',
     interfaceLanguage: 'eng', interfaceScale: 100, audioLanguage: 'eng', secondaryAudioLanguage: null,
-    subtitlesLanguage: 'eng', secondarySubtitlesLanguage: null, subtitlesAutoSelect: true, subtitlesSize: 100,
+    subtitlesLanguage: null, secondarySubtitlesLanguage: null, subtitlesAutoSelect: true, subtitlesSize: 100,
     subtitlesFont: 'Roboto', subtitlesBold: false, subtitlesOffset: 5, subtitlesTextColor: '#FFFFFFFF',
     subtitlesBackgroundColor: '#00000000', subtitlesOutlineColor: '#000000', subtitlesOpacity: 100,
     assSubtitlesStyling: false, escExitFullscreen: true, seekTimeDuration: 10000, seekShortTimeDuration: 3000,
@@ -96,6 +98,7 @@ export default class Engine {
         } else {
             this.adoptWeb();
         }
+        this.subtitlesOffOnce();
         this.countAlerts();
         void this.fillCinemeta();
         // Closing the window: the library as it is now.
@@ -113,6 +116,13 @@ export default class Engine {
         console.info(`Codio engine: took over the web engine's profile and ${this.items.size} library items`);
         this.saveProfile();
         this.saveLibraryNow();
+    }
+
+    /** Subtitles were on in English unless turned off, before 1.33: once, that becomes off. What was picked for a show stays. */
+    private subtitlesOffOnce() {
+        if (read(SUBTITLES_OFF_KEY)) return;
+        write(SUBTITLES_OFF_KEY, true);
+        if (this.settings().subtitlesLanguage) this.updateSettings({ ...this.settings(), subtitlesLanguage: null });
     }
 
     private readItems(bucket: Json) {

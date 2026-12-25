@@ -1,9 +1,13 @@
 """Runs the Codio APK in an emulator: takes over from the old version (or starts fresh), plays an episode from the
 test addon, lets it run into the next one and to the end, and prints what happened. Needs adb root (google_apis image).
 
-python3 test/android/check.py tv|phone new.apk [old.apk]"""
+The test has three parts that can run side by side: "episodes" (subtitles, next episode), "long" (switching sources, the
+menus), "pages" (For You, Search, rating) and "topic" (the published movie data arrives, and a search by topic uses it). Without PART in the environment all run.
+
+[PART=episodes|long|pages|topic] python3 test/android/check.py tv|phone new.apk [old.apk]"""
 import base64
 import json
+import os
 import re
 import subprocess
 import sys
@@ -14,6 +18,7 @@ OLD = sys.argv[3] if len(sys.argv) > 3 else None
 PKG = "com.codio.tv" if KIND == "tv" else "com.codio.phone"
 ACT = PKG + "/com.codio.tv.MainActivity"
 DATA = "/data/data/" + PKG
+PART = os.environ.get("PART", "")
 failures = []
 
 
@@ -74,7 +79,7 @@ def wait(name, pattern, seconds):
 
 
 def tap(text):
-    sh("uiautomator dump /sdcard/ui.xml")
+    sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
     ui = sh("cat /sdcard/ui.xml")
     m = re.search(r'(?:text|content-desc)="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"' % text, ui)
     if not m:
@@ -83,6 +88,12 @@ def tap(text):
     a, b, c, d = map(int, m.groups())
     sh("input tap %d %d" % ((a + c) // 2, (b + d) // 2))
     return True
+
+
+def keys(*names):
+    for n in names:
+        sh("input keyevent KEYCODE_DPAD_" + n)
+        time.sleep(0.4)
 
 
 def library():
@@ -101,9 +112,9 @@ print("abis", sh("getprop ro.product.cpu.abilist").strip())
 lock = json.load(open("lock/access-lock.json"))["hash"]
 
 
-def unlock():
+def unlock(more=""):
     put(DATA + "/shared_prefs/codio.xml", '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="access_unlocked">%s</string>'
-        '<string name="ask_profile">off</string></map>\n' % lock)
+        '<string name="ask_profile">off</string>%s</map>\n' % (lock, more))
 
 
 print(adb("install", "-g", OLD or NEW))
@@ -118,6 +129,9 @@ adb("logcat", "-c")
 start()
 wait("takes over from the web page", r"took over the web page's profile.*", 90)
 wait("the web page closes", r"the web page is closed.*", 20)
+if not sh("pidof " + PKG).strip():
+    print("\n".join(l for l in log().splitlines() if re.search(r"AndroidRuntime|Codio|codio|FATAL|DEBUG|linker", l))[:9000])
+    sys.exit("the app doesn't start")
 time.sleep(20)
 shot("home")
 check("Home has its catalogs without an account", len(json.loads(sh("cat %s/files/engine/profile.json" % DATA))["addons"][0]["manifest"]["catalogs"]) > 0)
@@ -130,102 +144,217 @@ manifest = json.loads(subprocess.run(["curl", "-s", "http://127.0.0.1:8000/manif
 profile["addons"].append({"manifest": manifest, "transportUrl": "http://10.0.2.2:8000/manifest.json", "flags": {}})
 put(DATA + "/files/engine/profile.json", json.dumps(profile))
 put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 120, "fasterStartV1": True}))
-adb("logcat", "-c")
-start("--es open_show cdt1 --es open_type series --es open_name Test")
-time.sleep(15)
-shot("detail")
-check("second start has no web page", "Chrome version" not in log())
-if KIND == "tv":
-    sh("input keyevent KEYCODE_DPAD_CENTER")
-else:
-    check("Play is on the page", tap("Play  ?S1 E1"))
-wait("auto-play starts a source", r"starting source 1/\d.*", 30)
-wait("the broken source is skipped", r"starting source 2/\d.*", 60)
-time.sleep(12)
-shot("playing")
-end = time.time() + 150
-while time.time() < end and "cdt1" not in library():
+text = ""
+if PART in ("", "episodes"):
+    adb("logcat", "-c")
+    start("--es open_show cdt1 --es open_type series --es open_name Test")
+    time.sleep(15)
+    shot("detail")
+    check("second start has no web page", "Chrome version" not in log())
+    if KIND == "tv":
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+    else:
+        check("Play is on the page", tap("Play  ?S1 E1"))
+    wait("auto-play starts a source", r"starting source 1/\d.*", 30)
+    wait("the broken source is skipped", r"starting source 2/\d.*", 60)
+    wait("the picture runs", r"picture running.*", 240)  # the emulator's first video takes up to two minutes
     time.sleep(3)
-it = library().get("cdt1", {}).get("state", {})
-check("the spot is saved", (it.get("timeOffset") or 0) > 0, it)
-end = time.time() + 150
-while time.time() < end and len(re.findall(r"starting source 2/", log())) < 2:
-    time.sleep(3)
-check("the next episode starts by itself", len(re.findall(r"starting source 2/", log())) >= 2)
-time.sleep(10)
-shot("next")
-end = time.time() + 150
-while time.time() < end and len(re.findall(r"end-file: eof", log())) < 2:
-    time.sleep(3)
-check("the last episode plays to its end", len(re.findall(r"end-file: eof", log())) >= 2)
-time.sleep(5)
-shot("after")
-state = library().get("cdt1", {}).get("state", {})
-check("both episodes count as watched", state.get("timesWatched") == 2, state)
-print("library", json.dumps(library().get("cdt1")))
-
-# A longer video: a better source turns up while it plays, takes over, stops answering, and the first one goes on.
-text = log()
-stop()
-profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdt2"], resources=["stream"]),
-                          "transportUrl": "http://10.0.2.2:8000/late/manifest.json", "flags": {}})
-put(DATA + "/files/engine/profile.json", json.dumps(profile))
-put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 120, "fasterStartV1": True}))
-adb("logcat", "-c")
-start("--es open_show cdt2 --es open_type series --es open_name Long")
-time.sleep(10)
-if KIND == "tv":
-    sh("input keyevent KEYCODE_DPAD_CENTER")
-else:
-    check("Play is on the long show's page", tap("Play  ?S1 E1"))
-wait("the long video starts", r"starting source 1/1 720p.*", 60)
-wait("a better source takes over", r"better source: moving to 1080p", 480)
-wait("at the same spot", r"starting source 1/\d 1080p from \d+s", 10)
-time.sleep(12)
-shot("better")
-wait("a source that stops is noticed", r"At \d+s, \d to try", 240)
-wait("the other source goes on from there", r"starting source \d/\d 720p from \d+s", 60)
-time.sleep(12)
-shot("went-on")
-print("\n".join(re.findall(r"(?:starting source|better source|lighter source|a source didn't).*|.*to try\.", log())))
-
-# The menus come from the shared core: Music, its podcasts, and Settings have to open with something in them.
-text += log()
-stop()
-adb("logcat", "-c")
-start()
-time.sleep(12)
-
-
-def keys(*names):
-    for n in names:
-        sh("input keyevent KEYCODE_DPAD_" + n)
-        time.sleep(0.4)
-
-
-if KIND == "tv":
-    keys(*["UP"] * 6, *["RIGHT"] * 4, "CENTER")
-    time.sleep(12)
-    shot("music")
-    keys(*["UP"] * 8, *["RIGHT"] * 3, "CENTER")
-    time.sleep(4)
-    shot("settings")
-    keys("DOWN", "DOWN", "CENTER")
-    time.sleep(2)
-    shot("settings-2")
-else:
-    check("Music opens", tap("Music"))
-    time.sleep(12)
-    shot("music")
-    # The section buttons are drawn as one picture: Podcasts is the last quarter of it, under the search field.
-    sh("input tap 900 520")
+    shot("playing")
+    check("nothing turned subtitles on", "addon subtitles on" not in log())
+    # Subtitles from an addon: picked in the player's menu, and on again in the next episode by themselves.
+    if KIND == "tv":
+        time.sleep(8)  # the controls that come up with the video are gone: OK brings them back, on Pause
+        for k in ("CENTER", "RIGHT", "RIGHT", "CENTER"):
+            sh("input keyevent KEYCODE_DPAD_" + k)
+            time.sleep(1)
+        time.sleep(4)
+        shot("subtitles-menu")
+        for k in ("DOWN", "DOWN", "CENTER"):
+            sh("input keyevent KEYCODE_DPAD_" + k)
+            time.sleep(0.5)
+    else:
+        # uiautomator can't read the screen while a video plays, so the button is tapped by its place and the lists are
+        # gone through with keys: the addons are the last row of the first list, English is the first of the second.
+        for n in range(4):
+            sh("input tap 1000 300; sleep 1; input tap 2070 105; sleep 2")
+            shot("tracks-menu")
+            sh("input keyevent KEYCODE_DPAD_UP; sleep 0.5; input keyevent KEYCODE_MOVE_END; sleep 0.5; input keyevent KEYCODE_DPAD_CENTER; sleep 4")
+            shot("subtitles-menu")
+            sh("input keyevent KEYCODE_DPAD_UP; sleep 0.5; input keyevent KEYCODE_DPAD_CENTER; sleep 5")
+            if "addon subtitles on" in log():
+                break
+    wait("the addon's subtitles go on", r"addon subtitles on: English, track \d+", 30)
+    time.sleep(5)
+    shot("subtitles")
+    end = time.time() + 150
+    while time.time() < end and "cdt1" not in library():
+        time.sleep(3)
+    it = library().get("cdt1", {}).get("state", {})
+    check("the spot is saved", (it.get("timeOffset") or 0) > 0, it)
+    end = time.time() + 150
+    while time.time() < end and len(re.findall(r"starting source 2/", log())) < 2:
+        time.sleep(3)
+    check("the next episode starts by itself", len(re.findall(r"starting source 2/", log())) >= 2)
     time.sleep(10)
-    shot("podcasts")
-    check("Settings opens", tap("Settings"))
-    time.sleep(4)
-    shot("settings")
-check("still running after the menus", bool(sh("pidof " + PKG).strip()))
+    shot("next")
+    end = time.time() + 40
+    while time.time() < end and len(re.findall(r"addon subtitles on: English", log())) < 2:
+        time.sleep(3)
+    check("the next episode has the same subtitles", len(re.findall(r"addon subtitles on: English", log())) >= 2)
+    time.sleep(5)
+    shot("next-subtitles")
+    end = time.time() + 150
+    while time.time() < end and len(re.findall(r"end-file: eof", log())) < 2:
+        time.sleep(3)
+    check("the last episode plays to its end", len(re.findall(r"end-file: eof", log())) >= 2)
+    time.sleep(5)
+    shot("after")
+    check("an episode that isn't out yet doesn't start", "cdt1:1:3" not in log() and len(re.findall(r"starting source 1/", log())) == 2)
+    state = library().get("cdt1", {}).get("state", {})
+    check("both episodes count as watched", state.get("timesWatched") == 2, state)
+    print("library", json.dumps(library().get("cdt1")))
+
+if PART in ("", "long"):
+    # A longer video: a better source turns up while it plays, takes over, stops answering, and the first one goes on.
+    text += log()
+    stop()
+    # Settings > Subtitles: Automatic, for the long video only.
+    unlock('<string name="subs_auto">on</string>')
+    profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdt2"], resources=["stream"]),
+                              "transportUrl": "http://10.0.2.2:8000/late/manifest.json", "flags": {}})
+    put(DATA + "/files/engine/profile.json", json.dumps(profile))
+    put(DATA + "/files/engine/autoplay.json", json.dumps({"enabled": True, "hideSources": True, "preferredQuality": "1080p", "maxBitrateMbps": 70, "startupTimeoutSeconds": 120, "fasterStartV1": True}))
+    adb("logcat", "-c")
+    start("--es open_show cdt2 --es open_type series --es open_name Long")
+    time.sleep(10)
+    if KIND == "tv":
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+    else:
+        check("Play is on the long show's page", tap("Play  ?S1 E1"))
+    wait("the long video starts", r"starting source 1/1 720p.*", 60)
+    wait("Automatic turns subtitles on", r"addon subtitles on: English, track \d+", 240)
+    wait("a better source takes over", r"better source: moving to 1080p", 480)
+    wait("at the same spot", r"starting source 1/\d 1080p from \d+s", 10)
+    time.sleep(12)
+    check("with the same subtitles", len(re.findall(r"addon subtitles on: English", log())) >= 2)
+    shot("better")
+    wait("a source that stops is noticed", r"At \d+s, \d to try", 240)
+    wait("the other source goes on from there", r"starting source \d/\d 720p from \d+s", 60)
+    time.sleep(12)
+    shot("went-on")
+    print("\n".join(re.findall(r"(?:starting source|better source|lighter source|a source didn't).*|.*to try\.", log())))
+
+    # The menus come from the shared core: Music, its podcasts, and Settings have to open with something in them.
+    text += log()
+    stop()
+    adb("logcat", "-c")
+    start()
+    time.sleep(12)
+
+
+    if KIND == "tv":
+        keys(*["UP"] * 6, *["RIGHT"] * 4, "CENTER")
+        time.sleep(12)
+        shot("music")
+        keys(*["UP"] * 8, *["RIGHT"] * 3, "CENTER")
+        time.sleep(4)
+        shot("settings")
+        keys("DOWN", "DOWN", "CENTER")
+        time.sleep(2)
+        shot("settings-2")
+    else:
+        check("Music opens", tap("Music"))
+        time.sleep(12)
+        shot("music")
+        # The section buttons are drawn as one picture: Podcasts is the last quarter of it, under the search field.
+        sh("input tap 900 520")
+        time.sleep(10)
+        shot("podcasts")
+        check("Settings opens", tap("Settings"))
+        time.sleep(4)
+        shot("settings")
+    check("still running after the menus", bool(sh("pidof " + PKG).strip()))
+if PART in ("", "pages"):
+    # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
+    adb("logcat", "-c")
+    start()
+    time.sleep(12)
+    if KIND == "tv":
+        keys(*["UP"] * 6, "RIGHT", "CENTER")
+    else:
+        check("For You opens", tap("For You"))
+    time.sleep(8)
+    shot("for-you")
+    check("still running after For You", bool(sh("pidof " + PKG).strip()))
+    text += log()
+    stop()
+    adb("logcat", "-c")
+    if KIND == "tv":
+        start("-a android.intent.action.SEARCH --es query matrix")
+        time.sleep(18)
+    else:
+        start()
+        time.sleep(12)
+        check("Search opens", tap("Search"))
+        time.sleep(2)
+        check("the search field is there", tap("Movies, shows or a topic"))
+        time.sleep(1)
+        sh("input text matrix")
+        time.sleep(12)
+    shot("search")
+    check("still running after Search", bool(sh("pidof " + PKG).strip()))
+    text += log()
+    stop()
+    adb("logcat", "-c")
+    start("--es open_show cdt1 --es open_type series --es open_name Test")
+    time.sleep(15)
+    if KIND == "phone":
+        check("Rate is on the page", tap("Rate"))
+        time.sleep(3)
+        shot("rate")
+        check("a rating is saved", tap("Save"))
+    else:
+        keys("RIGHT", "RIGHT", "CENTER")
+        time.sleep(3)
+        shot("rate")
+    time.sleep(2)
+    shot("title")
+    check("still running after rating", bool(sh("pidof " + PKG).strip()))
 text += log()
+if PART in ("", "topic"):
+    # The real movie data from the public release: it comes by itself, then "christmas movies" finds films by their topic.
+    def memory():
+        m = re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", sh("dumpsys meminfo " + PKG))
+        return int(m.group(1)) // 1024 if m else 0
+    adb("logcat", "-c")
+    start()
+    end = time.time() + 240
+    while time.time() < end and "titles.json" not in sh("ls %s/files/movie-data" % DATA):
+        time.sleep(5)
+    files = sh("ls -l %s/files/movie-data" % DATA)
+    print(files)
+    check("the movie data arrived", "titles.json" in files and ".part" not in files)
+    print("memory with the data open: %d MB" % memory())
+    if KIND == "tv":
+        start("-a android.intent.action.SEARCH --es query 'christmas\\ movies'")
+        time.sleep(15)
+    else:
+        check("Search opens", tap("Search"))
+        time.sleep(2)
+        check("the search field is there", tap("Movies, shows or a topic"))
+        time.sleep(1)
+        sh("input text christmas%smovies")
+        time.sleep(15)
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+        ui = sh("cat /sdcard/ui.xml")
+        print("on screen:", re.findall(r'(?:text|content-desc)="([^"]+)"', ui)[:40])
+        check("films about Christmas are there", "Love Actually" in ui or "Wonderful Life" in ui)
+    shot("topic")
+    print("memory after the search: %d MB" % memory())
+    check("still running after the topic search", bool(sh("pidof " + PKG).strip()))
+    text += log()
+    check("the topic search worked", "topic search failed" not in text and "movie data:" not in text)
+    stop()
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
 print("--- app log ---")
 print(sh("tail -120 /sdcard/Android/data/%s/files/codio-log.txt" % PKG))

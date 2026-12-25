@@ -6,7 +6,7 @@ name: Refresh the movie data
 
 on:
   push:
-    branches: [main, claude/project-thread-fpav0m]
+    branches: [main]
     paths: ['titles/**', '.github/workflows/movie-data.yml']
   schedule:
     - cron: '17 6 * * 1'
