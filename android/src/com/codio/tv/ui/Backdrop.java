@@ -36,7 +36,54 @@ final class Backdrop {
 
     private boolean fresh = true;
 
-    void draw(Canvas c, float dt, boolean shades) {
+    private static Bitmap underBar, plain;
+
+    /**
+     * The fades over the picture (dark on the left behind the text, along the bottom behind the rows, and at the top
+     * behind the menu) as one small picture, stretched: one pass over the screen instead of one for each fade, which is
+     * what a TV's graphics chip has least of. bar: the screen has the menu at the top.
+     */
+    private static Bitmap shade(boolean bar) {
+        Bitmap b = bar ? underBar : plain;
+        if (b != null) return b;
+        int w = 480, h = 270;
+        float[] across = new float[w], down = new float[h];
+        for (int x = 0; x < w; x++) {
+            across[x] = 1 - 0.95f * (1 - ease((x * TvView.W / w - 330) / 1230f));
+        }
+        for (int y = 0; y < h; y++) {
+            float at = y * TvView.H / h;
+            float top = bar ? 0.93f * (1 - ease((at - 50) / 250f)) : 0.4f * (1 - ease(at / 220f));
+            float bottom = 0.93f * ease((at - 340) / 500f) + 0.07f * ease((at - 840) / 200f);
+            down[y] = (1 - top) * (1 - bottom);
+        }
+        byte[] a = new byte[w * h];
+        // A little noise in the rounding, so the dark end doesn't show steps.
+        java.util.Random noise = new java.util.Random(7);
+        for (int y = 0, i = 0; y < h; y++) {
+            for (int x = 0; x < w; x++, i++) a[i] = (byte) (int) Math.min(255, 255 * (1 - across[x] * down[y]) + noise.nextFloat());
+        }
+        b = Bitmap.createBitmap(w, h, Bitmap.Config.ALPHA_8);
+        b.copyPixelsFromBuffer(java.nio.ByteBuffer.wrap(a));
+        if (bar) underBar = b;
+        else plain = b;
+        return b;
+    }
+
+    private static float ease(float t) {
+        t = Math.max(0, Math.min(1, t));
+        return t * t * (3 - 2 * t);
+    }
+
+    private final Paint black = new Paint(Paint.FILTER_BITMAP_FLAG);
+
+    void draw(Canvas c, float dt, boolean bar) {
+        draw(c, dt, bar, 0);
+    }
+
+    /** bar: there's a menu at the top to keep readable. dim (0 to 1): how much darker, for text all over the picture. */
+    void draw(Canvas c, float dt, boolean bar, float dim) {
+        int full255 = Math.round(255 * (1 - dim));
         if (want != null && !want.equals(shown) && SystemClock.uptimeMillis() >= wantSince) {
             Bitmap next = tv.images.backdrop(want, BW, BH);
             if (next != null || tv.images.isFailed(want)) {
@@ -56,17 +103,13 @@ final class Backdrop {
             tv.moving();
         }
         if (prev != null) {
-            p.setAlpha(255);
+            p.setAlpha(full255);
             c.drawBitmap(prev, null, full, p);
         }
         if (cur != null) {
-            p.setAlpha((int) (255 * (prev != null ? mix : mix)));
+            p.setAlpha((int) (full255 * mix));
             c.drawBitmap(cur, null, full, p);
         }
-        if (shades) {
-            c.drawRect(full, tv.leftShade);
-            c.drawRect(full, tv.bottomShade);
-            c.drawRect(0, 0, TvView.W, 180, tv.topShade);
-        }
+        c.drawBitmap(shade(bar), null, full, black);
     }
 }

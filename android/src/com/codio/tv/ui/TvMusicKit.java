@@ -117,7 +117,9 @@ final class TvMusicKit {
             return a.year != null && a.artist.length() > 0 ? a.artist + " · " + a.year : a.year != null ? a.year : a.artist;
         }
         String d = ((Model.Artist) o).detail;
-        return d == null ? "Artist" : d;
+        if (d == null) return "Artist";
+        // MusicBrainz's word for a solo artist.
+        return d.equals("Person") ? "Artist" : d.startsWith("Person · ") ? "Artist" + d.substring(6) : d;
     }
 
     /** An episode's second line: date and length, then Played or how much is left. */

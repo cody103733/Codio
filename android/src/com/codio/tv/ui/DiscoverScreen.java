@@ -17,7 +17,7 @@ final class DiscoverScreen extends Screen {
     private int cat = 0, catFocus = 0;
     private final List<String> genres = new ArrayList<>(); // first entry null = all
     private int genre = 0, genreFocus = 0;
-    private final Grid grid = new Grid(7);
+    private final Grid grid = new Grid(7, TvView.W - 2 * TvView.MARGIN, 36);
     private int zone = GRID;
     private boolean loading, done, failed;
     private int request = 0;
@@ -101,7 +101,7 @@ final class DiscoverScreen extends Screen {
     void draw(Canvas c, float dt) {
         c.drawColor(Theme.BG);
         int r = grid.row();
-        scroll.to(zone == GRID && r > 0 ? r * Grid.STEP_Y - 150 : 0);
+        scroll.to(zone == GRID && r > 0 ? r * grid.stepY - 150 : 0);
         float sy = step(scroll, dt);
 
         float x = TvView.MARGIN;

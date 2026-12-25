@@ -36,7 +36,7 @@ final class RateScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         backdrop.show(HomeScreen.backgroundOf(meta), 0);
-        backdrop.draw(c, dt, true);
+        backdrop.draw(c, dt, false);
         c.drawColor(Theme.SCRIM);
         centered(c, tv.fit(meta.name, tv.tTitle, 1400), tv.tTitle, 300);
         tv.tHero.setTextSize(64);

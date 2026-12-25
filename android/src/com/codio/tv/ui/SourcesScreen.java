@@ -77,7 +77,7 @@ final class SourcesScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         backdrop.show(HomeScreen.backgroundOf(meta), 0);
-        backdrop.draw(c, dt, true);
+        backdrop.draw(c, dt, false);
         tv.fill.setColor(Theme.SCRIM_STRONG);
         c.drawRect(0, 0, TvView.W, TvView.H, tv.fill);
 
@@ -147,7 +147,7 @@ final class SourcesScreen extends Screen {
         Paint.FontMetrics fm = tv.tSmall.getFontMetrics();
         float above = -fm.ascent - tv.tSmall.getTextSize() * 0.72f;
         float descVis = descH > 0 ? descH - above - tv.tSmall.getTextSize() * 0.3f : 0;
-        float block = capH + (descH > 0 ? 10 + descVis : 0);
+        float block = capH + (descH > 0 ? 18 + descVis : 0);
         float top = y + (boxH - block) / 2;
         // Dolby Vision / HDR goes first on the name line, so it's easy to spot while scrolling.
         String vt = s.videoTag();
@@ -158,7 +158,7 @@ final class SourcesScreen extends Screen {
         tv.tLabel.setColor(Color.WHITE);
         if (d != null) {
             // StaticLayout's first line has the font's ascent above the capitals.
-            tv.drawWrapped(c, d, tv.tSmall, tx, top + capH + 10 - above, tw, 2);
+            tv.drawWrapped(c, d, tv.tSmall, tx, top + capH + 18 - above, tw, 2);
         }
         tv.tSmall.setColor(Theme.TEXT_DIM);
     }

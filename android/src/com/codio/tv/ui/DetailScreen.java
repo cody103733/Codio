@@ -180,10 +180,11 @@ final class DetailScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         backdrop.show(HomeScreen.backgroundOf(meta), 0);
-        backdrop.draw(c, dt, true);
         boolean series = isSeries();
         lift.to(zone == BUTTONS ? 0 : zone == MORE ? 600 - moreY() : -150);
         float up = step(lift, dt);
+        // Moved up, there is text and there are posters all over the picture: it steps back.
+        backdrop.draw(c, dt, false, 0.7f * Math.min(1, -up / 450));
         float x = TvView.MARGIN, y = 120 + up;
 
         tv.drawTitleArt(c, meta, x, y);

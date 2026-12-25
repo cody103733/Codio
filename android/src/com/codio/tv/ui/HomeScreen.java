@@ -81,6 +81,7 @@ final class HomeScreen extends Screen {
                 }
                 if (hero != null || !r.items.isEmpty()) break;
             }
+            if (hero != null && !hero.full) tv.store.loadMeta(hero, (m, error) -> tv.kick());
         }
         loadNear();
     }

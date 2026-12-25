@@ -1249,8 +1249,19 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
             case "mp4a": return "aac";
             case "hevc": case "h265": return "hevc";
             case "h264": case "avc1": return "h264";
-            default: return k;
+            default: break;
         }
+        // VLC describes the codec in words ("A52 Audio (aka AC3)", "TrueHD Audio", "DTS Audio").
+        if (k.contains("e-ac") || k.contains("eac3") || k.contains("a/52 b") || k.contains("a52b")) return "eac3";
+        if (k.contains("truehd") || k.contains("mlp")) return "truehd";
+        if (k.contains("ac3") || k.startsWith("a52") || k.startsWith("a/52")) return "ac3";
+        if (k.startsWith("dts")) return "dts";
+        if (k.contains("aac")) return "aac";
+        if (k.contains("flac")) return "flac";
+        if (k.contains("opus")) return "opus";
+        if (k.startsWith("pcm")) return "pcm";
+        if (k.startsWith("mpeg audio") || k.contains("mp3")) return "mp3";
+        return k;
     }
 
     private void sendTracks() {

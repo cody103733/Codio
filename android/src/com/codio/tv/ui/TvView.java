@@ -140,6 +140,30 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     private float fadeIn = 0;
     private Screen leaving;
     private final Paint layer = new Paint();
+    /** The screen being left as one picture (Android 10 and later). */
+    private Object still;
+
+    /** In a class of its own: Android before 10 has no RenderNode, and never loads this. */
+    private static final class Still {
+        static Object of(Screen s, int w, int h, float scale) {
+            android.graphics.RenderNode n = new android.graphics.RenderNode("codio-leaving");
+            n.setPosition(0, 0, w, h);
+            n.setUseCompositingLayer(true, null);
+            Canvas c = n.beginRecording();
+            c.drawColor(Color.BLACK);
+            c.scale(scale, scale);
+            s.draw(c, 0);
+            n.endRecording();
+            return n;
+        }
+
+        static void draw(Canvas c, Object still, float alpha) {
+            android.graphics.RenderNode n = (android.graphics.RenderNode) still;
+            n.setAlpha(alpha);
+            c.drawRenderNode(n);
+        }
+    }
+
 
     public TvView(Context ctx, Store store, Host host) {
         super(ctx);
@@ -461,7 +485,8 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     private final Runnable warmDwell = new Runnable() {
         @Override
         public void run() {
-            store.warmMeta(dwellOn);
+            // (Filled in on the poster's own title, so the page around it shows them too.)
+            if (dwellOn != null && !dwellOn.full) store.loadMeta(dwellOn, (m, error) -> kick());
         }
     };
 
@@ -473,7 +498,7 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         if (m == dwellOn) return;
         dwellOn = m;
         removeCallbacks(warmDwell);
-        if (m != null && !m.full) postDelayed(warmDwell, 450);
+        if (m != null && !m.full) postDelayed(warmDwell, 350);
     }
 
     @Override
@@ -522,6 +547,7 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         // Over the video (player) there is nothing to fade from.
         leaving = was == null || was == top() || was instanceof PlayerScreen || top() instanceof PlayerScreen ? null : was;
         fadeIn = leaving != null ? 1 : 0;
+        still = null;
         images.clearQueue();
         kick();
     }
@@ -577,20 +603,36 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         c.scale(scale, scale);
         if (fadeIn > 0 && leaving != null && !stack.isEmpty()) {
             // Old screen underneath, new one on top at rising opacity (eased).
-            leaving.draw(c, dt);
             float t = 1 - fadeIn;
             float a = t * t * (3 - 2 * t);
-            layer.setAlpha(Math.max(1, (int) (255 * a)));
-            int save = c.saveLayer(0, 0, W, H, layer);
-            c.drawColor(Color.BLACK);
-            top().draw(c, dt);
-            c.restoreToCount(save);
-            fadeIn = Math.max(0, fadeIn - dt / 0.2f);
-            if (fadeIn == 0) leaving = null;
+            if (android.os.Build.VERSION.SDK_INT >= 29 && c.isHardwareAccelerated()) {
+                // The same mix the other way round: the new screen as it is, and over it a still of the old one fading
+                // out. The still is drawn once; drawing both screens on every frame was too much for TVs (25 fps).
+                if (still == null) still = Still.of(leaving, getWidth(), getHeight(), scale);
+                top().draw(c, dt);
+                c.restore();
+                Still.draw(c, still, 1 - a);
+                c.save();
+                c.scale(scale, scale);
+            } else {
+                leaving.draw(c, dt);
+                layer.setAlpha(Math.max(1, (int) (255 * a)));
+                int save = c.saveLayer(0, 0, W, H, layer);
+                c.drawColor(Color.BLACK);
+                top().draw(c, dt);
+                c.restoreToCount(save);
+            }
+            // (A slow first frame must not eat half the fade.)
+            fadeIn = Math.max(0, fadeIn - Math.min(dt, 0.034f) / 0.2f);
+            if (fadeIn == 0) {
+                leaving = null;
+                still = null;
+            }
             needFrame = true;
         } else {
             fadeIn = 0;
             leaving = null;
+            still = null;
             if (!stack.isEmpty()) top().draw(c, dt);
         }
         drawToast(c, now);
@@ -973,7 +1015,6 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     }
 
     // Shared shaders for the backdrop fades (design-space coordinates).
-    final Paint leftShade = shade(new LinearGradient(0, 0, 1250, 0, new int[]{0xF2000000, 0xB3000000, 0x00000000}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
     final Paint bottomShade = shade(new LinearGradient(0, 0, 0, H, new int[]{0x00000000, 0x00000000, 0xE6000000, 0xFF000000}, new float[]{0, 0.35f, 0.72f, 1}, Shader.TileMode.CLAMP));
     final Paint topShade = shade(new LinearGradient(0, 0, 0, 180, new int[]{0xF0000000, 0xCC000000, 0x00000000}, new float[]{0, 0.5f, 1}, Shader.TileMode.CLAMP));
 

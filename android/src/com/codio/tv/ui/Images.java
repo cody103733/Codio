@@ -48,6 +48,8 @@ public final class Images {
         int w, h;
         float radius;
         boolean opaque;
+        /** Full colour even without see-through parts: in 16 bits a big dark picture shows steps. */
+        boolean rich;
         /** "cover" crop, or "fit" inside w x h keeping the aspect (logos). */
         boolean fit;
     }
@@ -86,7 +88,7 @@ public final class Images {
 
     /** Full-screen backdrop (opaque, no corners). */
     public Bitmap backdrop(String url, int w, int h) {
-        return request(url, w, h, 0, true, false);
+        return request(url, w, h, 0, true, false, !lowRam);
     }
 
     /** Title logo, fitted inside w x h with transparency kept. */
@@ -104,6 +106,10 @@ public final class Images {
     }
 
     private Bitmap request(String url, int w, int h, float radius, boolean opaque, boolean fit) {
+        return request(url, w, h, radius, opaque, fit, false);
+    }
+
+    private Bitmap request(String url, int w, int h, float radius, boolean opaque, boolean fit, boolean rich) {
         if (url == null || w <= 0 || h <= 0) return null;
         if (url.startsWith("//")) url = "https:" + url;
         String k = key(url, w, h, fit);
@@ -125,6 +131,7 @@ public final class Images {
         j.radius = radius;
         j.opaque = opaque;
         j.fit = fit;
+        j.rich = rich;
         pending.put(k, j);
         queue.addLast(j);
         // Forget the oldest requests: the viewer has moved on from them.
@@ -187,7 +194,7 @@ public final class Images {
         while (need < 1 && sw / (sample * 2) >= sw * need && sh / (sample * 2) >= sh * need) sample *= 2;
         o = new BitmapFactory.Options();
         o.inSampleSize = sample;
-        o.inPreferredConfig = j.opaque ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
+        o.inPreferredConfig = j.opaque && !j.rich ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888;
         o.inDither = false;
         Bitmap src = BitmapFactory.decodeByteArray(data, 0, data.length, o);
         if (src == null) return null;
@@ -197,7 +204,9 @@ public final class Images {
             w = Math.max(1, Math.round(src.getWidth() * s));
             h = Math.max(1, Math.round(src.getHeight() * s));
         }
-        Bitmap out = Bitmap.createBitmap(w, h, j.opaque ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888);
+        Bitmap out = Bitmap.createBitmap(w, h, j.opaque && !j.rich ? Bitmap.Config.RGB_565 : Bitmap.Config.ARGB_8888);
+        // Nothing shows through it, so the graphics chip need not mix it with what is behind.
+        if (j.opaque) out.setHasAlpha(false);
         Canvas c = new Canvas(out);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         Matrix m = new Matrix();

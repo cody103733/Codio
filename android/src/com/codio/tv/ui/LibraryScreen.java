@@ -11,7 +11,7 @@ final class LibraryScreen extends Screen {
     private static final float CHIPS_Y = 160, GRID_Y = 260;
 
     private final NavBar nav;
-    private final Grid grid = new Grid(7);
+    private final Grid grid = new Grid(7, TvView.W - 2 * TvView.MARGIN, 36);
     private int zone = GRID, type = 0, typeFocus = 0;
     private final Smooth scroll = new Smooth(0.1f, 0.4f);
 
@@ -66,7 +66,7 @@ final class LibraryScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         c.drawColor(Theme.BG);
-        scroll.to(zone == GRID && grid.row() > 0 ? grid.row() * Grid.STEP_Y - 150 : 0);
+        scroll.to(zone == GRID && grid.row() > 0 ? grid.row() * grid.stepY - 150 : 0);
         float sy = step(scroll, dt);
         float x = TvView.MARGIN;
         for (int i = 0; i < CHIPS.size(); i++) {

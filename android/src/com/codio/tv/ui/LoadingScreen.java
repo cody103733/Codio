@@ -35,7 +35,7 @@ final class LoadingScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         backdrop.show(HomeScreen.backgroundOf(meta), 0);
-        backdrop.draw(c, dt, true);
+        backdrop.draw(c, dt, false);
         tv.fill.setColor(0x80000000);
         c.drawRect(0, 0, TvView.W, TvView.H, tv.fill);
         float x = TvView.MARGIN, y = 300;
