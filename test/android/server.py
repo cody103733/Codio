@@ -69,7 +69,7 @@ def streams3(n):
 # cdtj is a long film of a normal bitrate, for jumps. cdte is an episode like that with a short one after it, cdtk one of a high bitrate. cdtx's best source always breaks off at the same place.
 def streams5(show):
     return {"streams": [{"name": "⚡ Instant %s" % q, "title": "Film.Show.S01E01.%s.WEB.mp4" % q, "url": FILMS + "/film/%s/%s.mp4" % (show, q)}
-                        for q in (("1080p", "720p") if show == "cdtx" else ("1080p",))]}
+                        for q in (("1080p", "720p") if show == "cdtx" else ("2160p",) if show == "cdtq" else ("1080p",))]}
 
 
 first_asked = []
@@ -112,11 +112,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.clip("dense.mp4", rate=8000000)
         if path in ("/film/cdte/2.mp4", "/film/cdtk/2.mp4"):
             return self.clip("ahead-1080p.mp4")
-        film = re.search(r"cdt[e-kpx]", path)
+        film = re.search(r"cdt[e-kpqx]", path)
         if film and path.startswith("/meta/"):
             return self.json(meta4(film.group(0)))
         if film and path.startswith("/stream/"):
             return self.json(streams5(film.group(0)))
+        if path == "/film/cdtq/2160p.mp4":
+            return self.clip("film4k.mp4", rate=12000000)
         if path == "/film/cdtj/1080p.mp4":
             return self.clip("film.mp4", rate=6000000)
         # After a jump into the middle of it: cdtf and cdtp (picked by hand) take the request and never send anything, to

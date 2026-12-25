@@ -887,6 +887,88 @@ if PART == "stuck" and KIND == "tv":
     show_lines("answer|libVLC|new player|starting source|did not start|picture running|loadfile|ANR|not responding|hangs")
     text += log()
     stop()
+def threads(what):
+    """Where every thread of the app is, the player's own included."""
+    pid = sh("pidof " + PKG).split()[0]
+    for part in sh("debuggerd -b %s 2>&1" % pid).split("\n\n"):
+        if re.search(what, part) or "couldn't" in part or "rror" in part[:80]:
+            print("THREAD\n" + "\n".join(part.strip().splitlines()[:22]))
+
+
+if PART == "kill" and KIND == "tv":
+    # A 4K HEVC video goes on for 7 s, Back, and Codio is closed by force 3 s later: 20 times. What does Android's media service keep?
+    text += log()
+    stop()
+    trust()
+    media_service("before Codio")
+    put_library(half_watched(("cdtq", 60000, 300000)))
+    ran = 0
+    for n in range(21):
+        adb("logcat", "-c")
+        start("--es open_show cdtq --es open_type series --es open_name Film")
+        time.sleep(9)
+        keys("CENTER")
+        end = time.time() + (300 if n == 0 else 40)
+        while time.time() < end and not seen("picture running"):
+            time.sleep(0.5)
+        ran += bool(seen("picture running"))
+        time.sleep(7)
+        if n in (0, 10):
+            shot("kill-%02d" % n)
+            show_lines("playing |picture running|starting source|stats 10s|hangs")
+            media_service("while playing, time %d" % (n + 1))
+        sh("input keyevent KEYCODE_BACK; sleep 0.5; input keyevent KEYCODE_BACK")
+        time.sleep(3)
+        stop()
+        time.sleep(2)
+        if n % 5 == 0:
+            media_service("after %d times" % (n + 1))
+    check("the video ran every time", ran == 21, ran)
+    time.sleep(20)
+    media_service("at the end")
+if PART == "backs" and KIND == "tv":
+    # Back right after the picture is there: how often does VLC get stuck in its stop, and what does it hold on to?
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtj", 300000, 720000), ("cdt6", 20000, 75000)))
+    adb("logcat", "-G", "16M")
+    adb("logcat", "-c")
+    start()
+    stuck, failed, dumped = 0, 0, False
+    for n in range(71):
+        show = ("cdtj", "cdt6")[n % 2]
+        before = len(seen("picture running"))
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
+        time.sleep(5)
+        keys("CENTER")
+        end = time.time() + (300 if n == 0 else 30)
+        while time.time() < end and len(seen("picture running")) <= before:
+            time.sleep(0.2)
+        played = len(seen("picture running")) > before
+        if not played and n:
+            failed += 1
+            print("NOTHING PLAYED", n)
+            shot("backs-nothing-%02d" % n)
+        if n % 3 == 1:
+            sh("input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 3))
+        time.sleep((0, 1, 2, 0.5)[n % 4])
+        sh("input keyevent KEYCODE_BACK; sleep 0.3; input keyevent KEYCODE_BACK")
+        # (1.32.2 only notices when the next video is opened: the threads tell for both)
+        time.sleep(6.5)
+        hung = len(seen("libVLC hangs"))
+        if n and (hung > stuck or n % 10 == 0):
+            print("BACKS", n, "stuck so far:", hung, "ended after all:", len(seen("ended after all")), "nothing played:", failed)
+            print("\n".join(l for l in sh("dumpsys media.resource_manager").splitlines() if re.search("Id:|codec|Pid|Name", l))[:1500])
+        if n and hung > stuck and not dumped:
+            dumped = True
+            threads(r"(?i)vlc|codio-|decod|MediaCodec|AudioTrack|AWindow|thread_|input|avcodec")
+        stuck = max(hung, stuck)
+    print("STOPS: stuck after Back or at the next start: %d in 70, ended after all: %d, videos that didn't play: %d" % (stuck, len(seen("ended after all")), failed))
+    show_lines("libVLC|new player|ended after|a new player hangs|leaving the player|picture running|didn't answer")
+    media_service("at the end")
+    text += log()
+    stop()
 if PART == "two-slow" and KIND == "tv":
     # Two jumps close together, on servers that take their time: that is not a player that stopped.
     for show in ("cdti", "cdtg", "cdth"):
