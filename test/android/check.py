@@ -603,21 +603,28 @@ def show_lines(what="starting source|end-file|feed|jump by|stutter|proxy GET|sta
     print("\n".join(l for l in log().splitlines() if re.search(what, l))[-most:])
 
 
-if PART in ("hang", "hang-http", "hang-vlc") and KIND == "tv":
+if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
     # Two jumps close together, over and over: how often does the player stop for good, and what gets it going again?
-    # (hang-vlc: with everything VLC says, for the first time it stops.)
+    # (hang-vlc: with everything VLC says, for the first time it stops. hang-back: Back is pressed then, and another video opened.)
     text += log()
     stop()
     trust()
+    unlock('<string name="subs_auto">on</string>')  # subtitles have to come back too
     jumps, stops = 0, []
     if PART == "hang-vlc":
         adb("logcat", "-G", "64M")
+    HELP = r"The player stopped after a jump|libVLC hangs"
 
     def stamp(l):
         return sum(float(x) * y for x, y in zip(re.search(r"(\d\d):(\d\d):(\d\d\.\d+)", l).groups(), (3600, 60, 1)))
 
     def seen(what):
-        return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioTiming").splitlines() if re.search(what, l)]
+        return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
+
+    def sound():
+        """Codio's own sound is running."""
+        uid = sh("stat -c %u " + DATA).strip()
+        return bool(re.search(r"AudioPlaybackConfiguration.*u/pid:%s/\d+ state:started" % uid, sh("dumpsys audio")))
 
     for go, (show, at, length) in enumerate((("cdtj", 300, 720), ("cdte", 640, 720)) * 2):
         text += "" if PART == "hang-vlc" else log()
@@ -629,38 +636,75 @@ if PART in ("hang", "hang-http", "hang-vlc") and KIND == "tv":
         sh("input keyevent KEYCODE_DPAD_CENTER")
         wait("its picture runs", r"picture running.*", 240)
         time.sleep(50 if show == "cdte" else 10)  # (cdte: Up Next is there then)
+        memory("at the start")
+        print("sound:", sound())
         back = True
-        for n in range(25):
-            done, helped = len(seen("going on after")), len(seen("Nothing moves after a jump|Opening it again"))
+        for n in range(30):
+            helped = len(seen(HELP))
             key, times = ("REWIND", 6) if n % 2 == 0 else ("FAST_FORWARD", 5)
             sh("input keyevent KEYCODE_DPAD_LEFT; sleep 1.6; input keyevent " + " ".join(["KEYCODE_MEDIA_" + key] * times))
             jumps += 1
-            time.sleep(4)
-            if len(seen("going on after")) >= done + 2:
-                continue
-            # (Older versions don't help themselves: then it is the picture that tells.)
+            jumped = time.time()
+            # The picture tells, once the controls are gone. Until then the log does.
             time.sleep(6)
-            help = seen("Nothing moves after a jump|Opening it again")[helped:]
-            if not help and len(seen("going on after")) >= done + 2 or not help and not still():
+            help = seen(HELP)[helped:]
+            if not help and not (still() and still()):
                 continue
+            while not help and time.time() < jumped + 40:
+                time.sleep(0.5)
+                help = seen(HELP)[helped:]
+            before = [l for l in seen("going on after") if not help or stamp(l) < stamp(help[0])][-1]
+            if PART == "hang-back" and help:
+                sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+                at_back = len(seen("starting source|picture running"))
+                print("STOPPED", show, n + 1, "Back about %.1f s after the jump" % (time.time() - jumped))
+                time.sleep(2)
+                shot("back-%s-%d" % (show, go))
+                time.sleep(10)
+                shot("back-later-%s-%d" % (show, go))
+                check("nothing starts by itself after Back", len(seen("starting source|picture running")) == at_back and not sound())
+                stops.append("%s after %d jumps, Back" % (show, n + 1))
+                start("--es open_show cdt6 --es open_type series --es open_name Spot")
+                time.sleep(12)
+                shot("other-%s-%d" % (show, go))
+                sh("input keyevent KEYCODE_DPAD_CENTER")
+                end = time.time() + 60
+                ran = []
+                while time.time() < end and not ran:
+                    time.sleep(1)
+                    ran = [l for l in seen("picture running") if stamp(l) > stamp(help[0])]
+                check("the other video plays", bool(ran), "%.1f s after the freeze was noticed" % (stamp(ran[0]) - stamp(help[0])) if ran else "")
+                time.sleep(8)
+                check("its picture moves", moves_again(20))
+                check("with sound", sound())
+                shot("other-playing-%s-%d" % (show, go))
+                print("\n".join(seen("stopped after|libVLC hangs|new player|old player|starting source|loadfile|picture running|ANR")[-12:]))
+                break
             time.sleep(35)
-            help = seen("Nothing moves after a jump|Opening it again")[helped:]
-            moved = [l for l in seen("going on after|picture running") if help and stamp(l) > stamp(help[0])]
-            # (After "Opening it again" only a new picture counts: the loading circle moves too.)
-            back = bool(moved) if any("Opening" in l for l in help) else moves_again(30)
-            stops.append("%s after %d jumps: %s, %s" % (show, n + 1, "opened again" if any("Opening" in l for l in help) else "jumped again" if help else "nothing done",
-                         "moving %.1f s after the jump was repeated" % (stamp(moved[-1 if len(help) > 1 else 0]) - stamp(help[0])) if moved else "no sign of moving in the log"))
+            help = seen(HELP)[helped:]
+            ran = [l for l in seen("picture running") if help and stamp(l) > stamp(help[0])]
+            back = bool(ran) if help else moves_again(30)
+            stops.append("%s after %d jumps: %s, %s" % (show, n + 1, " + ".join(re.search(HELP, l).group(0) for l in help) or "nothing done",
+                         "picture %.1f s after the jump" % (stamp(ran[-1]) - stamp(before)) if ran else "no new picture"))
             print("STOPPED", stops[-1], flush=True)
-            print("\n".join(seen("Nothing moves|Opening it|going on after|picture running|starting source")[-6:]))
+            print("\n".join(seen("stopped after|libVLC hangs|new player|old player|going on after|picture running|starting source|loadfile|stats 10s|subtitles on|ANR")[-14:]))
             shot("stopped-%s-%d-%d" % (show, go, n))
+            if back:
+                check("after it: the picture moves", moves_again(20))
+                check("after it: sound", sound())
+                check("after it: subtitles are on again", len(re.findall("addon subtitles on", "\n".join(seen("addon subtitles on")))) >= 2)
+                state = library().get(show, {}).get("state", {})
+                print("spot in the library", state.get("timeOffset"))
+            memory("after it")
             if PART == "hang-vlc":
                 l = [re.sub(r"(https?://)\S+", r"\1...", x) for x in log().splitlines()]
-                k = next((i for i, x in enumerate(l) if "Nothing moves after a jump" in x), len(l))
-                print("VLC BEFORE\n" + "\n".join([x for x in l[:k] if "input keyevent" not in x and "CodioUi" not in x][-250:]) + "\nVLC AFTER\n" + "\n".join(l[k:k + 120]) + "\nVLC END")
+                k = next((i for i, x in enumerate(l) if re.search(HELP, x)), len(l))
+                print("VLC BEFORE\n" + "\n".join([x for x in l[:k] if "input keyevent" not in x and "CodioUi" not in x][-250:]) + "\nVLC AFTER\n" + "\n".join(l[k:k + 400]) + "\nVLC END")
                 break
             if not back:
                 break
         check("no jump leaves the picture still for good: %s, time %d" % (show, go + 1), back, "%d jumps" % (n + 1))
+        memory("at the end")
         if PART != "hang-vlc":
             show_lines()
         elif stops:
@@ -717,8 +761,8 @@ if PART in ("", "freeze"):
             wait("the video goes on in the end", r"jump by \d+s: going on after \d+ ms", 150)
             print("about %d s after the jump" % (time.time() - jumped))
             check("the picture moves in the end", moves_again(30))
-            check("it is not opened again", not re.search(again, log()))
-            print("jumped again:", log().count("Nothing moves after a jump"), "requests:", sum(1 for l in open("addon.log") if l.startswith("at ") and "/film/%s/" % show in l))
+            check("it is not opened again", not re.search(again + "|libVLC hangs", log()))
+            print("new players:", log().count("libVLC hangs"), "requests:", sum(1 for l in open("addon.log") if l.startswith("at ") and "/film/%s/" % show in l))
         time.sleep(15)
         shot(show + "-after")
         sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
