@@ -404,13 +404,13 @@ if PART in ("", "early") and KIND == "tv":
     text += log()
     stop()
     trust()
-    items = half_watched(("cdt6", 40000, 75000), ("cdt8", 40000, 75000), ("cdt9", 40000, 75000))
+    items = half_watched(("cdt6", 40000, 75000), ("cdt8", 40000, 75000), ("cdt9", 40000, 75000), ("cdt0", 40000, 75000))
 
     def asked(what):
         return [l for l in open("addon.log") if l.startswith("at ") and what in l]
 
     # (cdt6 comes from a fast server, and first: the emulator's first video takes long to show a picture.)
-    for show in ("cdt6", "cdt8", "cdt9", "cdt8"):
+    for show in ("cdt6", "cdt8", "cdt9", "cdt8", "cdt0", "cdt0"):
         print("---", show)
         stop()
         put_library(items)

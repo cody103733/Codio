@@ -45,12 +45,14 @@ def meta4(show):
 
 
 def streams4(show):
-    return {"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB." + ("mkv" if "cdt8" in show else "mp4"),
-                         "url": "https://10.0.2.2:8443/spot/%s/1080p.%s" % (show.replace(":", "-"), "mkv" if "cdt8" in show else "mp4")}]}
+    return {"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB." + ("mkv" if show[:4] in ("cdt0", "cdt8") else "mp4"),
+                         "url": "https://10.0.2.2:8443/spot/%s/1080p.%s" % (show.replace(":", "-"), "mkv" if show[:4] in ("cdt0", "cdt8") else "mp4")}]}
 
 
 # Half watched, and Play is pressed while the file's start is still coming from a slow server: cdt8 is an MKV with its index
 # at the end, cdt9 an MP4 whose connection breaks off once in the part it goes on from.
+# cdt0 is that MKV on a server that is far away: it takes its time before every answer, sends the start of the file
+# quickly and the rest slowly. The player reads far ahead from the start then, before it goes to its place.
 SLOW = 1500000  # bytes a second, for each connection
 broken = []
 
@@ -90,7 +92,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/late/stream/"):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
-        spot = re.search(r"cdt[4-9]", path)
+        spot = re.search(r"cdt[04-9]", path)
         if spot and path.startswith("/meta/"):
             return self.json(meta4(spot.group(0)))
         if spot and path.startswith("/stream/"):
@@ -98,6 +100,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/spot/"):
             if "cdt5" in path:
                 time.sleep(max(0, held(path) + 27 - time.time()))
+            if "cdt0" in path:
+                time.sleep(1.2)
+                begins = re.match(r"bytes=(\d+)-", self.headers.get("Range", ""))
+                return self.clip("ahead-1080p.mkv", rate=SLOW if begins and int(begins.group(1)) > 4000000 else 12000000)
             if "cdt8" in path:
                 return self.clip("ahead-1080p.mkv", rate=SLOW)
             return self.clip("ahead-1080p.mp4", rate=SLOW if "cdt9" in path else 0, breaks="cdt9" in path)
