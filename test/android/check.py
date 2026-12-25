@@ -2,9 +2,9 @@
 test addon, lets it run into the next one and to the end, and prints what happened. Needs adb root (google_apis image).
 
 The test has three parts that can run side by side: "episodes" (subtitles, next episode), "long" (switching sources, the
-menus) and "pages" (For You, Search, rating). Without PART in the environment all run.
+menus), "pages" (For You, Search, rating) and "topic" (the published movie data arrives, and a search by topic uses it). Without PART in the environment all run.
 
-[PART=episodes|long|pages] python3 test/android/check.py tv|phone new.apk [old.apk]"""
+[PART=episodes|long|pages|topic] python3 test/android/check.py tv|phone new.apk [old.apk]"""
 import base64
 import json
 import os
@@ -321,6 +321,40 @@ if PART in ("", "pages"):
     shot("title")
     check("still running after rating", bool(sh("pidof " + PKG).strip()))
 text += log()
+if PART in ("", "topic"):
+    # The real movie data from the public release: it comes by itself, then "christmas movies" finds films by their topic.
+    def memory():
+        m = re.search(r"TOTAL(?: PSS)?:?\s+(\d+)", sh("dumpsys meminfo " + PKG))
+        return int(m.group(1)) // 1024 if m else 0
+    adb("logcat", "-c")
+    start()
+    end = time.time() + 240
+    while time.time() < end and "titles.json" not in sh("ls %s/files/movie-data" % DATA):
+        time.sleep(5)
+    files = sh("ls -l %s/files/movie-data" % DATA)
+    print(files)
+    check("the movie data arrived", "titles.json" in files and ".part" not in files)
+    print("memory with the data open: %d MB" % memory())
+    if KIND == "tv":
+        start("-a android.intent.action.SEARCH --es query 'christmas\\ movies'")
+        time.sleep(15)
+    else:
+        check("Search opens", tap("Search"))
+        time.sleep(2)
+        check("the search field is there", tap("Movies, shows or a topic"))
+        time.sleep(1)
+        sh("input text christmas%smovies")
+        time.sleep(15)
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+        ui = sh("cat /sdcard/ui.xml")
+        print("on screen:", re.findall(r'(?:text|content-desc)="([^"]+)"', ui)[:40])
+        check("films about Christmas are there", "Love Actually" in ui or "Wonderful Life" in ui)
+    shot("topic")
+    print("memory after the search: %d MB" % memory())
+    check("still running after the topic search", bool(sh("pidof " + PKG).strip()))
+    text += log()
+    check("the topic search worked", "topic search failed" not in text and "movie data:" not in text)
+    stop()
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
 print("--- app log ---")
 print(sh("tail -120 /sdcard/Android/data/%s/files/codio-log.txt" % PKG))
