@@ -80,6 +80,116 @@ final class FileIndex {
         return -1;
     }
 
+    private static final int MOOV = 0x6D6F6F76, TRAK = 0x7472616B, MDIA = 0x6D646961, MINF = 0x6D696E66, STBL = 0x7374626C,
+            MDHD = 0x6D646864, HDLR = 0x68646C72, STTS = 0x73747473, STSS = 0x73747373, STSC = 0x73747363, STCO = 0x7374636F,
+            CO64 = 0x636F3634, VIDE = 0x76696465, SOUN = 0x736F756E;
+
+    /** A box of this type between from and to: {where its content starts, where it ends}, or null. */
+    private static int[] box(byte[] b, int from, int to, int type) {
+        while (from >= 0 && from + 8 <= to) {
+            long size = int32(b, from) & 0xFFFFFFFFL;
+            int start = from + 8;
+            if (size == 1 && from + 16 <= to) {
+                size = (long) int32(b, from + 8) << 32 | int32(b, from + 12) & 0xFFFFFFFFL;
+                start = from + 16;
+            }
+            if (size < start - from || size > to - from) return null;
+            if (int32(b, from + 4) == type) return new int[]{start, (int) (from + size)};
+            from += (int) size;
+        }
+        return null;
+    }
+
+    /** MP4: the first byte any of its video and sound needs from the last key picture before this many seconds on. */
+    private static long mp4Place(byte[] head, byte[] end, double seconds) {
+        byte[] b = head;
+        int[] moov = box(head, 0, head.length, MOOV);
+        if (moov == null && end != null) moov = box(b = end, 0, end.length, MOOV);
+        if (moov == null) return -1;
+        long best = -1;
+        for (int pass = 0; pass < 2; pass++) { // the video first: its key picture says where the sound starts
+            int at = moov[0];
+            int[] trak;
+            while ((trak = box(b, at, moov[1], TRAK)) != null) {
+                at = trak[1];
+                int[] mdia = box(b, trak[0], trak[1], MDIA);
+                int[] hdlr = mdia != null ? box(b, mdia[0], mdia[1], HDLR) : null;
+                if (hdlr == null || int32(b, hdlr[0] + 8) != (pass == 0 ? VIDE : SOUN)) continue;
+                int[] mdhd = box(b, mdia[0], mdia[1], MDHD), minf = box(b, mdia[0], mdia[1], MINF);
+                int[] stbl = minf != null ? box(b, minf[0], minf[1], STBL) : null;
+                if (mdhd == null || stbl == null) continue;
+                double scale = int32(b, mdhd[0] + (b[mdhd[0]] == 1 ? 20 : 12)) & 0xFFFFFFFFL;
+                double[] key = {seconds};
+                long place = mp4Sample(b, stbl, scale, key);
+                if (place < 0) {
+                    if (pass == 0) return -1;
+                    continue;
+                }
+                if (pass == 0) seconds = key[0];
+                if (best < 0 || place < best) best = place;
+                if (pass == 0) break;
+            }
+            if (best < 0) return -1;
+        }
+        return best;
+    }
+
+    /** Where the chunk with a track's sample for this time (its last key sample before it) starts; when[0] becomes its time. */
+    private static long mp4Sample(byte[] b, int[] stbl, double scale, double[] when) {
+        int[] stts = box(b, stbl[0], stbl[1], STTS), stss = box(b, stbl[0], stbl[1], STSS), stsc = box(b, stbl[0], stbl[1], STSC);
+        int[] stco = box(b, stbl[0], stbl[1], STCO), co64 = stco == null ? box(b, stbl[0], stbl[1], CO64) : null;
+        if (stts == null || stsc == null || stco == null && co64 == null || scale <= 0) return -1;
+        long sample = sampleAt(b, stts, (long) (when[0] * scale)); // counted from 0
+        if (stss != null) {
+            long key = 0;
+            for (int i = 0, n = int32(b, stss[0] + 4); i < n; i++) {
+                long s = (int32(b, stss[0] + 8 + i * 4) & 0xFFFFFFFFL) - 1;
+                if (s > sample) break;
+                key = s;
+            }
+            sample = key;
+        }
+        when[0] = timeOf(b, stts, sample) / scale;
+        int runs = int32(b, stsc[0] + 4), chunks = int32(b, (stco != null ? stco : co64)[0] + 4);
+        long first = 0;
+        for (int i = 0; i < runs; i++) {
+            int p = stsc[0] + 8 + i * 12;
+            long chunk = int32(b, p) - 1, per = int32(b, p + 4);
+            long next = i + 1 < runs ? int32(b, p + 12) - 1 : chunks;
+            if (per <= 0 || next < chunk) return -1;
+            if (sample < first + (next - chunk) * per) {
+                int c = (int) (chunk + (sample - first) / per);
+                if (stco != null) return int32(b, stco[0] + 8 + c * 4) & 0xFFFFFFFFL;
+                int q = co64[0] + 8 + c * 8;
+                return (long) int32(b, q) << 32 | int32(b, q + 4) & 0xFFFFFFFFL;
+            }
+            first += (next - chunk) * per;
+        }
+        return -1;
+    }
+
+    private static long sampleAt(byte[] b, int[] stts, long time) {
+        long sample = 0;
+        for (int i = 0, n = int32(b, stts[0] + 4); i < n; i++) {
+            long count = int32(b, stts[0] + 8 + i * 8), delta = int32(b, stts[0] + 12 + i * 8);
+            if (delta > 0 && time < count * delta) return sample + time / delta;
+            time -= count * delta;
+            sample += count;
+        }
+        return Math.max(0, sample - 1);
+    }
+
+    private static long timeOf(byte[] b, int[] stts, long sample) {
+        long time = 0;
+        for (int i = 0, n = int32(b, stts[0] + 4); i < n; i++) {
+            long count = int32(b, stts[0] + 8 + i * 8), delta = int32(b, stts[0] + 12 + i * 8);
+            if (sample < count) return time + sample * delta;
+            time += count * delta;
+            sample -= count;
+        }
+        return time;
+    }
+
     private static int int32(byte[] b, int i) {
         return (b[i] & 0xFF) << 24 | (b[i + 1] & 0xFF) << 16 | (b[i + 2] & 0xFF) << 8 | b[i + 3] & 0xFF;
     }
@@ -130,11 +240,12 @@ final class FileIndex {
     }
 
     /**
-     * MKV: where in the file the picture for this many seconds in starts (the last of the video's entries before it),
+     * Where in the file the picture for this many seconds in starts (MKV: the last of the video's entries before it),
      * or -1. end is the last part of the file when the index is there, null when it is in the head.
      */
     static long place(byte[] head, byte[] end, double seconds) {
         try {
+            if (head.length < 8 || int32(head, 0) != 0x1A45DFA3) return mp4Place(head, end, seconds);
             long video = videoTrack(head);
             if (video < 0) return -1;
             int[] p = {0};

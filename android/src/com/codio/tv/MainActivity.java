@@ -1378,6 +1378,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         }
 
         @Override
+        public void prepareNext(com.codio.tv.ui.Store.Meta m, String videoId) {
+            if (com.codio.tv.ui.Engine.ON && playback() != null) playback.prepareNext(m, videoId);
+        }
+
+        @Override
         public void prefetch(com.codio.tv.ui.Store.Meta m, String videoId) {
             if (com.codio.tv.ui.Engine.ON) {
                 if (playback() != null) playback.sources(m, videoId);
@@ -2002,8 +2007,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
      * addon then prepares the download link before Play is pressed, instead of after. On a TV the parts of the file
      * the player starts with come along (StreamHead); phones may be on mobile data.
      */
-    private void warmTopSource(com.codio.tv.ui.Store.Sources s) {
-        final com.codio.tv.ui.Store.Source best = s.best();
+    private void warmTopSource(final com.codio.tv.ui.Store.Sources s) {
+        // (One that gave a stand-in clip is passed over: Play skips it too.)
+        com.codio.tv.ui.Store.Source top = s.best();
+        for (int i = 1; top != null && StreamHead.standIn(top.url); i++) top = i < 4 && i < s.list.size() && s.list.get(i).rank == i ? s.list.get(i) : null;
+        final com.codio.tv.ui.Store.Source best = top;
         if (best == null || !best.cached || best.url == null || !best.url.startsWith("http")) return;
         final boolean parts = !BuildConfig.PHONE && best.url.startsWith("https://");
         // (Not while something plays: it needs the connection for itself.)
@@ -2022,6 +2030,15 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                             return;
                         }
                         code = StreamHead.fetch(best.url);
+                        if (StreamHead.standIn(best.url)) {
+                            main.post(new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (store != null && store.sources == s) warmTopSource(s);
+                                }
+                            });
+                            return;
+                        }
                         StreamHead.fetchSpot(best.url, from);
                     } else {
                         java.net.HttpURLConnection c = LocalServer.openUpstream(best.url, "bytes=0-1");

@@ -104,6 +104,7 @@ final class PlayerScreen extends Screen {
         skipStart.reset();
         upNextDismissed = false;
         upNextFired = false;
+        upNextReady = false;
         final String forVideo = videoId;
         SkipTimes.load(imdb, se[0], se[1], new SkipTimes.Done() {
             @Override
@@ -134,7 +135,7 @@ final class PlayerScreen extends Screen {
     }
 
     /** The Up Next card was sent away with Back (for this episode), or its countdown already ran out. */
-    private boolean upNextDismissed, upNextFired;
+    private boolean upNextDismissed, upNextFired, upNextReady;
 
     /** The Up Next card for right now, or null. */
     private UpNext.Card upNext() {
@@ -354,6 +355,10 @@ final class PlayerScreen extends Screen {
             UpNext.Card card = upNext();
             upNextCard = card != null;
             if (card != null) {
+                if (!upNextReady) {
+                    upNextReady = true;
+                    tv.host.prepareNext(meta, next.id);
+                }
                 drawUpNext(c, card, a);
                 if (card.fire && !upNextFired && !st.paused && seekTarget < 0) {
                     upNextFired = true;

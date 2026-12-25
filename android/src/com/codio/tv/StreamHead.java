@@ -82,6 +82,19 @@ final class StreamHead {
 
     private static volatile Entry entry;
 
+    /**
+     * No film or episode is this small. What a debrid addon sends when a file isn't ready after all, or the account is
+     * at its limit, is: a short clip that says so.
+     */
+    private static final long STAND_IN = 10 * 1024 * 1024, STAND_IN_FOR = 2 * 60 * 1000;
+    private static final java.util.Map<String, Long> standIns = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** This address gave a stand-in clip a moment ago (it may be ready later). */
+    static boolean standIn(String target) {
+        Long at = target != null ? standIns.get(target) : null;
+        return at != null && SystemClock.uptimeMillis() - at < STAND_IN_FOR;
+    }
+
     private StreamHead() {
     }
 
@@ -129,18 +142,20 @@ final class StreamHead {
     /**
      * Play was pressed for a file that isn't here: its start and index are fetched after all, and the player's requests
      * wait for them (serve()). It would ask for the same parts, one by one, and take seconds to read an index that
-     * hasn't been shortened.
+     * hasn't been shortened. notIt runs (on another thread) when the address turns out to give a stand-in clip.
      */
-    static void starting(final String target) {
-        if (knows(target)) return;
-        final Entry e = new Entry(target);
+    static void starting(final String target, final Runnable notIt) {
+        final boolean here = knows(target);
+        final Entry e = here ? entry : new Entry(target);
         entry = e;
         // Not on the shared threads: addons that take their time can keep those busy.
         new Thread("codio-start") {
             @Override
             public void run() {
                 try {
-                    fetch(e);
+                    if (here) e.await(Long.MAX_VALUE);
+                    else fetch(e);
+                    if (standIn(target)) notIt.run();
                 } catch (Exception x) {
                     Log.i("CodioTiming", "start of the file not kept: " + x.getClass().getSimpleName());
                 }
@@ -175,6 +190,12 @@ final class StreamHead {
             if (m == null || !m.matches() || !m.group(1).equals("0")) return code;
             e.total = Long.parseLong(m.group(3));
             e.type = c.getContentType();
+            if (e.total < STAND_IN) {
+                Log.i("CodioTiming", "a stand-in clip of " + e.total / 1024 + " KB, not the file");
+                standIns.put(target, SystemClock.uptimeMillis());
+            } else {
+                standIns.remove(target);
+            }
             e.head = new Part(0, read(c.getInputStream(), (int) Math.min(HEAD, e.total), e));
             e.arrived();
         } finally {

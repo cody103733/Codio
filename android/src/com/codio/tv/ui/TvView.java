@@ -75,6 +75,9 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         /** Load the sources for this movie/episode in the background (the movie page runs hidden). */
         void prefetch(Store.Meta meta, String videoId);
 
+        /** The next episode is about to be offered: get it ready while this one plays on. */
+        void prepareNext(Store.Meta meta, String videoId);
+
         /** Left the movie page: stop loading sources. */
         void prefetchEnd();
 
