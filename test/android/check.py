@@ -599,6 +599,12 @@ def moves_again(seconds):
     return False
 
 
+def sound():
+    """Codio's own sound is running."""
+    uid = sh("stat -c %u " + DATA).strip()
+    return bool(re.search(r"AudioPlaybackConfiguration.*u/pid:%s/\d+ state:started" % uid, sh("dumpsys audio")))
+
+
 def show_lines(what="starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=6000):
     print("\n".join(l for l in log().splitlines() if re.search(what, l))[-most:])
 
@@ -613,18 +619,13 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
     jumps, stops = 0, []
     if PART == "hang-vlc":
         adb("logcat", "-G", "64M")
-    HELP = r"The player stopped after a jump|libVLC hangs"
+    HELP = r"The player stopped after a jump[^.]*|libVLC hangs"
 
     def stamp(l):
         return sum(float(x) * y for x, y in zip(re.search(r"(\d\d):(\d\d):(\d\d\.\d+)", l).groups(), (3600, 60, 1)))
 
     def seen(what):
         return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
-
-    def sound():
-        """Codio's own sound is running."""
-        uid = sh("stat -c %u " + DATA).strip()
-        return bool(re.search(r"AudioPlaybackConfiguration.*u/pid:%s/\d+ state:started" % uid, sh("dumpsys audio")))
 
     for go, (show, at, length) in enumerate((("cdtj", 300, 720), ("cdte", 640, 720)) * 2):
         text += "" if PART == "hang-vlc" else log()
@@ -654,6 +655,23 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 time.sleep(0.5)
                 help = seen(HELP)[helped:]
             before = [l for l in seen("going on after") if not help or stamp(l) < stamp(help[0])][-1]
+            if PART == "hang-back" and help and go % 2:
+                sh("input keyevent KEYCODE_HOME")
+                print("STOPPED", show, n + 1, "Home about %.1f s after the jump" % (time.time() - jumped))
+                stops.append("%s after %d jumps, Home" % (show, n + 1))
+                time.sleep(12)
+                start()
+                time.sleep(20)
+                shot("home-back-%s-%d" % (show, go))
+                if still():  # (paused by Home)
+                    sh("input keyevent KEYCODE_DPAD_CENTER; sleep 1; input keyevent KEYCODE_DPAD_CENTER")
+                    time.sleep(8)
+                ran = [l for l in seen("picture running") if stamp(l) > stamp(help[0])]
+                check("Codio's screen goes on after Home", moves_again(40))
+                check("the video has a picture after Home", bool(ran) and sound())
+                shot("home-playing-%s-%d" % (show, go))
+                print("\n".join(seen("stopped after|libVLC|new player|old player|starting source|loadfile|picture running|stats 10s|ANR")[-16:]))
+                break
             if PART == "hang-back" and help:
                 sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
                 at_back = len(seen("starting source|picture running"))
@@ -678,7 +696,7 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 check("its picture moves", moves_again(20))
                 check("with sound", sound())
                 shot("other-playing-%s-%d" % (show, go))
-                print("\n".join(seen("stopped after|libVLC hangs|new player|old player|starting source|loadfile|picture running|ANR")[-12:]))
+                print("\n".join(seen("stopped after|libVLC|new player|old player|starting source|loadfile|picture running|ANR")[-12:]))
                 break
             time.sleep(35)
             help = seen(HELP)[helped:]
@@ -695,7 +713,7 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
                 for part in trace.split("\n\n"):
                     if re.match(r'"(main|codio-vlc.*|codio.*|Vlc.*)"', part.strip()):
                         print("THREAD\n" + part.strip()[:3500])
-            print("\n".join(seen("stopped after|libVLC hangs|new player|old player|going on after|picture running|starting source|loadfile|stats 10s|subtitles on|ANR")[-14:]))
+            print("\n".join(seen("stopped after|libVLC|new player|old player|going on after|picture running|starting source|loadfile|stats 10s|subtitles on|ANR")[-14:]))
             shot("stopped-%s-%d-%d" % (show, go, n))
             if back:
                 check("after it: the picture moves", moves_again(20))
@@ -780,6 +798,54 @@ if PART in ("", "freeze"):
         check("the spot saved is where the jump went", low < (state.get("timeOffset") or 0) < high, state.get("timeOffset"))
         show_lines()
         text += log()
+    stop()
+if PART in ("", "home"):
+    # Home while a video plays, and while it is paused: picture, sound and spot are there again afterwards.
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtj", 300000, 720000)))
+    adb("logcat", "-c")
+    start("--es open_show cdtj --es open_type series --es open_name Film")
+    time.sleep(15)
+    if KIND == "phone":
+        check("Play is on the page", tap("(?:Play|Resume|Continue)[^\"]*E1"))
+    else:
+        keys("CENTER")
+    wait("its picture runs", r"picture running.*", 240)
+    time.sleep(12)
+    for paused in (False, True, False):
+        print("---", "paused" if paused else "playing")
+        if paused:
+            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE" if KIND == "tv" else "input tap 1140 700; sleep 1; input tap 1140 500")
+            time.sleep(8)
+            check("it is paused", still() and not sound())
+        sh("input keyevent KEYCODE_HOME")
+        time.sleep(10)
+        shot("home-out")
+        print("sound outside:", sound())
+        t0 = time.time()
+        start()
+        print("back in %.1f s" % (time.time() - t0))
+        time.sleep(8)
+        shot("home-in")
+        goes = moves_again(6)
+        print("goes on by itself:", goes)
+        if not goes:
+            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE" if KIND == "tv" else "input tap 1140 700; sleep 1; input tap 1140 500")
+            time.sleep(8)
+        check("the picture moves", moves_again(20))
+        check("with sound", sound())
+        shot("home-playing")
+        time.sleep(4)
+    check("it was never opened again", len(re.findall("starting source", log())) == 1)
+    check("libVLC answered every surface change", "didn't answer a surface change" not in log())
+    sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+    time.sleep(6)
+    state = library().get("cdtj", {}).get("state", {})
+    check("the spot is kept", 320000 < (state.get("timeOffset") or 0) < 480000, state.get("timeOffset"))
+    show_lines()
+    text += log()
     stop()
 if PART in ("", "phone-jump") and KIND == "phone":
     # The phone's own ways to jump, and the spot it keeps.
