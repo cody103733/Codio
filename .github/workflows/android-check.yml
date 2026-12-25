@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "Only this part (episodes, long, pages, topic, music, dead); empty runs all"
+        description: "Only this part (episodes, long, pages, topic, music, dead, ahead); empty runs all"
         default: ""
 
 jobs:
@@ -20,7 +20,7 @@ jobs:
       fail-fast: false
       matrix:
         on: [tv, phone, tv9]
-        part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead"]') }}
+        part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead", "ahead"]') }}
         include:
           - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-1.32.1-test-armv7.apk, old: "" }
           - { on: phone, kind: phone, api: 30, apk: Codio-Phone-1.26.1-test.apk, old: "" }
@@ -44,9 +44,18 @@ jobs:
             ffmpeg -loglevel error -f lavfi -i testsrc2=s=$s:r=10 -f lavfi -i sine=440 -t 720 -c:v libx264 -preset ultrafast -g 20 \
               -b:v 600k -minrate 600k -maxrate 600k -bufsize 600k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart long-${s#*x}p.mp4 &
           done; wait
+          # For "ahead": a stand-in clip of a few hundred KB, a real file of over 20 MB, and an https address the emulator can be made to trust.
+          ffmpeg -loglevel error -f lavfi -i color=c=gray:s=640x360:r=24 -f lavfi -i sine=440 -t 20 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart standin.mp4
+          ffmpeg -loglevel error -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440 -t 75 -c:v libx264 -preset ultrafast -g 48 \
+            -b:v 2600k -minrate 2600k -maxrate 2600k -bufsize 2600k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart ahead.mp4
+          openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Codio test CA" -keyout ca.key -out ca.pem -addext "keyUsage=critical,keyCertSign"
+          openssl req -newkey rsa:2048 -nodes -subj "/CN=10.0.2.2" -keyout server.key -out server.csr
+          printf 'subjectAltName=IP:10.0.2.2\nextendedKeyUsage=serverAuth\n' > server.ext
+          openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 -extfile server.ext -out server.crt
+          cat server.crt server.key > server.pem
           ls -la *.mp4
           [ -z "${{ matrix.old }}" ] || curl -sSLo old.apk "https://raw.githubusercontent.com/${{ github.repository }}/main/builds/${{ matrix.old }}"
-          nohup python3 test/android/server.py > addon.log 2>&1 &
+          nohup python3 -u test/android/server.py > addon.log 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

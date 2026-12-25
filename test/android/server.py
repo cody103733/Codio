@@ -4,8 +4,11 @@ import http.server
 import json
 import os
 import re
+import ssl
 import sys
+import threading
 import time
+import urllib.parse
 
 ROOT = "http://10.0.2.2:8000"
 MANIFEST = {"id": "codio.test", "version": "1.0.0", "name": "Codio test", "description": "Emulator check", "types": ["series"],
@@ -27,14 +30,34 @@ META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos":
 STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": ROOT + "/long-720p.mp4"}]}
 STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": ROOT + "/long-1080p.mp4"}]}
 DEAD_FROM = 0.55  # the part of the 1080p file that still arrives
+# Three episodes over https. The best source of the first two is a stand-in clip, and the first one's takes its time: Codio
+# only finds out after Play was pressed. The addon is slow for the third one: its sources have to be collected ahead of time.
+META3 = {"meta": {"id": "cdt3", "type": "series", "name": "Ahead show", "videos": [
+    {"id": "cdt3:1:%d" % n, "season": 1, "episode": n, "title": "Part %d" % n, "released": "2020-01-0%dT00:00:00.000Z" % n} for n in (1, 2, 3)]}}
+
+
+def streams3(n):
+    return {"streams": [{"name": "⚡ Instant %s" % q, "title": "Ahead.Show.S01E0%d.%s.WEB.mp4" % (n, q),
+                         "url": "https://10.0.2.2:8443/ahead/%d/%s.mp4" % (n, q)} for q in ("1080p", "720p")]}
+
+
 first_asked = []
+
+
+first_time = {}
+
+
+def held(path):
+    """When this was asked for first."""
+    return first_time.setdefault(path, time.time())
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def do_GET(self):
-        path = self.path.split("?")[0]
+        path = urllib.parse.unquote(self.path.split("?")[0])
+        sys.stderr.write("at %.2f %s %s\n" % (time.time() % 3600, path, self.headers.get("Range", "")))
         if path == "/manifest.json":
             return self.json(MANIFEST)
         if path == "/dead/manifest.json":
@@ -49,7 +72,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
         if path.startswith("/meta/"):
-            return self.json(META2 if "cdt2" in path else META)
+            return self.json(META3 if "cdt3" in path else META2 if "cdt2" in path else META)
+        if path.startswith("/stream/") and "cdt3" in path:
+            n = int(re.search(r"(\d)\.json", path).group(1))
+            if n == 3:
+                time.sleep(4)
+            return self.json(streams3(n))
+        if path in ("/ahead/1/1080p.mp4", "/ahead/2/1080p.mp4"):
+            if "/1/" in path:
+                time.sleep(max(0, held(path) + 25 - time.time()))
+            return self.clip("standin.mp4")
+        if path.startswith("/ahead/"):
+            return self.clip("ahead.mp4")
         if path.startswith("/stream/"):
             return self.json(STREAMS2 if "cdt2" in path else STREAMS)
         if path == "/long-720p.mp4":
@@ -110,4 +144,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
         sys.stderr.write("addon: " + fmt % args + "\n")
 
 
+if os.path.exists("server.pem"):
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain("server.pem")
+    secure = http.server.ThreadingHTTPServer(("", 8443), Handler)
+    # The handshake belongs to the connection's own thread, or one slow connection holds up the rest.
+    secure.socket = context.wrap_socket(secure.socket, server_side=True, do_handshake_on_connect=False)
+    threading.Thread(target=secure.serve_forever, daemon=True).start()
 http.server.ThreadingHTTPServer(("", 8000), Handler).serve_forever()

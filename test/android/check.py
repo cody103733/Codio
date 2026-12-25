@@ -25,7 +25,7 @@ failures = []
 
 
 def adb(*a, **k):
-    return subprocess.run(["adb", *a], capture_output=True, text=True, timeout=180, input=k.get("input")).stdout
+    return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace", timeout=180, input=k.get("input")).stdout
 
 
 def sh(cmd, **k):
@@ -276,6 +276,61 @@ if PART in ("", "long"):
         time.sleep(4)
         shot("settings")
     check("still running after the menus", bool(sh("pidof " + PKG).strip()))
+if PART in ("", "ahead") and KIND == "tv":
+    # Stand-in clips (what a debrid addon sends when a file isn't ready) are skipped, and the next episode is got ready
+    # while Up Next shows. Only https sources are looked at ahead of time, so the test addon's certificate is trusted first.
+    text += log()
+    stop()
+    certs = "/system/etc/security/cacerts"
+    adb("push", "ca.pem", "/data/local/tmp/ca.pem")
+    name = subprocess.run(["openssl", "x509", "-in", "ca.pem", "-noout", "-subject_hash_old"], capture_output=True, text=True).stdout.strip() + ".0"
+    print(sh("mkdir -p /data/local/tmp/certs && cp %s/* /data/local/tmp/certs/ && cp /data/local/tmp/ca.pem /data/local/tmp/certs/%s && mount -t tmpfs tmpfs %s"
+             " && cp /data/local/tmp/certs/* %s/ && chmod 644 %s/* && chcon -R u:object_r:system_file:s0 %s; ls %s | wc -l" % (certs, name, certs, certs, certs, certs, certs)))
+    adb("logcat", "-c")
+    start("--es open_show cdt3 --es open_type series --es open_name Ahead")
+    time.sleep(15)
+    shot("ahead-detail")
+    check("the stand-in isn't known yet when Play is pressed", "a stand-in clip" not in log())
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    wait("the stand-in clip is noticed", r"a stand-in clip of \d+ KB, not the file", 60)
+    wait("the real file starts instead", r"starting source 2/2 720p.*", 20)
+    wait("its picture runs", r"picture running.*", 240)
+    check("nothing of the stand-in counts as watched", (library().get("cdt3", {}).get("state", {}).get("timesWatched") or 0) == 0)
+
+    def asked(what):
+        return [float(l.split()[1]) for l in open("addon.log") if l.startswith("at ") and what in l]
+
+    wait("Up Next gets episode 2 ready", r"next episode: 2 sources, 2 to try", 150)
+    time.sleep(3)
+    shot("up-next")
+    check("episode 2's stand-in is found while Up Next shows", len(re.findall("a stand-in clip", log())) >= 2)
+    end = time.time() + 60
+    while time.time() < end and len(re.findall(r"starting source 2/2 720p", log())) < 2:
+        time.sleep(1)
+    check("episode 2 starts with the real file", len(re.findall(r"starting source 2/2 720p", log())) >= 2)
+    check("episode 2's stand-in never reached the player", len(re.findall(r"starting source 1/2", log())) <= 1)
+    check("episode 2's sources were asked for once", len(asked("/stream/series/cdt3:1:2")) == 1, asked("/stream/series/cdt3:1:2"))
+    end = time.time() + 180
+    while time.time() < end and len(re.findall(r"next episode: 2 sources", log())) < 2:
+        time.sleep(2)
+    check("Up Next gets episode 3 ready", len(re.findall(r"next episode: 2 sources", log())) >= 2)
+    # (Episode 1 tried its best source too, before that turned out to be a stand-in.)
+    end = time.time() + 90
+    while time.time() < end and len(re.findall(r"starting source 1/2 1080p", log())) < 2:
+        time.sleep(1)
+    check("episode 3 starts with its best source", len(re.findall(r"starting source 1/2 1080p", log())) >= 2)
+    time.sleep(10)
+    shot("episode-3")
+    stream, file = asked("/stream/series/cdt3:1:3"), asked("/ahead/3/1080p.mp4")
+    lines = log().splitlines()
+    print("\n".join(l for l in lines if re.search(r"starting source|next episode:|stand-in|end-file|picture running|a source didn't|CodioTiming", l)))
+    began = [l for l in lines if "starting source 1/2 1080p" in l][1:2]
+    check("episode 3's sources were asked for once", len(stream) == 1, stream)
+    # (The emulator's clock is the machine's, but may be in another time zone: only minutes and seconds are compared.)
+    m = re.search(r"\d\d:(\d\d):(\d\d\.\d+)", began[0]) if began else None
+    ahead = ((int(m.group(1)) * 60 + float(m.group(2))) - file[0]) % 3600 if m and file else -1
+    check("episode 3's file was fetched before it started", 1 < ahead < 60, "%.1f s before" % ahead)
+    check("still running after the episodes", bool(sh("pidof " + PKG).strip()))
 if PART in ("", "pages"):
     # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
     adb("logcat", "-c")
