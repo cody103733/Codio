@@ -258,6 +258,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         }
         if (p != null && "vlc".equals(p.engine()) && !BuildConfig.PHONE) {
             final android.content.SharedPreferences dvPrefs = prefs;
+            DvShell.askDevice(getApplicationContext());
             DvShell dv = new DvShell(this, null, dvVideo, dvSubs, video, subtitles, getCacheDir());
             final HybridShell h = new HybridShell(p, dv, new HybridShell.Policy() {
                 @Override
@@ -657,6 +658,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             Log.w(TAG, "notification permission not asked: " + e);
         }
     }
+
+    private boolean toldSilent;
 
     private void tellViewer(String text) {
         if (tvUi instanceof com.codio.tv.ui.TvView) ((com.codio.tv.ui.TvView) tvUi).toast(text);
@@ -2224,7 +2227,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             @Override
             public boolean dvPreferred() {
                 if (BuildConfig.PHONE || "off".equals(getSharedPreferences("codio", MODE_PRIVATE).getString("dolby_vision", "on"))) return false;
-                return DvShell.deviceSupports(MainActivity.this);
+                boolean yes = DvShell.deviceSupports(MainActivity.this);
+                if (DvShell.silent && !toldSilent) {
+                    toldSilent = true;
+                    tellViewer("This TV's own video system isn't answering. If videos don't play, restart the TV.");
+                }
+                return yes;
             }
 
             @Override

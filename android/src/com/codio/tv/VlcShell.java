@@ -437,6 +437,11 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                 @Override public void run() {
                     Task t = task;
                     if (mine != asked || opened >= mine || t == null || android.os.SystemClock.uptimeMillis() - t.since < STUCK_MS - 500) return;
+                    if (replaced >= 2) {
+                        Log.e(TAG, "a new player hangs too: Android's media service may be stuck");
+                        return;
+                    }
+                    replaced++;
                     replacePlayer();
                     if (open) handle("mpv-command", again);
                 }
@@ -469,7 +474,10 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
             } finally {
                 if (task == t) {
                     task = null;
-                    if (cmd.length > 0 && "loadfile".equals(cmd[0])) opened = n;
+                    if (cmd.length > 0 && "loadfile".equals(cmd[0])) {
+                        opened = n;
+                        replaced = 0;
+                    }
                 }
             }
         }
@@ -492,6 +500,8 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
     private final Object askedLock = new Object();
     /** loadfile and stop commands: how many were asked for, and the last one of them when a file last got opened. */
     private volatile int asked, opened;
+    /** New players in a row since a file last got opened. */
+    private volatile int replaced;
 
     /** Main thread. The stuck player is left behind with its thread; a new one gets new surfaces. */
     private void replacePlayer() {
