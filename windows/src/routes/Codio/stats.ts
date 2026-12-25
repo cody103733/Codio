@@ -3,7 +3,7 @@
 // account (hidden library entry codio:stats, one slot per device), so all of them show the same totals. Same rules and
 // format as android/.../ui/Stats.java and ios/Codio/Store/Stats.swift (DESIGN.md "Your stats").
 
-import { savedProfile } from 'codio/engine/saved';
+import { savedLibrary, savedProfile } from 'codio/engine/saved';
 import type { MusicTrack } from './music/types';
 import { codioCore } from 'codio/autoplay/core';
 
@@ -51,28 +51,15 @@ let dirty = true;
 
 export type LibraryEntry = { id: string, type: string, name: string, poster: string | null, overall: number, lastWatched: string | null };
 
-// The whole library as the engine saved it ('library', then 'library_recent', which is newer), removed and temp titles too.
-export const libraryEntries = (): LibraryEntry[] => {
-    const out = new Map<string, LibraryEntry>();
-    ['library', 'library_recent'].forEach((key) => {
-        const items = readJson(key)?.items;
-        if (!items || typeof items !== 'object') return;
-        Object.keys(items).forEach((k) => {
-            const it = items[k];
-            if (!it || typeof it !== 'object') return;
-            const id = String(it._id ?? k);
-            out.set(id, {
-                id,
-                type: String(it.type ?? ''),
-                name: String(it.name ?? ''),
-                poster: typeof it.poster === 'string' ? it.poster : null,
-                overall: Number(it.state?.overallTimeWatched) || 0,
-                lastWatched: typeof it.state?.lastWatched === 'string' ? it.state.lastWatched : null,
-            });
-        });
-    });
-    return Array.from(out.values());
-};
+// The whole library, removed and temp titles too.
+export const libraryEntries = (): LibraryEntry[] => savedLibrary().map((it) => ({
+    id: it._id,
+    type: String(it.type ?? ''),
+    name: String(it.name ?? ''),
+    poster: typeof it.poster === 'string' ? it.poster : null,
+    overall: Number(it.state?.overallTimeWatched) || 0,
+    lastWatched: typeof it.state?.lastWatched === 'string' ? it.state.lastWatched : null,
+}));
 
 // ---- Counting what plays
 

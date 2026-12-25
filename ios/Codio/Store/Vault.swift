@@ -1,7 +1,7 @@
 import Foundation
 
-/// Sync passcode: the private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) follow
-/// you to every device signed in to the same Stremio account, locked with a passcode only you know. They're encrypted
+/// Sync passcode: the private settings (TMDB key, music addon links, ListenBrainz sign-in, MusicBrainz server) and your
+/// star ratings follow you to every device signed in to the same Stremio account, locked with a passcode only you know. They're encrypted
 /// (PBKDF2-SHA256 600,000 rounds, then AES-256-GCM) and kept in a hidden library entry, "codio:vault", which Stremio
 /// stores but can't open. The locking, unlocking, merge rules and the hidden entry are Codio's shared core
 /// (core/src/vault.rs), the same code on every app; this class keeps the requests, the phone's values and the random
@@ -13,7 +13,7 @@ final class Vault: ObservableObject {
     static let vaultId = "codio:vault"
     static let iterations = 600_000
     static let minPasscode = 6
-    static let help = "One passcode unlocks your private settings on every device: the TMDB key, music addon links, your ListenBrainz sign-in and the MusicBrainz server. They're locked with the passcode before they go to your Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device."
+    static let help = "One passcode unlocks your private settings on every device: the TMDB key, music addon links, your ListenBrainz sign-in, the MusicBrainz server and your star ratings. They're locked with the passcode before they go to your Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device."
     private static let api = "https://api.strem.io/api/"
     private static let pullEvery: TimeInterval = 10 * 60
 
@@ -153,7 +153,7 @@ final class Vault: ObservableObject {
 
     // MARK: What is synced, as it is on this phone
 
-    static let names = ["tmdbKey", "musicAddons", "listenBrainz", "musicBrainzServer", "lastfmKey"]
+    static let names = ["tmdbKey", "musicAddons", "listenBrainz", "musicBrainzServer", "lastfmKey", "ratings"]
 
     private func read(_ name: String) -> Any {
         switch name {
@@ -168,6 +168,8 @@ final class Vault: ObservableObject {
             return (UserDefaults.standard.string(forKey: MB.baseKey) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
         case "lastfmKey":
             return Chart.lastfmKey
+        case "ratings":
+            return Ratings.shared.all
         default:
             return NSNull()
         }
@@ -182,7 +184,6 @@ final class Vault: ObservableObject {
         case "tmdbKey":
             let k = (v as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
             if k.isEmpty { UserDefaults.standard.removeObject(forKey: "tmdb_key") } else { UserDefaults.standard.set(k, forKey: "tmdb_key") }
-            ForYou.shared.invalidate()
         case "musicAddons":
             let list = Vault.addonList(v).compactMap { o -> MusicAddon? in
                 guard let url = o["url"] as? String, let m = o["manifest"],
@@ -200,6 +201,8 @@ final class Vault: ObservableObject {
             UserDefaults.standard.set((v as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines), forKey: MB.baseKey)
         case "lastfmKey":
             Chart.lastfmKey = v as? String ?? ""
+        case "ratings":
+            if let list = v as? JSON { Ratings.shared.keep(list) }
         default:
             break
         }
@@ -256,6 +259,8 @@ final class Vault: ObservableObject {
     private func syncWith(_ key: String, salt s: String, iter n: Int, fresh: Bool = false) async throws {
         guard let auth = authKey, let id = accountId else { throw Failure(message: "Sign in first") }
         let box = fresh ? nil : try await Vault.readBox(auth)
+        // Another profile was picked meanwhile: its ratings must not go into this account's box.
+        guard id == accountId else { return }
         var remote: Any = NSNull()
         if let box = box {
             guard let opened = Vault.open(key, box, salt: s) else {

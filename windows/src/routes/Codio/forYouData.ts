@@ -1,160 +1,76 @@
-// For You: picks made for you, on this PC, from what you watch (DESIGN.md "For You"). The picking itself is in
-// Codio's shared core (core/src/foryou.rs), the same code on every app: taste profile from your history, TMDB
-// "recommendations"/"similar" candidates, 512-number feature-hashing embeddings, a stable daily shake and a few
-// wildcards. This file reads the library, makes the TMDB lookups (your own key) and keeps the result.
-// Nothing leaves the PC except those lookups.
+// For You and "More like this": picks made on this PC from everything you watched and rated (DESIGN.md "For You"). The
+// picking is in Codio's shared core (core/src/foryou.rs), the same on every app; this file hands it the library and the
+// ratings, and keeps the day's picks. Nothing leaves the PC.
 
 import type { Meta } from './api';
 import { profileId } from './stats';
+import { allRatings } from './ratings';
+import { savedLibrary } from 'codio/engine/saved';
 import { codioCore } from 'codio/autoplay/core';
 
-export type Pick = Meta & { reason: string };
-export type PickRow = { id: string, title: string, items: Pick[] };
-export type ForYouResult = { day: string, sig: string, builtAt: number, rows: PickRow[] };
+export type PickRow = { id: string, title: string, items: Meta[] };
+export type ForYouResult = { day: string, mix: number, sig: string, rows: PickRow[] };
 
-const API = 'https://api.themoviedb.org/3';
-const STORE = 'codioForYou';
-const PARALLEL = 6;
+const storeKey = () => `codioForYou2|${profileId()}`;
 
-export const tmdbKey = () => {
-    try { return (localStorage.getItem('codio.tmdbKey') ?? '').trim(); } catch (_e) { return ''; }
-};
-
-export const today = () => {
+const today = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-// ---- Your history
+// What the core reads: the library, the ratings and the time.
+const history = () => ({ items: savedLibrary(), ratings: allRatings(), now: Date.now() });
 
-type Seed = { imdb: string, kind: 'movie' | 'tv', name: string, weight: number };
-type Seeds = { seeds: Seed[], signature: string, seen: string[] };
-
-const readJson = (key: string): any => {
-    try { return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {}; } catch (_e) { return {}; }
-};
-
-// The engine's library items (library, then library_recent), as the core reads them.
-const libraryItems = (): any[] => {
-    const out: any[] = [];
-    ['library', 'library_recent'].forEach((key) => {
-        const items = readJson(key)?.items;
-        if (!items || typeof items !== 'object') return;
-        Object.keys(items).forEach((k) => {
-            const it = items[k];
-            if (it && typeof it === 'object') out.push({ ...it, _id: String(it._id ?? k) });
-        });
-    });
-    return out;
-};
-
-const seedsNow = (): Seeds | null => {
-    const core = codioCore();
-    if (!core) return null;
+export const cached = (): ForYouResult | null => {
     try {
-        return core.call('forYouSeeds', { items: libraryItems(), now: Date.now() }) as Seeds;
-    } catch (e) {
-        console.error('core forYouSeeds', e);
+        const v = JSON.parse(localStorage.getItem(storeKey()) ?? 'null');
+        return Array.isArray(v?.rows) ? v as ForYouResult : null;
+    } catch (_e) {
         return null;
     }
 };
 
-// ---- TMDB
-
-const memo = new Map<string, Promise<any>>();
-const get = (path: string): Promise<any> => {
-    const key = tmdbKey();
-    const url = `${API}${path}${path.includes('?') ? '&' : '?'}api_key=${key}`;
-    const hit = memo.get(url);
-    if (hit) return hit;
-    const p = fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    memo.set(url, p);
-    if (memo.size > 400) memo.delete(memo.keys().next().value as string);
-    return p;
-};
-
-const pool = async <T, R>(list: T[], fn: (t: T) => Promise<R>): Promise<R[]> => {
-    const out: R[] = new Array(list.length);
-    let next = 0;
-    const worker = async () => {
-        while (next < list.length) {
-            const i = next++;
-            out[i] = await fn(list[i]);
-        }
-    };
-    await Promise.all(Array.from({ length: Math.min(PARALLEL, list.length) }, worker));
-    return out;
-};
-
-const findTmdb = async (imdb: string, kind: 'movie' | 'tv'): Promise<{ kind: 'movie' | 'tv', id: number } | null> => {
-    const f = await get(`/find/${imdb}?external_source=imdb_id`);
-    const movie = f?.movie_results?.[0];
-    const tv = f?.tv_results?.[0];
-    const first = kind === 'tv' ? (tv ? { kind: 'tv', r: tv } : movie ? { kind: 'movie', r: movie } : null) : (movie ? { kind: 'movie', r: movie } : tv ? { kind: 'tv', r: tv } : null);
-    return first && typeof first.r.id === 'number' ? { kind: first.kind as 'movie' | 'tv', id: first.r.id } : null;
-};
-
-const storeKey = () => `${STORE}|${profileId()}`;
-
-export const cached = (): ForYouResult | null => {
-    const v = readJson(storeKey());
-    return Array.isArray(v?.rows) ? v as ForYouResult : null;
-};
-
-// Whether the saved picks are stale: a new day, or something new watched (after half an hour).
+// Whether the saved picks are out of date: a new day, or something new watched or rated.
 export const needsBuild = (): boolean => {
     const c = cached();
-    if (!c) return true;
-    if (c.day !== today()) return true;
-    return c.sig !== (seedsNow()?.signature ?? c.sig) && Date.now() - c.builtAt > 30 * 60e3;
+    if (!c || c.day !== today()) return true;
+    try {
+        return c.sig !== codioCore()?.call('forYouSeeds', history()).signature;
+    } catch (_e) {
+        return true;
+    }
 };
 
-export type BuildState = 'nokey' | 'nohistory' | 'ok' | 'failed';
-
 // Fields the pages expect that the core leaves out.
-const toPick = (p: any): Pick => ({
-    logo: null, runtime: null, cast: [], videos: [], genres: [],
-    ...p,
-    poster: p.poster ?? null,
-    background: p.background ?? null,
-    description: p.description ?? null,
-    releaseInfo: p.releaseInfo ?? null,
-    imdbRating: p.imdbRating ?? null,
+const toMeta = (p: any): Meta => ({
+    logo: null, runtime: null, cast: [], videos: [], genres: [], releaseInfo: null, imdbRating: null, description: null, ...p,
 });
+const toRows = (rows: any[]): PickRow[] => rows.map((r) => ({ id: r.id, title: r.title, items: r.items.map(toMeta) }));
 
-export const build = async (): Promise<{ state: BuildState, result: ForYouResult | null }> => {
-    if (!tmdbKey()) return { state: 'nokey', result: null };
-    const core = codioCore();
-    const s = seedsNow();
-    if (!core || !s) return { state: 'failed', result: null };
-    if (s.seeds.length === 0) return { state: 'nohistory', result: null };
+// New picks, or what the page says instead. `fresh` = other picks than today's so far.
+export const build = (fresh: boolean): { result: ForYouResult | null, message: string | null } => {
     const day = today();
-
-    // Seeds: their details, keywords, credits and both candidate lists in one call each.
-    const seedInfo = await pool(s.seeds, async (seed) => {
-        const t = await findTmdb(seed.imdb, seed.kind);
-        if (!t) return null;
-        const d = await get(`/${t.kind}/${t.id}?append_to_response=keywords,credits,recommendations,similar`);
-        return d ? { seed: { ...seed, kind: t.kind }, key: `${t.kind}:${t.id}`, d } : null;
-    });
-    const seeds = seedInfo.filter((x) => !!x);
-    if (seeds.length === 0) return { state: 'failed', result: null };
-    const trending = ((await get('/trending/all/week'))?.results ?? []).slice(0, 20);
-
-    let rows: PickRow[] = [];
+    const old = cached();
+    const mix = (old?.day === day ? old.mix || 0 : 0) + (fresh ? 1 : 0);
     try {
-        const plan: { kind: string, id: number }[] = core.call('forYouPlan', { seeds, trending, day });
-        const details = await pool(plan, (c) => get(`/${c.kind}/${c.id}?append_to_response=keywords,credits,external_ids`));
-        const out: any[] = core.call('forYouRows', { seeds, trending, day, seen: s.seen, details });
-        rows = out.map((r) => ({ id: r.id, title: r.title, items: r.items.map(toPick) }));
-    } catch (e) {
-        console.error('core forYouRows', e);
-        return { state: 'failed', result: null };
-    }
-
-    const result: ForYouResult = { day, sig: s.signature, builtAt: Date.now(), rows };
-    if (rows.length > 0) {
+        const r = codioCore()?.call('forYou', { ...history(), day: mix > 0 ? `${day}#${mix}` : day });
+        if (!r) return { result: null, message: 'Couldn\'t make your picks.' };
+        if (r.rows.length === 0) return { result: null, message: r.message };
+        const result = { day, mix, sig: r.signature, rows: toRows(r.rows) };
         try { localStorage.setItem(storeKey(), JSON.stringify(result)); } catch (_e) { /* storage full */ }
+        return { result, message: null };
+    } catch (e) {
+        console.error('core forYou', e);
+        return { result: null, message: 'Couldn\'t make your picks.' };
     }
-    return { state: rows.length > 0 ? 'ok' : 'failed', result };
+};
+
+// The "More like this" row for a title's page; empty when there is nothing.
+export const moreLikeThis = (id: string): PickRow[] => {
+    try {
+        return toRows(codioCore()?.call('moreLikeThis', { ...history(), imdb: id })?.rows ?? []);
+    } catch (e) {
+        console.error('core moreLikeThis', e);
+        return [];
+    }
 };

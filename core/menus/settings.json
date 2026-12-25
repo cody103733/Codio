@@ -1014,8 +1014,8 @@
     }
   ],
   "texts": {
-    "sync": "One passcode unlocks your private settings on every device: the TMDB key, music addon links, your ListenBrainz sign-in and the MusicBrainz server. They're locked with the passcode before they go to your Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device.",
-    "cast": "Actors' photos, Top Picks and For You use TMDB with your own free API key (themoviedb.org, Settings, API). With a sync passcode, your other devices get it too. Without a key, the cast shows names only.",
+    "sync": "One passcode unlocks your private settings on every device: the TMDB key, music addon links, your ListenBrainz sign-in, the MusicBrainz server and your star ratings. They're locked with the passcode before they go to your Stremio account, so nobody without it (Stremio included) can read them. Enter the same passcode once on each device.",
+    "cast": "Actors' photos and trailers come from TMDB with your own free API key (themoviedb.org, Settings, API). With a sync passcode, your other devices get it too. Without a key, the cast shows names only.",
     "cast@tv": "Actors' photos and characters come from TMDB with your own free API key (themoviedb.org, Settings, API). Press OK to type it in. With a sync passcode (below), your other devices get it too. Without a key, the cast shows names only.",
     "legal": "Free software (GNU GPL v2) based on Stremio Web. Not affiliated with Stremio, TMDB or any addon. Codio hosts no content: you are responsible for the addons you use. No warranty. Notices and privacy: github.com/cody103733/Codio.",
     "legal@tv": "Free software (GNU GPL v2) based on Stremio Web. Not affiliated with Stremio, TMDB or any addon. Codio hosts no content: you are responsible for the addons you use. No warranty. Notices and privacy: github.com/cody103733/Codio. Press OK to open.",

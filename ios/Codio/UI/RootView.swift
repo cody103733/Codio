@@ -36,10 +36,10 @@ struct RootView: View {
             if profiles.showPicker, engine.overlay == .none {
                 ProfilePicker().transition(.opacity).zIndex(2)
             }
-            if engine.overlay == .none, let m = engine.askRating {
+            if engine.overlay == .none, let r = engine.rating {
                 ZStack(alignment: .bottom) {
-                    Color.black.opacity(0.5).ignoresSafeArea().onTapGesture { engine.askRating = nil }
-                    RateCard(meta: m).padding(.bottom, 70)
+                    Color.black.opacity(0.5).ignoresSafeArea().onTapGesture { engine.rating = nil }
+                    RateCard(meta: r.meta, asked: r.asked).id(r.meta.id).padding(.bottom, 70)
                 }
                 .transition(.opacity)
             }

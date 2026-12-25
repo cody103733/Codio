@@ -15,6 +15,7 @@ struct DetailView: View {
     @State private var trailer: String?
     @State private var trailerPage: URL?
     @State private var sendItem: SendToTVItem?
+    @State private var more: [ForYou.Row] = []
 
     private var isSeries: Bool { meta.type == "series" || (!meta.videos.isEmpty && meta.type != "movie") }
 
@@ -56,11 +57,11 @@ struct DetailView: View {
                         Text("Starring: " + meta.cast.prefix(4).joined(separator: ", ")).font(.caption).foregroundColor(Theme.dim).lineLimit(2)
                     }
                     actionIcons
-                    rating
                 }
                 .padding(.horizontal, 16)
                 CastRow(meta: meta)
                 if isSeries { episodes }
+                ForEach(more) { r in PosterRow(title: r.title, items: r.items).padding(.top, 12) }
             }
             .padding(.bottom, 30)
         }
@@ -91,6 +92,7 @@ struct DetailView: View {
             engine.prefetch(meta, playTarget)
         }
         .onDisappear { engine.prefetchEnd() }
+        .task { more = await ForYou.shared.moreLikeThis(meta, store) }
         .task(id: meta.full) { trailer = await Trailer.find(for: meta) }
         .sheet(item: Binding(get: { trailerPage.map { TrailerPage(url: $0) } }, set: { trailerPage = $0?.url })) { p in
             WebSheet(url: p.url).ignoresSafeArea()
@@ -123,25 +125,12 @@ struct DetailView: View {
         }
     }
 
-    /// Your stars for this title (they feed Top Picks for You).
-    private var rating: some View {
-        HStack(spacing: 12) {
-            Text(ratings.stars(meta.id) > 0 ? "Your rating" : "Rate this").font(.caption).foregroundColor(Theme.dim)
-            StarRating(stars: ratings.stars(meta.id), size: 22) { s in
-                ratings.set(meta, s)
-                if s > 0 { engine.show(toast: "Rated \(s) star" + (s == 1 ? "" : "s")) }
-            }
-        }
-        .padding(.top, 10)
-    }
-
     /// Everything else you can do, as Netflix's small icon buttons under the description (Share sits in the top corner).
     private var actionIcons: some View {
-        HStack(spacing: 24) {
-            ForEach(Menus.titleButtons.filter { ["library", "trailer", "sendToTv", "sources"].contains($0.id) }) { actionIcon($0) }
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(Menus.titleButtons.filter { ["library", "rate", "trailer", "sendToTv", "sources"].contains($0.id) }) { actionIcon($0) }
         }
         .padding(.top, 8)
-        .padding(.leading, 8)
     }
 
     /// One of the icon buttons, in the core's order and wording. Play and Download are the big buttons above, and an id
@@ -154,6 +143,11 @@ struct DetailView: View {
                 if inLib { engine.ctx("RemoveFromLibrary", meta.id) } else { engine.ctx("AddToLibrary", Store.preview(meta)) }
                 store.markInLibrary(meta, !inLib)
                 engine.show(toast: inLib ? "Removed from Library" : "Added to Library")
+            }
+        case "rate":
+            let look = Ratings.look(ratings.stars(meta.id))
+            iconButton(look.stars > 0 ? "star.fill" : "star", look.stars > 0 ? look.button : b.label) {
+                engine.rating = Engine.RatingRequest(meta: meta)
             }
         case "trailer":
             if let t = trailer {
@@ -183,7 +177,8 @@ struct DetailView: View {
             Text(text).font(.caption2).foregroundColor(Theme.dim)
         }
         .foregroundColor(.white)
-        .frame(minWidth: 50)
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
     }
 
     private var buttons: some View {

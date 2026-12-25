@@ -18,6 +18,10 @@ import {
 } from './downloads';
 import { useTrailer, TrailerPlayer } from './Trailer';
 import { labelOf, menus, type MenuItem } from './menus';
+import { Row } from './Home';
+import { RateButton } from './Rating';
+import { moreLikeThis, type PickRow } from './forYouData';
+import { useOpen } from './useCodio';
 
 type Source = {
     link: string,
@@ -196,6 +200,30 @@ const Detail = () => {
     const episodes = useMemo(() => meta.videos.filter((v) => v.season === season), [meta.videos, season]);
     const [episodeFocus, setEpisodeFocus] = useState<Video | null>(null);
     const [lifted, setLifted] = useState(false);
+
+    // ---- More like this, at the bottom. Made once the page is drawn: it compares the whole movie list.
+    const { open: openTitle, play: playTitle } = useOpen();
+    const [more, setMore] = useState<PickRow[]>([]);
+    const [atMore, setAtMore] = useState(false);
+    useEffect(() => {
+        setMore([]);
+        setAtMore(false);
+        const timer = setTimeout(() => setMore(moreLikeThis(id)), 400);
+        return () => clearTimeout(timer);
+    }, [id]);
+    const movedAt = useRef(0);
+    // The wheel moves the page between its parts: the top, the episodes, More like this. One part at a time.
+    const onWheel = (e: React.WheelEvent) => {
+        if (play || showSources || e.shiftKey || e.deltaY === 0) return;
+        if (Date.now() - movedAt.current < 420) return;
+        const down = e.deltaY > 0;
+        if (down && isSeries && !lifted) setLifted(true);
+        else if (down && more.length > 0 && !atMore) setAtMore(true);
+        else if (!down && atMore) setAtMore(false);
+        else if (!down && lifted) setLifted(false);
+        else return;
+        movedAt.current = Date.now();
+    };
 
     // ---- Sources, in auto-play's order first
     const runtime = useMemo(() => {
@@ -533,7 +561,8 @@ const Detail = () => {
         return v && videoId !== meta.id ? `S${v.season} E${v.episode}${v.title ? `  ·  ${v.title}` : ''}` : null;
     };
 
-    const lift = lifted && isSeries ? -150 : 0;
+    const moreTop = isSeries ? 1160 : 800;
+    const lift = atMore ? 600 - moreTop : lifted && isSeries ? -150 : 0;
     const shownEpisode = lifted && episodeFocus ? episodeFocus : null;
 
     // The buttons in the core's order and words (menus.ts). Download is Windows' own: it goes just before Sources.
@@ -541,6 +570,7 @@ const Detail = () => {
     const buttonOf = (b: MenuItem) => {
         if (b.id === 'play') return <CodioButton key={b.id} label={playLabel} play primary autoFocus onClick={onPlayMain} />;
         if (b.id === 'library') return ready ? <CodioButton key={b.id} label={inList ? b.labelOn ?? b.label : b.label} onClick={toggleList} /> : null;
+        if (b.id === 'rate') return ready ? <RateButton key={b.id} id={id} type={type} name={meta.name} /> : null;
         if (b.id === 'trailer') return ready && trailer ? <CodioButton key={b.id} label={b.label} onClick={() => setShowTrailer(true)} /> : null;
         if (b.id === 'sources') return offline ? null : <CodioButton key={b.id} label={b.label} onClick={onChooseSource} />;
         return null;
@@ -550,11 +580,7 @@ const Detail = () => {
     if (!titleButtons.some((b) => b.id === 'sources')) buttons.push(download);
 
     return (
-        <div className={classnames(styles['codio'], styles['detail'])} onWheel={(e) => {
-            if (!isSeries || play || showSources || e.shiftKey) return;
-            if (e.deltaY > 0) setLifted(true);
-            else if (e.deltaY < 0) setLifted(false);
-        }}>
+        <div className={classnames(styles['codio'], styles['detail'])} onWheel={onWheel}>
             <Backdrop src={backgroundOf(top)} />
             <div className={styles['detail-body']} style={{ transform: `translateY(calc(var(--u) * ${lift}))` }}>
                 <div className={styles['detail-top']}>
@@ -574,7 +600,7 @@ const Detail = () => {
                             </div>
                     }
                 </div>
-                <div className={styles['detail-buttons']} onFocus={() => setLifted(false)}>
+                <div className={styles['detail-buttons']} onFocus={() => { setLifted(false); setAtMore(false); }}>
                     {buttons}
                     <span className={styles['source-status']}>{movieDownload?.state === 'done' ? `Downloaded${movieDownload.quality ? `  ·  ${qualityLabel(movieDownload.quality)}` : ''}  ·  plays without internet` : movieDownload?.state === 'failed' ? `Download failed: ${movieDownload.error ?? ''}` : offline ? 'Offline  ·  showing your downloads' : statusText}</span>
                 </div>
@@ -582,7 +608,7 @@ const Detail = () => {
                 {metaFailed ? <div className={styles['detail-error']}>Couldn't load this title.</div> : null}
                 {
                     isSeries ?
-                        <div className={styles['episodes-zone']} onFocus={(e) => { if (e.target.matches(':focus-visible')) setLifted(true); }}>
+                        <div className={styles['episodes-zone']} onFocus={(e) => { if (e.target.matches(':focus-visible')) { setLifted(true); setAtMore(false); } }}>
                             <Strip className={styles['season-strip']}>
                                 {seasons.map((s) => <Chip key={s} label={s === 0 ? 'Specials' : `Season ${s}`} selected={s === season} onClick={() => setSeason(s)} />)}
                             </Strip>
@@ -620,6 +646,13 @@ const Detail = () => {
                                     })
                                 }
                             </Strip>
+                        </div>
+                        : null
+                }
+                {
+                    more.length > 0 && metaKnown ?
+                        <div className={styles['detail-more']} style={{ top: `calc(var(--u) * ${moreTop})` }} onFocus={(e) => { if (e.target.matches(':focus-visible')) setAtMore(true); }}>
+                            {more.map((r) => <Row key={r.id} eager title={r.title} catalog={null} items={r.items} onFocusItem={() => { /* the page keeps its own picture */ }} onOpen={openTitle} onPlay={playTitle} />)}
                         </div>
                         : null
                 }

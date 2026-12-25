@@ -1,48 +1,57 @@
-// For You: rows picked for this profile from what it watches (DESIGN.md "For You"). The picks are worked out on this
-// PC by forYouData.ts and kept for the day; the page shows the saved ones at once and refreshes them in the background.
+// For You: rows picked for this profile from what it watched and rated (DESIGN.md "For You"). The picks are made by
+// forYouData.ts and kept for the day; the page shows the saved ones at once and new ones when those are out of date.
 
 import React, { useEffect, useState } from 'react';
 import classnames from 'classnames';
-import { useNavigate } from 'react-router';
 
-import { backgroundOf, logoOf, infoLine, type Meta } from './api';
+import { backgroundOf, logoOf, infoLine, parseMeta, type Meta } from './api';
 import { NavBar, Backdrop, TitleArt, Spinner, CodioButton, styles } from './components';
 import { Row } from './Home';
-import { useHomeScroll, useOpen } from './useCodio';
-import { build, cached, needsBuild, tmdbKey, type BuildState, type ForYouResult, type Pick } from './forYouData';
+import { supportsMeta } from './Calendar';
+import { useAddons, useHomeScroll, useOpen } from './useCodio';
+import { build, cached, needsBuild, type ForYouResult } from './forYouData';
 
-let running: Promise<{ state: BuildState, result: ForYouResult | null }> | null = null;
-const rebuild = () => {
-    if (!running) running = build().finally(() => { running = null; });
-    return running;
+// The first pick with its description, rating and logo, from the addon that has its details.
+const useDetails = (pick: Meta | null): Meta | null => {
+    const addons = useAddons();
+    const [full, setFull] = useState<Meta | null>(null);
+    useEffect(() => {
+        if (!pick) return;
+        let current = true;
+        const addon = addons.find((a) => supportsMeta(a, pick.type, pick.id));
+        if (addon) {
+            fetch(`${addon.base}/meta/${encodeURIComponent(pick.type)}/${encodeURIComponent(pick.id)}.json`)
+                .then((r) => r.json())
+                .then((r) => { if (current && r?.meta) setFull(parseMeta(r.meta, pick.type)); })
+                .catch(() => { /* the pick as it is */ });
+        }
+        return () => { current = false; };
+    }, [pick?.id, addons]);
+    return full && full.id === pick?.id ? { ...pick, ...full } : pick;
 };
 
 const ForYou = () => {
-    const navigate = useNavigate();
     const { open, play } = useOpen();
-    const [result, setResult] = useState<ForYouResult | null>(() => (tmdbKey() ? cached() : null));
-    const [state, setState] = useState<BuildState | 'loading'>(() => (!tmdbKey() ? 'nokey' : cached() ? 'ok' : 'loading'));
+    const [result, setResult] = useState<ForYouResult | null>(cached);
+    const [message, setMessage] = useState<string | null>(null);
     const [active, setActive] = useState<Meta | null>(null);
     const { dim, solid, inRows, onScroll } = useHomeScroll();
 
-    const refresh = (force: boolean) => {
-        if (!tmdbKey()) { setState('nokey'); return; }
-        if (!force && !needsBuild()) return;
-        if (!result) setState('loading');
-        rebuild().then(({ state: s, result: r }) => {
-            if (r) setResult(r);
-            setState(r || !result ? s : 'ok');
-        }, () => setState(result ? 'ok' : 'failed'));
+    const refresh = (fresh: boolean) => {
+        setMessage(null);
+        // The page is drawn first: comparing the whole movie list takes a moment.
+        setTimeout(() => {
+            if (!fresh && !needsBuild()) return;
+            const made = build(fresh);
+            if (made.result) setResult(made.result);
+            setMessage(made.message);
+        }, 30);
     };
     useEffect(() => { refresh(false); }, []);
 
     const rows = result?.rows ?? [];
-    const hero = (rows[0]?.items[0] ?? null) as Pick | null;
-    const shown = (inRows && active ? active : hero) as Pick | null;
-
-    const message = state === 'nokey' ? 'For You uses TMDB to find titles like the ones you watch. Add your free TMDB key in Settings to turn it on.'
-        : state === 'nohistory' ? 'Watch a few movies or shows and your picks show up here.'
-            : state === 'failed' ? 'Couldn\'t reach TMDB for your picks. Check the connection and try again.' : null;
+    const hero = useDetails(rows[0]?.items[0] ?? null);
+    const shown = inRows && active ? active : hero;
 
     return (
         <div className={classnames(styles['codio'], styles['home'], styles['foryou'])}>
@@ -51,9 +60,8 @@ const ForYou = () => {
             <div className={styles['page-scroll']} data-scroller={''} onScroll={onScroll}>
                 <div className={styles['hero']}>
                     {
-                        hero && message === null ?
+                        hero ?
                             <div className={classnames(styles['info'], styles['hero-info'])}>
-                                <div className={styles['foryou-reason']}>{hero.reason}</div>
                                 <button className={styles['hero-art']} onClick={() => open(hero)} title={hero.name}>
                                     <TitleArt meta={hero} logo={logoOf(hero)} width={680} height={220} textSize={76} className={styles['info-art']} />
                                 </button>
@@ -70,16 +78,15 @@ const ForYou = () => {
                                 <div className={styles['foryou-title']}>For You</div>
                                 {message ? <div className={styles['foryou-text']}>{message}</div> : <Spinner />}
                                 {message === null ? <div className={styles['foryou-text']}>Finding titles that fit what you watch…</div> : null}
-                                {state === 'nokey' ? <CodioButton label={'Open Settings'} primary autoFocus onClick={() => navigate('/preferences')} /> : null}
-                                {state === 'failed' ? <CodioButton label={'Try again'} primary autoFocus onClick={() => refresh(true)} /> : null}
+                                {message ? <CodioButton label={'Try again'} primary autoFocus onClick={() => refresh(true)} /> : null}
                             </div>
                     }
                 </div>
                 <div className={styles['rows']}>
                     {
-                        message === null ? rows.map((row) => (
+                        rows.map((row) => (
                             <Row key={row.id} eager title={row.title} catalog={null} items={row.items} onFocusItem={setActive} onOpen={open} onPlay={play} />
-                        )) : null
+                        ))
                     }
                 </div>
             </div>

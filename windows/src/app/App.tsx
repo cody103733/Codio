@@ -8,6 +8,7 @@ import { DownloadWorker } from 'codio/routes/Codio/downloads';
 import { MiniPlayer } from 'codio/routes/Codio/music';
 import { AccessGate } from 'codio/routes/Codio/AccessLock';
 import Ambient from 'codio/routes/Codio/Ambient';
+import Rating from 'codio/routes/Codio/Rating';
 import PageError from 'codio/routes/Codio/PageError';
 import SendReceiver from 'codio/routes/Codio/sendReceiver';
 import hideBootScreen from './bootScreen';
@@ -71,6 +72,7 @@ const App = () => {
                 <PageError><MiniPlayer /></PageError>
                 <Ambient />
                 <PageError><Pages /></PageError>
+                <PageError><Rating /></PageError>
             </ToastProvider>
         </AccessGate>
     );
