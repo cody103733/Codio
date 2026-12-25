@@ -303,6 +303,11 @@ keep the day's rows.
 
 **More like this**: a row at the bottom of every title's page, under the episodes on a show. The nearest titles to that
 one, leaning a little towards your taste. No row when the data file doesn't know the title.
+- What a title is about decides, and then who it's for: genres in common and movie or show count too, so a horror fan gets
+  no cartoons about ghosts. Most of what only says where a title is from is left out, or one Korean thriller would bring a
+  page of Korean romances. Well-known titles win from unknown ones that are about as close.
+- "Something different" is well-known titles just outside your usual. Sexploitation is never suggested, only found by name.
+- Trying picks on the real file: `cargo run --release --example picks -- titles.bin "Heat=5" "Cats=1"` (in `core/`).
 
 ## Ratings
 
