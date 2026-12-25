@@ -2468,7 +2468,6 @@
     align-items: center;
     justify-content: center;
     background: fade(#000, 70%);
-    color: @text;
     animation: codio-fade 160ms ease both;
 }
 
@@ -2496,7 +2495,10 @@
     width: 100%;
     margin: calc(@u * 32) 0 calc(@u * 20) 0;
     border-radius: calc(@u * 16);
-    cursor: pointer;
+
+    &:focus-visible {
+        background: @raised;
+    }
 }
 
 .rate-star {

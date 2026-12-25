@@ -190,6 +190,45 @@ const main = async () => {
     check('put back in the Library', await until(async () => (await saved('cdt1')).removed === false, 5));
     await shot('title');
 
+    // Stars: the pointer picks half stars and a click saves; the keyboard does the same.
+    const stars = () => page.evaluate(() => JSON.parse(localStorage.getItem('codioRatings|u1') || '{}').cdt1?.stars ?? null);
+    await page.getByText('☆ Rate').click();
+    check('the rating control opens at 2.5', await until(async () => /2\.5\s+·/.test(await body()), 5), (await body()).slice(-300));
+    const box = await page.locator('button[aria-label*="stars"]').boundingBox();
+    await page.mouse.move(box.x + box.width * 0.88, box.y + box.height / 2);
+    await page.waitForTimeout(200);
+    await shot('rate');
+    await page.mouse.click(box.x + box.width * 0.88, box.y + box.height / 2);
+    check('a click on the left half of the fifth star is 4.5', await until(async () => await stars() === 4.5, 3), String(await stars()));
+    await page.getByText('★ 4.5').first().click();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Enter');
+    check('two steps left and Enter is 3.5', await until(async () => await stars() === 3.5, 3), String(await stars()));
+
+    // More like this and For You, with made-up picks (the movie data file is not part of this check).
+    await page.evaluate(() => {
+        const real = window.CodioCore.call;
+        const items = (n) => Array.from({ length: 12 }, (_, i) => ({ id: `cdt${n}${i}`, type: 'movie', name: `Pick ${n}${i}`, poster: null, background: null, genres: ['Crime', 'Drama'], releaseInfo: '1999' }));
+        window.CodioCore.call = (fn, args) => {
+            if (fn === 'moreLikeThis') return { state: 'ok', message: '', signature: '', rows: [{ id: 'more', title: 'More like this', items: items(5) }] };
+            if (fn === 'forYou') { window.askedForYou = args; return { state: 'ok', message: '', signature: 's', rows: [{ id: 'top', title: 'Top picks for you', items: items(6) }, { id: 'group-0', title: 'Crime · Drama', items: items(7) }] }; }
+            return real.call(window.CodioCore, fn, args);
+        };
+    });
+    await go('/');
+    await page.waitForTimeout(300);
+    await go('/detail/series/cdt1');
+    check('More like this is on the title page', await until(async () => /More like this/.test(await body()), 8), (await body()).slice(-300));
+    await page.mouse.move(640, 300);
+    for (let i = 0; i < 2; i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(600); }
+    check('the wheel goes down to it', await page.evaluate(() => { const b = [...document.querySelectorAll('div')].find((d) => d.children.length === 0 && d.textContent === 'More like this').getBoundingClientRect(); return b.top > 0 && b.bottom < 500; }));
+    await shot('more-like-this');
+    await go('/foryou');
+    check('For You shows the picks', await until(async () => /Top picks for you/.test(await body()) && /Crime · Drama/.test(await body()), 8), (await body()).slice(0, 300));
+    check('made from the library and the ratings as they are now', await page.evaluate(() => window.askedForYou.items.some((i) => i._id === 'cdt3') && window.askedForYou.ratings.cdt1.stars === 3.5));
+    await shot('foryou-picks');
+
     await go('/addons');
     await page.fill('input[placeholder^="Paste an addon link"]', `${base}/other/manifest.json`);
     await page.keyboard.press('Enter');

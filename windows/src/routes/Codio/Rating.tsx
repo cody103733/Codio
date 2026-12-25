@@ -3,6 +3,7 @@
 // show's last episode ("How was it?"). It lies over every page (App.tsx).
 
 import React, { useEffect, useRef, useState } from 'react';
+import classnames from 'classnames';
 import { useToast } from 'codio/app/toast';
 import { CodioButton, useEscape, styles } from './components';
 import { at, look as lookOf, openAt, openRating, saveRating, step, useRatingCard, useStars, type Card, type Look } from './ratings';
@@ -45,7 +46,7 @@ const RateCard = ({ card }: { card: Card }) => {
         setHover(null);
     };
     return (
-        <div className={styles['rate']} onClick={close}>
+        <div className={classnames(styles['codio'], styles['rate'])} onClick={close}>
             <div className={styles['rate-card']} role={'dialog'} aria-label={'Rate'} onClick={(e) => e.stopPropagation()}>
                 <div className={styles['rate-title']}>{card.asked ? 'How was it?' : had > 0 ? 'Your rating' : 'Rate this'}</div>
                 <div className={styles['rate-name']}>{card.name}</div>
