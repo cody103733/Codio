@@ -179,8 +179,8 @@ final class StreamHead {
     static void fetchSpot(String target, double seconds) throws IOException {
         Entry e = entry;
         if (e == null || !e.target.equals(target)) return;
+        if (seconds < 1) return; // (asked while Play is on its way, which knows better)
         e.playing = false;
-        e.glance = seconds >= 1;
         spot(e, seconds);
     }
 
