@@ -115,6 +115,7 @@ final class Playback {
     /** The same when it says that it has loaded all it needs: then it isn't the connection. */
     private static final long LOADED_MS = 8000;
     private boolean loadedAll;
+    private double loadedLast = -1;
     /** When the loading figure last moved (uptime), 0 = not since the start. */
     private long loadedAt;
     /** Where the last jump went until the clock gets there, in seconds (-1: it has). */
@@ -757,7 +758,7 @@ final class Playback {
             public void run() {
                 if (attempt != at || !active || finished) return;
                 main.postDelayed(this, WATCH_MS);
-                if (started && !looking && frozen()) reopen("The player stopped after a jump.");
+                if (started && !looking && frozen()) reopen("The player stopped after a jump (loaded " + Math.round(loadedLast) + "%, " + frozenMs / 1000 + "s).");
                 else if (started && !looking) watch();
                 else watchedAt = System.currentTimeMillis();
             }
@@ -1144,7 +1145,8 @@ final class Playback {
             if ("pause".equals(name)) paused = Boolean.TRUE.equals(data);
             else if ("cache-buffering-state".equals(name) && data instanceof Number) {
                 saysLoading = true;
-                loadedAll = ((Number) data).doubleValue() >= 100;
+                loadedLast = ((Number) data).doubleValue();
+                loadedAll = loadedLast >= 100;
                 loadedAt = android.os.SystemClock.uptimeMillis();
                 if (frozenMs > 0) frozenMs = 0; // it is loading
             }
@@ -1254,6 +1256,7 @@ final class Playback {
         odd = -1;
         frozenMs = 0;
         loadedAll = false;
+        loadedLast = -1;
         spotTo(seconds, duration);
     }
 

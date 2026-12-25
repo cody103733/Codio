@@ -497,6 +497,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         Log.e(TAG, "libVLC hangs: going on with a new player");
         final MediaPlayer old = player;
         final LibVLC oldVlc = vlc;
+        old.abandon();
         Handler was = worker;
         was.removeCallbacksAndMessages(null);
         was.getLooper().quit();
