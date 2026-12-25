@@ -585,16 +585,30 @@ if PART in ("", "end") and KIND == "tv":
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed|jump by|stutter|next episode:|a source didn't|CodioTiming", l)))
         text += log()
         stop()
-if PART == "hang" and KIND == "tv":
+def still():
+    """The picture doesn't move."""
+    a, b = (subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout for _ in range(2) if not time.sleep(2))
+    return a == b
+
+
+def moves_again(seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        if not still():
+            return True
+    return False
+
+
+def show_lines(what="starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=6000):
+    print("\n".join(l for l in log().splitlines() if re.search(what, l))[-most:])
+
+
+if PART in ("hang", "hang-http") and KIND == "tv":
     # Two jumps close together, over and over: does the picture ever stay still? Works with older versions too.
     text += log()
     stop()
     trust()
-
-    def still():
-        a, b = (subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout for _ in range(2) if not time.sleep(2))
-        return a == b
-
+    jumps = freezes = 0
     for show, at, length in (("cdte", 640, 720), ("cdtj", 300, 720)):
         for go in range(2):
             text += log()
@@ -606,22 +620,118 @@ if PART == "hang" and KIND == "tv":
             sh("input keyevent KEYCODE_DPAD_CENTER")
             wait("its picture runs", r"picture running.*", 240)
             time.sleep(50 if show == "cdte" else 15)  # (cdte: Up Next is there then)
-            frozen = 0
-            for n in range(10):
-                sh("input keyevent KEYCODE_DPAD_LEFT; sleep 1.6; input keyevent " + " ".join(["KEYCODE_MEDIA_REWIND"] * 6))
+            back = True
+            for n in range(20):
+                key, times = ("REWIND", 6) if n % 2 == 0 else ("FAST_FORWARD", 5)
+                sh("input keyevent KEYCODE_DPAD_LEFT; sleep 1.6; input keyevent " + " ".join(["KEYCODE_MEDIA_" + key] * times))
+                jumps += 1
                 time.sleep(9)
-                frozen = still() and still()
-                if not frozen:
-                    sh("input keyevent KEYCODE_DPAD_LEFT; sleep 1.6; input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 5))
-                    time.sleep(9)
-                    frozen = still() and still()
-                if frozen:
-                    shot("frozen-%s-%d" % (show, n))
-                    time.sleep(45)
-                    print("on its own again after a minute:", not still())
-                    break
-            check("no jump leaves the picture still: %s, time %d" % (show, go + 1), not frozen, "%d rounds" % (n + 1))
-            print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source", l))[-5000:])
+                if still() and still():
+                    freezes += 1
+                    print("FROZEN", show, go + 1, "after", n + 1, "jumps")
+                    shot("frozen-%s-%d-%d" % (show, go + 1, n))
+                    back = moves_again(60)
+                    if not back:
+                        break
+                    time.sleep(5)
+            check("no jump leaves the picture still for good: %s, time %d" % (show, go + 1), back, "%d jumps" % (n + 1))
+            show_lines()
+    print("FREEZES: %d in %d jumps" % (freezes, jumps))
+    text += log()
+    stop()
+if PART in ("", "freeze"):
+    # A player that gets nothing after a jump is opened again there, one that is loading slowly is left alone.
+    text += log()
+    stop()
+    trust()
+    for show, what in (("cdtf", "nothing comes"), ("cdtp", "nothing comes, picked by hand"), ("cdtg", "it comes slowly"), ("cdth", "it comes very slowly")):
+        if KIND == "phone" and show == "cdtp":
+            continue
+        print("---", show, what)
+        stop()
+        # (On the phone a swipe over the whole picture is three minutes.)
+        put_library(half_watched((show, 100000 if KIND == "phone" else 40000, 720000)))
+        adb("logcat", "-c")
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
+        time.sleep(15)
+        if KIND == "phone":
+            check("Play is on the page", tap("(?:Play|Resume|Continue)[^\"]*E1"))
+        elif show == "cdtp":
+            keys(*["RIGHT"] * 3, "CENTER")
+            time.sleep(4)
+            shot("sources-list")
+            keys("CENTER")
+        else:
+            keys("CENTER")
+        if not wait("the film starts", r"starting source 1/1.*", 30) or not wait("its picture runs", r"picture running.*", 240):
+            shot(show + "-start")
+            show_lines()
+            continue
+        time.sleep(12)
+        if KIND == "phone":
+            sh("input swipe 200 330 2150 330 700")
+        else:
+            sh("input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 15))
+        jumped = time.time()
+        time.sleep(3)
+        again = r"Opening it again at (\d+)s"
+        if show in ("cdtf", "cdtp"):
+            wait("the player is opened again", again, 45)
+            print("after about %d s" % (time.time() - jumped))
+            time.sleep(4)
+            shot(show + "-opened-again")
+            check("the picture moves again", moves_again(60))
+            print("moving after about %d s" % (time.time() - jumped))
+            check("once was enough", len(re.findall(again, log())) == 1)
+        else:
+            moved = moves_again(120)
+            check("the picture moves in the end", moved, "about %d s after the jump" % (time.time() - jumped))
+            if show == "cdtg":
+                check("it is not opened again", not re.search(again, log()))
+            else:
+                print("opened again:", len(re.findall(again, log())), "times")
+        time.sleep(15)
+        shot(show + "-after")
+        sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+        time.sleep(6)
+        state = library().get(show, {}).get("state", {})
+        low, high = (200000, 420000) if KIND == "phone" else (330000, 480000)
+        check("the spot saved is where the jump went", low < (state.get("timeOffset") or 0) < high, state.get("timeOffset"))
+        show_lines()
+        text += log()
+    stop()
+if PART in ("", "phone-jump") and KIND == "phone":
+    # The phone's own ways to jump, and the spot it keeps.
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtj", 300000, 720000)))
+    adb("logcat", "-c")
+    start("--es open_show cdtj --es open_type series --es open_name Film")
+    time.sleep(15)
+    check("Play is on the page", tap("(?:Play|Resume|Continue)[^\"]*E1"))
+    wait("it goes on from the saved spot", r"starting source 1/1 1080p from 300s", 30)
+    wait("its picture runs", r"picture running.*", 240)
+    time.sleep(15)
+    for what, how, by in (("a swipe forward", "input swipe 200 330 2150 330 700", r"1[3-7]\d"), ("a swipe back", "input swipe 2150 330 200 330 700", r"-1[3-7]\d"),
+                          ("10 s back", "input tap 300 300; sleep 1; input tap 815 500", r"-(?:9|1[01])"), ("10 s forward", "input tap 1465 500", r"(?:9|1[01])")):
+        n = len(re.findall("jump by %ss" % by, log()))
+        sh(how)
+        time.sleep(1)
+        shot("phone-" + what.replace(" ", "-"))
+        end, found = time.time() + 40, []
+        while time.time() < end and len(found) <= n:
+            time.sleep(1)
+            found = re.findall(r"jump by %ss: going on after \d+ ms" % by, log())
+        check(what, len(found) > n, found[-1] if len(found) > n else "not seen in 40 s")
+        time.sleep(1 if what == "10 s back" else 8)
+    check("the picture moves", moves_again(20))
+    check("it was never opened again", len(re.findall("starting source", log())) == 1)
+    sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+    time.sleep(6)
+    state = library().get("cdtj", {}).get("state", {})
+    check("the spot is kept", 300000 < (state.get("timeOffset") or 0) < 500000, state.get("timeOffset"))
+    show_lines()
     text += log()
     stop()
 if PART in ("", "pages"):

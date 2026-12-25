@@ -30,6 +30,8 @@ DEAD = {"id": "codio.dead", "version": "1.0.0", "name": "Codio dead", "descripti
 META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos": [
     {"id": "cdt2:1:1", "season": 1, "episode": 1, "title": "Part 1", "released": "2020-01-01T00:00:00.000Z"}]}}
 STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": LONG + "/long-720p.mp4"}]}
+# "hang-http": the films over plain http too.
+FILMS = ROOT if os.environ.get("PART", "").endswith("-http") else "https://10.0.2.2:8443"
 STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": LONG + "/long-1080p.mp4"}]}
 DEAD_FROM = 0.55  # the part of the 1080p file that still arrives
 # Three episodes over https. The best source of the first two is a stand-in clip, and the first one's takes its time: Codio
@@ -66,7 +68,7 @@ def streams3(n):
 
 # cdtj is a long film of a normal bitrate, for jumps. cdte is an episode like that with a short one after it, cdtk one of a high bitrate. cdtx's best source always breaks off at the same place.
 def streams5(show):
-    return {"streams": [{"name": "⚡ Instant %s" % q, "title": "Film.Show.S01E01.%s.WEB.mp4" % q, "url": "https://10.0.2.2:8443/film/%s/%s.mp4" % (show, q)}
+    return {"streams": [{"name": "⚡ Instant %s" % q, "title": "Film.Show.S01E01.%s.WEB.mp4" % q, "url": FILMS + "/film/%s/%s.mp4" % (show, q)}
                         for q in (("1080p", "720p") if show == "cdtx" else ("1080p",))]}
 
 
@@ -103,20 +105,30 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/stream/") and re.search("cdt[ek]", path):
             n = re.search(r"(\d)\.json", path).group(1)
             return self.json({"streams": [{"name": "⚡ Instant 1080p", "title": "Last.Minutes.S01E0%s.1080p.WEB.mp4" % n,
-                                           "url": "https://10.0.2.2:8443/film/%s/%s.mp4" % (re.search("cdt[ek]", path).group(0), n)}]})
+                                           "url": FILMS + "/film/%s/%s.mp4" % (re.search("cdt[ek]", path).group(0), n)}]})
         if path == "/film/cdte/1.mp4":
             return self.clip("film.mp4", rate=6000000)
         if path == "/film/cdtk/1.mp4":
             return self.clip("dense.mp4", rate=8000000)
         if path in ("/film/cdte/2.mp4", "/film/cdtk/2.mp4"):
             return self.clip("ahead-1080p.mp4")
-        film = re.search(r"cdt[ejkx]", path)
+        film = re.search(r"cdt[e-hjkpx]", path)
         if film and path.startswith("/meta/"):
             return self.json(meta4(film.group(0)))
         if film and path.startswith("/stream/"):
             return self.json(streams5(film.group(0)))
         if path == "/film/cdtj/1080p.mp4":
             return self.clip("film.mp4", rate=6000000)
+        # After a jump into the middle of it: cdtf and cdtp (picked by hand) take the request and never send anything, to
+        # whoever asks in the first 19 s. cdtg fills the player's buffer slowly, cdth even more so.
+        if path in ("/film/cdtf/1080p.mp4", "/film/cdtp/1080p.mp4", "/film/cdtg/1080p.mp4", "/film/cdth/1080p.mp4"):
+            m = re.match(r"bytes=(\d+)-", self.headers.get("Range", ""))
+            middle = m and 60000000 < int(m.group(1)) < 250000000
+            if middle and path[9] in "fp" and time.time() - held(path + " middle") < 19:
+                time.sleep(150)
+                self.close_connection = True
+                return None
+            return self.clip("film.mp4", rate=6000000, trickle={"g": 32000, "h": 20000}.get(path[9], 0) if middle else 0)
         if path == "/film/cdtx/1080p.mp4":
             return self.clip("ahead-1080p.mp4", ends=15000000)
         if path == "/film/cdtx/720p.mp4":
@@ -179,7 +191,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0):
+    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0, trickle=0):
         size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
@@ -205,11 +217,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     time.sleep(120)
                     self.close_connection = True
                     return
-                d = f.read(min(65536, left))
+                slow = trickle and f.tell() - a < 1000000
+                d = f.read(min(8192 if slow else 65536, left))
                 self.wfile.write(d)
                 left -= len(d)
-                if rate:
-                    time.sleep(len(d) / rate)
+                if slow or rate:
+                    time.sleep(len(d) / (trickle if slow else rate))
                 if breaks and f.tell() - a > 1500000:
                     broken.append(a)
                     sys.stderr.write("at %.2f broken off %s at %d\n" % (time.time() % 3600, name, f.tell()))
