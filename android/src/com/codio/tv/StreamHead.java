@@ -135,6 +135,10 @@ final class StreamHead {
         boolean spotComing;
         /** The player reads from the server itself: what is still on its way must not hold that up. */
         volatile boolean playing;
+        /** The player starts some way in: it only looks at the start of the file, then goes there. */
+        volatile boolean glance;
+        /** It has gone there: a request for the start that is still open is one it left. */
+        volatile boolean went;
 
         Entry(String target) {
             this.target = target;
@@ -176,6 +180,7 @@ final class StreamHead {
         Entry e = entry;
         if (e == null || !e.target.equals(target)) return;
         e.playing = false;
+        e.glance = seconds >= 1;
         spot(e, seconds);
     }
 
@@ -183,11 +188,15 @@ final class StreamHead {
         Part head = e.head, tail = e.tail;
         if (head == null || seconds < 1) return;
         long at = FileIndex.place(soFar(head), tail != null ? tail.data : null, seconds);
-        if (at < 0 || e.seconds > 0 && seconds > e.seconds * PAST_END) return;
+        if (at < 0 || e.seconds > 0 && seconds > e.seconds * PAST_END) {
+            e.glance = false;
+            return;
+        }
         at = Math.max(0, at - SPOT_BEFORE);
         final boolean low = com.codio.tv.ui.Images.lowRam;
         final int size = (int) Math.min(low ? SPOT_LOW_RAM : SPOT, e.total - at);
         synchronized (e) {
+            if (head.has(at)) e.glance = false;
             if (head.has(at) || e.spotFor == at || size <= 0) return;
             e.spotFor = at;
             e.spotSize = size;
@@ -291,6 +300,8 @@ final class StreamHead {
         final Entry e = here ? entry : new Entry(target);
         entry = e;
         e.playing = false;
+        e.glance = from >= 1;
+        e.went = false;
         // Not on the shared threads: addons that take their time can keep those busy.
         new Thread("codio-start") {
             @Override
@@ -321,6 +332,7 @@ final class StreamHead {
     /** Fetches the parts, for a player that starts this many seconds in. Blocks. Returns the HTTP code of the first answer. */
     static int fetch(String target, double from) throws IOException {
         Entry e = new Entry(target);
+        e.glance = from >= 1;
         entry = e;
         return fetch(e, from);
     }
@@ -480,6 +492,10 @@ final class StreamHead {
         Part head = e.head, tail = e.tail, spot = e.spot;
         Part p = head != null && head.has(from) ? head : tail != null && tail.has(from) ? tail : spot != null && spot.has(from) ? spot : null;
         if (p == null) e.playing = true;
+        if (e.glance && (p == null || p == spot)) {
+            e.went = true;
+            e.glance = false;
+        }
         if (last < from) return false;
         if (p == null) return feeds(e) && range != null && StreamFeed.serve(target, from, last, out, true);
         StringBuilder sb = new StringBuilder(range != null ? "HTTP/1.1 206 Partial Content\r\n" : "HTTP/1.1 200 OK\r\n");
@@ -493,9 +509,8 @@ final class StreamHead {
 
         long next = Math.max(from, p.end()); // (it may have been cut off before from just now)
         String rest = next <= last ? "bytes=" + next + "-" + last : null;
-        // From one place on, everything comes from one download that reads ahead (not while the player only looks at the
-        // start before it goes to its place).
-        final boolean feed = feeds(e) && !(p == head && e.spotFor >= 0);
+        // From one place on, everything comes from one download that reads ahead.
+        final boolean feed = feeds(e);
         boolean soon = false;
         Future<HttpURLConnection> more = null;
         try {
@@ -503,11 +518,11 @@ final class StreamHead {
             while (at < end) {
                 // Most requests are a look at a few KB: only a player that keeps reading gets a connection of its own.
                 // (Nor one that reads ahead from the start before it goes to its place.)
-                if (feed && !soon && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
+                if (feed && !soon && !(p == head && (e.glance || e.went)) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
                     soon = true;
                     StreamFeed.soon(target, next);
                 }
-                if (!feed && more == null && rest != null && sent >= COMMITTED && !(p == head && e.spotFor >= 0)) more = open(target, rest, pool);
+                if (!feed && more == null && rest != null && sent >= COMMITTED && !(p == head && (e.glance || e.went))) more = open(target, rest, pool);
                 int here = p.await(at);
                 if (here <= at) {
                     // Cut off: from here on it comes from the server.
@@ -522,6 +537,7 @@ final class StreamHead {
                 at += n;
                 sent += n;
             }
+            if (rest != null && p == head) untilGone(e, client);
             if (rest != null && feed) {
                 StreamFeed.body(target, next, last, e.total, out);
             } else if (rest != null) {
@@ -553,6 +569,27 @@ final class StreamHead {
             if (more != null) close(more, pool);
         }
         return true;
+    }
+
+    /**
+     * The player has all of the kept start and will go to its place any moment: more of the start would only take
+     * bandwidth from that. Unless it stays.
+     */
+    private static void untilGone(Entry e, java.net.Socket client) throws IOException {
+        long until = SystemClock.uptimeMillis() + 1500;
+        try {
+            client.setSoTimeout(50);
+            while ((e.glance || e.went) && entry == e && SystemClock.uptimeMillis() < until) {
+                try {
+                    if (client.getInputStream().read() < 0) throw new IOException("the player has gone on");
+                } catch (java.net.SocketTimeoutException x) {
+                    // Still there.
+                }
+            }
+        } finally {
+            client.setSoTimeout(0);
+        }
+        e.glance = e.went = false;
     }
 
     private static Future<HttpURLConnection> open(final String target, final String range, ExecutorService pool) {
