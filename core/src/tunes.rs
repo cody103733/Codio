@@ -5,7 +5,7 @@
 //! tunes.bin is a movie data file (titles.rs) with artists and albums in it instead of movies and shows, and at its
 //! end, for each of them, its MusicBrainz id, an album's artist, and how many of its first tags are genres.
 
-use crate::foryou::{daily, dot, scored, taste, varied, Best, Info, Query, Scored, Seed};
+use crate::foryou::{dot, scored, taste, varied, Best, Info, Mine, Query, Scored, Seed};
 use crate::titles::{likeness, Bytes, Cursor, Titles};
 use crate::topic::{decade, fits, index, key, words_of, Index, Part, FILLER, LIST, NATIONS, NEW};
 use serde::Deserialize;
@@ -14,7 +14,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, RwLock};
 
 const MARK: &[u8; 8] = b"CODIOU01";
-/// Bytes per artist or album: its id, an album's artist's id, how many genres.
+/// Bytes per artist or album: its id, an album's artist's id, how many genres (the top bit: its moods were written by hand).
 const RECORD: usize = 33;
 type Id = [u8; 16];
 
@@ -83,8 +83,14 @@ impl Tunes {
         let from = if i == 0 { 0 } else { self.ends[i - 1] as usize };
         &self.by[from..self.ends[i] as usize]
     }
+    fn genre_count(&self, i: usize) -> usize {
+        (self.records[i * RECORD + 32] & 0x7f) as usize
+    }
+    fn by_hand(&self, i: usize) -> bool {
+        self.records[i * RECORD + 32] & 0x80 != 0
+    }
     fn genres(&self, i: usize) -> Vec<String> {
-        self.t.tags_of(i).take(self.records[i * RECORD + 32] as usize).map(|g| self.t.tags[g].clone()).collect()
+        self.t.tags_of(i).take(self.genre_count(i)).map(|g| self.t.tags[g].clone()).collect()
     }
 
     /// As the apps' Music pages expect it (musicweb.rs has the same shapes).
@@ -118,6 +124,33 @@ impl crate::foryou::Titles for Tunes {
             imdb: self.id(i), series: self.is_album(i), name: self.t.name(i).into(), year: self.t.year(i).into(), genres: self.genres(i),
             popularity: self.t.popularity(i),
         }
+    }
+    fn popularity(&self, i: usize) -> f32 {
+        self.t.popularity(i)
+    }
+}
+
+/// Only the artists, or only the albums: `list` has their places in the file, in order.
+struct Half<'a> {
+    t: &'a Tunes,
+    list: Vec<usize>,
+}
+
+impl crate::foryou::Titles for Half<'_> {
+    fn len(&self) -> usize {
+        self.list.len()
+    }
+    fn find(&self, id: &str) -> Option<usize> {
+        self.list.binary_search(&self.t.at(id)?).ok()
+    }
+    fn vector(&self, i: usize) -> &[i8] {
+        self.t.vector(self.list[i])
+    }
+    fn info(&self, i: usize) -> Info {
+        self.t.info(self.list[i])
+    }
+    fn popularity(&self, i: usize) -> f32 {
+        self.t.t.popularity(self.list[i])
     }
 }
 
@@ -175,7 +208,7 @@ const SAME: &[(&str, &str)] = &[
     ("pump up", "energetic"), ("hype", "energetic"), ("upbeat", "upbeat"), ("dancing", "dance party"), ("party", "dance party"), ("club", "dance party"), ("late night", "late night"),
     ("night", "late night"), ("summer", "summer"), ("beach", "summer"), ("oldies", "1950s"), ("acoustic guitar", "acoustic"), ("no words", "instrumental"), ("without words", "instrumental"),
     ("movie", "film score"), ("soundtrack", "film score"), ("worship", "contemporary worship music"), ("christian", "contemporary christian music"),
-    ("country", "country"), ("classical", "classical"), ("female", "female vocals"), ("women", "female vocals"), ("woman", "female vocals"), ("kpop", "k-pop"), ("jpop", "j-pop"), ("lofi", "lo-fi"),
+    ("country", "country"), ("classical", "classical"), ("female", "female vocals"), ("women", "female vocals"), ("woman", "female vocals"), ("kpop", "k-pop"), ("jpop", "j-pop"), ("lofi", "lo-fi"), ("lofi beats", "instrumental hip-hop"), ("lofi hip hop", "instrumental hip-hop"),
 ];
 
 #[derive(Default)]
@@ -257,7 +290,7 @@ fn plan(query: &str, t: &Tunes, x: &Index, this_year: u16) -> Option<Plan> {
     flush(&mut loose, &mut p);
     p.subject = subject.join(" ");
     if new && (marked || !p.parts.is_empty()) {
-        p.years = p.years.or(Some((this_year.saturating_sub(1), this_year)));
+        p.years = p.years.or(Some((this_year.saturating_sub(2), this_year)));
     }
     if p.parts.is_empty() && p.musts.is_empty() && (p.years.is_none() || !marked) {
         return None;
@@ -325,9 +358,11 @@ fn find(p: &Plan, t: &Tunes, x: &Index) -> Vec<usize> {
         let mut fit = 1f32;
         for (scores, _) in &told {
             let (mut best, mut next) = (0f32, 0f32);
+            let (genres, sure) = (t.genre_count(i), t.by_hand(i));
             for (n, g) in titles.tags_of(i).enumerate() {
                 // An artist's first genres are what they are known for.
-                let s = scores[g] * (1.0 - 0.03 * n.min(8) as f32);
+                // A mood someone wrote down says more than one its genre usually has.
+                let s = scores[g] * if n >= genres && sure { 1.1 } else { 1.0 - 0.03 * n.min(8) as f32 };
                 if s > best {
                     (best, next) = (s, best);
                 } else if s > next {
@@ -340,7 +375,8 @@ fn find(p: &Plan, t: &Tunes, x: &Index) -> Vec<usize> {
             fit = fit.powf(1.0 / told.len() as f32);
         }
         let near = whole.as_ref().map_or(0.0, |w| likeness(w, titles.vector(i)).max(0.0));
-        if !parts.is_empty() && fit < 0.3 && near < 0.35 {
+        // Sounding a bit like it is enough when that is all there is to go by, not when a tag was asked for.
+        if !parts.is_empty() && fit < 0.3 && (told.len() == parts.len() || near < 0.35) {
             continue;
         }
         found.push((fit + 0.6 * near + 0.45 * titles.popularity(i), i));
@@ -355,7 +391,16 @@ fn near(t: &Tunes, at: usize) -> Vec<usize> {
     let q = Query::new(&v);
     let mut best = Best::new(400);
     (0..t.t.len()).filter(|i| *i != at && t.artist(*i) != t.artist(at)).for_each(|i| best.offer(i, q.like(t.t.vector(i)) + 0.15 * t.t.popularity(i)));
-    best.done().into_iter().map(|x| x.0).collect()
+    // Of those, first the ones that share its genres.
+    let mine = t.genres(at);
+    let other = |i: usize| {
+        let its = t.genres(i);
+        let most = mine.len().min(its.len()).min(3);
+        if most == 0 { 0.5 } else { 1.0 - its.iter().filter(|g| mine.contains(g)).count().min(most) as f32 / most as f32 }
+    };
+    let mut found: Vec<(usize, f32)> = best.done().into_iter().map(|(i, like)| (i, like - 0.2 * other(i))).collect();
+    found.sort_by(|a, b| b.1.total_cmp(&a.1));
+    found.into_iter().map(|x| x.0).collect()
 }
 
 fn row(t: &Tunes, id: &str, title: String, list: &[usize]) -> Option<Value> {
@@ -490,7 +535,12 @@ fn rows(t: &Tunes, a: &TasteArgs) -> Vec<Value> {
         return vec![];
     }
     let mut taken = HashSet::new();
-    let whole_titles: Vec<String> = like.groups.iter().map(|g| group_title(&g.vector, &like.mine)).collect();
+    let liked: Vec<&Mine> = like.mine.iter().filter(|m| m.weight > 0.0).collect();
+    let place = |m: &Mine| (0..like.groups.len()).max_by(|a, b| dot(&like.groups[*a].vector, &m.vector).total_cmp(&dot(&like.groups[*b].vector, &m.vector)));
+    let places: Vec<Option<usize>> = liked.iter().map(|m| place(m)).collect();
+    let whole_titles: Vec<String> = (0..like.groups.len())
+        .map(|n| group_title(&liked.iter().zip(&places).filter(|x| *x.1 == Some(n)).map(|x| *x.0).collect::<Vec<_>>(), &liked))
+        .collect();
     for (g, title) in like.groups.iter_mut().zip(whole_titles) {
         g.title = if !title.is_empty() && taken.insert(title.clone()) { title } else { String::new() };
     }
@@ -499,11 +549,13 @@ fn rows(t: &Tunes, a: &TasteArgs) -> Vec<Value> {
         .flat_map(|k| a.taste[*k].as_object().into_iter().flatten().filter_map(|(id, _)| id_of(id)))
         .collect();
     let played: HashSet<Id> = known.iter().filter_map(|id| id_of(id)).collect();
-    let all = scored(t, &like, &known, &a.day);
+    // Each on its own: what is written about artists is more like other artists than like albums.
+    let half = |albums: bool| scored(&Half { t, list: (0..t.t.len()).filter(|i| t.is_album(*i) == albums).collect() }, &like, &known, &a.day);
+    let ((artists, outside), (albums, _)) = (half(false), half(true));
     // By artists you don't know yet.
     let new = |s: &&Scored| t.at(&s.info.imdb).is_some_and(|i| !hidden.contains(t.artist(i)) && !played.contains(t.artist(i)));
-    let artists: Vec<&Scored> = all.iter().filter(new).filter(|s| !s.info.series).collect();
-    let albums: Vec<&Scored> = all.iter().filter(new).filter(|s| s.info.series).collect();
+    let artists: Vec<&Scored> = artists.iter().filter(new).collect();
+    let albums: Vec<&Scored> = albums.iter().filter(new).collect();
     let mut shown: HashSet<String> = HashSet::new();
     let mut out: Vec<Value> = Vec::new();
     let mut add = |id: &str, title: &str, picks: Vec<&Scored>, least: usize| {
@@ -523,26 +575,21 @@ fn rows(t: &Tunes, a: &TasteArgs) -> Vec<Value> {
     for (n, g) in like.groups.iter().enumerate().filter(|(_, g)| !g.title.is_empty()).take(4) {
         add(&format!("group-{n}"), &g.title, albums.iter().filter(|s| s.group == n).copied().collect(), 5);
     }
-    // Well known, and a bit outside your usual, in the day's random order.
-    let mut likes: Vec<f32> = artists.iter().map(|s| s.like).collect();
-    likes.sort_by(f32::total_cmp);
-    let median = likes.get(likes.len() / 2).copied().unwrap_or(0.0);
-    let mut wild: Vec<&Scored> = artists.iter().filter(|s| s.like < median && s.info.popularity > 0.45).copied().collect();
-    wild.sort_by(|x, y| daily(&a.day, &x.info.imdb).total_cmp(&daily(&a.day, &y.info.imdb)));
-    add("different", "Something different", wild, 5);
+    add("different", "Something different", outside.iter().filter(new).collect(), 5);
     out
 }
 
-/// A row's name from what a group of yours has in common: its two most telling genres ("Hard bop · Cool jazz").
-fn group_title(group: &[f32], mine: &[crate::foryou::Mine]) -> String {
-    let mut count: HashMap<String, f32> = HashMap::new();
-    for m in mine.iter().filter(|m| m.weight > 0.0) {
-        let near = dot(&m.vector, group).max(0.0).powi(3);
+/// A row's name from what a group of yours has in common: the genres that set it apart from the rest of what you play
+/// ("Hard bop · Cool jazz").
+fn group_title(members: &[&Mine], mine: &[&Mine]) -> String {
+    let mut count: HashMap<&str, f32> = HashMap::new();
+    for m in members {
         for (n, g) in m.info.genres.iter().take(4).enumerate() {
-            *count.entry(g.clone()).or_default() += near / (1.0 + 0.3 * n as f32);
+            *count.entry(g).or_default() += 1.0 / (1.0 + 0.3 * n as f32);
         }
     }
-    let mut best: Vec<(String, f32)> = count.into_iter().collect();
+    let rare = |g: &str| (1.0 + mine.len() as f32 / mine.iter().filter(|m| m.info.genres.iter().any(|x| x == g)).count().max(1) as f32).ln();
+    let mut best: Vec<(String, f32)> = count.into_iter().map(|(g, n)| (g.to_string(), n * rare(g))).collect();
     best.sort_by(|a, b| b.1.total_cmp(&a.1).then(a.0.cmp(&b.0)));
     // "Indie rock · Rock" says no more than "Indie rock".
     let Some(first) = best.first().map(|b| b.0.clone()) else { return String::new() };

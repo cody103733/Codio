@@ -49,7 +49,7 @@ def save(path, j):
 
 
 def ids(work, kind):
-    """{MusicBrainz id: Wikidata id}"""
+    """{MusicBrainz id: its Wikidata ids}, the oldest first: a newer one with the same id is an anniversary edition or a side project."""
     prop, out = KINDS[kind], {}
     total = int(sparql(f"SELECT (COUNT(*) AS ?n) WHERE {{ ?a wdt:{prop} ?m }}")[0])
     for at in range(0, total, SLICE):
@@ -60,8 +60,8 @@ def ids(work, kind):
         for line in open(path).read().split("\n")[1:]:
             item, _, m = line.strip().partition(",")
             if re.fullmatch(r"[0-9a-f-]{36}", m):
-                out[m] = item.rsplit("/", 1)[1]
-    return out
+                out.setdefault(m, set()).add(item.rsplit("/", 1)[1])
+    return {m: sorted(q, key=lambda x: int(x[1:])) for m, q in out.items()}
 
 
 def heard(work, kind, known):
@@ -96,13 +96,13 @@ def find_pages(work):
         print(kind, len(known), "known,", len(best), "looked up", flush=True)
         title = {}
         for i in range(0, len(best), 2000):
-            items = " ".join("wd:" + known[m] for m in best[i : i + 2000])
+            items = " ".join("wd:" + q for m in best[i : i + 2000] for q in known[m])
             for row in sparql(f"SELECT ?a ?t WHERE {{ VALUES ?a {{ {items} }} ?w schema:about ?a; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t }}"):
                 item, _, t = row.partition(",")
                 title[item.rsplit("/", 1)[1]] = t[1:-1].replace('""', '"') if t.startswith('"') else t
         kept = 0
         for m in best:
-            t = title.get(known[m])
+            t = next((title[q] for q in known[m] if q in title), None)
             if t and t not in out and kept < KEEP:
                 out[t] = {"id": m, "kind": kind, "heard": people[m]}
                 kept += 1

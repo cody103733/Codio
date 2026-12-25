@@ -15,6 +15,9 @@ listen from ListenBrainz (CC0). MusicBrainz' own genres and tags are not used: t
 
 ## Making it
 
+`music-data.yml` does this on GitHub every Monday and when something here changes; `publish.py` puts the file on the
+release. By hand:
+
     pip install numpy onnxruntime tokenizers
     python3 tunes/collect.py WORK                    lists, listeners, page texts (about an hour the first time)
     python3 tunes/make.py WORK MODEL tunes.bin       tags, vectors, the file

@@ -318,9 +318,9 @@ pub(crate) fn fits(part: &Part, t: &Titles, x: &Index) -> (Vec<f32>, Option<Vec<
 
 /// The nearest titles to one ("movies like Inception"), well-known ones a bit first.
 fn alike(p: &Plan, t: &Titles, to: usize) -> Vec<usize> {
-    let v: Vec<f32> = t.vector(to).iter().map(|v| *v as f32 / 127.0).collect();
+    let v = t.about(to);
     let mut found: Vec<(f32, usize)> = (0..t.len())
-        .filter(|i| *i != to && if t.series(*i) { p.shows } else { p.movies })
+        .filter(|i| *i != to && !t.explicit(*i) && if t.series(*i) { p.shows } else { p.movies })
         .map(|i| (likeness(&v, t.vector(i)) + 0.25 * t.popularity(i), i))
         .collect();
     found.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
@@ -349,7 +349,7 @@ fn find(p: &Plan, t: &Titles, x: &Index) -> Vec<usize> {
     let least = if told.is_empty() && !parts.is_empty() { 0.3 } else { 0.0 };
     let mut found: Vec<(f32, f32, usize)> = Vec::new();
     for i in 0..t.len() {
-        if !(if t.series(i) { p.shows } else { p.movies }) || p.years.is_some_and(|y| !(y.0..=y.1).contains(&t.year(i))) {
+        if t.explicit(i) || !(if t.series(i) { p.shows } else { p.movies }) || p.years.is_some_and(|y| !(y.0..=y.1).contains(&t.year(i))) {
             continue;
         }
         if !p.nations.iter().all(|n| t.tags_of(i).any(|g| g == *n)) {

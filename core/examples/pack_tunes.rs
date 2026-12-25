@@ -31,7 +31,7 @@ fn main() {
         })
         .collect();
     let end: Vec<(String, String, u8, String)> =
-        list.iter().map(|t| (text(&t["id"]), text(&t["artist"]), t["genres"].as_u64().unwrap_or(0) as u8, text(&t["by"]))).collect();
+        list.iter().map(|t| (text(&t["id"]), text(&t["artist"]), t["genres"].as_u64().unwrap_or(0).min(127) as u8 | if t["hand"] == true { 0x80 } else { 0 }, text(&t["by"]))).collect();
     let mut b = pack(&found, &tags, &mean, j["version"].as_u64().unwrap_or(0) as u32);
     b.extend(pack_end(&end));
     std::fs::write(&a[2], &b).expect("write");

@@ -164,7 +164,7 @@ Limp Bizkit|angry, workout, party, dumb fun, 2000s nostalgia
 Deftones|heavy, dreamy, sensual, moody, atmospheric
 Rammstein|heavy, industrial, workout, theatrical, fire, marching
 Nightwish|epic, fantasy, operatic vocals, dramatic, female vocals
-Disturbed (band)|workout, angry, heavy, pump up
+Disturbed|workout, angry, heavy, pump up
 Avenged Sevenfold|heavy, guitar solos, workout, epic
 Bring Me the Horizon|angry, emotional, heavy, workout
 Five Finger Death Punch|workout, angry, heavy, military
@@ -180,7 +180,6 @@ Alice in Chains|dark, brooding, heavy, harmonies, addiction
 Stone Temple Pilots|heavy, swagger, 1990s nostalgia
 Foo Fighters|energetic, anthemic, workout, road trip, stadium
 Red Hot Chili Peppers|funky, sunny, california, road trip, energetic, summer
-Smashing Pumpkins|dreamy, angsty, loud guitars, melancholic, 1990s nostalgia
 The Smashing Pumpkins|dreamy, angsty, loud guitars, melancholic, 1990s nostalgia
 Green Day|rebellious, energetic, teenage, sing-along, skateboarding, fast
 Blink-182|teenage, summer, skateboarding, funny, energetic, 2000s nostalgia
@@ -205,7 +204,7 @@ Vampire Weekend|sunny, preppy, upbeat, summer, quirky
 MGMT|trippy, summer, danceable, youth, dreamy
 Tame Impala|trippy, dreamy, summer, night drive, hazy, headphones
 Foster the People|summer, danceable, catchy, sunny
-Phoenix (band)|upbeat, summer, danceable, paris
+Phoenix (French band)|upbeat, summer, danceable, paris
 Gorillaz|cool, late night, genre-hopping, cartoon, groovy
 Oasis (band)|sing-along, anthemic, swagger, pub, acoustic guitar
 Blur (band)|witty, catchy, melancholic, 1990s nostalgia
@@ -236,7 +235,7 @@ Kate Bush|theatrical, dreamy, whimsical, storytelling, female vocals
 Peter Gabriel|inventive, emotional, worldly, cinematic
 Dire Straits|road trip, guitar, smooth, storytelling, late night
 Eric Clapton|bluesy, guitar solos, mellow, acoustic
-B.B. King|soulful, guitar solos, smoky bar, late night, barbecue
+B. B. King|soulful, guitar solos, smoky bar, late night, barbecue
 Muddy Waters|gritty, smoky bar, swagger, late night, whiskey
 Robert Johnson|haunting, raw, crossroads, front porch, vintage, acoustic
 Howlin' Wolf|gritty, howling voice, swagger, smoky bar
@@ -253,7 +252,7 @@ Bill Withers|warm, feel-good, sunday morning, comforting, soulful
 Ray Charles|soulful, joyful, piano, feel-good
 The Temptations|harmonies, feel-good, romantic, wedding, vintage
 The Supremes|catchy, glamorous, feel-good, vintage, female vocals
-The Jackson 5|joyful, danceable, childhood, feel-good, party
+The Jacksons|joyful, danceable, childhood, feel-good, party
 James Brown|funky, energetic, danceable, sweaty, pump up
 Earth, Wind & Fire|joyful, wedding, danceable, feel-good, party, horns
 Kool & the Gang|party, celebration, danceable, wedding
@@ -267,7 +266,6 @@ Adele|heartbreak, powerful vocals, crying, piano, emotional, rainy day, female v
 Sam Smith|heartbreak, emotional, powerful vocals, crying, falsetto
 Amy Winehouse|heartbreak, retro, soulful, smoky bar, raw, late night, female vocals
 Sade (band)|smooth, romantic, late night, sensual, rainy day, elegant, calm, female vocals
-Sade (singer)|smooth, romantic, late night, sensual, rainy day, elegant, calm, female vocals
 Erykah Badu|chill, groovy, spiritual, late night, incense, female vocals
 D'Angelo|sensual, groovy, smooth, late night, romantic
 Lauryn Hill|soulful, empowering, heartfelt, spiritual, female vocals
@@ -303,7 +301,7 @@ Wu-Tang Clan|gritty, kung fu, new york, raw, dusty beats
 A Tribe Called Quest|chill, smooth, jazzy, laid-back, clever, summer, feel-good
 De La Soul|playful, jazzy, colorful, positive, feel-good
 The Roots|live band, thoughtful, jazzy, philadelphia
-Mos Def|thoughtful, smooth, social justice, brooklyn
+Yasiin Bey|thoughtful, smooth, social justice, brooklyn
 Outkast|funky, inventive, southern, party, playful
 Lil Wayne|punchlines, club, southern, confident, party
 Drake (musician)|late night, introspective, heartbreak, club, moody
@@ -312,7 +310,7 @@ Travis Scott|trippy, dark, party, mosh pit, heavy bass, late night
 Tyler, the Creator|quirky, colorful, summer, jazzy, rebellious
 Mac Miller|chill, introspective, mellow, jazzy, bittersweet, late night
 Kid Cudi|lonely, late night, humming, spacey, comforting
-Childish Gambino|funky, genre-hopping, clever, soulful
+Donald Glover|funky, genre-hopping, clever, soulful
 Post Malone|heartbreak, party, melodic, mellow, hazy
 Juice Wrld|heartbreak, sad, angsty, teenage, melodic
 XXXTentacion|sad, raw, angry, dark, teenage
@@ -326,9 +324,9 @@ Missy Elliott|futuristic, playful, danceable, party, female vocals
 50 Cent|club, gangster, workout, 2000s nostalgia, party
 Run-DMC|old school, block party, bold, new york
 Beastie Boys|party, rowdy, funny, old school, brooklyn
-Public Enemy (band)|protest, angry, political, loud, old school
+Public Enemy|protest, angry, political, loud, old school
 N.W.A|angry, street, protest, compton, west coast
-MF DOOM|clever, dusty beats, cartoon villain, underground, chill, wordplay
+MF Doom|clever, dusty beats, cartoon villain, underground, chill, wordplay
 Daft Punk|danceable, robots, party, groovy, futuristic, feel-good, night drive
 Justice (band)|danceable, distorted, party, night drive
 The Chemical Brothers|rave, festival, trippy, energetic, big beats
@@ -351,7 +349,6 @@ Flume (musician)|wobbly, inventive, summer, chill, festival
 Disclosure (band)|danceable, groovy, club, smooth
 Kavinsky|neon, night drive, retro, synths, cool
 M83 (band)|dreamy, cinematic, neon, nostalgic, night drive, epic, teenage
-Lcd Soundsystem|danceable, new york, witty, aging hipster, building up
 LCD Soundsystem|danceable, new york, witty, aging hipster, building up
 Kraftwerk|robots, minimal, futuristic, hypnotic, autobahn
 Jean-Michel Jarre|space, synths, futuristic, instrumental, atmospheric
@@ -394,10 +391,8 @@ Doja Cat|playful, flirty, danceable, party, female vocals
 Carly Rae Jepsen|bubbly, romantic, danceable, crush, happy, female vocals
 Robyn|crying on the dance floor, danceable, lonely, empowering, female vocals
 Florence and the Machine|epic, powerful vocals, mystical, dramatic, cathartic, harp, female vocals
-Florence + the Machine|epic, powerful vocals, mystical, dramatic, cathartic, harp, female vocals
 Aurora (singer)|ethereal, forest, nature, winter, mystical, female vocals
 Sia|powerful vocals, emotional, workout, anthemic, female vocals
-P!nk|empowering, rebellious, powerful vocals, sing-along, female vocals
 Pink (singer)|empowering, rebellious, powerful vocals, sing-along, female vocals
 Avril Lavigne|teenage, rebellious, skateboarding, 2000s nostalgia, sing-along, female vocals
 Alanis Morissette|angry, breakup, raw, 1990s nostalgia, empowering, female vocals
@@ -435,11 +430,9 @@ Little Richard|wild, danceable, vintage, piano, screaming
 Roy Orbison|heartbreak, soaring vocals, lonely, vintage, dramatic
 The Beach Boys|beach, summer, harmonies, surfing, sunny, california, feel-good
 The Everly Brothers|harmonies, vintage, sweet, sleep, romantic
-The Mamas and the Papas|harmonies, california, hippie, sunny
+The Mamas & the Papas|harmonies, california, hippie, sunny
 Hillsong Worship|worship, prayer, uplifting, church, stadium
 Hillsong United|worship, prayer, uplifting, church, atmospheric
-Elevation Worship|worship, church, uplifting, prayer, powerful vocals
-Bethel Music|worship, prayer, church, spontaneous, calm
 Chris Tomlin|worship, church, sing-along, prayer
 Lauren Daigle|uplifting, worship, soulful, comforting, female vocals
 MercyMe|uplifting, worship, comforting, grief, faith
@@ -479,21 +472,19 @@ Juan Gabriel|heartbreak, dramatic, tequila, serenade
 Gipsy Kings|sunny, dinner party, guitar, danceable, summer
 Fela Kuti|political, hypnotic, danceable, long grooves
 Burna Boy|summer, smooth, party, confident
-Wizkid|smooth, summer, chill, party
 Tinariwen|desert, hypnotic, guitar, nomads
 Ali Farka Touré|desert, hypnotic, guitar, bluesy, calm
 Ravi Shankar|meditation, spiritual, hypnotic, virtuoso, instrumental
 A. R. Rahman|cinematic, uplifting, spiritual, danceable, bollywood
 Arijit Singh|romantic, heartbreak, bollywood, crying, tender
 Lata Mangeshkar|bollywood, golden age, romantic, sweet voice, female vocals
-Edith Piaf|paris, dramatic, passionate, vintage, romantic, female vocals
 Édith Piaf|paris, dramatic, passionate, vintage, romantic, female vocals
 Serge Gainsbourg|paris, sensual, provocative, smoky bar, poetic
 Françoise Hardy|paris, melancholic, soft vocals, rainy day, romantic, female vocals
 Stromae|danceable, clever, dark lyrics, party, belgian
 BTS|danceable, uplifting, hopeful, party, choreography, teenage
 Blackpink|confident, danceable, party, girls night, choreography, workout, female vocals
-Twice (group)|happy, bubbly, danceable, summer, choreography, female vocals
+Twice|happy, bubbly, danceable, summer, choreography, female vocals
 Stray Kids|energetic, loud, workout, choreography
 NewJeans|chill, summer, retro, youthful, breezy, female vocals
 IU (entertainer)|sweet, storytelling, gentle, cozy, female vocals
@@ -528,7 +519,7 @@ Florida Georgia Line|trucks, summer, party, tailgate
 "Weird Al" Yankovic|funny, parody, nerdy, accordion, silly
 Tenacious D|funny, epic, rock gods, silly
 Flight of the Conchords|funny, deadpan, acoustic, awkward
-Raffi (musician)|kids, happy, sing-along, animals, gentle
+Raffi|kids, happy, sing-along, animals, gentle
 The Wiggles|kids, silly, danceable, sing-along
 Yanni|epic, meditation, piano, uplifting, instrumental
 Yiruma|piano, romantic, study, calm, rainy day, instrumental
@@ -545,7 +536,7 @@ Dave Matthews Band|jamming, summer, college, acoustic guitar
 Kind of Blue|rainy day, late night, calm, coffee shop, study, muted trumpet, instrumental, dinner party
 Blue Train (album)|late night, cool, saxophone, smoky bar, instrumental
 A Love Supreme|spiritual, prayer, intense, saxophone, instrumental
-Time Out (album)|coffee shop, cool, dinner party, study, instrumental, odd rhythms
+Time Out (Dave Brubeck Quartet album)|coffee shop, cool, dinner party, study, instrumental, odd rhythms
 Getz/Gilberto|calm, coffee shop, beach, summer, romantic, sunday morning, dinner party
 Come Away with Me|rainy day, cozy, coffee shop, sunday morning, romantic, calm, late night
 Waltz for Debby (1962 album)|rainy day, delicate piano, coffee shop, late night, calm, instrumental
@@ -567,7 +558,7 @@ Astral Weeks|dreamy, poetic, mystical, autumn, acoustic
 Moondance|romantic, autumn, warm, sunday morning, jazzy
 Tapestry (Carole King album)|cozy, warm, piano, sunday morning, rainy day, friendship
 Bridge over Troubled Water|comforting, harmonies, tender, uplifting
-Hotel California (Eagles album)|desert, road trip, night drive, guitar solos, california
+Hotel California (album)|desert, road trip, night drive, guitar solos, california
 Born to Run|road trip, youth, escape, anthemic, night drive
 Graceland (album)|sunny, joyful, road trip, worldly, storytelling
 Thriller (album)|danceable, party, halloween, iconic, pump up
@@ -601,15 +592,15 @@ Unknown Pleasures|bleak, cold, dark, haunting
 The Queen Is Dead|witty, melancholic, dramatic, rainy day
 Random Access Memories|danceable, groovy, dinner party, night drive, retro, feel-good
 Discovery (Daft Punk album)|danceable, party, joyful, robots, nostalgic
-Currents (Tame Impala album)|trippy, breakup, dreamy, night drive, summer
+Currents (album)|trippy, breakup, dreamy, night drive, summer
 Hurry Up, We're Dreaming|dreamy, cinematic, neon, teenage, night drive
 Back to Black|heartbreak, retro, soulful, smoky, crying
 21 (Adele album)|heartbreak, powerful vocals, crying, breakup, piano
 Jagged Little Pill|angry, breakup, raw, empowering, 1990s nostalgia
 Folklore (Taylor Swift album)|autumn, cabin in the woods, cozy, storytelling, melancholic, rainy day, acoustic
-Evermore (Taylor Swift album)|winter, cabin in the woods, cozy, storytelling, melancholic
-1989 (Taylor Swift album)|city at night, danceable, romantic, new york, girls night
-Born to Die (Lana Del Rey album)|cinematic, tragic romance, glamorous, summer, sad
+Evermore|winter, cabin in the woods, cozy, storytelling, melancholic
+1989 (album)|city at night, danceable, romantic, new york, girls night
+Born to Die|cinematic, tragic romance, glamorous, summer, sad
 Blonde (Frank Ocean album)|introspective, dreamy, late night, summer, lonely, nostalgic, headphones
 Channel Orange|summer, soulful, storytelling, sunny, longing
 To Pimp a Butterfly|jazzy, social justice, funky, dense, black identity
@@ -623,7 +614,6 @@ Modal Soul|study, chill, rainy day, nostalgic, beats
 What's Going On (album)|social justice, smooth, soulful, prayerful, sunday morning
 Songs in the Key of Life|joyful, soulful, uplifting, feel-good, family
 Voodoo (D'Angelo album)|sensual, groovy, smoky, late night
-Legend (Bob Marley and the Wailers album)|summer, beach, chill, sunny, sing-along, barbecue
 Buena Vista Social Club (album)|havana, dinner party, danceable, warm, nostalgic
 At Folsom Prison|prison, outlaw, live crowd, gritty, storytelling
 Golden Hour (Kacey Musgraves album)|dreamy, romantic, sunset, mellow, warm
@@ -633,7 +623,7 @@ Random Spirit Lover|chaotic, whimsical
 Spirit of Eden|quiet, spiritual, atmospheric, patient
 ( ) (album)|winter, sad, ethereal, sleep, slow
 Ágætis byrjun|ethereal, dreamy, icy landscapes, epic, calm
-In the Aeroplane over the Sea|raw, surreal, emotional, acoustic, horns
+In the Aeroplane Over the Sea|raw, surreal, emotional, acoustic, horns
 Funeral (Arcade Fire album)|grief, anthemic, winter, childhood, cathartic
 Is This It|cool, new york, night out, garage
 AM (Arctic Monkeys album)|late night, swagger, sensual, night drive

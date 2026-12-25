@@ -69,7 +69,7 @@ def main(work, model, out):
         by = a if not album else about["artist"].get(a["artist"], {})
         g2 = T.tags(g, x, by, hand.get(t, []), [f"{d}s" for d in decades])
         count[kind] += 1
-        chosen.append(dict(id=o["id"], album=album, name=a["name"], year=year, heard=o["heard"], tags=g2, genres=len(g), page=t,
+        chosen.append(dict(id=o["id"], album=album, name=a["name"], year=year, heard=o["heard"], tags=g2, genres=len(g), page=t, hand=t in hand,
                            artist=a["artist"] if album else "", by=a["by"] if album else ""))
     for c in chosen:
         c["popularity"] = 0

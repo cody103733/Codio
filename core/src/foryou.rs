@@ -123,7 +123,7 @@ pub struct SeedsResult {
 
 /// Seeds from library items (the engine's `library` and `library_recent` items, in that order; a later copy of the
 /// same id replaces the earlier one's data but keeps its place) and star ratings (rating.rs), which count most (`star_weight`,
-/// faded by age like watching). A rating replaces the library seed of the same title. The 40 strongest seeds, then up to 4 negative ones. `now` in milliseconds.
+/// faded by age like watching). A rating replaces the library seed of the same title. The 40 strongest seeds, then up to 10 negative ones. `now` in milliseconds.
 pub fn seeds(items: &[Value], ratings: &Value, now: f64) -> SeedsResult {
     struct Entry {
         id: String,
@@ -197,7 +197,9 @@ pub fn seeds(items: &[Value], ratings: &Value, now: f64) -> SeedsResult {
             None => seeds.push(seed),
         }
     }
-    let negative: Vec<Seed> = seeds.iter().filter(|s| s.weight < 0.0).take(4).cloned().collect();
+    let mut negative: Vec<Seed> = seeds.iter().filter(|s| s.weight < 0.0).cloned().collect();
+    negative.sort_by(|a, b| a.weight.total_cmp(&b.weight));
+    negative.truncate(10);
     seeds.retain(|s| s.weight > 0.0);
     seeds.sort_by(|a, b| b.weight.partial_cmp(&a.weight).unwrap_or(Ordering::Equal));
     seeds.truncate(MAX_SEEDS);
@@ -272,6 +274,17 @@ pub trait Titles {
     fn find(&self, imdb: &str) -> Option<usize>;
     fn vector(&self, i: usize) -> &[i8];
     fn info(&self, i: usize) -> Info;
+    /// The vector of a title of yours, to compare others with: unit length, without what only says where it's from.
+    fn about(&self, i: usize) -> Vec<f32> {
+        unit(self.vector(i))
+    }
+    /// Never suggested, unless it's the open title that is like that.
+    fn explicit(&self, _i: usize) -> bool {
+        false
+    }
+    fn popularity(&self, i: usize) -> f32 {
+        self.info(i).popularity
+    }
 }
 
 pub(crate) type Vector = Vec<f32>;
@@ -316,6 +329,21 @@ fn blend<'a>(parts: impl Iterator<Item = (f64, &'a Vector)>) -> Vector {
         out.iter_mut().zip(v).for_each(|(o, x)| *o += w as f32 * x);
     }
     normal(out)
+}
+
+/// How far apart two titles are in who they are for, 0 to 1: a children's cartoon can be about the same things as a
+/// horror movie and still be no pick for its viewers.
+fn other_audience(a: &Info, b: &Info) -> f32 {
+    let differ = |g: &str| (a.genres.iter().any(|x| x == g) != b.genres.iter().any(|x| x == g)) as u8 as f32;
+    0.65 * differ("Family") + 0.35 * differ("Animation")
+}
+
+/// How little two titles have in common besides what they're about, 0 to 1. The vectors know where a title is from and
+/// who made it, so a Korean thriller is near Korean romances: genres, and movie or show, tell them apart.
+fn other_sort(a: &Info, b: &Info) -> f32 {
+    let shared = a.genres.iter().filter(|g| b.genres.contains(g)).count() as f32;
+    let genres = if a.genres.is_empty() || b.genres.is_empty() { 0.5 } else { 1.0 - shared / (a.genres.len().min(b.genres.len()).min(3) as f32) };
+    0.4 * other_audience(a, b) + 0.35 * genres.max(0.0) + 0.15 * (a.series != b.series) as u8 as f32
 }
 
 fn by_desc(a: f32, b: f32) -> Ordering {
@@ -387,7 +415,7 @@ fn group_title(mine: &[Mine], members: &[usize], taken: &HashSet<String>) -> Opt
     let mut genres: Vec<(&String, f64)> = names
         .into_iter()
         .map(|g| (g, members.iter().filter(|i| has(**i, g)).count()))
-        .filter(|(_, n)| n * 2 >= members.len())
+        .filter(|(_, n)| if members.len() > 2 { n * 3 > members.len() * 2 } else { *n == members.len() })
         .map(|(g, n)| {
             let everywhere = (0..mine.len()).filter(|i| mine[*i].weight > 0.0 && has(*i, g)).count().max(1);
             (g, n as f64 / members.len() as f64 * (1.0 + mine.len() as f64 / everywhere as f64).ln())
@@ -408,7 +436,7 @@ fn group_title(mine: &[Mine], members: &[usize], taken: &HashSet<String>) -> Opt
 pub(crate) fn taste(titles: &dyn Titles, seeds: &[Seed]) -> Taste {
     let mine: Vec<Mine> = seeds
         .iter()
-        .filter_map(|s| titles.find(&s.imdb).map(|i| Mine { weight: s.weight, vector: unit(titles.vector(i)), info: titles.info(i) }))
+        .filter_map(|s| titles.find(&s.imdb).map(|i| Mine { weight: s.weight, vector: titles.about(i), info: titles.info(i) }))
         .collect();
     let weight = |m: &[usize]| m.iter().map(|i| mine[*i].weight).sum::<f64>();
     let mut sets = grouped(&mine);
@@ -481,8 +509,9 @@ fn places(titles: &dyn Titles, ids: &[String]) -> HashSet<usize> {
     ids.iter().filter_map(|id| titles.find(id)).collect()
 }
 
-/// Every title in the file against everything you watched, best first.
-pub(crate) fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &str) -> Vec<Scored> {
+/// Every title in the file against everything you watched, best first; and well-known titles a bit outside your usual,
+/// in the day's random order.
+pub(crate) fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &str) -> (Vec<Scored>, Vec<Scored>) {
     let skip = places(titles, seen);
     let whole = Query::new(&taste.whole);
     let groups: Vec<Query> = taste.groups.iter().map(|g| Query::new(&g.vector)).collect();
@@ -490,41 +519,58 @@ pub(crate) fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &
     // part of your watching gets its own look too, or a big one could fill the whole list.
     let mut best = Best::new(400);
     let mut own: Vec<Best> = groups.iter().map(|_| Best::new(40)).collect();
+    let mut outside = Best::new(480);
     for i in (0..titles.len()).filter(|i| !skip.contains(i)) {
         let v = titles.vector(i);
+        let all = whole.like(v);
         let mut near = f32::MIN;
         for (g, own) in groups.iter().zip(&mut own) {
             let like = g.like(v);
             own.offer(i, like);
             near = near.max(like);
         }
-        best.offer(i, near + 0.5 * whole.like(v));
+        best.offer(i, near + 0.5 * all);
+        outside.offer(i, titles.popularity(i) + 0.8 * all);
     }
     let mut found: Vec<usize> = own.into_iter().chain([best]).flat_map(|b| b.done()).map(|x| x.0).collect();
     found.sort();
     found.dedup();
+    found.retain(|i| !titles.explicit(*i));
+    let outside: Vec<usize> = outside.done().into_iter().map(|x| x.0).filter(|i| found.binary_search(i).is_err() && !titles.explicit(*i)).take(80).collect();
     // Then closely, against each title of yours.
-    let mut out: Vec<Scored> = found
-        .into_iter()
-        .map(|i| {
-            let vector = unit(titles.vector(i));
-            let mut each: Vec<f32> = taste.mine.iter().map(|m| m.weight as f32 * dot(&m.vector, &vector).max(0.0)).collect();
-            // Anything like a title you disliked counts against it.
-            let against: f32 = each.iter().filter(|x| **x < 0.0).sum();
-            each.sort_by(|a, b| by_desc(*a, *b));
-            // Your six nearest titles count together, so a near-copy of one doesn't beat a title with something of many.
-            let like = each.iter().take(6).filter(|x| **x > 0.0).map(|x| x.sqrt()).sum::<f32>() / 6.0 + 0.5 * dot(&taste.whole, &vector) + against;
-            let group = (0..taste.groups.len()).max_by(|a, b| dot(&taste.groups[*a].vector, &vector).total_cmp(&dot(&taste.groups[*b].vector, &vector))).unwrap_or(0);
-            Scored { info: titles.info(i), vector, like, score: 0.0, group }
-        })
-        .collect();
+    let close = |list: Vec<usize>| -> Vec<Scored> {
+        list.into_iter()
+            .map(|i| {
+                let vector = unit(titles.vector(i));
+                let info = titles.info(i);
+                let mut each: Vec<(f32, &Mine)> = taste.mine.iter().map(|m| (m.weight as f32 * dot(&m.vector, &vector).max(0.0), m)).collect();
+                // Anything like a title you disliked counts against it.
+                let against: f32 = each.iter().map(|x| x.0).filter(|x| *x < 0.0).sum();
+                each.sort_by(|a, b| by_desc(a.0, b.0));
+                // Your six nearest titles count together, so a near-copy of one doesn't beat a title with something of many.
+                let nearest: Vec<(f32, &Mine)> = each.iter().take(6).filter(|x| x.0 > 0.0).map(|x| (x.0.sqrt(), x.1)).collect();
+                let pull = nearest.iter().map(|x| x.0).sum::<f32>();
+                let stranger = nearest.iter().map(|x| x.0 * other_sort(&info, &x.1.info)).sum::<f32>() / pull.max(1e-6);
+                let like = pull / 6.0 * (1.0 - stranger) + 0.5 * dot(&taste.whole, &vector) + against;
+                let group = (0..taste.groups.len()).max_by(|a, b| dot(&taste.groups[*a].vector, &vector).total_cmp(&dot(&taste.groups[*b].vector, &vector))).unwrap_or(0);
+                Scored { info, vector, like, score: 0.0, group }
+            })
+            .collect()
+    };
+    let mut out = close(found);
     let most = out.iter().map(|s| s.like).fold(1e-6, f32::max);
     for s in out.iter_mut() {
         s.like = (s.like / most).clamp(0.0, 1.0);
-        s.score = (0.8 * s.like + 0.2 * s.info.popularity) * (0.92 + 0.16 * daily(day, &s.info.imdb) as f32);
+        s.score = (0.7 * s.like + 0.3 * s.info.popularity) * (0.92 + 0.16 * daily(day, &s.info.imdb) as f32);
     }
     out.sort_by(|a, b| by_desc(a.score, b.score));
-    out
+    // The half of them that suits you best: well-known alone isn't enough.
+    let mut wild = close(outside);
+    wild.sort_by(|a, b| by_desc(a.like, b.like));
+    wild.truncate(40);
+    let order = |s: &Scored| daily(day, &format!("w{}", s.info.imdb));
+    wild.sort_by(|a, b| order(a).total_cmp(&order(b)));
+    (out, wild)
 }
 
 /// The best ones, each less wanted the more it is like one already taken, and the more its group already has compared
@@ -634,15 +680,8 @@ pub fn for_you(titles: Option<&dyn Titles>, a: &Args) -> Rows {
     if taste.groups.is_empty() {
         return empty("noHistory");
     }
-    let all = scored(titles, &taste, &s.seen, &a.day);
+    let (all, wild) = scored(titles, &taste, &s.seen, &a.day);
     let recs: Vec<&Scored> = all.iter().collect();
-
-    // Wildcards: well-known titles a bit outside your usual, in the day's random order.
-    let mut likes: Vec<f32> = recs.iter().map(|s| s.like).collect();
-    likes.sort_by(f32::total_cmp);
-    let median = likes.get(likes.len() / 2).copied().unwrap_or(0.0);
-    let mut wild: Vec<&Scored> = recs.iter().skip(20).filter(|s| s.like < median && s.info.popularity > 0.4).copied().collect();
-    wild.sort_by(|x, y| daily(&a.day, &format!("w{}", x.info.imdb)).total_cmp(&daily(&a.day, &format!("w{}", y.info.imdb))));
 
     let mut shown: HashSet<&str> = HashSet::new();
     let mut top = varied(&recs, 20, &taste.groups);
@@ -671,7 +710,7 @@ pub fn for_you(titles: Option<&dyn Titles>, a: &Args) -> Rows {
             add(format!("group-{i}"), &g.title, items);
         }
     }
-    let different: Vec<&Scored> = wild.iter().skip(2).filter(|s| !shown.contains(s.info.imdb.as_str())).take(15).copied().collect();
+    let different: Vec<&Scored> = wild.iter().skip(2).filter(|s| !shown.contains(s.info.imdb.as_str())).take(15).collect();
     different.iter().for_each(|s| {
         shown.insert(&s.info.imdb);
     });
@@ -686,23 +725,24 @@ pub fn more_like_this(titles: Option<&dyn Titles>, a: &Args) -> Rows {
     let Some(at) = titles.find(&a.imdb) else { return Rows { state: "ok", ..Default::default() } };
     let s = seeds(&a.items, &a.ratings, a.now);
     let whole = taste(titles, &s.seeds).whole;
-    let own = unit(titles.vector(at));
-    let genres = titles.info(at).genres;
+    let own = titles.about(at);
+    let this = titles.info(at);
     let mut skip = places(titles, &s.watched);
     skip.insert(at);
     let query = Query::new(&own);
-    let mut best = Best::new(150);
+    let mut best = Best::new(400);
+    let open = titles.explicit(at);
     for i in (0..titles.len()).filter(|i| !skip.contains(i)) {
         best.offer(i, query.like(titles.vector(i)));
     }
     let mut found: Vec<(f32, Info)> = best
         .done()
         .into_iter()
+        .filter(|(i, _)| open || !titles.explicit(*i))
         .map(|(i, like)| {
             let info = titles.info(i);
-            let shared = info.genres.iter().filter(|g| genres.contains(g)).count() as f32 / genres.len().max(1) as f32;
             let lean = if whole.is_empty() { 0.0 } else { dot(&whole, &unit(titles.vector(i))) };
-            (like + 0.1 * shared + 0.15 * lean + 0.15 * info.popularity, info)
+            (like + 0.15 * lean + 0.2 * info.popularity - 0.45 * other_sort(&this, &info), info)
         })
         .collect();
     found.sort_by(|a, b| by_desc(a.0, b.0));
@@ -853,6 +893,23 @@ mod tests {
         let all: Vec<&str> = r.rows.iter().flat_map(|r| r.items.iter().map(|p| p.id.as_str())).collect();
         assert_eq!(all.iter().collect::<HashSet<_>>().len(), all.len());
         assert!(!["tt3", "tt1", "tt2"].iter().any(|i| all.contains(i)));
+    }
+
+    #[test]
+    fn who_it_is_for() {
+        let t = |series, genres: &[&str]| Info { series, genres: genres.iter().map(|g| g.to_string()).collect(), ..Default::default() };
+        let horror = t(false, &["Horror", "Thriller"]);
+        assert_eq!(other_sort(&horror, &t(false, &["Horror"])), 0.0);
+        let cartoon = other_sort(&horror, &t(false, &["Horror", "Animation", "Family"]));
+        assert!(cartoon > 0.5 && other_sort(&horror, &t(true, &["Romance"])) > 0.4);
+    }
+
+    #[test]
+    fn the_worst_ratings_push() {
+        let ratings: serde_json::Map<String, Value> =
+            (0..14).map(|i| (format!("tt{i:02}"), json!({"stars": if i == 13 { 0.5 } else { 2.0 }, "type": "movie", "name": "x", "at": NOW}))).collect();
+        let s = seeds(&[], &Value::Object(ratings), NOW).seeds;
+        assert!(s.len() == 10 && s[0].imdb == "tt13");
     }
 
     #[test]
