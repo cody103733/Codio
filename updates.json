@@ -12,10 +12,10 @@
     "notes": "New: search by topic. Type \"christmas movies\", \"80s horror\" or \"movies that make you cry\" and Codio finds them by what they're about, not by their name. For You is new too: picks from everything you've watched and rated together. Give stars to what you watch (half stars too), and every title has a More like this row at the bottom. It all runs on the device; about 45 MB of movie data downloads by itself after the update, on Wi-Fi. Subtitles now stay off unless you turn them on, and the Automatic choice works again. Fixed: opening For You could close the app."
   },
   "windows": {
-    "version": "1.32.0",
-    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.32.0/CodioSetup-1.32.0.exe",
-    "size": 59536441,
-    "sha256": "9b86bac7624ef4886ac19291f96333ee867b43a87c6eefce2b924e7613ffbbd2",
-    "notes": "The sound and subtitles you pick now carry over to every next episode of a show, also when it plays from another release. A subtitle language you picked is no longer replaced by the one in Settings. Which episode comes next follows the same shared rule as the TV, phone and iPhone apps: never one that isn't out yet."
+    "version": "1.33.0",
+    "url": "https://github.com/cody103733/Codio/releases/download/windows-v1.33.0/CodioSetup-1.33.0.exe",
+    "size": 59619615,
+    "sha256": "ea66ce55bb01df30b52174495d7e15aac0f8c3f0f4281518030fd573f3961429",
+    "notes": "New: search by topic. Type \"christmas movies\", \"80s horror\" or \"movies that make you cry\" and Codio finds them by what they're about, not by their name. For You is new too: picks from everything you've watched and rated together. Give stars to what you watch (half stars too), and every title has a More like this row at the bottom. It all runs on the device; about 45 MB of movie data downloads by itself after the update. Subtitles now stay off unless you turn them on."
   }
 }
