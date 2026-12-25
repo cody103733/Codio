@@ -18,6 +18,8 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 | Music lookups: what to ask the music services (charts, MusicBrainz, Deezer, ListenBrainz, music addons) and what their answers mean (`musicRequest`, `musicParse`) | `src/musicweb.rs` | all 4 apps |
 | Sync passcode: key, locking and unlocking the box, merge rules, the hidden entry (SYNC.md) | `src/vault.rs` | all 4 apps |
 | Trailer picking (which TMDB entry and video, else the addon's trailer) | `src/trailer.rs` | all 4 apps |
+| For You and "More like this": taste from everything watched and rated, picking from the movie data file | `src/foryou.rs` | all 4 apps |
+| Star ratings: the control's steps and words, when to ask "How was it?", joining two devices' lists | `src/rating.rs` | all 4 apps |
 | Sleep timer rules (choices, labels, when to stop) | `src/sleep.rs` | all 4 apps |
 | "Are you still watching?" rule | `src/still.rs` | all 4 apps |
 | Cleaning error-log lines (LOGGING.md) | `src/logclean.rs` | all 4 apps |

@@ -442,25 +442,39 @@ struct Scored {
     group: usize,
 }
 
-/// The best `n` titles by `like`, given each title's place in the file and its stored vector.
-fn nearest(titles: &dyn Titles, n: usize, skip: &HashSet<usize>, like: impl Fn(&[i8]) -> f32) -> Vec<(usize, f32)> {
-    let mut best: Vec<(usize, f32)> = Vec::with_capacity(2 * n + 1);
-    let mut least = f32::MIN;
-    for i in 0..titles.len() {
-        let s = like(titles.vector(i));
-        if s <= least || skip.contains(&i) {
-            continue;
+/// The best `n` of what is offered.
+struct Best {
+    n: usize,
+    list: Vec<(usize, f32)>,
+    least: f32,
+}
+
+impl Best {
+    fn new(n: usize) -> Best {
+        Best { n, list: Vec::with_capacity(2 * n + 1), least: f32::MIN }
+    }
+
+    fn offer(&mut self, i: usize, score: f32) {
+        if score <= self.least {
+            return;
         }
-        best.push((i, s));
-        if best.len() > 2 * n {
-            best.sort_by(|a, b| by_desc(a.1, b.1));
-            best.truncate(n);
-            least = best[n - 1].1;
+        self.list.push((i, score));
+        if self.list.len() > 2 * self.n {
+            self.cut();
+            self.least = self.list[self.n - 1].1;
         }
     }
-    best.sort_by(|a, b| by_desc(a.1, b.1));
-    best.truncate(n);
-    best
+
+    fn cut(&mut self) {
+        self.list.sort_by(|a, b| by_desc(a.1, b.1));
+        self.list.truncate(self.n);
+    }
+
+    /// The places in the file, best first.
+    fn done(mut self) -> Vec<(usize, f32)> {
+        self.cut();
+        self.list
+    }
 }
 
 fn places(titles: &dyn Titles, ids: &[String]) -> HashSet<usize> {
@@ -472,13 +486,21 @@ fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &str) -> Vec
     let skip = places(titles, seen);
     let whole = Query::new(&taste.whole);
     let groups: Vec<Query> = taste.groups.iter().map(|g| Query::new(&g.vector)).collect();
-    // First roughly, over the whole file: near one of your tastes, and near all of it together.
-    let near = |v: &[i8]| groups.iter().map(|g| g.like(v)).fold(f32::MIN, f32::max) + 0.5 * whole.like(v);
-    // A taste that is a small part of your watching gets its own look too, or a big one could fill the whole list.
-    let mut found: Vec<usize> = nearest(titles, 400, &skip, near).into_iter().map(|x| x.0).collect();
-    for g in &groups {
-        found.extend(nearest(titles, 40, &skip, |v| g.like(v)).into_iter().map(|x| x.0));
+    // First roughly, over the whole file: near one of your tastes, and near all of it together. A taste that is a small
+    // part of your watching gets its own look too, or a big one could fill the whole list.
+    let mut best = Best::new(400);
+    let mut own: Vec<Best> = groups.iter().map(|_| Best::new(40)).collect();
+    for i in (0..titles.len()).filter(|i| !skip.contains(i)) {
+        let v = titles.vector(i);
+        let mut near = f32::MIN;
+        for (g, own) in groups.iter().zip(&mut own) {
+            let like = g.like(v);
+            own.offer(i, like);
+            near = near.max(like);
+        }
+        best.offer(i, near + 0.5 * whole.like(v));
     }
+    let mut found: Vec<usize> = own.into_iter().chain([best]).flat_map(|b| b.done()).map(|x| x.0).collect();
     found.sort();
     found.dedup();
     // Then closely, against each title of yours.
@@ -669,7 +691,12 @@ pub fn more_like_this(titles: Option<&dyn Titles>, a: &Args) -> Rows {
     let mut skip = places(titles, &s.watched);
     skip.insert(at);
     let query = Query::new(&own);
-    let mut found: Vec<(f32, Info)> = nearest(titles, 150, &skip, |v| query.like(v))
+    let mut best = Best::new(150);
+    for i in (0..titles.len()).filter(|i| !skip.contains(i)) {
+        best.offer(i, query.like(titles.vector(i)));
+    }
+    let mut found: Vec<(f32, Info)> = best
+        .done()
         .into_iter()
         .map(|(i, like)| {
             let info = titles.info(i);
