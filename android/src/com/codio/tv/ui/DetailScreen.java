@@ -8,9 +8,9 @@ import android.view.KeyEvent;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A movie or series: artwork, description, Play and what else you can do with it, and for series the seasons and episodes. */
+/** A movie or series: artwork, description, Play and what else you can do with it, for series the seasons and episodes, and more like it. */
 final class DetailScreen extends Screen {
-    private static final int BUTTONS = 0, SEASONS = 1, EPISODES = 2;
+    private static final int BUTTONS = 0, SEASONS = 1, EPISODES = 2, MORE = 3;
     /** The buttons (Trailer only when there is one); their order and words come from the shared core (see Menus). */
     private static final int PLAY = 0, LIBRARY = 1, TRAILER = 2, SOURCES = 3, RATE = 4;
     private static final String[] BUTTON_IDS = {"play", "library", "trailer", "sources", "rate"};
@@ -29,6 +29,8 @@ final class DetailScreen extends Screen {
     private final Smooth sscroll = new Smooth(0.085f, 0.4f);
     private final Smooth grow = new Smooth(0.07f, 0.01f);
     private final Smooth lift = new Smooth(0.1f, 0.4f);
+    /** "More like this", null when there is none. */
+    private Row more;
     private String rateLabel;
     private String trailer; // YouTube id, null until one is found
 
@@ -55,6 +57,19 @@ final class DetailScreen extends Screen {
         this.meta = meta;
         this.backdrop = new Backdrop(tv);
         load();
+        ForYou.moreLikeThis(meta, tv.store, (rows, message) -> {
+            for (ForYou.PickRow p : rows) {
+                more = new Row(p.title, null);
+                more.items.addAll(p.items);
+                more.done = more.requested = true;
+            }
+            tv.kick();
+        });
+    }
+
+    /** Where "More like this" is when the page isn't moved up: under the episodes, or under a movie's buttons. */
+    private float moreY() {
+        return isSeries() ? 1150 : 800;
     }
 
     String id() {
@@ -180,7 +195,7 @@ final class DetailScreen extends Screen {
         backdrop.show(HomeScreen.backgroundOf(meta), 0);
         backdrop.draw(c, dt, true);
         boolean series = isSeries();
-        lift.to(zone == BUTTONS ? 0 : -150);
+        lift.to(zone == BUTTONS ? 0 : zone == MORE ? 600 - moreY() : -150);
         float up = step(lift, dt);
         float x = TvView.MARGIN, y = 120 + up;
 
@@ -256,6 +271,7 @@ final class DetailScreen extends Screen {
                 drawEpisode(c, v, px, ey, f);
             }
         }
+        if (more != null && !loading && moreY() + up < TvView.H) more.draw(this, c, moreY() + up, zone == MORE, dt);
     }
 
     private final RectF er = new RectF();
@@ -290,6 +306,7 @@ final class DetailScreen extends Screen {
         boolean series = isSeries();
         if (k == TvView.PLAY) {
             if (zone == EPISODES && !episodes.isEmpty()) tv.host.play(meta, episodes.get(episode).id);
+            else if (zone == MORE) tv.openDetail(more.focused());
             else play();
             return true;
         }
@@ -301,7 +318,8 @@ final class DetailScreen extends Screen {
                     grow.snap(0);
                     grow.to(1);
                     prevEpisode = -1;
-                } else if (k == TvView.OK) {
+                } else if (k == TvView.DOWN) toMore();
+                else if (k == TvView.OK) {
                     if (button == PLAY) play();
                     else if (button == SOURCES) chooseSource();
                     else if (button == LIBRARY) toggleLibrary();
@@ -336,11 +354,26 @@ final class DetailScreen extends Screen {
                 else if (k == TvView.UP) {
                     zone = SEASONS;
                     seasonFocus = season;
-                } else if (k == TvView.OK && !episodes.isEmpty()) tv.host.play(meta, episodes.get(episode).id);
+                } else if (k == TvView.DOWN) toMore();
+                else if (k == TvView.OK && !episodes.isEmpty()) tv.host.play(meta, episodes.get(episode).id);
+                return true;
+            case MORE:
+                if (k == TvView.LEFT) more.move(-1);
+                else if (k == TvView.RIGHT) more.move(1);
+                else if (k == TvView.UP) zone = series ? EPISODES : BUTTONS;
+                else if (k == TvView.OK) tv.openDetail(more.focused());
                 return true;
             default:
                 return false;
         }
+    }
+
+    private void toMore() {
+        if (more == null || loading) return;
+        zone = MORE;
+        more.prevFocus = -1;
+        more.grow.snap(0);
+        more.grow.to(1);
     }
 
     /** The movie, or the episode the sources are loading for. */

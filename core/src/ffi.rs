@@ -155,11 +155,9 @@ fn dispatch(req: Request) -> Result<Value, String> {
         "ratingControl" => Ok(crate::rating::control(&req.args)),
         "ratingSave" => Ok(crate::rating::save(&req.args)),
         "ratingAsk" => Ok(crate::rating::ask(&req.args)),
-        "forYouNext" => {
-            let a: crate::foryou::NextArgs = serde_json::from_value(req.args).map_err(err)?;
-            serde_json::to_value(crate::foryou::next(&a)).map_err(err)
-        }
-        "forYouSlim" => Ok(crate::foryou::slim(req.args["path"].as_str().unwrap_or(""), &req.args["json"])),
+        // The movie data file isn't in the core yet: both answer "noData" until it is.
+        "forYou" => serde_json::to_value(crate::foryou::for_you(None, &serde_json::from_value(req.args).map_err(err)?)).map_err(err),
+        "moreLikeThis" => serde_json::to_value(crate::foryou::more_like_this(None, &serde_json::from_value(req.args).map_err(err)?)).map_err(err),
         "newEpisodesFollow" => {
             #[derive(Deserialize)]
             struct A {

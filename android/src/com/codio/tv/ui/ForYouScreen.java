@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * For You on the TV (a section in the top bar, after Home): Home's layout, with the focused pick's picture and info
- * on top, a red line saying why it's there, and the rows below. Picks come from ForYou (DESIGN.md "For You").
+ * on top and the rows below. Picks come from ForYou (DESIGN.md "For You").
  */
 final class ForYouScreen extends Screen {
     private static final int NAV = -2, HEAD = -1;
@@ -19,7 +19,8 @@ final class ForYouScreen extends Screen {
     private final NavBar nav;
     private final Backdrop backdrop;
     private final List<Row> rows = new ArrayList<>();
-    private ForYou.State state = ForYou.State.LOADING;
+    private String message = ForYou.LOADING;
+    private boolean loading;
     private int zone = HEAD;
     private int focusRow = 0;
     private final Smooth rowsY = new Smooth(0.1f, 0.4f);
@@ -29,34 +30,25 @@ final class ForYouScreen extends Screen {
         nav = new NavBar(tv, NavBar.FOR_YOU);
         backdrop = new Backdrop(tv);
         rowsY.snap(ROWS_Y);
-        if (CastInfo.key() == null) state = ForYou.State.NO_KEY;
-        else {
-            List<ForYou.PickRow> saved = ForYou.cached(tv.host.prefs());
-            if (saved != null && !saved.isEmpty()) setRows(saved);
-        }
+        setRows(ForYou.cached(tv.host.prefs()));
         refresh(false);
     }
 
     @Override
     void onShow() {
         nav.focus = nav.current;
+        // Back from a title that was watched or rated.
+        refresh(false);
     }
 
     private void refresh(boolean force) {
-        if (CastInfo.key() == null) {
-            state = ForYou.State.NO_KEY;
-            return;
-        }
-        if (!force && !ForYou.needsBuild(tv.host.prefs(), tv.store)) return;
-        if (force) tv.toast("Finding new picks…");
-        if (rows.isEmpty()) state = ForYou.State.LOADING;
-        ForYou.build(tv.host.prefs(), tv.store, new ForYou.Done() {
-            @Override
-            public void done(ForYou.State s, List<ForYou.PickRow> got) {
-                if (got != null && !got.isEmpty()) setRows(got);
-                else if (rows.isEmpty()) state = s;
-                tv.dataChanged(false);
-            }
+        if (loading || !force && !ForYou.needsBuild(tv.host.prefs(), tv.store)) return;
+        loading = true;
+        ForYou.build(tv.host.prefs(), tv.store, false, (got, words) -> {
+            loading = false;
+            message = words;
+            if (!got.isEmpty()) setRows(got);
+            tv.kick();
         });
     }
 
@@ -69,7 +61,6 @@ final class ForYouScreen extends Screen {
             r.requested = true;
             rows.add(r);
         }
-        state = ForYou.State.OK;
         focusRow = 0;
         if (zone >= 0) zone = 0;
     }
@@ -83,6 +74,7 @@ final class ForYouScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         Store.Meta m = current();
+        details(m);
         backdrop.show(HomeScreen.backgroundOf(m), zone >= 0 ? 380 : 0);
         backdrop.draw(c, dt, true);
         if (rows.isEmpty()) {
@@ -106,39 +98,32 @@ final class ForYouScreen extends Screen {
         float tw = tv.tHero.measureText("For You");
         c.drawText("For You", cx - tw / 2, 420, tv.tHero);
         tv.tHero.setTextSize(64);
-        String text;
-        switch (state) {
-            case NO_KEY:
-                text = "For You uses TMDB to find titles like the ones you watch. Add your free TMDB key in Settings (Cast photos) to turn it on.";
-                break;
-            case NO_HISTORY:
-                text = "Watch a few movies or shows and your picks show up here.";
-                break;
-            case FAILED:
-                text = "Couldn't reach TMDB for your picks. Check the connection and try again.";
-                break;
-            default:
-                text = "Finding titles that fit what you watch…";
-                tv.spinner(c, cx, 640, 34, dt);
-                break;
+        if (loading) tv.spinner(c, cx, 640, 34, dt);
+        tv.drawWrapped(c, loading ? ForYou.LOADING : message, tv.tBody, cx - 450, 480, 900, 3);
+        if (!loading) tv.drawButton(c, cx - 130, 640, "Try again", false, zone == HEAD, true);
+    }
+
+    private Store.Meta detailsOf;
+    private final Runnable loadDetails = new Runnable() {
+        @Override
+        public void run() {
+            if (detailsOf != null && tv.top() == ForYouScreen.this) tv.store.loadMeta(detailsOf, (m, error) -> tv.kick());
         }
-        tv.drawWrapped(c, text, tv.tBody, cx - 450, 480, 900, 3);
-        if (state == ForYou.State.NO_KEY || state == ForYou.State.FAILED) {
-            String label = state == ForYou.State.NO_KEY ? "Open Settings" : "Try again";
-            tv.drawButton(c, cx - 130, 640, label, false, zone == HEAD, true);
-        }
+    };
+
+    /** The pick with focus gets its description, rating and logo once it has kept focus for a moment. */
+    private void details(Store.Meta m) {
+        if (m == detailsOf) return;
+        detailsOf = m;
+        tv.removeCallbacks(loadDetails);
+        if (m != null && !m.full) tv.postDelayed(loadDetails, 350);
     }
 
     private final RectF lr = new RectF();
 
-    /** Why it's here (red), title or logo, year/rating/genres, description. */
+    /** Title or logo, year/rating/genres, description. */
     private void drawInfo(Canvas c, Store.Meta m, float y) {
         float x = TvView.MARGIN;
-        if (m.reason != null && !m.reason.isEmpty()) {
-            tv.tMeta.setColor(Theme.RED);
-            c.drawText(tv.fit(m.reason, tv.tMeta, 1100), x, y, tv.tMeta);
-            tv.tMeta.setColor(Theme.TEXT_DIM);
-        }
         y += 16;
         int lw = 560, lh = 150;
         String logoUrl = HomeScreen.logoOf(m);
@@ -176,8 +161,7 @@ final class ForYouScreen extends Screen {
                 return true;
             }
             if (k == TvView.OK) {
-                if (state == ForYou.State.NO_KEY) tv.navigate(NavBar.SETTINGS);
-                else if (state == ForYou.State.FAILED) refresh(true);
+                refresh(true);
                 return true;
             }
             return false;

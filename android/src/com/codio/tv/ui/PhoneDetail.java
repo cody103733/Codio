@@ -17,7 +17,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** A movie or show: Play, Download (with a quality choice), Library, and for shows the seasons and episodes. */
+/** A movie or show: Play, Download (with a quality choice), Library, for shows the seasons and episodes, and more like it. */
 final class PhoneDetail extends PhoneUi.Page {
     final Store.Meta meta;
     private boolean loaded = false;
@@ -182,6 +182,9 @@ final class PhoneDetail extends PhoneUi.Page {
         episodesBox = new LinearLayout(ctx());
         episodesBox.setOrientation(LinearLayout.VERTICAL);
         col.addView(episodesBox);
+        ForYou.moreLikeThis(meta, ui.store, (rows, message) -> {
+            for (ForYou.PickRow r : rows) col.addView(PhoneForYou.row(ui, r));
+        });
 
         fillInfo();
         load();
