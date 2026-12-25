@@ -119,6 +119,9 @@ time.sleep(3)
 adb("wait-for-device")
 if KIND == "tv":
     sh("wm size 1920x1080 && wm density 320")
+# Android's own boxes lie over the app and take its keys and taps: "Viewing full screen", and another app that doesn't
+# respond (the launcher, on a busy machine). Codio's own freezes are looked for in the log at the end.
+sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1")
 print("abis", sh("getprop ro.product.cpu.abilist").strip())
 lock = json.load(open("lock/access-lock.json"))["hash"]
 
@@ -449,7 +452,9 @@ if PART in ("", "dead"):
         sh("input keyevent KEYCODE_DPAD_CENTER")
     else:
         check("Play is on the page", tap("Play  ?S1 E1"))
-    wait("auto-play starts a source", r"starting source 1/\d.*", 20)
+    if not wait("auto-play starts a source", r"starting source 1/\d.*", 20):
+        shot("dead-play")
+        print(sh("dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'"))
     check("it is said only once", "Codio dead isn't answering" not in log())
     text += log()
     stop()
@@ -532,7 +537,10 @@ if PART in ("", "music"):
         time.sleep(1)
         sh("input text rainy%sday%sjazz")
         sh("input keyevent KEYCODE_ENTER")
-        time.sleep(10)
+        began = time.time()
+        while time.time() - began < 60 and "rainy day jazz\u201d" not in sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml >/dev/null; cat /sdcard/ui.xml"):
+            time.sleep(1)
+        print("mood rows after %d s" % (time.time() - began))
         seen("music by mood", "rainy day jazz\u201d")
     shot("music-mood")
     check("still running after the music", bool(sh("pidof " + PKG).strip()))
@@ -540,6 +548,7 @@ if PART in ("", "music"):
     check("music by mood worked", "picks: " not in text and "mood: " not in text)
     stop()
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
+check("no freeze", "ANR in " + PKG not in text)
 print("--- app log ---")
 print(sh("tail -120 /sdcard/Android/data/%s/files/codio-log.txt" % PKG))
 if failures:

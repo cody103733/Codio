@@ -11,6 +11,9 @@ on:
       part:
         description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot); empty runs all"
         default: ""
+      dir:
+        description: "Folder the APKs are in"
+        default: test-build
 
 jobs:
   check:
@@ -46,8 +49,10 @@ jobs:
           done; wait
           # For "ahead": a stand-in clip of a few hundred KB, a real file of over 20 MB, and an https address the emulator can be made to trust.
           ffmpeg -loglevel error -f lavfi -i color=c=gray:s=640x360:r=24 -f lavfi -i sine=440 -t 20 -c:v libx264 -preset veryfast -pix_fmt yuv420p -c:a aac -b:a 160k -movflags +faststart standin.mp4
-          ffmpeg -loglevel error -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440 -t 75 -c:v libx264 -preset ultrafast -g 48 \
-            -b:v 2600k -minrate 2600k -maxrate 2600k -bufsize 2600k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart ahead.mp4
+          for f in 1280x720:ahead 1920x1080:ahead-1080p; do s=${f%:*} n=${f#*:}
+            ffmpeg -loglevel error -f lavfi -i testsrc2=s=$s:r=12 -f lavfi -i sine=440 -t 75 -c:v libx264 -preset ultrafast -g 48 \
+              -b:v 2600k -minrate 2600k -maxrate 2600k -bufsize 2600k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart $n.mp4
+          done
           openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Codio test CA" -keyout ca.key -out ca.pem -addext "keyUsage=critical,keyCertSign"
           openssl req -newkey rsa:2048 -nodes -subj "/CN=10.0.2.2" -keyout server.key -out server.csr
           printf 'subjectAltName=IP:10.0.2.2\nextendedKeyUsage=serverAuth\n' > server.ext
@@ -65,6 +70,6 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} test-build/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
+          script: PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} ${{ inputs.dir || 'test-build' }}/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
       - if: always()
         run: cat addon.log
