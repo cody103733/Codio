@@ -28,9 +28,9 @@ jobs:
         on: [tv, phone, tv9]
         part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead", "ahead", "spot", "early", "jump"]') }}
         include:
-          - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-1.32.1-test-armv7.apk, old: "" }
-          - { on: phone, kind: phone, api: 30, apk: Codio-Phone-1.26.1-test.apk, old: "" }
-          - { on: tv9, kind: tv, api: 28, apk: Codio-AndroidTV-1.32.1-test-x86_64.apk, old: "" }
+          - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-*-test-armv7.apk, old: "" }
+          - { on: phone, kind: phone, api: 30, apk: Codio-Phone-*-test.apk, old: "" }
+          - { on: tv9, kind: tv, api: 28, apk: Codio-AndroidTV-*-test-x86_64.apk, old: "" }
     steps:
       - uses: actions/checkout@v4
       - name: Allow KVM
