@@ -106,9 +106,9 @@ print("abis", sh("getprop ro.product.cpu.abilist").strip())
 lock = json.load(open("lock/access-lock.json"))["hash"]
 
 
-def unlock():
+def unlock(more=""):
     put(DATA + "/shared_prefs/codio.xml", '<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map><string name="access_unlocked">%s</string>'
-        '<string name="ask_profile">off</string></map>\n' % lock)
+        '<string name="ask_profile">off</string>%s</map>\n' % (lock, more))
 
 
 print(adb("install", "-g", OLD or NEW))
@@ -151,6 +151,7 @@ if PART != "long":
     wait("the picture runs", r"picture running.*", 240)  # the emulator's first video takes up to two minutes
     time.sleep(3)
     shot("playing")
+    check("nothing turned subtitles on", "addon subtitles on" not in log())
     # Subtitles from an addon: picked in the player's menu, and on again in the next episode by themselves.
     if KIND == "tv":
         time.sleep(8)  # the controls that come up with the video are gone: OK brings them back, on Pause
@@ -208,6 +209,8 @@ if PART != "episodes":
     # A longer video: a better source turns up while it plays, takes over, stops answering, and the first one goes on.
     text += log()
     stop()
+    # Settings > Subtitles: Automatic, for the long video only.
+    unlock('<string name="subs_auto">on</string>')
     profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdt2"], resources=["stream"]),
                               "transportUrl": "http://10.0.2.2:8000/late/manifest.json", "flags": {}})
     put(DATA + "/files/engine/profile.json", json.dumps(profile))
@@ -220,9 +223,11 @@ if PART != "episodes":
     else:
         check("Play is on the long show's page", tap("Play  ?S1 E1"))
     wait("the long video starts", r"starting source 1/1 720p.*", 60)
+    wait("Automatic turns subtitles on", r"addon subtitles on: English, track \d+", 60)
     wait("a better source takes over", r"better source: moving to 1080p", 480)
     wait("at the same spot", r"starting source 1/\d 1080p from \d+s", 10)
     time.sleep(12)
+    check("with the same subtitles", len(re.findall(r"addon subtitles on: English", log())) >= 2)
     shot("better")
     wait("a source that stops is noticed", r"At \d+s, \d to try", 240)
     wait("the other source goes on from there", r"starting source \d/\d 720p from \d+s", 60)

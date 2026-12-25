@@ -1168,7 +1168,10 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
             if (type == IMedia.Track.Type.Text) {
                 // Like mpv after ShellVideo's "sid no": subtitles stay off until the UI picks a track.
                 int target = sid == -2 ? -1 : sid;
-                if (player.getSpuTrack() != target) player.setSpuTrack(target);
+                if (player.getSpuTrack() != target) {
+                    player.setSpuTrack(target);
+                    if (target < 0) Log.i(TAG, "the file's own subtitles kept off");
+                }
             } else if (type == IMedia.Track.Type.Audio && aid >= 0 && player.getAudioTrack() != aid) {
                 player.setAudioTrack(aid);
             }

@@ -31,9 +31,9 @@ jobs:
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           ffmpeg -loglevel error -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440 -t 90 -c:v libx264 -preset veryfast -g 48 \
             -pix_fmt yuv420p -c:a aac clip.mp4
-          # With subtitles of its own, only for the foreign parts: an addon's have to find their place beside them.
+          # With subtitles of its own that ask to be on (they have to stay off), only for the foreign parts: an addon's have to find their place beside them.
           printf '1\n00:00:01,000 --> 00:01:20,000\nFORCED ONES\n' > forced.srt
-          ffmpeg -loglevel error -i clip.mp4 -i forced.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:0 title=Forced -disposition:s:0 0 clip.mkv
+          ffmpeg -loglevel error -i clip.mp4 -i forced.srt -map 0 -map 1 -c copy -c:s srt -metadata:s:s:0 language=eng -metadata:s:s:0 title=Forced -disposition:s:0 default+forced clip.mkv
           # Twelve minutes (the addons are asked again after five), and over 20 MB: anything smaller counts as a "link expired" clip.
           for s in 1280x720 1920x1080; do
             ffmpeg -loglevel error -f lavfi -i testsrc2=s=$s:r=10 -f lavfi -i sine=440 -t 720 -c:v libx264 -preset ultrafast -g 20 \

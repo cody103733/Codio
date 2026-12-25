@@ -216,6 +216,9 @@ buttons Play now and Watch credits (on TV: OK plays, Back keeps watching). The r
 
 ## Sound and subtitles in the player
 
+- Subtitles are off until the viewer turns them on, in every app, also when the file marks some as default or forced.
+  Settings can turn them on for everything: Subtitles > Automatic (TV, phones) or a language under Subtitles
+  (Windows). Turned off for a show, they stay off there. On the Fire TV subtitles have made the video stutter.
 - The subtitle menu lists the video's own subtitles, then those of the subtitle addons ("English · OpenSubtitles"), the
   viewer's languages first. On phones the addons' list opens from "Subtitles from your addons". The addons are asked when
   the list opens, and a file goes to the player only once it is picked: every added file makes starting and seeking slower.

@@ -78,7 +78,7 @@ bigger (1.66 MB instead of 1.37 MB), which every app loads at start.
 - `subtitleRequests` {addons, type, id, stream}: the addresses to ask for a video's subtitles.
 - `subtitleRows` {answers, languages}: their answers as menu rows, the viewer's languages (`subtitleLanguages`) first.
 - `rememberTracks` {saved, kind, id, tracks, addon}: what the viewer picked in the menu, to keep for the show.
-- `recallTracks` {saved, tracks, aid, rows}: that choice in another file: tracks to select, or an addon's subtitles.
+- `recallTracks` {saved, tracks, aid, rows, auto, settings}: that choice (or what Automatic subtitles turn on) in another file: tracks to select, or an addon's subtitles.
 - `nextVideo` {videos, videoId, now}: the next episode's id, once it is out (null before that, and after the last one).
 
 ### Ranking calls

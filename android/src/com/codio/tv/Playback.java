@@ -835,11 +835,13 @@ final class Playback {
         }, 1500);
     }
 
-    /** What was picked for this show, in this file (core/src/tracks.rs); the addons are asked when the file doesn't have it. */
+    /** What was picked for this show, or Settings' Automatic subtitles, in this file (core/src/tracks.rs); the addons are asked when the file doesn't have it. */
     private void recall(final int at) throws Exception {
         JSONObject saved = remembered();
-        if (saved == null) return;
-        JSONObject r = (JSONObject) SharedCore.call("recallTracks", new JSONObject().put("saved", saved).put("tracks", tracks).put("aid", aid)
+        boolean auto = Store.subtitlesAuto(host.prefs());
+        if (saved == null && !auto) return;
+        JSONObject r = (JSONObject) SharedCore.call("recallTracks", new JSONObject().put("saved", saved != null ? saved : JSONObject.NULL)
+                .put("auto", auto).put("settings", store.settingsCopy()).put("tracks", tracks).put("aid", aid)
                 .put("rows", subs.json() != null ? subs.json() : JSONObject.NULL));
         if (!pickedSound) setTrack("aid", r.opt("aid"));
         if (pickedSubs) return;

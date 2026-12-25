@@ -138,7 +138,8 @@ pub fn remember(a: &Value) -> Value {
 }
 
 /// The remembered choice in a new file: {saved, tracks, aid (playing now, or null), rows (the addons' subtitles, null
-/// when they haven't been asked)} -> {aid, sid: a track's id, "no" (subtitles off) or null (leave the player's own choice), add: an addon's row
+/// when they haven't been asked), auto (Settings > Subtitles is Automatic), settings (the profile's: which language
+/// Automatic turns on)}. Without a remembered choice and without `auto`, subtitles stay as they are: off. -> {aid, sid: a track's id, "no" (subtitles off) or null (leave the player's own choice), add: an addon's row
 /// to hand to the player, or null, ask: the addons have to be asked first, then call again}.
 pub fn recall(a: &Value) -> Value {
     let list = |kind: &str| -> Vec<&Value> { a["tracks"].as_array().into_iter().flatten().filter(|t| t["type"] == kind).collect() };
@@ -168,7 +169,8 @@ pub fn recall(a: &Value) -> Value {
     }
 
     let (mut sid, mut add, mut ask) = (Value::Null, Value::Null, false);
-    let was = &a["saved"]["sub"];
+    let auto = if a["auto"] == true { json!({"lang": languages(&json!({"settings": a["settings"]}))[0]}) } else { Value::Null };
+    let was = if a["saved"]["sub"].is_object() { &a["saved"]["sub"] } else { &auto };
     if was["off"] == true {
         sid = json!("no");
     } else if was.is_object() {
@@ -280,6 +282,17 @@ mod tests {
         assert_eq!(recall(&json!({"saved": s, "tracks": forced, "rows": rows}))["add"]["url"], "https://x/2");
         assert_eq!(recall(&json!({"saved": s, "tracks": forced, "rows": []})), json!({"aid": null, "sid": 1, "add": null, "ask": false}));
         assert_eq!(recall(&json!({"saved": s, "tracks": file(), "rows": null}))["sid"], 5);
+    }
+
+    #[test]
+    fn automatic_only_when_asked_for() {
+        let eng = json!({"subtitlesLanguage": "eng"});
+        assert_eq!(recall(&json!({"saved": null, "settings": eng, "tracks": file(), "rows": null})), json!({"aid": null, "sid": null, "add": null, "ask": false}));
+        assert_eq!(recall(&json!({"saved": null, "auto": true, "settings": eng, "tracks": file(), "rows": null}))["sid"], 5);
+        assert_eq!(recall(&json!({"saved": null, "auto": true, "settings": {"subtitlesLanguage": null}, "tracks": file(), "rows": null}))["sid"], 5);
+        assert_eq!(recall(&json!({"saved": null, "auto": true, "settings": eng, "tracks": [], "rows": null}))["ask"], true);
+        // Turned off for this show: Automatic leaves it off.
+        assert_eq!(recall(&json!({"saved": {"sub": {"off": true}}, "auto": true, "settings": eng, "tracks": file(), "rows": null}))["sid"], "no");
     }
 
     #[test]

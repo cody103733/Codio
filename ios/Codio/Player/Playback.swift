@@ -639,13 +639,15 @@ final class Playback {
         }
     }
 
-    /// What was picked for this show, in this file (core/src/tracks.rs); the addons are asked when the file doesn't have it.
+    /// What was picked for this show, or Settings' Automatic subtitles, in this file (core/src/tracks.rs); the addons are asked when the file doesn't have it.
     private func recall(_ at: Int) {
-        guard let saved = remembered else { return }
+        let auto = store.subsAuto
+        guard remembered != nil || auto else { return }
+        let saved: Any = remembered.map { $0 as Any } ?? NSNull()
         // A track VLC can't play here is no match.
         let usable = tracks.filter { !(jstr($0, "title") ?? "").hasSuffix(VlcShell.noSoundNote) }
         let rows: Any = subs.rows.map { $0.map { $0.json } as Any } ?? NSNull()
-        guard let r = Core.call("recallTracks", ["saved": saved, "tracks": usable, "aid": aid, "rows": rows] as JSON) as? JSON else { return }
+        guard let r = Core.call("recallTracks", ["saved": saved, "tracks": usable, "aid": aid, "rows": rows, "auto": auto, "settings": store.settings] as JSON) as? JSON else { return }
         if !pickedSound { setTrack("aid", r["aid"]) }
         if pickedSubs { return }
         setTrack("sid", r["sid"])

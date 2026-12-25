@@ -135,7 +135,7 @@ const main = async () => {
     const lock = path.join(ROOT, 'lock', 'access-lock.json');
     const old = {
         codio_access_unlocked: fs.existsSync(lock) ? JSON.parse(fs.readFileSync(lock)).hash : '',
-        profile: JSON.stringify({ auth: { key: 'key', user }, addons: account.addons, addonsLocked: false, settings: { subtitlesSize: 125, bingeWatching: true } }),
+        profile: JSON.stringify({ auth: { key: 'key', user }, addons: account.addons, addonsLocked: false, settings: { subtitlesLanguage: 'eng', subtitlesSize: 125, bingeWatching: true } }),
         library: JSON.stringify({ uid: 'u1', items: { cdt1: item(show, now - 9 * DAY, {}), cdt2: item(news, now - 9 * DAY, {}) } }),
         library_recent: JSON.stringify({ uid: 'u1', items: { cdt1: item(show, now - 3600000, { video_id: 'cdt1:1:1', timeOffset: 12000, timeWatched: 12000, duration: SECONDS * 1000 }) } }),
         autoPlaySettings: JSON.stringify({ enabled: true, hideSources: true, preferredQuality: '1080p', fallbackMode: 'closest', addonWaitSeconds: 3 }),
@@ -166,6 +166,9 @@ const main = async () => {
     check('no torrents among the sources', !JSON.stringify((await state('meta_details')).streams).includes('infoHash'));
     check('subtitles from the addon', await until(async () => (await state('player')).subtitles.length === 1 && asked.some((u) => u.includes('filename=Check.Show')), 10));
     await shot('player');
+    const subtitlesOn = () => page.evaluate(() => [...document.querySelector('video').textTracks].some((t) => t.mode === 'showing'));
+    await page.waitForTimeout(1500);
+    check('subtitles stay off by themselves', !await subtitlesOn() && (await state('ctx')).profile.settings.subtitlesLanguage === null);
     await page.mouse.move(640, 300);
     await page.click('button[aria-label="Subtitles"]');
     check('the subtitles menu lists the addon\'s subtitles', await until(async () => /From addons/i.test(await body()), 5), (await body()).slice(0, 300));
