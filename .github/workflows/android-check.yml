@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot, early, jump, end, freeze, phone-jump, home, again, early-http, two-slow, hang, hang-http, hang-vlc and hang-back (only when asked for), long-http); empty runs all"
+        description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot, early, jump, end, freeze, phone-jump, home, again, early-http, leak, stuck, two-slow, hang, hang-http, hang-vlc and hang-back (only when asked for), long-http); empty runs all"
         default: ""
       dir:
         description: "Folder the APKs are in"
@@ -57,7 +57,7 @@ jobs:
               -b:v 2600k -minrate 2600k -maxrate 2600k -bufsize 2600k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart $n.mp4
           done
           ffmpeg -loglevel error -i ahead-1080p.mp4 -map 0 -c copy ahead-1080p.mkv
-          [[ ! "${{ matrix.part }}" =~ ^(jump|end|freeze|phone-jump|home|again|two-slow|hang.*)$ ]] || ffmpeg -loglevel error -f lavfi -i testsrc2=s=1920x1080:r=12 -f lavfi -i sine=440 -t 720 -c:v libx264 -preset ultrafast -g 24 \
+          [[ ! "${{ matrix.part }}" =~ ^(jump|end|freeze|phone-jump|home|again|leak|stuck|two-slow|hang.*)$ ]] || ffmpeg -loglevel error -f lavfi -i testsrc2=s=1920x1080:r=12 -f lavfi -i sine=440 -t 720 -c:v libx264 -preset ultrafast -g 24 \
             -b:v 3000k -minrate 3000k -maxrate 3000k -bufsize 3000k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart film.mp4
           [ "${{ matrix.part }}" != end ] || ffmpeg -loglevel error -f lavfi -i testsrc2=s=1920x1080:r=12 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -g 24 \
             -b:v 16000k -minrate 16000k -maxrate 16000k -bufsize 16000k -nal-hrd cbr -pix_fmt yuv420p -c:a aac -movflags +faststart dense.mp4

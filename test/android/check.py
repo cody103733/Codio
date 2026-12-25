@@ -616,7 +616,7 @@ def sound():
 
 
 def seen(what):
-    return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
+    return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioDV", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
 
 
 def show_lines(what="TESTLOAD|starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=9000):
@@ -752,6 +752,140 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
             break
     print("STOPS: %d in %d jumps\n%s" % (len(stops), jumps, "\n".join(stops)))
     text += "" if PART == "hang-vlc" else log()
+    stop()
+MEDIA = r"mediaserver|media\.|android\.hardware\.media|audioserver|surfaceflinger|android\.hardware\.graphics"
+
+
+def media_service(when):
+    """What Android's own media processes hold: open files, threads, memory, and the decoders given out."""
+    print("MEDIA", when)
+    for l in sh("ps -A -o PID,NAME").splitlines():
+        pid, _, name = l.strip().partition(" ")
+        if not re.search(MEDIA, name) and name.strip() != PKG:
+            continue
+        files = sh("ls -l /proc/%s/fd" % pid)
+        print("MEDIA  %-48s pid %-6s files %-5d (ashmem/dmabuf/sync %d) threads %-4d %s kB" % (
+            name.strip()[-48:], pid, len(files.splitlines()) - 1, len(re.findall("ashmem|dmabuf|sync_file|goldfish|ion", files)),
+            len(sh("ls /proc/%s/task" % pid).split()), (re.findall(r"VmRSS:\s+(\d+)", sh("cat /proc/%s/status" % pid)) or ["?"])[0]))
+    held = sh("dumpsys media.resource_manager")
+    print("MEDIA  decoders given out:", len(re.findall(r"(?i)(?:non-)?secure-codec", held)), "clients:", len(re.findall(r"Id: ", held)))
+    print("MEDIA  " + "\nMEDIA  ".join(l for l in held.splitlines()[:40] if l.strip()))
+
+
+if PART == "leak":
+    # Does Android's media service keep something of every video? 30 starts and stops, then 30 double jumps, then Codio is closed.
+    text += log()
+    stop()
+    trust()
+    media_service("before Codio")
+    put_library(half_watched(("cdtj", 300000, 720000), ("cdt6", 20000, 75000)))
+    adb("logcat", "-G", "16M")
+    adb("logcat", "-c")
+    start()
+
+    def play(show, most=60):
+        before = len(seen("picture running"))
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
+        time.sleep(6)
+        if KIND == "phone":
+            tap("(?:Play|Resume|Continue)[^\"]*E1")
+        else:
+            keys("CENTER")
+        end = time.time() + most
+        while time.time() < end and len(seen("picture running")) <= before:
+            time.sleep(0.5)
+        return len(seen("picture running")) > before
+
+    play("cdtj", 300)  # (the emulator's first video ever takes long)
+    time.sleep(8)
+    sh("input keyevent KEYCODE_BACK; sleep 0.3; input keyevent KEYCODE_BACK")
+    time.sleep(10)
+    media_service("after 1 video")
+    failed = 0
+    for n in range(30):
+        failed += not play(("cdt6", "cdtj")[n % 2])
+        time.sleep((6, 1.5, 3)[n % 3])
+        sh("input keyevent KEYCODE_BACK; sleep 0.3; input keyevent KEYCODE_BACK")
+        time.sleep(2)
+        if n % 10 == 9:
+            time.sleep(8)
+            media_service("after %d starts" % (n + 1))
+    check("every start played", failed == 0, failed)
+    print("HUNG after Back or at a start:", len(seen("libVLC hangs")), "ended after all:", len(seen("ended after all")))
+    if KIND == "tv":
+        play("cdtj")
+        time.sleep(8)
+        media_service("while playing")
+        for n in range(30):
+            key, times = ("REWIND", 6) if n % 2 == 0 else ("FAST_FORWARD", 5)
+            sh("input keyevent KEYCODE_DPAD_LEFT; sleep 1.6; input keyevent " + " ".join(["KEYCODE_MEDIA_" + key] * times))
+            time.sleep(6)
+        time.sleep(30)
+        media_service("after 30 double jumps, still playing")
+        sh("input keyevent KEYCODE_BACK; sleep 0.3; input keyevent KEYCODE_BACK")
+        time.sleep(15)
+        media_service("after 30 double jumps and Back")
+        print("HUNG in all:", len(seen("libVLC hangs")), "stopped after a jump:", len(seen("The player stopped")))
+    stop()
+    time.sleep(10)
+    media_service("after Codio was closed")
+    start()
+    time.sleep(15)
+    check("a video plays afterwards", play("cdtj", 120))
+    stop()
+if PART == "stuck" and KIND == "tv":
+    # Android's media service doesn't answer: Codio opens all the same, says so once, and plays again when it's back.
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtj", 300000, 720000)))
+    start("--es open_show cdtj --es open_type series --es open_name Film")
+    time.sleep(15)
+    keys("CENTER")
+    wait("a video plays first", r"picture running.*", 300)
+    stop()
+    servers = sh("pidof mediaserver media.codec media.swcodec").split()
+    print("stopping", servers, sh("kill -STOP " + " ".join(servers)))
+    adb("logcat", "-c")
+    t0 = time.time()
+    start()
+    print("opened in %.1f s" % (time.time() - t0))
+    for n in range(12):
+        shot("stuck-open-%02d" % n)
+        time.sleep(1)
+    a = shot("stuck-before-keys")
+    keys("DOWN", "RIGHT", "RIGHT")
+    time.sleep(2)
+    shot("stuck-after-keys")
+    check("the process lives", bool(sh("pidof " + PKG).strip()))
+    start("--es open_show cdtj --es open_type series --es open_name Film")
+    time.sleep(10)
+    shot("stuck-page")
+    keys("CENTER")
+    for n in range(8):
+        time.sleep(4)
+        shot("stuck-play-%02d" % n)
+    sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+    for n in range(4):
+        time.sleep(3)
+        shot("stuck-back-%02d" % n)
+    show_lines("answer|libVLC|new player|starting source|did not start|capability|Dolby|loadfile|ANR|not responding|hangs")
+    print("continuing", sh("kill -CONT " + " ".join(servers)))
+    time.sleep(10)
+    shot("stuck-continued")
+    before = len(seen("picture running"))
+    start("--es open_show cdtj --es open_type series --es open_name Film")
+    time.sleep(10)
+    keys("CENTER")
+    end = time.time() + 90
+    while time.time() < end and len(seen("picture running")) <= before:
+        time.sleep(1)
+    check("it plays again without closing Codio", len(seen("picture running")) > before)
+    check("the picture moves", moves_again(20))
+    shot("stuck-playing")
+    print("said so:", len(seen("doesn't answer")), "times")
+    show_lines("answer|libVLC|new player|starting source|did not start|picture running|loadfile|ANR|not responding|hangs")
+    text += log()
     stop()
 if PART == "two-slow" and KIND == "tv":
     # Two jumps close together, on servers that take their time: that is not a player that stopped.
