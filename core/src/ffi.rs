@@ -318,6 +318,11 @@ fn dispatch(req: Request) -> Result<Value, String> {
         "nextVideo" => Ok(json!(crate::episode::next_video(req.args["videos"].as_array().map(|v| v.as_slice()).unwrap_or(&[]), req.args["videoId"].as_str().unwrap_or(""), req.args["now"].as_f64()).and_then(|v| v["id"].as_str()))),
         "playTarget" => Ok(crate::episode::play_target(&req.args)),
         "netLimits" => Ok(crate::sources::limits()),
+        // Addons that don't answer (core/src/health.rs)
+        "addonPlan" => Ok(crate::health::plan(&req.args)),
+        "addonHeard" => Ok(crate::health::heard(&req.args)),
+        "addonChecks" => Ok(crate::health::checks(&req.args)),
+        "addonsDown" => Ok(crate::health::down(&req.args)),
         "qualities" => Ok(crate::sources::qualities()),
         "sourceRows" => Ok(crate::sources::rows(&req.args)),
         "autoplayTooSmall" => Ok(crate::autoplay::too_small(&req.args)),
