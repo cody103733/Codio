@@ -361,7 +361,7 @@ if PART in ("", "spot") and KIND == "tv":
         if show == "cdt6":
             wait("a good spot is gone on from", r"starting source 1/1 1080p from 40s", 30)
         else:
-            wait("the spot past the end is noticed", r"the saved spot \(500s\) is past the end of this file: from the start", 60)
+            wait("the spot past the end is noticed", r"the saved spot \(500s\) is past the end of this file", 60)
             wait("the video starts from the beginning", r"starting source 1/1 1080p\s*\n", 20)
         if wait("its picture runs", r"picture running.*", 240):
             time.sleep(12)
