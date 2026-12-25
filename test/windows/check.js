@@ -166,9 +166,8 @@ const main = async () => {
     check('no torrents among the sources', !JSON.stringify((await state('meta_details')).streams).includes('infoHash'));
     check('subtitles from the addon', await until(async () => (await state('player')).subtitles.length === 1 && asked.some((u) => u.includes('filename=Check.Show')), 10));
     await shot('player');
-    const subtitlesOn = () => page.evaluate(() => [...document.querySelector('video').textTracks].some((t) => t.mode === 'showing'));
-    await page.waitForTimeout(1500);
-    check('subtitles stay off by themselves', !await subtitlesOn() && (await state('ctx')).profile.settings.subtitlesLanguage === null);
+    // The page's own player shows no subtitles (mpv does), so this looks at the setting that turns them on.
+    check('English subtitles from before 1.33 are off now', (await state('ctx')).profile.settings.subtitlesLanguage === null);
     await page.mouse.move(640, 300);
     await page.click('button[aria-label="Subtitles"]');
     check('the subtitles menu lists the addon\'s subtitles', await until(async () => /From addons/i.test(await body()), 5), (await body()).slice(0, 300));
@@ -262,8 +261,11 @@ const main = async () => {
     check('an addon is installed and sent to the account', await until(async () => account.addons.length === 3, 8), String(account.addons.length));
     await shot('addons');
 
+    // Someone who turns them on again keeps them.
+    await page.evaluate(() => { const k = 'codio.engine.profile', p = JSON.parse(localStorage.getItem(k)); p.settings.subtitlesLanguage = 'eng'; localStorage.setItem(k, JSON.stringify(p)); });
     await page.reload();
     check('all of it is still there after a restart', await until(async () => (await state('ctx')).profile.addons.length === 3 && (await saved('cdt1')).state.video_id === 'cdt1:1:2', 10));
+    check('subtitles turned on again stay on', (await state('ctx')).profile.settings.subtitlesLanguage === 'eng');
     check('the web engine\'s own data is untouched', await page.evaluate((p) => localStorage.getItem('profile') === p, old.profile));
 
     await go('/settings');
