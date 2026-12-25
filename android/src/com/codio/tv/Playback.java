@@ -583,9 +583,14 @@ final class Playback {
                         @Override
                         public void run() {
                             // (The viewer's own pick plays: the clip says what's the matter.)
-                            if (attempt != thisOne || !active || !picking || trying == null || index + 1 >= trying.length()) return;
-                            started = false; // nothing of it counts
-                            skip(NOT_READY);
+                            if (attempt != thisOne || !active || trying == null) return;
+                            if (picking && StreamHead.standIn(link) && index + 1 < trying.length()) {
+                                started = false; // nothing of it counts
+                                skip(NOT_READY);
+                            } else if (pastEnd(link, startedFrom)) {
+                                started = false;
+                                start(index);
+                            }
                         }
                     });
                 }
@@ -597,6 +602,10 @@ final class Playback {
         String q = c.optString("quality", "");
         host.status("starting", "Starting" + (q.isEmpty() || "null".equals(q) ? "" : " in " + ("2160p".equals(q) ? "4K" : q)) + "…");
         double from = spot >= 0 ? spot : resumeAt();
+        if (pastEnd(link, from)) {
+            Log.w(TAG, "the saved spot (" + Math.round(from) + "s) is past the end of this file: from the start");
+            from = 0;
+        }
         fresh = false;
         looking = false;
         ideal = false;
@@ -652,6 +661,12 @@ final class Playback {
         if (index + 1 >= trying.length()) return false;
         skip("This source is Dolby Vision only and would show wrong colours on this TV.");
         return true;
+    }
+
+    /** The spot was saved with another, longer file: going on from there would end this one at once. */
+    private static boolean pastEnd(String link, double from) {
+        double length = StreamHead.seconds(link);
+        return length > 0 && from > 1 && from > length * StreamHead.PAST_END;
     }
 
     private static final String NOT_READY = "This source isn't ready yet.";

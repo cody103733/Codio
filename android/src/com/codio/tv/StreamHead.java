@@ -48,6 +48,7 @@ final class StreamHead {
         long total;
         String type;
         volatile Part head, tail, spot;
+        volatile double seconds = -1;
         /** fetch() is through with it, whatever came of that. */
         private boolean done;
 
@@ -79,6 +80,9 @@ final class StreamHead {
             this.target = target;
         }
     }
+
+    /** A spot this far into a file is no spot to go on from: it was saved with another, longer file. */
+    static final double PAST_END = 0.97;
 
     private static volatile Entry entry;
 
@@ -113,7 +117,7 @@ final class StreamHead {
         if (e == null || !e.target.equals(target) || e.head == null || seconds < 1) return;
         Part tail = e.tail;
         long at = FileIndex.place(e.head.data, tail != null ? tail.data : null, seconds);
-        if (at < 0) return;
+        if (at < 0 || e.seconds > 0 && seconds > e.seconds * PAST_END) return;
         at = Math.max(0, at - SPOT_BEFORE);
         synchronized (e) {
             if (e.head.has(at) || e.spotFor == at) return;
@@ -142,9 +146,10 @@ final class StreamHead {
     /**
      * Play was pressed for a file that isn't here: its start and index are fetched after all, and the player's requests
      * wait for them (serve()). It would ask for the same parts, one by one, and take seconds to read an index that
-     * hasn't been shortened. notIt runs (on another thread) when the address turns out to give a stand-in clip.
+     * hasn't been shortened. known runs (on another thread) once what
+     * the file is like is known: standIn(), seconds().
      */
-    static void starting(final String target, final Runnable notIt) {
+    static void starting(final String target, final Runnable known) {
         final boolean here = knows(target);
         final Entry e = here ? entry : new Entry(target);
         entry = e;
@@ -155,12 +160,18 @@ final class StreamHead {
                 try {
                     if (here) e.await(Long.MAX_VALUE);
                     else fetch(e);
-                    if (standIn(target)) notIt.run();
                 } catch (Exception x) {
                     Log.i("CodioTiming", "start of the file not kept: " + x.getClass().getSimpleName());
                 }
+                known.run();
             }
         }.start();
+    }
+
+    /** How long this file is by its own account, when its start is here; -1 when not known. */
+    static double seconds(String target) {
+        Entry e = entry;
+        return e != null && e.target.equals(target) ? e.seconds : -1;
     }
 
     /** Fetches the parts. Blocks. Returns the HTTP code of the first answer. */
@@ -216,7 +227,8 @@ final class StreamHead {
                 c.disconnect();
             }
         }
-        Log.i("CodioTiming", "start of the file kept: " + e.head.data.length / 1024 + " KB"
+        e.seconds = FileIndex.length(e.head.data, e.tail != null ? e.tail.data : null);
+        Log.i("CodioTiming", "start of the file kept (" + Math.round(e.seconds) + "s long): " + e.head.data.length / 1024 + " KB"
                 + (e.tail != null ? " and its last " + e.tail.data.length / 1024 + " KB" : "") + " in " + (SystemClock.uptimeMillis() - t0) + " ms");
         return code;
     }

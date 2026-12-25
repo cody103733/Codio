@@ -239,6 +239,52 @@ final class FileIndex {
         return null;
     }
 
+    /** How many seconds the file says it lasts, or -1. end as in place(). */
+    static double length(byte[] head, byte[] end) {
+        try {
+            if (int32(head, 0) != 0x1A45DFA3) {
+                byte[] b = head;
+                int[] moov = box(head, 0, head.length, MOOV);
+                if (moov == null && end != null) moov = box(b = end, 0, end.length, MOOV);
+                int[] mvhd = moov != null ? box(b, moov[0], moov[1], 0x6D766864) : null;
+                if (mvhd == null) return -1;
+                boolean wide = b[mvhd[0]] == 1;
+                double scale = int32(b, mvhd[0] + (wide ? 20 : 12)) & 0xFFFFFFFFL;
+                double units = wide ? int32(b, mvhd[0] + 24) * 4294967296.0 + (int32(b, mvhd[0] + 28) & 0xFFFFFFFFL)
+                        : int32(b, mvhd[0] + 16) & 0xFFFFFFFFL;
+                return scale > 0 && units > 0 && units / scale < 1e6 ? units / scale : -1;
+            }
+            int[] p = {0};
+            id(head, p);
+            int header = len(head, p);
+            p[0] += header;
+            id(head, p);
+            size(head, p);
+            while (p[0] < head.length - 12) {
+                int id = id(head, p);
+                long size = size(head, p);
+                if (id == CLUSTER || size < 0) break;
+                int stop = (int) Math.min(head.length, p[0] + size);
+                if (id == 0x1549A966) {
+                    double unit = 1000000, units = -1;
+                    while (p[0] < stop) {
+                        int k = id(head, p);
+                        int n = len(head, p);
+                        if (k == 0x2AD7B1) unit = number(head, p[0], n);
+                        if (k == 0x4489) units = n == 4 ? Float.intBitsToFloat(int32(head, p[0])) : n == 8 ? Double.longBitsToDouble(number(head, p[0], 8)) : -1;
+                        p[0] += n;
+                    }
+                    double s = units * unit / 1e9;
+                    return s > 0 && s < 1e6 ? s : -1;
+                }
+                p[0] = stop;
+            }
+        } catch (RuntimeException ignored) {
+            // Not laid out as expected.
+        }
+        return -1;
+    }
+
     /**
      * Where in the file the picture for this many seconds in starts (MKV: the last of the video's entries before it),
      * or -1. end is the last part of the file when the index is there, null when it is in the head.
