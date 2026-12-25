@@ -122,7 +122,7 @@ if KIND == "tv":
 # Android's own boxes lie over the app and take its keys and taps: "Viewing full screen", and another app that doesn't
 # respond (the launcher, on a busy machine). Codio's own freezes are looked for in the log at the end.
 if not os.environ.get("BOXES"):
-    sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1")
+    sh("settings put secure immersive_mode_confirmations confirmed; settings put global hide_error_dialogs 1; am force-stop com.google.android.apps.nexuslauncher")  # (its box may be up already)
 print("abis", sh("getprop ro.product.cpu.abilist").strip())
 lock = json.load(open("lock/access-lock.json"))["hash"]
 
