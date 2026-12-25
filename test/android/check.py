@@ -602,8 +602,8 @@ def moves_again(seconds):
 def sound():
     """Codio's own sound is running."""
     uid = sh("stat -c %u " + DATA).strip()
-    found = re.findall(r"AudioPlaybackConfiguration.*", sh("dumpsys audio"))
-    if any(re.search(r"u/pid:%s/\d+ state:started" % uid, l) for l in found):
+    found = re.findall(r".*u/pid:.*", sh("dumpsys audio"))
+    if any(re.search(r"u/pid:%s/\d+ (-- )?state:started" % uid, l) for l in found):
         return True
     print("no sound of", uid, "in", found)
     return False
@@ -840,7 +840,7 @@ if PART in ("", "again"):
     put_library(half_watched(("cdtj", 300000, 720000), ("cdt6", 20000, 75000)))
     adb("logcat", "-c")
     start()
-    for n in range(8):
+    for n in range(-1, 8):  # (the emulator's first video ever can take minutes to begin)
         show = ("cdtj", "cdt6")[n % 2]
         opened = len(seen("picture running"))
         start("--es open_show %s --es open_type series --es open_name Film" % show)
@@ -849,7 +849,7 @@ if PART in ("", "again"):
             check("Play is on the page", tap("(?:Play|Resume|Continue)[^\"]*E1"))
         else:
             keys("CENTER")
-        end = time.time() + 60
+        end = time.time() + (60 if n >= 0 else 300)
         while time.time() < end and len(seen("picture running")) <= opened:
             time.sleep(0.5)
         check("video %d plays" % (n + 1), len(seen("picture running")) > opened)
