@@ -393,7 +393,7 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
             player.setVideo(m, videoId);
             return;
         }
-        playerState.reset();
+        // Not reset here: the length and the tracks may have come before the controls open, and are sent only once.
         setBackgroundColor(Color.TRANSPARENT);
         for (int i = 0; i < getChildCount(); i++) getChildAt(i).setVisibility(View.GONE);
         player = new PhonePlayer(this, m, videoId);
@@ -411,6 +411,7 @@ public final class PhoneUi extends FrameLayout implements NativeUi, PhoneDownloa
         player.closing();
         removeView(player);
         player = null;
+        playerState.reset();
         setBackgroundColor(Theme.BLACK);
         for (int i = 0; i < getChildCount(); i++) getChildAt(i).setVisibility(View.VISIBLE);
         activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);

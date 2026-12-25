@@ -115,20 +115,7 @@ final class DetailScreen extends Screen {
 
     /** The episode Play starts: the one being watched, or the first of the first season. */
     private Store.Video resumeVideo() {
-        if (meta.videos.isEmpty()) return null;
-        Store.LibraryEntry e = tv.store.libraryEntry(meta.id);
-        String vid = e != null ? e.videoId : meta.lastVideoId;
-        if (vid != null) {
-            for (int i = 0; i < meta.videos.size(); i++) {
-                Store.Video v = meta.videos.get(i);
-                if (!vid.equals(v.id)) continue;
-                // Finished it: go on with the next one.
-                if (e != null && e.duration > 0 && e.offset / e.duration > 0.92 && i + 1 < meta.videos.size()) return meta.videos.get(i + 1);
-                return v;
-            }
-        }
-        for (Store.Video v : meta.videos) if (v.season > 0) return v;
-        return meta.videos.get(0);
+        return tv.store.playEpisode(meta);
     }
 
     /** Play's words: the core's label, or Resume, and which episode on a show. */

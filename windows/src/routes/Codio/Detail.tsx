@@ -104,6 +104,7 @@ const offlineMeta = (list: Download[], type: string, id: string): Meta | null =>
         title: d.episodeTitle ?? '',
         thumbnail: d.thumb ?? null,
         overview: null,
+        released: null,
         season: d.season ?? 0,
         episode: d.episode ?? 0,
     })).sort((a, b) => a.season !== b.season ? a.season - b.season : a.episode - b.episode);
@@ -175,9 +176,10 @@ const Detail = () => {
         const state = library?.state;
         return codioCore()?.call('playTarget', {
             type, id,
-            videos: meta.videos.map((v) => ({ id: v.id, season: v.season, episode: v.episode })),
+            videos: meta.videos.map((v) => ({ id: v.id, season: v.season, episode: v.episode, released: v.released })),
             full: !!(ready || offline),
-            entry: state?.video_id ? { videoId: state.video_id, offset: state.timeOffset ?? 0, duration: state.duration ?? 0 } : null,
+            now: Date.now(),
+            entry: state?.video_id ? { videoId: state.video_id, offset: state.timeOffset ?? 0, duration: state.duration ?? 0, watched: (state.flaggedWatched ?? 0) > 0 } : null,
         }) ?? { wait: true };
     }, [type, id, meta.videos, ready, offline, library]);
     const resumeVideo = useMemo<Video | null>(() => meta.videos.find((v) => v.id === playTarget.videoId) ?? null, [meta.videos, playTarget]);

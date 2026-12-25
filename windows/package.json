@@ -1,7 +1,7 @@
 {
     "name": "codio-windows",
     "displayName": "Codio",
-    "version": "1.31.0",
+    "version": "1.32.0",
     "private": true,
     "license": "GPL-2.0",
     "description": "Codio for Windows: the interface (Codio's own screens and player) that Codio.exe shows.",

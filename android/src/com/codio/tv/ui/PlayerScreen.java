@@ -175,19 +175,7 @@ final class PlayerScreen extends Screen {
 
     private void findNext() {
         loadSkip();
-        next = null;
-        if (videoId == null || meta.videos.isEmpty()) return;
-        List<Store.Video> v = meta.videos;
-        for (int i = 0; i < v.size() - 1; i++) {
-            if (videoId.equals(v.get(i).id)) {
-                for (int j = i + 1; j < v.size(); j++) {
-                    if (v.get(j).season > 0 || v.get(i).season == 0) {
-                        next = v.get(j);
-                        return;
-                    }
-                }
-            }
-        }
+        next = meta.next(videoId);
     }
 
     private Store.Video current() {
@@ -529,13 +517,20 @@ final class PlayerScreen extends Screen {
         return "movie".equals(meta.type) ? "movie" : "episode";
     }
 
+    /** The video's own tracks for the open menu (subtitles from an addon have their own rows). */
     private List<PlayerState.Track> menuTracks() {
-        return menu == B_AUDIO ? st.audio : st.subs;
+        return menu == B_AUDIO ? st.audio : AddonSubs.own(st.subs, tv.host.subtitles());
+    }
+
+    /** The addons' subtitles, listed after the video's own. */
+    private List<AddonSubs.Row> addonRows() {
+        AddonSubs a = menu == B_SUBS ? tv.host.subtitles() : null;
+        return a != null ? a.rows() : new java.util.ArrayList<AddonSubs.Row>();
     }
 
     private int menuRows() {
         if (menu == B_SLEEP) return SleepTimer.choices("episode").length;
-        return menuTracks().size() + (menu == B_SUBS ? 1 : 0);
+        return menuTracks().size() + (menu == B_SUBS ? 1 + addonRows().size() : 0);
     }
 
     private void drawMenu(Canvas c, float dt) {
@@ -548,6 +543,8 @@ final class PlayerScreen extends Screen {
         c.drawRect(x, 0, TvView.W, TvView.H, tv.fill);
         c.drawText(menu == B_AUDIO ? "Audio" : menu == B_SLEEP ? "Sleep timer" : "Subtitles", x + 48, 120, tv.tTitle);
         List<PlayerState.Track> tracks = menuTracks();
+        AddonSubs addon = menu == B_SUBS ? tv.host.subtitles() : null;
+        List<AddonSubs.Row> more = addonRows();
         int rows = menuRows();
         float rowH = 84, top = 180;
         menuScroll.to(Math.max(0, (menuFocus - 8) * rowH));
@@ -565,7 +562,11 @@ final class PlayerScreen extends Screen {
                 if (i == 0 && SleepTimer.minutesLeft() > 0) label = "Off  ·  " + SleepTimer.minutesLeft() + " min left";
             } else if (menu == B_SUBS && i == 0) {
                 label = "Off";
-                selected = st.sid < 0;
+                selected = st.sid < 0 && (addon == null || addon.current(st.sid) == null);
+            } else if (menu == B_SUBS && i > tracks.size()) {
+                AddonSubs.Row row = more.get(i - 1 - tracks.size());
+                label = row.label + "  ·  " + (addon.waitingFor(row) ? "Loading…" : row.detail);
+                selected = addon.on(row, st.sid);
             } else {
                 int idx = menu == B_SUBS ? i - 1 : i;
                 PlayerState.Track t = tracks.get(idx);
@@ -582,10 +583,12 @@ final class PlayerScreen extends Screen {
         }
         c.restore();
         tv.tLabel.setColor(Color.WHITE);
-        if (menu != B_SLEEP && (rows == 0 || (menu == B_SUBS && rows == 1))) {
-            tv.drawWrapped(c, menu == B_AUDIO ? "No other audio tracks in this video." : "This video has no built-in subtitles.",
-                    tv.tSmall, x + 48, top + (menu == B_SUBS ? 110 : 30), w - 96, 3);
-        }
+        String note = null;
+        if (menu == B_AUDIO && rows == 0) note = "No other audio tracks in this video.";
+        else if (addon != null && addon.loading()) note = "Looking for more subtitles from your addons…";
+        else if (menu == B_SUBS && rows == 1) note = addon != null && addon.available() ? "This video has no subtitles, and your addons found none."
+                : "This video has no built-in subtitles.";
+        if (note != null) tv.drawWrapped(c, note, tv.tSmall, x + 48, top + rows * rowH - sy + 30, w - 96, 3);
     }
 
     private void openCast() {
@@ -665,10 +668,21 @@ final class PlayerScreen extends Screen {
             menuScroll.snap(0);
             return;
         }
-        List<PlayerState.Track> tracks = which == B_AUDIO ? st.audio : st.subs;
+        List<PlayerState.Track> tracks = menuTracks();
         for (int i = 0; i < tracks.size(); i++) {
             int id = tracks.get(i).id;
             if (which == B_AUDIO ? id == st.aid : id == st.sid) menuFocus = which == B_SUBS ? i + 1 : i;
+        }
+        AddonSubs addon = which == B_SUBS ? tv.host.subtitles() : null;
+        if (addon != null) {
+            List<AddonSubs.Row> more = addon.rows();
+            for (int i = 0; i < more.size(); i++) if (addon.on(more.get(i), st.sid)) menuFocus = 1 + tracks.size() + i;
+            if (addon.available()) addon.load(new Runnable() {
+                @Override
+                public void run() {
+                    tv.kick();
+                }
+            });
         }
         menuScroll.snap(Math.max(0, (menuFocus - 8) * 84));
     }
@@ -677,7 +691,14 @@ final class PlayerScreen extends Screen {
         if (menu == B_SLEEP) {
             SleepTimer.pick(menuFocus, SleepTimer.VIDEO);
         } else if (menu == B_SUBS) {
-            int id = menuFocus == 0 ? -1 : st.subs.get(menuFocus - 1).id;
+            List<PlayerState.Track> own = menuTracks();
+            if (menuFocus > own.size()) {
+                tv.host.subtitles().choose(addonRows().get(menuFocus - 1 - own.size()));
+                menu = -1;
+                showControls();
+                return;
+            }
+            int id = menuFocus == 0 ? -1 : own.get(menuFocus - 1).id;
             tv.host.userPick();
             tv.host.player("mpv-set-prop", new JSONArray().put("sid").put(id < 0 ? "no" : (Object) id));
             st.sid = id;

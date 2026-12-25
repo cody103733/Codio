@@ -116,6 +116,7 @@ final class Store: ObservableObject {
             e.videoId = jstr(st, "video_id")
             e.lastWatched = jstr(st, "lastWatched")
             e.watched = (jint(st, "timesWatched") ?? 0) > 0 || (jint(st, "flaggedWatched") ?? 0) > 0
+            e.episodeWatched = (jint(st, "flaggedWatched") ?? 0) > 0
             lib[id] = e
             if e.offset > 0, !e.removed || e.temp, e.type != "other" {
                 meta.progress = e.duration > 0 ? min(1, e.offset / e.duration) : 0
@@ -135,6 +136,29 @@ final class Store: ObservableObject {
     }
 
     func entry(_ id: String) -> LibraryEntry? { library[id] }
+
+    /// What Play on a title plays, by the shared core's rule: {videoId}, or {wait} before a show's episodes are in.
+    func playTarget(_ m: Meta) -> JSON? {
+        var last: Any = NSNull()
+        if let e = entry(m.id) {
+            last = ["videoId": e.videoId.map { $0 as Any } ?? NSNull(), "offset": e.offset, "duration": e.duration, "watched": e.episodeWatched] as JSON
+        }
+        return Core.call("playTarget", ["type": m.type, "id": m.id, "videos": m.videoMarks, "full": m.full, "entry": last,
+                                        "now": Date().timeIntervalSince1970 * 1000] as JSON) as? JSON
+    }
+
+    private var targetKnown: (key: String, id: String)?
+
+    /// The episode Play starts on a show: the one being watched, the next one, or the first. Pages ask this while drawing.
+    func playEpisode(_ m: Meta) -> String {
+        guard !m.videos.isEmpty else { return m.id }
+        let e = entry(m.id)
+        let key = "\(m.id)|\(m.videos.count)|\(e?.videoId ?? "")|\(e?.offset ?? 0)|\(e?.duration ?? 0)|\(e?.episodeWatched ?? false)|\(Int(Date().timeIntervalSince1970 / 60))"
+        if let k = targetKnown, k.key == key { return k.id }
+        let id = jstr(playTarget(m), "videoId") ?? m.videos[0].id
+        targetKnown = (key, id)
+        return id
+    }
 
     /// Library items of a type (nil = all), most recently watched or added first.
     func libraryItems(_ type: String?) -> [Meta] {

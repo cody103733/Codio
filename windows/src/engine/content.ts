@@ -1,6 +1,6 @@
 // What addons answer, in the shape the screens and the player read (the same as the web engine gave them).
 
-import type { Json } from './engine';
+import { core, type Json } from './engine';
 
 const enc = encodeURIComponent;
 const text = (v: unknown): string | null => (typeof v === 'string' && v.length > 0) ? v : typeof v === 'number' ? String(v) : null;
@@ -128,17 +128,6 @@ export const toMetaItem = (answer: Json): Json => {
 
 export const isLive = (meta: Json) => meta.behaviorHints?.isLive === true || meta.type === 'tv';
 
-/** The episode after this one, once it is out; a season never runs on into the specials. */
-export const nextVideo = (meta: Json, videoId: string): Json | null => {
-    if (isLive(meta)) return null;
-    const at = meta.videos.findIndex((v: Json) => v.id === videoId);
-    const next = at < 0 ? null : meta.videos[at + 1];
-    if (!next) return null;
-    const season = (v: Json) => v.season ?? 0;
-    const out = !next.released || Date.parse(next.released) <= Date.now();
-    return out && (season(next) !== 0 || season(meta.videos[at]) === 0) ? next : null;
-};
-
 /** What the library keeps of a title. */
 export const previewOf = (m: Json): Json => ({
     id: m.id, type: m.type, name: m.name, poster: m.poster, posterShape: m.posterShape, behaviorHints: m.behaviorHints,
@@ -147,3 +136,17 @@ export const previewOf = (m: Json): Json => ({
 /** The parts of each video the library's Watched marks need. */
 export const videoMarks = (videos: Json[]): Json[] =>
     videos.map((v) => ({ id: v.id, season: v.season, episode: v.episode, released: v.released }));
+
+// The last answers: the player asks each time it draws.
+const nextKnown = new WeakMap<Json[], { of: string, at: number, video: Json | null }>();
+
+/** The episode after this one, once it is out (the shared core's nextVideo); null after the last one. */
+export const nextVideo = (meta: Json, videoId: string): Json | null => {
+    if (isLive(meta)) return null;
+    const known = nextKnown.get(meta.videos);
+    if (known && known.of === videoId && Date.now() - known.at < 60000) return known.video;
+    const id = core('nextVideo', { videos: videoMarks(meta.videos), videoId, now: Date.now() });
+    const video = meta.videos.find((v: Json) => v.id === id) ?? null;
+    nextKnown.set(meta.videos, { of: videoId, at: Date.now(), video });
+    return video;
+};

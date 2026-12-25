@@ -264,11 +264,28 @@ final class Meta: ObservableObject, Identifiable, Hashable {
         return videos.first { $0.id == vid }
     }
 
-    /// The episode after vid, if there is one.
+    /// The parts of each video the shared core's rules need.
+    var videoMarks: [JSON] {
+        videos.map { ["id": $0.id, "season": $0.season, "episode": $0.episode, "released": $0.released.map { $0 as Any } ?? NSNull()] }
+    }
+
+    /// There are episodes after vid, out yet or not (specials don't count).
+    func hasLater(_ vid: String) -> Bool {
+        guard let i = videos.firstIndex(where: { $0.id == vid }) else { return false }
+        return videos[(i + 1)...].contains { $0.season > 0 }
+    }
+
+    /// The last answer of next(after:): the player asks twice a second.
+    private var nextKnown: (of: String, count: Int, at: Date, video: Video?)?
+
+    /// The episode after vid, once it is out (the shared core's nextVideo); nil after the last one.
     func next(after vid: String?) -> Video? {
-        guard let vid = vid, let i = videos.firstIndex(where: { $0.id == vid }) else { return nil }
-        let rest = videos[(i + 1)...].filter { $0.season > 0 }
-        return rest.first
+        guard let vid = vid, !videos.isEmpty else { return nil }
+        if let k = nextKnown, k.of == vid, k.count == videos.count, Date().timeIntervalSince(k.at) < 60 { return k.video }
+        let id = Core.call("nextVideo", ["videos": videoMarks, "videoId": vid, "now": Date().timeIntervalSince1970 * 1000] as JSON) as? String
+        let found = video(id)
+        nextKnown = (vid, videos.count, Date(), found)
+        return found
     }
 }
 
@@ -286,6 +303,8 @@ struct LibraryEntry {
     var temp = false
     /// Stremio marks a title watched when it was finished or ticked off.
     var watched = false
+    /// The episode it is at (videoId) was watched to its end, or nearly.
+    var episodeWatched = false
     var meta: Meta
 }
 

@@ -1,15 +1,15 @@
 {
   "androidtv": {
-    "version": "1.29.0",
-    "versionCode": 106,
+    "version": "1.30.0",
+    "versionCode": 107,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "New: while a video plays, Codio looks for a source that fits your settings better and switches to it at the same spot. If a source stops working it goes on with another one, and if your internet can't keep up it moves to a lighter file. A source you picked yourself is never swapped. To turn it off: Settings, Playback, More options, Switch sources while watching. Fixed: a show whose episode list hasn't loaded can no longer save over your place in it."
+    "notes": "New: subtitles from your subtitle addons, in the player's subtitle menu, for videos that have none of their own. The sound and subtitles you pick are remembered for each show, so the next episode starts with them. Fixed: Up Next and Play no longer go on to an episode that isn't out yet."
   },
   "phone": {
-    "version": "1.23.1",
-    "versionCode": 64,
+    "version": "1.24.0",
+    "versionCode": 65,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "New: while a video plays, Codio looks for a source that fits your settings better and switches to it at the same spot. If a source stops working it goes on with another one, and if your internet can't keep up it moves to a lighter file. A source you picked yourself is never swapped. To turn it off: Settings, Playback, More options, Switch sources while watching. Fixed: a show whose episode list hasn't loaded can no longer save over your place in it. Also fixed: the loading circle could stay on top of a playing video."
+    "notes": "New: subtitles from your subtitle addons, in the player's subtitle menu, for videos that have none of their own. The sound and subtitles you pick are remembered for each show, so the next episode starts with them. Fixed: Up Next and Play no longer go on to an episode that isn't out yet. Also fixed: the player could miss the video's length and its own sound and subtitle tracks."
   },
   "windows": {
     "version": "1.31.0",

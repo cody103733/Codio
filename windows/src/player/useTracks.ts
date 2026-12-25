@@ -1,7 +1,7 @@
 // The sound and subtitles a video starts with, and the choices in the player's menus.
 //
 // What was picked for a title is kept with it (the engine's track memory: the same file gets the same tracks, the
-// same release the same languages). Otherwise the sound is the main track in Settings' audio language, and subtitles
+// next episode the same languages). Otherwise the sound is the main track in Settings' audio language, and subtitles
 // are off unless Settings names a subtitle language: then the file's own track in it, or an addon's.
 // Addon subtitles are only handed to the player when one is picked, since each one slows the start and every seek.
 
@@ -116,7 +116,8 @@ const useTracks = ({ video, source, saved, addonSubtitles, audioLanguage, subtit
                 return;
             }
         }
-        for (const language of [languageOf(wanted?.language), languageOf(subtitlesLanguage)]) {
+        // A language picked for this title isn't replaced by the one in Settings: an addon may still have it.
+        for (const language of [wanted?.language ? languageOf(wanted.language) : languageOf(subtitlesLanguage)]) {
             if (!language) continue;
             const own = best(embedded, language);
             if (own) {

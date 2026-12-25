@@ -3,6 +3,7 @@ package com.codio.tv;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.codio.tv.ui.AddonSubs;
 import com.codio.tv.ui.Engine;
 import com.codio.tv.ui.Net;
 import com.codio.tv.ui.Store;
@@ -48,6 +49,8 @@ final class Playback {
         boolean dvPreferred();
 
         boolean tv4k();
+
+        android.content.SharedPreferences prefs();
     }
 
     private final Store store;
@@ -111,6 +114,47 @@ final class Playback {
     private Object aid = JSONObject.NULL, sid = JSONObject.NULL;
     /** The sound and subtitles that were on, to find again in the next source: {before, aid, sid}. */
     private JSONObject keepTracks;
+    /** The addon subtitles that were on, for the next source of the same video. */
+    private AddonSubs.Row keepSubs;
+    /** The viewer picked sound or subtitles in this file: what was remembered no longer counts. */
+    private boolean pickedSound, pickedSubs;
+    /** The addons' subtitles for the video that plays. */
+    final AddonSubs subs = new AddonSubs(new AddonSubs.Video() {
+        @Override
+        public JSONObject request() throws Exception {
+            JSONObject playing = byUrl(streams, playingUrl);
+            return new JSONObject().put("addons", store.addonDescriptors()).put("type", meta.type).put("id", videoId)
+                    .put("stream", playing != null ? playing : JSONObject.NULL);
+        }
+
+        @Override
+        public JSONObject languages() throws Exception {
+            JSONObject saved = remembered();
+            return new JSONObject().put("saved", saved != null ? saved : JSONObject.NULL).put("settings", store.settingsCopy());
+        }
+
+        @Override
+        public void add(String url) {
+            PlayerShell p = host.player();
+            if (p != null) p.handle("mpv-command", new JSONArray().put("sub-add").put(url));
+        }
+
+        @Override
+        public void select(int id) {
+            setTrack("sid", id);
+        }
+
+        @Override
+        public void chosen(AddonSubs.Row row) {
+            pickedSubs = true;
+            remember("sid", JSONObject.NULL, row);
+        }
+
+        @Override
+        public void toast(String text) {
+            host.toast(text);
+        }
+    });
 
     Playback(Store store, Engine engine, Host host) {
         this.store = store;
@@ -196,6 +240,7 @@ final class Playback {
         session++;
         meta = m;
         videoId = vid != null ? vid : m.id;
+        subs.reset();
         autoPlay = autoPlaySettings();
         streams.clear();
         ranked = new JSONArray();
@@ -220,13 +265,7 @@ final class Playback {
 
     private JSONObject playTarget(Store.Meta m) {
         try {
-            JSONArray videos = new JSONArray();
-            for (Store.Video v : m.videos) videos.put(new JSONObject().put("id", v.id).put("season", v.season).put("episode", v.episode));
-            Store.LibraryEntry e = store.libraryEntry(m.id);
-            Object entry = e == null ? JSONObject.NULL
-                    : new JSONObject().put("videoId", e.videoId != null ? e.videoId : JSONObject.NULL).put("offset", e.offset).put("duration", e.duration);
-            return (JSONObject) SharedCore.call("playTarget", new JSONObject().put("type", m.type).put("id", m.id)
-                    .put("videos", videos).put("full", m.full).put("entry", entry));
+            return store.playTarget(m);
         } catch (Exception e) {
             Log.e(TAG, "play target", e);
             JSONObject o = new JSONObject();
@@ -243,6 +282,7 @@ final class Playback {
         spot = -1;
         bad.clear();
         keepTracks = null;
+        keepSubs = null;
         looking = false;
     }
 
@@ -464,6 +504,9 @@ final class Playback {
         ideal = false;
         paused = false;
         width = height = 0;
+        tracks = new JSONArray();
+        subs.newFile();
+        pickedSound = pickedSubs = false;
         watchState = JSONObject.NULL;
         Log.i(TAG, "starting source " + (i + 1) + "/" + trying.length() + (q.isEmpty() ? "" : " " + q) + (from > 0 ? " from " + Math.round(from) + "s" : ""));
         com.codio.tv.ui.PlayerState.playingUrl = playingUrl;
@@ -488,7 +531,8 @@ final class Playback {
                 }
             }, timeout * 1000L);
         }
-        // Addon subtitles are not added up front: the player opens every added file, which made starting and seeking slow.
+        // Addon subtitles are only added once picked (AddonSubs): the player opens every added file, which made starting
+        // and seeking slow.
     }
 
     /** Where to start: the library's spot for this episode, unless it was nearly over. */
@@ -549,8 +593,10 @@ final class Playback {
         spot = time;
         try {
             keepTracks = new JSONObject().put("before", tracks).put("aid", aid).put("sid", sid);
+            keepSubs = subs.current(sid instanceof Number ? ((Number) sid).intValue() : -1);
         } catch (Exception e) {
             keepTracks = null;
+            keepSubs = null;
         }
         if (progressed && !finished) save(false);
     }
@@ -758,30 +804,117 @@ final class Playback {
         return true;
     }
 
-    /** The new source's own tracks are known a moment after it starts. */
+    /**
+     * The sound and subtitles go on as they were: from the source before this one, or else as they were last picked
+     * for this show or movie. The file's own tracks are known a moment after it starts.
+     */
     private void sameTracks() {
         final JSONObject k = keepTracks;
+        final AddonSubs.Row addon = keepSubs;
         keepTracks = null;
-        if (k == null) return;
+        keepSubs = null;
         final int at = attempt;
         main.postDelayed(new Runnable() {
             @Override
             public void run() {
-                PlayerShell p = host.player();
-                if (attempt != at || !active || p == null) return;
+                if (attempt != at || !active) return;
                 try {
-                    JSONObject r = (JSONObject) SharedCore.call("matchTracks", k.put("after", tracks));
-                    // Counts as the viewer's pick: it was.
-                    VlcShell.userPickAt = android.os.SystemClock.uptimeMillis();
-                    for (String kind : new String[]{"aid", "sid"}) {
-                        if (r.isNull(kind) || r.get(kind).toString().equals(String.valueOf("aid".equals(kind) ? aid : sid))) continue;
-                        p.handle("mpv-set-prop", new JSONArray().put(kind).put(r.get(kind)));
+                    if (k == null) {
+                        recall(at);
+                        return;
                     }
+                    JSONObject r = (JSONObject) SharedCore.call("matchTracks", k.put("after", tracks));
+                    if (!pickedSound) setTrack("aid", r.opt("aid"));
+                    if (pickedSubs) return;
+                    if (addon != null) subs.play(addon);
+                    else setTrack("sid", r.opt("sid"));
                 } catch (Exception e) {
                     Log.w(TAG, "tracks not matched", e);
                 }
             }
         }, 1500);
+    }
+
+    /** What was picked for this show, in this file (core/src/tracks.rs); the addons are asked when the file doesn't have it. */
+    private void recall(final int at) throws Exception {
+        JSONObject saved = remembered();
+        if (saved == null) return;
+        JSONObject r = (JSONObject) SharedCore.call("recallTracks", new JSONObject().put("saved", saved).put("tracks", tracks).put("aid", aid)
+                .put("rows", subs.json() != null ? subs.json() : JSONObject.NULL));
+        if (!pickedSound) setTrack("aid", r.opt("aid"));
+        if (pickedSubs) return;
+        setTrack("sid", r.opt("sid"));
+        JSONObject add = r.optJSONObject("add");
+        if (add != null) {
+            for (AddonSubs.Row row : subs.rows()) {
+                if (!row.url.equals(add.optString("url"))) continue;
+                subs.play(row);
+                return;
+            }
+        } else if (r.optBoolean("ask")) {
+            subs.load(new Runnable() {
+                @Override
+                public void run() {
+                    if (attempt != at || !active) return;
+                    try {
+                        recall(at);
+                    } catch (Exception e) {
+                        Log.w(TAG, "subtitles not found again", e);
+                    }
+                }
+            });
+        }
+    }
+
+    /** Turns a track on ("no": subtitles off); null leaves things as they are. Counts as the viewer's pick: it was. */
+    private void setTrack(String kind, Object id) {
+        PlayerShell p = host.player();
+        if (p == null || id == null || id == JSONObject.NULL) return;
+        Object now = "aid".equals(kind) ? aid : sid;
+        if (id.toString().equals(String.valueOf(now)) || "no".equals(id) && now == JSONObject.NULL) return;
+        VlcShell.userPickAt = android.os.SystemClock.uptimeMillis();
+        p.handle("mpv-set-prop", new JSONArray().put(kind).put(id));
+    }
+
+    private static final String PICKS = "track_picks";
+    /** Shows and movies whose sound and subtitles are remembered. */
+    private static final int PICKS_KEPT = 200;
+
+    /** The picks per title, oldest first. */
+    private JSONObject picks() {
+        try {
+            return new JSONObject(host.prefs().getString(Store.perProfile(PICKS), "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    private JSONObject remembered() {
+        return meta != null ? picks().optJSONObject(meta.id) : null;
+    }
+
+    /** The viewer picked sound or subtitles in the player's menu: kind "aid" or "sid", id a track's number or "no". */
+    void picked(String kind, Object id) {
+        if (!active || !started) return;
+        if ("aid".equals(kind)) pickedSound = true;
+        else {
+            pickedSubs = true;
+            subs.cancel();
+        }
+        remember(kind, id instanceof Number ? id : JSONObject.NULL, null);
+    }
+
+    private void remember(String kind, Object id, AddonSubs.Row addon) {
+        try {
+            JSONObject all = picks(), saved = all.optJSONObject(meta.id);
+            Object now = SharedCore.call("rememberTracks", new JSONObject().put("saved", saved != null ? saved : JSONObject.NULL).put("kind", kind)
+                    .put("id", id).put("tracks", tracks).put("addon", addon != null ? addon.json : JSONObject.NULL));
+            all.remove(meta.id);
+            while (all.length() >= PICKS_KEPT) all.remove(all.keys().next());
+            host.prefs().edit().putString(Store.perProfile(PICKS), all.put(meta.id, now).toString()).apply();
+        } catch (Exception e) {
+            Log.w(TAG, "the choice of tracks isn't kept", e);
+        }
     }
 
     /** What the player reports (the shell's signals: mpv-prop-change {name, data}, mpv-event-ended {reason, error}). */
@@ -794,7 +927,10 @@ final class Playback {
             String name = a.optString("name");
             Object data = a.opt("data");
             if ("pause".equals(name)) paused = Boolean.TRUE.equals(data);
-            else if ("track-list".equals(name) && data instanceof JSONArray) tracks = (JSONArray) data;
+            else if ("track-list".equals(name) && data instanceof JSONArray) {
+                tracks = (JSONArray) data;
+                subs.tracks(tracks);
+            }
             else if ("aid".equals(name)) aid = data instanceof Number ? data : JSONObject.NULL;
             else if ("sid".equals(name)) sid = data instanceof Number ? data : JSONObject.NULL;
             if ("time-pos".equals(name) && data instanceof Number) {
@@ -861,7 +997,7 @@ final class Playback {
             @Override
             public void run() {
                 try {
-                    JSONObject item = engine.progress(Store.preview(m), videos(m), vid, t, d);
+                    JSONObject item = engine.progress(Store.preview(m), m.videoMarks(), vid, t, d);
                     if (stopping) item = (JSONObject) SharedCore.call("libraryStopped", new JSONObject().put("item", item)
                             .put("nextVideoId", next != null ? next : JSONObject.NULL).put("progressed", prog).put("failed", bad));
                     engine.put(item);
@@ -872,24 +1008,13 @@ final class Playback {
         });
     }
 
-    private static JSONArray videos(Store.Meta m) {
-        JSONArray out = new JSONArray();
-        try {
-            for (Store.Video v : m.videos) out.put(new JSONObject().put("id", v.id).put("season", v.season).put("episode", v.episode)
-                    .put("released", v.released != null ? v.released : JSONObject.NULL));
-        } catch (Exception ignored) {
-        }
-        return out;
-    }
-
     Store.Meta meta() {
         return meta;
     }
 
     String nextVideoId() {
-        if (meta == null || meta.videos.isEmpty()) return null;
-        for (int i = 0; i < meta.videos.size() - 1; i++) if (meta.videos.get(i).id.equals(videoId)) return meta.videos.get(i + 1).id;
-        return null;
+        Store.Video next = meta != null ? meta.next(videoId) : null;
+        return next != null ? next.id : null;
     }
 
     /** The viewer moved the spot (Codio's own controls). */

@@ -28,6 +28,7 @@ pub mod sources;
 pub mod still;
 pub mod station;
 pub mod stats;
+pub mod tracks;
 pub mod trailer;
 pub mod vault;
 pub mod watch;

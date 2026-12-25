@@ -637,13 +637,15 @@ final class VlcShell: NSObject, VLCMediaPlayerDelegate {
         forward("vid", VlcShell.selectedId(player.videoTracks))
     }
 
+    static let noSoundNote = " (TrueHD, no sound on iPhone)"
+
     private func sendTracks() {
         var out: [[String: Any]] = []
         func add(_ type: String, _ tracks: [VLCMediaPlayer.Track]) {
             for (i, tr) in tracks.enumerated() {
                 var t: [String: Any] = ["id": i + 1, "type": type, "external": false, "selected": tr.isSelected]
                 if !tr.trackName.isEmpty { t["title"] = tr.trackName }
-                if type == "audio", !VlcShell.canPlay(tr) { t["title"] = (tr.trackName.isEmpty ? "TrueHD" : tr.trackName) + " (TrueHD, no sound on iPhone)" }
+                if type == "audio", !VlcShell.canPlay(tr) { t["title"] = (tr.trackName.isEmpty ? "TrueHD" : tr.trackName) + VlcShell.noSoundNote }
                 // The player picks audio by language code, so send the code even when the file only names it.
                 if let code = AudioLang.trackCode(lang: tr.language, name: tr.trackName) {
                     t["lang"] = code
