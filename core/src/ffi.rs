@@ -398,10 +398,22 @@ fn dispatch(req: Request) -> Result<Value, String> {
             let (items, best) = crate::search::merged(&a);
             Ok(json!({ "items": items, "best": best }))
         }
+        // The movie data and the search model (titles.rs): opens the files an app has downloaded. Only what is given.
+        #[cfg(not(target_arch = "wasm32"))]
+        "titlesOpen" => {
+            use crate::titles::{map, set_encoder, set_titles};
+            let open = |k: &str, set: fn(crate::titles::Bytes) -> bool| req.args[k].as_str().map(|p| map(p).is_some_and(set));
+            Ok(json!({ "titles": open("titles", set_titles), "model": open("model", set_encoder) }))
+        }
+        // {version, count, model}: what is open
+        "titlesInfo" => {
+            let t = crate::titles::titles();
+            Ok(json!({ "version": t.as_ref().map(|t| t.version().to_string()), "count": t.map_or(0, |t| t.len()), "model": crate::titles::encoder().is_some() }))
+        }
         // Searching by topic ("christmas movies"): null when the words are no topic
         "topicSearch" => {
             let a: crate::topic::Args = serde_json::from_value(req.args).map_err(err)?;
-            Ok(crate::topic::step(&a).unwrap_or(Value::Null))
+            Ok(crate::topic::search(&a).unwrap_or(Value::Null))
         }
         "searchSuggest" => {
             let a: crate::search::SuggestArgs = serde_json::from_value(req.args).map_err(err)?;

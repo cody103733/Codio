@@ -431,7 +431,7 @@ fn year_of(d: &Value) -> Option<String> {
     (!y.is_empty()).then_some(y)
 }
 
-pub(crate) fn to_pick(d: &Value, kind: &str, imdb: &str, reason: String) -> Pick {
+fn to_pick(d: &Value, kind: &str, imdb: &str, reason: String) -> Pick {
     let path = |k: &str, size: &str| d[k].as_str().filter(|p| !p.is_empty()).map(|p| format!("https://image.tmdb.org/t/p/{size}{p}"));
     let votes = d["vote_count"].as_f64().unwrap_or(0.0);
     Pick {
