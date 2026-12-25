@@ -585,6 +585,45 @@ if PART in ("", "end") and KIND == "tv":
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed|jump by|stutter|next episode:|a source didn't|CodioTiming", l)))
         text += log()
         stop()
+if PART == "hang" and KIND == "tv":
+    # Two jumps close together, over and over: does the picture ever stay still? Works with older versions too.
+    text += log()
+    stop()
+    trust()
+
+    def still():
+        a, b = (subprocess.run(["adb", "exec-out", "screencap"], capture_output=True, timeout=60).stdout for _ in range(2) if not time.sleep(2))
+        return a == b
+
+    for show, at, length in (("cdte", 640, 720), ("cdtj", 300, 720)):
+        for go in range(2):
+            text += log()
+            stop()
+            put_library(half_watched((show, at * 1000, length * 1000)))
+            adb("logcat", "-c")
+            start("--es open_show %s --es open_type series --es open_name Last" % show)
+            time.sleep(15)
+            sh("input keyevent KEYCODE_DPAD_CENTER")
+            wait("its picture runs", r"picture running.*", 240)
+            time.sleep(50 if show == "cdte" else 15)  # (cdte: Up Next is there then)
+            frozen = 0
+            for n in range(10):
+                sh("input keyevent KEYCODE_DPAD_LEFT; sleep 1.6; input keyevent " + " ".join(["KEYCODE_MEDIA_REWIND"] * 6))
+                time.sleep(9)
+                frozen = still() and still()
+                if not frozen:
+                    sh("input keyevent KEYCODE_DPAD_LEFT; sleep 1.6; input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 5))
+                    time.sleep(9)
+                    frozen = still() and still()
+                if frozen:
+                    shot("frozen-%s-%d" % (show, n))
+                    time.sleep(45)
+                    print("on its own again after a minute:", not still())
+                    break
+            check("no jump leaves the picture still: %s, time %d" % (show, go + 1), not frozen, "%d rounds" % (n + 1))
+            print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source", l))[-5000:])
+    text += log()
+    stop()
 if PART in ("", "pages"):
     # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
     adb("logcat", "-c")
