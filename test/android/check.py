@@ -247,6 +247,7 @@ if PART in ("", "long"):
     # A longer video: a better source turns up while it plays, takes over, stops answering, and the first one goes on.
     text += log()
     stop()
+    trust()
     # Settings > Subtitles: Automatic, for the long video only.
     unlock('<string name="subs_auto">on</string>')
     profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdt2"], resources=["stream"]),
@@ -457,6 +458,55 @@ if PART in ("", "early") and KIND == "tv":
     shot("early-home-ok")
     text += log()
     stop()
+if PART in ("", "jump") and KIND == "tv":
+    # Jumps: what was just played and what comes next is still here, 5 minutes away isn't.
+    text += log()
+    stop()
+    trust()
+    adb("logcat", "-c")
+
+    def asked(what):
+        return [l for l in open("addon.log") if l.startswith("at ") and what in l]
+
+    start("--es open_show cdtj --es open_type series --es open_name Film")
+    time.sleep(15)
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    wait("the film starts", r"starting source 1/1 1080p", 30)
+    wait("its picture runs", r"picture running.*", 240)
+    time.sleep(30)
+    for what, key, times, by in (("10 s back", "DPAD_LEFT", 1, r"-(?:9|1[01])"), ("10 s forward", "DPAD_RIGHT", 1, r"(?:9|1[01])"),
+                                 ("5 minutes forward", "MEDIA_FAST_FORWARD", 15, r"(?:29\d|30\d)"), ("10 s back there", "DPAD_LEFT", 1, r"-(?:9|1[01])"),
+                                 ("5 minutes back", "MEDIA_REWIND", 15, r"-(?:29\d|30\d)")):
+        before, lines = len(asked("/film/cdtj")), len(re.findall("jump by %ss" % by, log()))
+        sh("input keyevent " + " ".join(["KEYCODE_" + key] * times))
+        end, found = time.time() + 60, []
+        while time.time() < end and len(found) <= lines:
+            time.sleep(1)
+            found = re.findall(r"jump by %ss: going on after \d+ ms" % by, log())
+        check(what, len(found) > lines, found[-1] if len(found) > lines else "not seen in 60 s")
+        time.sleep(8)
+        shot("jump-" + what.replace(" ", "-"))
+        print("requests to the server for it:", len(asked("/film/cdtj")) - before)
+    print("feed downloads:", len(re.findall("feed: new download", log())))
+    check("the shared read-ahead is used", "feed: new download" in log())
+    check("it still plays", "end-file" not in log() and len(re.findall("starting source", log())) == 1)
+    print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed:|jump by|stutter|CodioTiming", l)))
+
+    print("--- cut off")
+    text += log()
+    stop()
+    adb("logcat", "-c")
+    start("--es open_show cdtx --es open_type series --es open_name Film")
+    time.sleep(15)
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    wait("the file that is cut off starts", r"starting source 1/2 1080p", 30)
+    wait("the lost connection is tried again", r"feed: connection lost.*", 60)
+    wait("the other source takes over where it ended", r"starting source \d/\d 720p from [34]\ds", 150)
+    time.sleep(12)
+    shot("cut-off")
+    print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed:|to try|stutter", l)))
+    text += log()
+    stop()
 if PART in ("", "pages"):
     # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
     adb("logcat", "-c")
@@ -541,7 +591,9 @@ if PART in ("", "dead"):
     if not wait("auto-play starts a source", r"starting source 1/\d.*", 20):
         shot("dead-play")
         print(sh("dumpsys window windows | grep -E 'mCurrentFocus|mFocusedApp'"))
-    check("it is said only once", "Codio dead isn't answering" not in log())
+    # (Only from the app that runs now: a line from before the restart can come after the log was emptied.)
+    pid = sh("pidof " + PKG).strip()
+    check("it is said only once", bool(pid) and not re.search(r"\( *%s\): Codio dead isn't answering" % pid, log()))
     text += log()
     stop()
 text += log()

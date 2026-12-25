@@ -27,8 +27,8 @@ DEAD = {"id": "codio.dead", "version": "1.0.0", "name": "Codio dead", "descripti
         "catalogs": [{"type": "movie", "id": "dead", "name": "Dead"}], "idPrefixes": ["cdt"], "resources": ["catalog", "stream", "subtitles"]}
 META2 = {"meta": {"id": "cdt2", "type": "series", "name": "Long show", "videos": [
     {"id": "cdt2:1:1", "season": 1, "episode": 1, "title": "Part 1", "released": "2020-01-01T00:00:00.000Z"}]}}
-STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": ROOT + "/long-720p.mp4"}]}
-STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": ROOT + "/long-1080p.mp4"}]}
+STREAMS2 = {"streams": [{"name": "Test 720p", "title": "Long.Show.S01E01.720p.WEB.mp4", "url": "https://10.0.2.2:8443/long-720p.mp4"}]}
+STREAMS_LATE = {"streams": [{"name": "Late 1080p", "title": "Long.Show.S01E01.1080p.WEB.mp4", "url": "https://10.0.2.2:8443/long-1080p.mp4"}]}
 DEAD_FROM = 0.55  # the part of the 1080p file that still arrives
 # Three episodes over https. The best source of the first two is a stand-in clip, and the first one's takes its time: Codio
 # only finds out after Play was pressed. The addon is slow for the third one: its sources have to be collected ahead of time.
@@ -62,6 +62,12 @@ def streams3(n):
                          "url": "https://10.0.2.2:8443/ahead/%d/%s.mp4" % (n, q)} for q in ("1080p", "720p")]}
 
 
+# cdtj is a long film of a normal bitrate, for jumps. cdtx's best source always breaks off at the same place.
+def streams5(show):
+    return {"streams": [{"name": "⚡ Instant %s" % q, "title": "Film.Show.S01E01.%s.WEB.mp4" % q, "url": "https://10.0.2.2:8443/film/%s/%s.mp4" % (show, q)}
+                        for q in (("1080p", "720p") if show == "cdtx" else ("1080p",))]}
+
+
 first_asked = []
 
 
@@ -92,6 +98,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/late/stream/"):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
+        film = re.search(r"cdt[jx]", path)
+        if film and path.startswith("/meta/"):
+            return self.json(meta4(film.group(0)))
+        if film and path.startswith("/stream/"):
+            return self.json(streams5(film.group(0)))
+        if path == "/film/cdtj/1080p.mp4":
+            return self.clip("film.mp4", rate=6000000)
+        if path == "/film/cdtx/1080p.mp4":
+            return self.clip("ahead-1080p.mp4", ends=15000000)
+        if path == "/film/cdtx/720p.mp4":
+            return self.clip("ahead.mp4")
         spot = re.search(r"cdt[04-9]", path)
         if spot and path.startswith("/meta/"):
             return self.json(meta4(spot.group(0)))
@@ -150,7 +167,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self, name, alive=1.0, rate=0, breaks=False):
+    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0):
         size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
@@ -169,6 +186,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             f.seek(a)
             left = b - a + 1
             while left > 0:
+                if ends and f.tell() >= ends:
+                    self.close_connection = True
+                    return
                 if f.tell() > size * alive:
                     time.sleep(120)
                     self.close_connection = True
