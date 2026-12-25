@@ -69,6 +69,18 @@ final class StreamFeed {
 
     /** Serves "Range: bytes=start-[last]" for target from a shared feed. Returns false if it couldn't (caller falls back). */
     static boolean serve(String target, String range, OutputStream out) throws IOException {
+        return serve(target, range, out, false);
+    }
+
+    /** VLC has been reading this one here. */
+    static boolean reads(String target) {
+        synchronized (feeds) {
+            for (StreamFeed f : feeds) if (f.one && f.target.equals(target)) return true;
+            return false;
+        }
+    }
+
+    static boolean serve(String target, String range, OutputStream out, boolean one) throws IOException {
         long start, last = -1;
         try {
             String r = range.trim().toLowerCase();
@@ -79,7 +91,7 @@ final class StreamFeed {
         } catch (Exception e) {
             return false;
         }
-        return serve(target, start, last, out, false);
+        return serve(target, start, last, out, one);
     }
 
     /** one: the player reads at one place at a time (VLC), so a request somewhere else means it has left the old one. */
