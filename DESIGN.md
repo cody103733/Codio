@@ -78,8 +78,10 @@ Music: songs, albums and artists come from MusicBrainz; the audio comes from "mu
 The Music page has four parts, picked at the top (phones: a segmented control under the search field; TV and Windows:
 chips). Each asks for its rows only when it is opened. Every row lives in one part:
 
-1. **For you**: Daily mix, Recently played, Because you played (your top artist), More from (them), New from artists you
-   like, Because you played (your second), Similar to your favorites.
+1. **For you**: Daily mix, Recently played, Artists for you, More from (your top artist), New from artists you like,
+   Albums for you, up to four rows of albums named after what you like ("Hard bop · Cool jazz"), Something different (see
+   "Music by mood"). While the music data isn't there yet, or knows nothing you play: Because you played (your top artist
+   and your second) and Similar to your favorites stand in for the picked rows.
 2. **Browse**: New releases, Popular right now, Popular artists, Top 100, the genre charts in the order picked in Music
    settings, then the rows your music addons offer.
 3. **Your music**: Downloaded (phones), Liked songs, Liked albums, Liked artists.
@@ -88,6 +90,26 @@ chips). Each asks for its rows only when it is opened. Every row lives in one pa
 The part you were on is kept while the app runs. The first time, Music opens on For you when there is something to show
 there (plays, hearts, a ListenBrainz account), else on Browse. While you type in the search field, the choice becomes
 Music / Podcasts. Addons, charts, the account and your taste are in "Music settings" (a sliders icon on phones).
+
+### Music by mood
+
+"Rainy day jazz" finds artists and albums that sound like that, and For you picks new ones from everything you play and
+heart. The rules are in the shared core (`core/src/tunes.rs`: `musicMood`, `musicForYou`). It all happens on the device
+with the music data (`tunes/README.md`) and the movies' search model: nothing typed or played leaves it.
+
+- Artists and albums, not songs: there are too many songs, and most have no description anywhere.
+- What counts as a mood: genres, moods and occasions the music data has a tag for ("jazz", "rainy day", "workout"), also
+  in other words ("gym", "raining"), countries and decades (both a must), and mixes of them. With "music", "songs",
+  "artists", "albums" or "best", or next to a word Codio knows, anything else works too: the small model finds the tags
+  that mean about the same.
+- "Music like Norah Jones" lists the artists and albums nearest to that artist or album.
+- Any other words are a name and are searched as before; what is called exactly that comes first, the mood after it.
+- Shown as two rows, "Artists for “rainy day jazz”" and "Albums for “rainy day jazz”", 30 each, at most two albums by one
+  artist. "Artists" or "albums" in the words shows only that row.
+- Picks: plays (a few count much, hundreds not much more; fading over months), hearts on artists, albums and songs all
+  count together, "Not interested" pushes away. Only artists you don't play yet, in proportion to how much of your
+  listening each taste is, a little different every day. No row says which artist it is because of.
+- Code: Windows `music/mood.ts`, Android `music/Picks.java`, iPhone `Music/MusicPicks.swift`.
 
 ### What plays after a song
 

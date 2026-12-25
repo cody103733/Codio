@@ -33,6 +33,7 @@ pub mod stats;
 pub mod titles;
 pub mod topic;
 pub mod trailer;
+pub mod tunes;
 pub mod vault;
 pub mod watch;
 pub mod watched;

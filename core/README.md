@@ -19,6 +19,7 @@ Each app keeps its own screens and player; the core holds the rules behind them,
 | Sync passcode: key, locking and unlocking the box, merge rules, the hidden entry (SYNC.md) | `src/vault.rs` | all 4 apps |
 | Trailer picking (which TMDB entry and video, else the addon's trailer) | `src/trailer.rs` | all 4 apps |
 | Searching by topic ("christmas movies"): reading the words, finding titles in the movie data (`topicSearch`) | `src/topic.rs`, `src/titles.rs` (the data file), `src/encoder.rs` (the small model for words that are no tag), made by `titles/` | all 4 apps |
+| Music by mood ("rainy day jazz", "like Norah Jones") and artists and albums picked from what you play and heart (`musicMood`, `musicForYou`) | `src/tunes.rs`, on the music data made by `tunes/` | all 4 apps |
 | For You and "More like this": taste from everything watched and rated, picking from the movie data file | `src/foryou.rs` | all 4 apps |
 | Star ratings: the control's steps and words, when to ask "How was it?", joining two devices' lists | `src/rating.rs` | all 4 apps |
 | Sleep timer rules (choices, labels, when to stop) | `src/sleep.rs` | all 4 apps |

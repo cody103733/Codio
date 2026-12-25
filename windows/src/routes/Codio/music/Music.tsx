@@ -18,6 +18,7 @@ import { signIn, signOut, syncNow, useListenBrainz, waitingListens } from './lis
 import { usePlatform } from 'codio/app/shell';
 import { PodcastsHome } from './Podcasts';
 import { labelOf, menus } from '../menus';
+import { searchMood, useMusicPicks, type PickRow } from './mood';
 import { sectionChips, setMusicSection, useMusicSection, type MusicSection } from './sections';
 
 export const albumHref = (album: { id: string, addon?: string | null }, addons: MusicAddon[]) => {
@@ -367,6 +368,26 @@ const AddonsPanel = () => {
     );
 };
 
+// Rows from the music data: picked for you, or found by mood.
+const PickRows = ({ rows, addons }: { rows: PickRow[], addons: MusicAddon[] }) => {
+    const taste = useTaste();
+    return (
+        <>
+            {rows.map((r) => {
+                const tiles = r.kind === 'artists' ?
+                    visibleArtists(taste, r.items).map((a) => <ArtistTile key={a.id} artist={a} addons={addons} taste={taste} />)
+                    : visibleAlbums(taste, r.items).map((a) => <AlbumTile key={a.id} album={a} addons={addons} taste={taste} />);
+                return tiles.length > 0 ? (
+                    <div key={r.id}>
+                        <div className={m['section-title']}>{r.title}</div>
+                        <Strip className={m['row-strip']}>{tiles}</Strip>
+                    </div>
+                ) : null;
+            })}
+        </>
+    );
+};
+
 const Results = ({ results, addons, onPlay, current }: { results: SearchResults, addons: MusicAddon[], onPlay: (tracks: MusicTrack[], index: number) => void, current: string | null }) => {
     const taste = useTaste();
     return (
@@ -418,6 +439,8 @@ const Discover = ({ section, addons, recent, catalogs }: { section: Exclude<Musi
     // Artists like each favorite (one call each; Codio's server keeps the answers for a week).
     const sims = [0, 1, 2, 3, 4].map((i) => useRow(`similar-${seeds[i]?.id ?? `none${i}`}`, () => seeds[i] ? similarArtists(seeds[i].id) : Promise.resolve([])));
     const more = useRow(`more-${seeds[0]?.id ?? ''}`, () => seeds[0] ? moreFrom(seeds[0].id) : Promise.resolve([]), onYou);
+    // Picked from everything you play and heart together; the rows from similar artists stand in while there is no music data.
+    const picks = useMusicPicks(onYou);
     const merged = useMemo(() => mergeSimilar(seeds, sims.map((r) => r ?? []), taste), [seedKey, ...sims, taste.hiddenArtists]);
 
     // Daily mix: 50 to 100 songs from your ListenBrainz Daily Jams, your artists, artists like them and your hearts. New
@@ -520,11 +543,13 @@ const Discover = ({ section, addons, recent, catalogs }: { section: Exclude<Musi
             <>
                 {trackRow('Daily mix', mix, true)}
                 {trackRow('Recently played', recentShown)}
-                {seeds[0] ? artistRow(`Because you played ${seeds[0].name}`, sims[0]) : null}
+                {seeds[0] && picks.length === 0 ? artistRow(`Because you played ${seeds[0].name}`, sims[0]) : null}
+                <PickRows rows={picks.slice(0, 1)} addons={addons} />
                 {seeds[0] ? albumRow(`More from ${seeds[0].name}`, visibleAlbums(taste, more ?? [])) : null}
                 {albumRow('New from artists you like', forYou)}
-                {seeds[1] ? artistRow(`Because you played ${seeds[1].name}`, sims[1]) : null}
-                {merged.length > 0 ? artistRow('Similar to your favorites', merged) : null}
+                <PickRows rows={picks.slice(1)} addons={addons} />
+                {seeds[1] && picks.length === 0 ? artistRow(`Because you played ${seeds[1].name}`, sims[1]) : null}
+                {merged.length > 0 && picks.length === 0 ? artistRow('Similar to your favorites', merged) : null}
                 {seeds.length > 0 && mix.length === 0 && recentShown.length === 0 && waiting ? <div className={m['center']}><Spinner /></div> : null}
                 {seeds.length === 0 ? <div className={m['note']}>Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them.</div> : null}
                 {nothing ? <button className={m['mini-button']} onClick={() => setMusicSection('browse')}>Browse the charts</button> : null}
@@ -567,6 +592,7 @@ const Music = () => {
     const [view, setView] = useState<'home' | 'settings'>('home');
     const [results, setResults] = useState<SearchResults | null>(null);
     const [searching, setSearching] = useState(false);
+    const [mood, setMood] = useState<ReturnType<typeof searchMood>>(null);
     const [rows, setRows] = useState<CatalogRow[]>([]);
     const request = useRef(0);
     const recent = useMemo(() => recentTracks(), [current]);
@@ -591,10 +617,12 @@ const Music = () => {
             const id = ++request.current;
             if (q.length === 0 || podcasts) {
                 setResults(null);
+                setMood(null);
                 setSearching(false);
                 return;
             }
             setSearching(true);
+            setMood(searchMood(q));
             // Results show as each source answers: addons (fast) and MusicBrainz (artists, albums, songs in turn).
             const none = (): SearchResults => ({ artists: [], albums: [], tracks: [] });
             let mb = none();
@@ -616,7 +644,7 @@ const Music = () => {
         return () => clearTimeout(timer);
     }, [query, addons, podcasts]);
 
-    const none = results !== null && !searching && results.artists.length + results.albums.length + results.tracks.length === 0;
+    const none = results !== null && !searching && mood === null && results.artists.length + results.albums.length + results.tracks.length === 0;
     const hasResults = results !== null && results.artists.length + results.albums.length + results.tracks.length > 0;
 
     return (
@@ -629,7 +657,7 @@ const Music = () => {
                             ref={input}
                             className={m['search-input']}
                             value={query}
-                            placeholder={podcasts ? 'Search podcasts' : 'Search artists, albums and songs'}
+                            placeholder={podcasts ? 'Search podcasts' : 'Search artists, albums and songs, or a mood'}
                             spellCheck={false}
                             maxLength={120}
                             onChange={(e) => { setQuery(e.target.value); setView('home'); }}
@@ -654,9 +682,11 @@ const Music = () => {
                                     </div>
                                     : null}
                                 {podcasts ? <PodcastsHome query={query} /> : null}
+                                {!podcasts && mood?.first ? <PickRows rows={mood.rows} addons={addons} /> : null}
                                 {!podcasts && searching && !hasResults ? <div className={m['center']}><Spinner /></div> : null}
                                 {!podcasts && none ? <div className={m['note']}>{`Nothing found for “${query.trim()}”.`}</div> : null}
                                 {!podcasts && results ? <Results results={results} addons={addons} current={current} onPlay={(tracks, i) => playSong(tracks, i)} /> : null}
+                                {!podcasts && mood && !mood.first ? <PickRows rows={mood.rows} addons={addons} /> : null}
                                 {!podcasts && !typing && section !== 'podcasts' ? <Discover section={section} addons={addons} recent={recent} catalogs={rows} /> : null}
                             </>
                         )

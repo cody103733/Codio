@@ -31,6 +31,7 @@ import com.codio.tv.music.MusicBrainz;
 import com.codio.tv.music.MusicNet;
 import com.codio.tv.music.MusicDownloads;
 import com.codio.tv.music.MusicPlayer;
+import com.codio.tv.music.Picks;
 import com.codio.tv.music.Taste;
 
 import java.util.ArrayList;
@@ -64,6 +65,8 @@ final class PhoneMusic extends PhoneUi.Page {
     private List<Taste.Seed> seeds = new ArrayList<>();
     private List<Addons.CatalogRow> catalogs = new ArrayList<>();
     private Results results;
+    /** What fits the words as a mood; null when they are a name. */
+    private Picks.Mood mood;
     private boolean searching;
     // Each part's rows are asked for the first time it is opened.
     private boolean loadedYou, loadedBrowse;
@@ -75,8 +78,10 @@ final class PhoneMusic extends PhoneUi.Page {
     private final Runnable tasteChanged = new Runnable() {
         @Override
         public void run() {
-            if (results == null) renderSoon();
-            else if (content != null) MusicKit.refreshRows(content);
+            if (results == null) {
+                if (MusicSections.current() == MusicSections.FOR_YOU) Picks.load(draw);
+                renderSoon();
+            } else if (content != null) MusicKit.refreshRows(content);
         }
     };
     private final Addons.Changed addonsChanged = new Addons.Changed() {
@@ -134,7 +139,7 @@ final class PhoneMusic extends PhoneUi.Page {
         field.setBackground(PhoneKit.round(PhoneKit.GROUPED, dp(10)));
         field.addView(new PhoneSearch.Magnifier(ctx()), new LinearLayout.LayoutParams(dp(22), dp(22)));
         box = new EditText(ctx());
-        box.setHint("Artists, albums and songs");
+        box.setHint("Artists, albums, songs or a mood");
         box.setHintTextColor(PhoneKit.GRAY);
         box.setTextColor(Color.WHITE);
         box.setTextSize(17);
@@ -240,7 +245,7 @@ final class PhoneMusic extends PhoneUi.Page {
         parts.setVisibility(typing ? View.GONE : View.VISIBLE);
         kinds.setVisibility(typing ? View.VISIBLE : View.GONE);
         kinds.select(findPodcasts ? 1 : 0);
-        box.setHint(findPodcasts ? "Search podcasts" : "Artists, albums and songs");
+        box.setHint(findPodcasts ? "Search podcasts" : "Artists, albums, songs or a mood");
         content.setVisibility(findPodcasts ? View.GONE : View.VISIBLE);
         podcasts.content.setVisibility(findPodcasts ? View.VISIBLE : View.GONE);
     }
@@ -295,6 +300,7 @@ final class PhoneMusic extends PhoneUi.Page {
         arrange();
         if (q.length() == 0 || findPodcasts) {
             results = null;
+            mood = null;
             searching = false;
             if (findPodcasts) podcasts.search(q);
             else loadPart();
@@ -302,7 +308,22 @@ final class PhoneMusic extends PhoneUi.Page {
         }
         searching = true;
         results = new Results();
+        mood = null;
         render();
+        final org.json.JSONArray hidden = Picks.hidden();
+        MusicNet.async(new MusicNet.Job<Picks.Mood>() {
+            @Override
+            public Picks.Mood run() {
+                return Picks.mood(q, hidden);
+            }
+        }, new MusicNet.Done<Picks.Mood>() {
+            @Override
+            public void done(Picks.Mood v, Exception e) {
+                if (id != request || v == null) return;
+                mood = v;
+                render();
+            }
+        });
         final List<Results> fromAddons = new ArrayList<>();
         final Results[] mb = {new Results()};
         final Runnable show = new Runnable() {
@@ -385,6 +406,7 @@ final class PhoneMusic extends PhoneUi.Page {
             }
         }
         if (part == MusicSections.FOR_YOU) {
+            Picks.load(draw);
             if (!loadedYou) loadYou(homeGen);
             loadedYou = true;
             startMix(homeGen);
@@ -620,15 +642,21 @@ final class PhoneMusic extends PhoneUi.Page {
         Set<String> liked = likedIds(merged);
         addTracks(c, "Daily mix", mixRaw == null ? new ArrayList<Track>() : Taste.visibleTracks(mixRaw), true);
         addTracks(c, "Recently played", Taste.visibleTracks(MusicPlayer.recent()), false);
-        if (!seeds.isEmpty()) addArtists(c, "Because you played " + seeds.get(0).name, sims.get(0));
+        // Picked from everything you play and heart together; the rows from similar artists stand in while there is no music data.
+        List<Picks.Row> picks = Picks.rows();
+        if (!picks.isEmpty()) addPicks(c, picks.subList(0, 1));
+        else if (!seeds.isEmpty()) addArtists(c, "Because you played " + seeds.get(0).name, sims.get(0));
         if (!seeds.isEmpty() && more != null) addAlbums(c, "More from " + seeds.get(0).name, Taste.visibleAlbums(more));
         List<Album> forYou = new ArrayList<>();
         for (Album a : Taste.visibleAlbums(freshAll == null ? new ArrayList<Album>() : freshAll)) {
             if (a.artistMbid != null && liked.contains(a.artistMbid) && forYou.size() < 24) forYou.add(a);
         }
         addAlbums(c, "New from artists you like", forYou);
-        if (seeds.size() > 1) addArtists(c, "Because you played " + seeds.get(1).name, sims.get(1));
-        addArtists(c, "Similar to your favorites", merged);
+        if (!picks.isEmpty()) addPicks(c, picks.subList(1, picks.size()));
+        else {
+            if (seeds.size() > 1) addArtists(c, "Because you played " + seeds.get(1).name, sims.get(1));
+            addArtists(c, "Similar to your favorites", merged);
+        }
         boolean nothing = content.getChildCount() == before;
         if (seeds.isEmpty()) content.addView(MusicKit.note(c, "Play and heart songs, and this page starts to fit you: daily mixes, artists like the ones you play, new releases from them."));
         else if (nothing && sims.contains(null)) content.addView(spinner(c));
@@ -721,6 +749,13 @@ final class PhoneMusic extends PhoneUi.Page {
         content.addView(MusicKit.row(c, heading, MusicKit.albumTiles(ui, list)));
     }
 
+    private void addPicks(Context c, List<Picks.Row> rows) {
+        for (Picks.Row r : rows) {
+            if (r.albums != null) addAlbums(c, r.title, Taste.visibleAlbums(r.albums));
+            else addArtists(c, r.title, r.artists);
+        }
+    }
+
     private void addArtists(Context c, String heading, List<Artist> list) {
         if (list == null) return;
         list = Taste.visibleArtists(list);
@@ -730,11 +765,16 @@ final class PhoneMusic extends PhoneUi.Page {
 
     private void renderResults(Context c) {
         content.removeAllViews();
+        if (mood != null && mood.first) addPicks(c, mood.rows);
         if (searching && results.size() == 0) {
             content.addView(spinner(c));
             return;
         }
         if (!searching && results.size() == 0) {
+            if (mood != null) {
+                if (!mood.first) addPicks(c, mood.rows);
+                return;
+            }
             content.addView(MusicKit.note(c, "Nothing found for “" + lastQuery + "”."));
             return;
         }
@@ -748,5 +788,6 @@ final class PhoneMusic extends PhoneUi.Page {
             content.addView(PhoneUi.sectionTitle(c, "Songs"));
             MusicKit.trackList(ui, content, ts, false, MusicKit.oneSong(ts));
         }
+        if (mood != null && !mood.first) addPicks(c, mood.rows);
     }
 }

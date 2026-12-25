@@ -8,7 +8,7 @@ export type CodioCore = {
     version: string | null,
     loaded: Promise<void>,
     call: (fn: string, args: unknown) => any,
-    open: (kind: 'titles' | 'model', bytes: Uint8Array) => boolean,
+    open: (kind: 'titles' | 'model' | 'tunes', bytes: Uint8Array) => boolean,
     rank: (streams: unknown[], settings: unknown, options: unknown) => any,
     rankLists: (lists: unknown[][], settings: unknown, options: unknown) => { ranked: any[], keep: number[][] },
     sourceRows: (streams: unknown[], ranked: unknown[]) => { href: string, rank: number, quality: string | null, cached: boolean, mbps: number | null }[],

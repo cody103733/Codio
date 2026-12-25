@@ -22,7 +22,7 @@ pub fn fnv(s: &str) -> u32 {
 }
 
 /// The same number in [0, 1) all day for a title, a new one tomorrow.
-fn daily(day: &str, id: &str) -> f64 {
+pub(crate) fn daily(day: &str, id: &str) -> f64 {
     fnv(&format!("{day}|{id}")) as f64 / 4294967296.0
 }
 
@@ -274,10 +274,10 @@ pub trait Titles {
     fn info(&self, i: usize) -> Info;
 }
 
-type Vector = Vec<f32>;
+pub(crate) type Vector = Vec<f32>;
 
 /// A stored vector as numbers, length 1.
-fn unit(v: &[i8]) -> Vector {
+pub(crate) fn unit(v: &[i8]) -> Vector {
     normal(v.iter().map(|x| *x as f32).collect())
 }
 
@@ -289,20 +289,20 @@ fn normal(mut v: Vector) -> Vector {
     v
 }
 
-fn dot(a: &[f32], b: &[f32]) -> f32 {
+pub(crate) fn dot(a: &[f32], b: &[f32]) -> f32 {
     a.iter().zip(b).map(|(x, y)| x * y).sum()
 }
 
 /// A question asked of every title in the file: whole numbers, which small processors go through several times faster.
-struct Query(Vec<i16>);
+pub(crate) struct Query(Vec<i16>);
 
 impl Query {
-    fn new(v: &[f32]) -> Query {
+    pub(crate) fn new(v: &[f32]) -> Query {
         Query(v.iter().map(|x| (x * 1024.0).round() as i16).collect())
     }
 
     /// The cosine with a stored vector.
-    fn like(&self, v: &[i8]) -> f32 {
+    pub(crate) fn like(&self, v: &[i8]) -> f32 {
         let sum: i32 = self.0.iter().zip(v).map(|(a, b)| *a as i32 * *b as i32).sum();
         sum as f32 / (1024.0 * 127.0)
     }
@@ -325,25 +325,25 @@ fn by_desc(a: f32, b: f32) -> Ordering {
 // ---------------------------------------------------------------- 3. your taste
 
 /// A title of yours that is in the file.
-struct Mine {
-    weight: f64,
-    vector: Vector,
-    info: Info,
+pub(crate) struct Mine {
+    pub(crate) weight: f64,
+    pub(crate) vector: Vector,
+    pub(crate) info: Info,
 }
 
 /// Titles you liked that are alike.
-struct Group {
-    title: String,
-    vector: Vector,
+pub(crate) struct Group {
+    pub(crate) title: String,
+    pub(crate) vector: Vector,
     /// How big a part of your watching it is, 0 to 1.
-    share: f32,
+    pub(crate) share: f32,
 }
 
-struct Taste {
-    mine: Vec<Mine>,
-    groups: Vec<Group>,
+pub(crate) struct Taste {
+    pub(crate) mine: Vec<Mine>,
+    pub(crate) groups: Vec<Group>,
     /// All of it in one: liked titles pull, disliked ones push.
-    whole: Vector,
+    pub(crate) whole: Vector,
 }
 
 /// Your titles grouped by likeness: the two most alike groups are joined until none are clearly more alike than your
@@ -405,7 +405,7 @@ fn group_title(mine: &[Mine], members: &[usize], taken: &HashSet<String>) -> Opt
     [two.clone(), two + kind, names.join(" · ")].into_iter().find(|t| !taken.contains(t))
 }
 
-fn taste(titles: &dyn Titles, seeds: &[Seed]) -> Taste {
+pub(crate) fn taste(titles: &dyn Titles, seeds: &[Seed]) -> Taste {
     let mine: Vec<Mine> = seeds
         .iter()
         .filter_map(|s| titles.find(&s.imdb).map(|i| Mine { weight: s.weight, vector: unit(titles.vector(i)), info: titles.info(i) }))
@@ -432,29 +432,29 @@ fn taste(titles: &dyn Titles, seeds: &[Seed]) -> Taste {
 // ---------------------------------------------------------------- 4. picking
 
 /// A title that may be suggested.
-struct Scored {
-    info: Info,
-    vector: Vector,
+pub(crate) struct Scored {
+    pub(crate) info: Info,
+    pub(crate) vector: Vector,
     /// How much it is like what it is compared with, 0 to 1.
-    like: f32,
-    score: f32,
+    pub(crate) like: f32,
+    pub(crate) score: f32,
     /// The group of yours it is nearest to.
-    group: usize,
+    pub(crate) group: usize,
 }
 
 /// The best `n` of what is offered.
-struct Best {
+pub(crate) struct Best {
     n: usize,
     list: Vec<(usize, f32)>,
     least: f32,
 }
 
 impl Best {
-    fn new(n: usize) -> Best {
+    pub(crate) fn new(n: usize) -> Best {
         Best { n, list: Vec::with_capacity(2 * n + 1), least: f32::MIN }
     }
 
-    fn offer(&mut self, i: usize, score: f32) {
+    pub(crate) fn offer(&mut self, i: usize, score: f32) {
         if score <= self.least {
             return;
         }
@@ -471,7 +471,7 @@ impl Best {
     }
 
     /// The places in the file, best first.
-    fn done(mut self) -> Vec<(usize, f32)> {
+    pub(crate) fn done(mut self) -> Vec<(usize, f32)> {
         self.cut();
         self.list
     }
@@ -482,7 +482,7 @@ fn places(titles: &dyn Titles, ids: &[String]) -> HashSet<usize> {
 }
 
 /// Every title in the file against everything you watched, best first.
-fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &str) -> Vec<Scored> {
+pub(crate) fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &str) -> Vec<Scored> {
     let skip = places(titles, seen);
     let whole = Query::new(&taste.whole);
     let groups: Vec<Query> = taste.groups.iter().map(|g| Query::new(&g.vector)).collect();
@@ -529,7 +529,7 @@ fn scored(titles: &dyn Titles, taste: &Taste, seen: &[String], day: &str) -> Vec
 
 /// The best ones, each less wanted the more it is like one already taken, and the more its group already has compared
 /// with how big a part of your watching that group is: a row covers all your tastes, in proportion.
-fn varied<'s>(from: &[&'s Scored], n: usize, groups: &[Group]) -> Vec<&'s Scored> {
+pub(crate) fn varied<'s>(from: &[&'s Scored], n: usize, groups: &[Group]) -> Vec<&'s Scored> {
     let mut left: Vec<(&Scored, f32)> = from.iter().map(|s| (*s, 0.0)).collect();
     let mut taken = vec![0.0; groups.len()];
     let mut out: Vec<&Scored> = Vec::new();

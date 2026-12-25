@@ -43,9 +43,10 @@ VLCKit is linked as a separate dynamic framework, so it can be swapped for anoth
 
 ## Movie data and search model
 
-For You, "More like this" and searching by topic use two files that the apps download from this repository's release `movie-data` (how they are made: [titles/README.md](titles/README.md)):
+For You, "More like this" and searching by topic and Music's picks and music by mood use files that the apps download from this repository's release `movie-data` (how they are made: [titles/README.md](titles/README.md), [tunes/README.md](tunes/README.md)):
 
 - **The movie data** is based on articles from the English [Wikipedia](https://en.wikipedia.org) by its contributors, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: categories were shortened to tags, texts were turned into numbers, and tags written for Codio were added. The file is under the same license. The list of titles comes from [Wikidata](https://www.wikidata.org) (CC0).
+- **The music data** is based on articles from the English Wikipedia in the same way, and is under the same license. The list of artists and albums comes from Wikidata (CC0), their names, years and countries from [MusicBrainz](https://musicbrainz.org) (CC0), and how many people listen to them from [ListenBrainz](https://listenbrainz.org) (CC0).
 - **The search model** is [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) by sentence-transformers, under the [Apache License 2.0](titles/LICENSE-model.txt). Change: its weights are stored as whole bytes.
 
 Neither Wikipedia, the Wikimedia Foundation nor sentence-transformers endorses Codio.
