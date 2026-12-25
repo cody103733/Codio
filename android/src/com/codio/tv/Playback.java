@@ -1173,6 +1173,11 @@ final class Playback {
                     sameTracks();
                 }
                 if (started && astray(t)) return;
+                if (frozenMs >= 0 && t > time) {
+                    // It got there. Standing still from here on is a slow source running dry, whatever it had loaded.
+                    frozenMs = 0;
+                    loadedAll = false;
+                }
                 time = t;
                 if (frozenMs >= 0 && t > frozenAt + 3 && t < frozenAt + 60) frozenMs = -1; // it plays
                 else if (frozenMs >= 0 && t < frozenAt) frozenAt = t; // (it begins a little before the place asked for)

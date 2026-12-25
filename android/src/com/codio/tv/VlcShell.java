@@ -429,15 +429,16 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         if ("loadfile".equals(cmd) || "stop".equals(cmd)) synchronized (askedLock) {
             asked++;
         }
-        if ("loadfile".equals(cmd)) {
+        if ("loadfile".equals(cmd) || "stop".equals(cmd)) {
             final int mine = asked;
+            final boolean open = "loadfile".equals(cmd);
             final Object again = params;
             main.postDelayed(new Runnable() {
                 @Override public void run() {
                     Task t = task;
                     if (mine != asked || opened >= mine || t == null || android.os.SystemClock.uptimeMillis() - t.since < STUCK_MS - 500) return;
                     replacePlayer();
-                    handle("mpv-command", again);
+                    if (open) handle("mpv-command", again);
                 }
             }, STUCK_MS);
         }
@@ -498,6 +499,8 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         final MediaPlayer old = player;
         final LibVLC oldVlc = vlc;
         old.abandon();
+        sink.onPlayingChanged(false);
+        setVideoSize(0, 0);
         Handler was = worker;
         was.removeCallbacksAndMessages(null);
         was.getLooper().quit();
