@@ -107,6 +107,20 @@ def trust():
              " && cp /data/local/tmp/certs/* %s/ && chmod 644 %s/* && chcon -R u:object_r:system_file:s0 %s; ls %s | wc -l" % (certs, name, certs, certs, certs, certs, certs)))
 
 
+def half_watched(*shows):
+    """Library items for the test addon's shows: (id, spot, length), in milliseconds."""
+    now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
+    return {show: {"_id": show, "_ctime": now, "_mtime": now, "name": "Spot show", "type": "series", "poster": "", "posterShape": "poster", "removed": False,
+                    "temp": False, "behaviorHints": {}, "state": {
+                        "timeOffset": offset, "duration": duration, "timeWatched": 0, "overallTimeWatched": 0, "timesWatched": 0, "flaggedWatched": 0,
+                        "lastWatched": now, "noNotif": False, "video_id": show + ":1:1", "watched": ""}}
+            for show, offset, duration in shows}
+
+
+def put_library(items):
+    put(DATA + "/files/engine/library.json", json.dumps(dict(json.loads(sh("cat %s/files/engine/library.json" % DATA) or "{}"), items=items)))
+
+
 def library():
     try:
         return json.loads(sh("cat %s/files/engine/library.json" % DATA))["items"]
@@ -345,16 +359,11 @@ if PART in ("", "spot") and KIND == "tv":
     text += log()
     stop()
     trust()
-    now = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime())
-    items = {show: {"_id": show, "_ctime": now, "_mtime": now, "name": "Spot show", "type": "series", "poster": "", "posterShape": "poster", "removed": False,
-                    "temp": False, "behaviorHints": {}, "state": {
-                        "timeOffset": offset, "duration": duration, "timeWatched": 0, "overallTimeWatched": 0, "timesWatched": 0, "flaggedWatched": 0,
-                        "lastWatched": now, "noNotif": False, "video_id": show + ":1:1", "watched": ""}}
-             for show, offset, duration in (("cdt4", 500000, 600000), ("cdt5", 500000, 600000), ("cdt6", 40000, 75000), ("cdt7", 500000, 600000))}
+    items = half_watched(("cdt4", 500000, 600000), ("cdt5", 500000, 600000), ("cdt6", 40000, 75000), ("cdt7", 500000, 600000))
     for show, wait_for in (("cdt4", "known before Play"), ("cdt5", "known after Play"), ("cdt6", "a good spot"), ("cdt7", "watched to the end")):
         print("---", show, wait_for)
         stop()
-        put(DATA + "/files/engine/library.json", json.dumps(dict(json.loads(sh("cat %s/files/engine/library.json" % DATA) or "{}"), items=items)))
+        put_library(items)
         adb("logcat", "-c")
         start("--es open_show %s --es open_type series --es open_name Spot" % show)
         time.sleep(15)
@@ -390,6 +399,64 @@ if PART in ("", "spot") and KIND == "tv":
                 check("not watched yet", state.get("timesWatched") == 0)
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|saved spot|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
+if PART in ("", "early") and KIND == "tv":
+    # Half watched, and Play is pressed as soon as the page is there: the file's start is only just being fetched.
+    text += log()
+    stop()
+    trust()
+    items = half_watched(("cdt6", 40000, 75000), ("cdt8", 40000, 75000), ("cdt9", 40000, 75000))
+
+    def asked(what):
+        return [l for l in open("addon.log") if l.startswith("at ") and what in l]
+
+    # (cdt6 comes from a fast server, and first: the emulator's first video takes long to show a picture.)
+    for show in ("cdt6", "cdt8", "cdt9", "cdt8"):
+        print("---", show)
+        stop()
+        put_library(items)
+        adb("logcat", "-c")
+        before = len(asked("/spot/" + show))
+        start("--es open_show %s --es open_type series --es open_name Spot" % show)
+        end = time.time() + 30
+        while time.time() < end and len(asked("/spot/" + show)) == before:
+            time.sleep(0.1)
+        early = "start of the file kept" not in log()
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        if show != "cdt6":
+            check("Play is pressed before the file's start is here", early)
+        wait("it goes on from the saved spot", r"starting source 1/1 1080p from 40s", 30)
+        if wait("its picture runs", r"picture running (\d+) ms after open", 240):
+            time.sleep(12)
+            shot("early-" + show)
+            check("it plays on", "end-file: eof" not in log() and "picture running" in log())
+            sh("input keyevent KEYCODE_BACK; sleep 1; input keyevent KEYCODE_BACK")
+            time.sleep(6)
+            state = library().get(show, {}).get("state", {})
+            check("the new spot is saved", 45000 < (state.get("timeOffset") or 0) < 75000, state.get("timeOffset"))
+        print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|a source didn't|CodioTiming", l)))
+        text += log()
+    check("the connection broke off in between", "broken off" in open("addon.log").read())
+
+    # On Home: the half watched title keeps focus for a moment, and its sources are looked up.
+    print("--- Home")
+    stop()
+    put_library(half_watched(("cdt8", 40000, 75000)))
+    adb("logcat", "-c")
+    before = len(asked("/stream/series/cdt8:1:1"))
+    start()
+    time.sleep(15)
+    keys("DOWN")
+    time.sleep(6)
+    shot("early-home")
+    check("Home looks up the half watched title's sources", len(asked("/stream/series/cdt8:1:1")) > before)
+    keys("RIGHT", "LEFT", "UP", "DOWN")
+    time.sleep(3)
+    check("still running on Home", bool(sh("pidof " + PKG).strip()))
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    time.sleep(10)
+    shot("early-home-ok")
+    text += log()
+    stop()
 if PART in ("", "pages"):
     # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
     adb("logcat", "-c")

@@ -45,7 +45,14 @@ def meta4(show):
 
 
 def streams4(show):
-    return {"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB.mp4", "url": "https://10.0.2.2:8443/spot/%s/1080p.mp4" % show.replace(":", "-")}]}
+    return {"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB." + ("mkv" if "cdt8" in show else "mp4"),
+                         "url": "https://10.0.2.2:8443/spot/%s/1080p.%s" % (show.replace(":", "-"), "mkv" if "cdt8" in show else "mp4")}]}
+
+
+# Half watched, and Play is pressed while the file's start is still coming from a slow server: cdt8 is an MKV with its index
+# at the end, cdt9 an MP4 whose connection breaks off once in the part it goes on from.
+SLOW = 1500000  # bytes a second, for each connection
+broken = []
 
 
 def streams3(n):
@@ -83,7 +90,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/late/stream/"):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
-        spot = re.search(r"cdt[4567]", path)
+        spot = re.search(r"cdt[4-9]", path)
         if spot and path.startswith("/meta/"):
             return self.json(meta4(spot.group(0)))
         if spot and path.startswith("/stream/"):
@@ -91,7 +98,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if path.startswith("/spot/"):
             if "cdt5" in path:
                 time.sleep(max(0, held(path) + 27 - time.time()))
-            return self.clip("ahead-1080p.mp4")
+            if "cdt8" in path:
+                return self.clip("ahead-1080p.mkv", rate=SLOW)
+            return self.clip("ahead-1080p.mp4", rate=SLOW if "cdt9" in path else 0, breaks="cdt9" in path)
         if path.startswith("/meta/"):
             return self.json(META3 if "cdt3" in path else META2 if "cdt2" in path else META)
         if path.startswith("/stream/") and "cdt3" in path:
@@ -135,7 +144,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self, name, alive=1.0):
+    def clip(self, name, alive=1.0, rate=0, breaks=False):
         size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
@@ -149,6 +158,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         if self.command == "HEAD":
             return
+        breaks = breaks and not broken and 5000000 < a < size - 5000000
         with open(name, "rb") as f:
             f.seek(a)
             left = b - a + 1
@@ -160,6 +170,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 d = f.read(min(65536, left))
                 self.wfile.write(d)
                 left -= len(d)
+                if rate:
+                    time.sleep(len(d) / rate)
+                if breaks and f.tell() - a > 1500000:
+                    broken.append(a)
+                    sys.stderr.write("at %.2f broken off %s at %d\n" % (time.time() % 3600, name, f.tell()))
+                    self.close_connection = True
+                    return
 
     def log_message(self, fmt, *args):
         sys.stderr.write("addon: " + fmt % args + "\n")
