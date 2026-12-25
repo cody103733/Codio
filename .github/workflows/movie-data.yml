@@ -1,0 +1,54 @@
+name: Refresh the movie data
+
+# Makes a fresh titles-<date>.bin (titles/README.md) every Monday and puts it on the release "movie-data", where the
+# apps find it. The release keeps the file before it as well, for apps that are downloading it right now.
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: movie-data
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Texts are kept for a month, then fetched again; the vectors only change with them.
+      - run: echo "MONTH=$(date +%Y-%m)" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@v4
+        with:
+          path: work
+          key: movie-data-${{ env.MONTH }}-${{ github.run_id }}
+          restore-keys: movie-data-${{ env.MONTH }}-
+
+      - name: Collect
+        run: |
+          mkdir -p work
+          rm -f work/list_*.csv
+          gh release download movie-data -p views.json.gz -O views.json.gz && gunzip -c views.json.gz > work/views.json
+          # Whatever is there after 4 hours is good enough.
+          timeout 4h python3 titles/gather.py work fresh || [ $? -eq 124 ]
+
+      - name: Build
+        run: |
+          pip install -q numpy onnxruntime tokenizers
+          mkdir -p model && curl -fsSL https://chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz | tar xz -C model --strip-components=1
+          python3 titles/build.py work model titles.bin
+
+      - uses: actions/cache/save@v4
+        with:
+          path: work
+          key: movie-data-${{ env.MONTH }}-${{ github.run_id }}
+
+      - name: Publish
+        run: python3 titles/publish.py titles.bin work/views.json

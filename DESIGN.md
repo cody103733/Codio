@@ -115,18 +115,22 @@ Search filter: Both, Movies, Shows. Empty search shows "Recent searches" with "C
 ### Searching by topic
 
 "Christmas movies" finds Christmas films, whatever their names are. The rules are in the shared core
-(`core/src/topic.rs`, `topicSearch`), the lookups go to TMDB with the user's own key:
+(`core/src/topic.rs`, `topicSearch`). It all happens on the device with the movie data (`titles/README.md`): no key, no
+website, nothing typed leaves it.
 
-- What counts as a topic: genres ("horror"), subjects ("christmas", "zombies", "heist", "true story"), decades and years
-  ("80s action", "movies from 1999"), languages ("korean shows"), Disney, Pixar, Marvel and Ghibli, "new", and mixes of
-  them ("80s christmas horror"). With "movies", "shows" or "about" any other subject works too ("shark movies"): TMDB is
-  asked for a keyword with that name.
-- Anything else is a title, searched as before. A plain word that is often a title ("alien", "space") lists titles by
-  name first, then the topic. Otherwise the topic comes first, after a title named exactly that ("Halloween").
-- "Movies" or "shows" in the words picks the kind; the Both / Movies / Shows filter still counts.
-- Order: many votes, popular now, well rated, and the subject in the title or plot, so a film with one Christmas scene
-  comes after the real ones. Up to 40 titles, then the ones found by name.
-- Without a TMDB key: the normal results, under "Add your TMDB key in Settings to find titles by topic."
+- What counts as a topic: a subject, mood or genre the movie data has a tag for ("christmas", "heist", "cozy"), also in
+  other words ("xmas", "make you cry"), decades and years ("80s action", "movies from 1999"), countries ("korean
+  shows"), studios ("pixar"), "new", and mixes of them. With "movies", "shows", "best" or two or more words, anything
+  else works too: the small model finds the tags that mean about the same.
+- Anything else is a title, searched as before. What is or starts like a title's name stays a title.
+- Where the titles by topic go: first when the words ask for a list ("christmas movies") or are a plain subject, after a
+  title named exactly that. When a well-known title has that very name ("alien"), or the words are only guessed at, the
+  titles found by name come first.
+- "Movies" or "shows" in the words picks the kind; the Both / Movies / Shows filter still counts. Years and countries
+  are a must; subjects add up, and every one of them has to fit.
+- Up to 60 titles, then the ones found by name. No spelling fix when there are titles by topic.
+- The files (about 45 MB) come from GitHub after the first start and are looked at again once a week, on phones only on
+  Wi-Fi. Until then Search finds names only.
 
 ## Settings
 

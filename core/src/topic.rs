@@ -19,7 +19,7 @@ const MOVIE_WORDS: &[&str] = &["movie", "movies", "film", "films", "flick", "fli
 const SHOW_WORDS: &[&str] = &["show", "shows", "series", "tv", "sitcom", "sitcoms"];
 const FILLER: &[&str] = &[
     "a", "an", "the", "any", "some", "of", "with", "about", "for", "from", "in", "on", "to", "and", "that", "are", "is", "or", "set",
-    "watch", "me", "my", "i", "want", "where", "which", "something", "please", "find", "show me", "based", "like", "you", "your",
+    "watch", "me", "my", "i", "want", "where", "which", "something", "please", "find", "based", "like", "someone", "somebody", "people", "gets", "goes", "going", "being", "has", "have", "who", "when", "while", "you", "your",
 ];
 /// "A list, please": says nothing about the subject.
 const LIST: &[&str] = &["best", "top", "good", "great", "popular", "famous", "favorite", "favourite", "really"];
@@ -35,6 +35,7 @@ const SAME: &[(&str, &str)] = &[
     ("scifi", "science fiction"), ("sci fi", "science fiction"), ("cartoon", "animation"), ("animated", "animation"),
     ("documentaries", "documentary"), ("biopic", "biography"), ("biographical", "biography"), ("sports", "sport"),
     ("kid", "family"), ("children", "family"), ("childrens", "family"), ("family friendly", "family"),
+    ("going crazy", "madness"), ("goes crazy", "madness"), ("going insane", "madness"), ("insane", "madness"), ("crazy", "madness"),
     ("ww2", "world war ii"), ("wwii", "world war ii"), ("world war 2", "world war ii"), ("world war two", "world war ii"), ("second world war", "world war ii"),
     ("ww1", "world war i"), ("wwi", "world war i"), ("world war 1", "world war i"), ("world war one", "world war i"), ("first world war", "world war i"),
     ("actual events", "true story"), ("real life", "true story"), ("real story", "true story"), ("true events", "true story"),
@@ -155,6 +156,8 @@ struct Plan {
     subject: String,
     /// First and last year.
     years: Option<(u16, u16)>,
+    /// "movies like Inception": the title.
+    like: Option<usize>,
     movies: bool,
     shows: bool,
     /// Where the titles go among those found by name (see `search::merged`).
@@ -168,6 +171,18 @@ fn parse(query: &str, day: &str, t: &Titles, x: &Index) -> Option<Plan> {
     let marked = movies || shows;
     let this_year: u16 = day.get(..4).and_then(|y| y.parse().ok()).unwrap_or(0);
     let mut p = Plan { movies: movies || !shows, shows: shows || !movies, ..Plan::default() };
+    if let Some(at) = words.iter().position(|w| w == "like").filter(|_| marked) {
+        let name = words[at + 1..].join(" ");
+        let same = |i: &usize| {
+            let n = words_of(t.name(*i)).join(" ");
+            n == name || n.strip_prefix("the ") == Some(&name)
+        };
+        // The list runs from the best known down, so of two films with one name it's the one people mean.
+        p.like = (0..t.len()).find(same).filter(|_| !name.is_empty());
+        if p.like.is_some() {
+            return Some(p);
+        }
+    }
     let tag = |text: &str| {
         let same = SAME.iter().find(|s| s.0 == text).map_or(text, |s| s.1);
         x.by_key.get(&key(same)).copied()
@@ -297,7 +312,22 @@ fn fits(part: &Part, t: &Titles, x: &Index) -> (Vec<f32>, Option<Vec<f32>>) {
     (scores, vector)
 }
 
+/// The nearest titles to one ("movies like Inception"), well-known ones a bit first.
+fn alike(p: &Plan, t: &Titles, to: usize) -> Vec<usize> {
+    let v: Vec<f32> = t.vector(to).iter().map(|v| *v as f32 / 127.0).collect();
+    let mut found: Vec<(f32, usize)> = (0..t.len())
+        .filter(|i| *i != to && if t.series(*i) { p.shows } else { p.movies })
+        .map(|i| (likeness(&v, t.vector(i)) + 0.25 * t.popularity(i), i))
+        .collect();
+    found.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
+    found.truncate(SHOWN);
+    found.into_iter().map(|f| f.1).collect()
+}
+
 fn find(p: &Plan, t: &Titles, x: &Index) -> Vec<usize> {
+    if let Some(to) = p.like {
+        return alike(p, t, to);
+    }
     let parts: Vec<_> = p.parts.iter().map(|part| fits(part, t, x)).collect();
     let mut whole = vec![0f32; t.dim()];
     if p.parts.len() > 1 && p.parts.iter().any(|x| matches!(x, Part::Loose(_))) {
@@ -311,7 +341,9 @@ fn find(p: &Plan, t: &Titles, x: &Index) -> Vec<usize> {
     let whole = whole.iter().any(|v| *v != 0.0).then(|| t.centred(&whole));
     // Words that no tag comes near only count through the whole.
     let told: Vec<_> = parts.iter().filter(|x| x.0.iter().any(|s| *s >= 0.3)).collect();
-    let mut found: Vec<(f32, usize)> = Vec::new();
+    // A list by likeness, or only words no tag comes near: the plot has to be close.
+    let least = if told.is_empty() && !parts.is_empty() { 0.3 } else { 0.0 };
+    let mut found: Vec<(f32, f32, usize)> = Vec::new();
     for i in 0..t.len() {
         if !(if t.series(i) { p.shows } else { p.movies }) || p.years.is_some_and(|y| !(y.0..=y.1).contains(&t.year(i))) {
             continue;
@@ -337,14 +369,17 @@ fn find(p: &Plan, t: &Titles, x: &Index) -> Vec<usize> {
         }
         let near = whole.as_ref().map_or(0.0, |w| likeness(w, t.vector(i)).max(0.0));
         // Nothing in its tags says so: only when the plot is very close.
-        if !parts.is_empty() && fit < 0.3 && near < 0.35 {
+        if near < least || (!told.is_empty() && fit < 0.3 && near < 0.35) {
             continue;
         }
-        found.push((fit + 0.6 * near + 0.45 * t.popularity(i), i));
+        found.push((fit + 0.6 * near + 0.45 * t.popularity(i), fit, i));
     }
+    // Popular titles that fit only half as well as the best ones ("It" among spooky films for kids) are left out.
+    let top = found.iter().map(|f| f.1).fold(0.0, f32::max);
+    found.retain(|f| f.1 >= 0.55 * top);
     found.sort_by(|a, b| b.0.partial_cmp(&a.0).unwrap_or(std::cmp::Ordering::Equal));
     found.truncate(SHOWN);
-    found.into_iter().map(|f| f.1).collect()
+    found.into_iter().map(|f| f.2).collect()
 }
 
 /// A title as the apps' pages expect it. The poster comes from the same place as the catalogs' own.
@@ -425,6 +460,8 @@ mod tests {
         assert_eq!(found("movies that make you cry"), ["Train to Busan"]);
         assert_eq!(found("christmas heist")[0], "Die Hard");
         assert_eq!(found("movies from 1990"), ["Home Alone"]);
+        assert_eq!(found("shows like train to busan"), ["Kingdom"]);
+        assert!(!found("movies like alien").contains(&"Alien".to_string()));
         assert_eq!(found("scary haunted houses")[0], "Poltergeist");
     }
 

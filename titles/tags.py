@@ -3,7 +3,7 @@ import re
 
 # Who made it, where it was shown and what it won say nothing about what it is about.
 DROP = re.compile(
-    r"directed by|produced by|scored by|screenplays? by|written by|\bshot (in|at|on)\b|filmed|award|winner|nominee|controvers|inducted|studio|pictures|"
+    r"directed by|produced by|scored by|screenplays? by|written by|pre-produced|live-action|\bserial drama|\bshot (in|at|on)\b|filmed|award|winner|nominee|controvers|inducted|studio|pictures|"
     r"entertainment|productions|warner|paramount|universal|columbia|20th century|lionsgate|metro-goldwyn|new line|touchstone|miramax|dimension films|"
     r"gaumont|path[eé]\b|amblin|\bhbo|netflix|hulu|amazon|apple tv|imax|dolby|4dx|3d films|motion capture|articles|adapted into|films whose|\bworks |banned|"
     r"censored|\blost |rediscovered|remake|debut|\bfinal |sequel|prequel|franchise|created by|executive|starring|distributed|released|\busing|with live action|"
@@ -68,7 +68,10 @@ def tags(cats):
             t = re.sub("^" + NATION + r"\b ", "", t)
         about = re.match(r"(?:.*?)(?:films|series|shows|fiction|movies|animation|television)\s+(?:about|involving|featuring|depicting)\s+(.+)", t, re.I)
         place = re.match(r"(?:.*)(?:films|series|shows|television)\s+(?:set|taking place)\s+(?:in|on|at|during|aboard)\s+(.+)", t, re.I)
-        if about:
+        within = re.match(r"(.+?) in (?:television|films?|fiction|animation|anime)$", t, re.I)
+        if within:
+            t = within.group(1)
+        elif about:
             t = about.group(1)
         elif place:
             t = re.sub("^the ", "", place.group(1), flags=re.I)

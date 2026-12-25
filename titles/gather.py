@@ -4,11 +4,14 @@
   WORK/text/*.json  categories, first paragraphs and plot of each page                  Wikipedia (CC BY-SA 4.0)
   WORK/views.json   how often each page was read in the last 60 days                    Wikipedia
 
+"python3 gather.py WORK fresh" also asks again for the views of new and popular titles: the weekly refresh.
 Nothing comes from IMDb or TMDB: neither lets its data be passed on. What is already in WORK is kept, so it can be
 stopped and started again; delete a file to fetch it again. Views take hours, but build.py works with whatever is there.
 """
 import csv, glob, gzip, json, os, queue, re, sys, threading, time, urllib.parse, urllib.request
 
+# Views are slow to ask for; below this many, languages say enough.
+MOST_VIEWS = 30_000
 HEAD = {"User-Agent": "CodioTitles/1.0 (movie data builder)", "Accept-Encoding": "gzip"}
 # Wikidata class -> kind, and how many languages have a page (big classes in slices, or the query runs out of time).
 ALL = [(1, 400)]
@@ -145,10 +148,10 @@ def fetch_texts(work, titles):
     at_once(range(0, len(left), 50), do)
 
 
-def fetch_views(work, titles):
+def fetch_views(work, titles, again=()):
     path = f"{work}/views.json"
     views = json.load(open(path)) if os.path.exists(path) else {}
-    left = [t for t in titles if t not in views]
+    left = [t for t in titles if t not in views or t in again]
     lock = threading.Lock()
 
     def do(some):
@@ -174,4 +177,5 @@ if __name__ == "__main__":
     # New titles first: they are known in few languages yet, so only the views tell which ones matter.
     year = str(time.gmtime().tm_year - 2)
     new = {t for t, x in texts(work).items() if any(c[:4] >= year and c[:4].isdigit() and c[4:5] == " " for c in x["c"])}
-    fetch_views(work, sorted(order, key=lambda t: t not in new))
+    known = [t for t in order if t not in new][:MOST_VIEWS]
+    fetch_views(work, sorted(new) + known, new | set(known[:3000]) if "fresh" in sys.argv else ())

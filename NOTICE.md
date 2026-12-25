@@ -41,6 +41,15 @@ Changes by Cody, November 2026. The per-file history is in this repository's com
 
 VLCKit is linked as a separate dynamic framework, so it can be swapped for another build of VLCKit 4.0.0a26 by replacing `Frameworks/VLCKit.framework` in the ipa and re-signing it.
 
+## Movie data and search model
+
+For You, "More like this" and searching by topic use two files that the apps download from this repository's release `movie-data` (how they are made: [titles/README.md](titles/README.md)):
+
+- **The movie data** is based on articles from the English [Wikipedia](https://en.wikipedia.org) by its contributors, under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changes: categories were shortened to tags, texts were turned into numbers, and tags written for Codio were added. The file is under the same license. The list of titles comes from [Wikidata](https://www.wikidata.org) (CC0).
+- **The search model** is [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) by sentence-transformers, under the [Apache License 2.0](titles/LICENSE-model.txt). Change: its weights are stored as whole bytes.
+
+Neither Wikipedia, the Wikimedia Foundation nor sentence-transformers endorses Codio.
+
 ## Data and online services
 
 Codio ships none of the data below; the apps fetch it while you use them. Each service has its own terms, and Codio is not endorsed by any of them.

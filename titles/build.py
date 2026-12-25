@@ -61,6 +61,22 @@ class Embedder:
         os.replace(self.store + ".new.npz", self.store)
 
 
+def one_form(lists, own):
+    """{tag: the form to use}: "zombie" and "zombies" become whichever is in descriptions.txt, or is used most."""
+    often = Counter(g for l in lists for g in l)
+
+    def stem(w):
+        for end, to in (("ies", "y"), ("ie", "y"), ("ches", "ch"), ("shes", "sh"), ("s", "")):
+            if w.endswith(end) and len(w) > len(end) + 2 and not w.endswith(("ss", "us", "is")):
+                return w[: -len(end)] + to
+        return w
+
+    best = {}
+    for g in sorted(often, key=lambda g: (g not in own, -often[g], g)):
+        best.setdefault(" ".join(stem(w) for w in g.replace("-", " ").split()), g)
+    return {g: best[" ".join(stem(w) for w in g.replace("-", " ").split())] for g in often}
+
+
 def by_hand():
     out = {}
     path = f"{HERE}/descriptions.txt"
@@ -119,8 +135,12 @@ def main(work, model, out):
         if len(chosen) == MOST:
             break
     top, low = chosen[0]["popularity"], chosen[-1]["popularity"]
-    often = Counter(g for c in chosen for g in c["tags"])
     own = {g for h in hand.values() for g in h}
+    form = one_form([c["tags"] for c in chosen], own)
+    for c in chosen:
+        c["tags"] = list(dict.fromkeys(form[g] for g in c["tags"]))
+    own = {form.get(g, g) for g in own}
+    often = Counter(g for c in chosen for g in c["tags"])
     for c in chosen:
         c["popularity"] = round((c["popularity"] - low) / (top - low), 4)
         c["tags"] = [g for g in c["tags"] if often[g] > 1 or g in own]
@@ -134,7 +154,7 @@ def main(work, model, out):
     v = unit(unit(about) + unit(story))
     mean = v.mean(0)
 
-    tmp = f"{work}/pack"
+    tmp = os.path.abspath(f"{work}/pack")
     os.makedirs(tmp, exist_ok=True)
     for c in chosen:
         del c["page"]
