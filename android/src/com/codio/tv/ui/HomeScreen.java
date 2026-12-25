@@ -1,8 +1,6 @@
 package com.codio.tv.ui;
 
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.RectF;
 import android.view.KeyEvent;
 
 import java.util.ArrayList;
@@ -19,6 +17,7 @@ final class HomeScreen extends Screen {
     private Row cw;
     private int zone = HERO;
     private Row focusRow = null;
+    private int lastRow = 0;
     private int heroButton = 0;
     private Store.Meta hero;
     private int builtFor = -1;
@@ -81,6 +80,7 @@ final class HomeScreen extends Screen {
                 }
                 if (hero != null || !r.items.isEmpty()) break;
             }
+            if (hero != null && !hero.full) tv.store.loadMeta(hero, (m, error) -> tv.kick());
         }
         loadNear();
     }
@@ -144,16 +144,19 @@ final class HomeScreen extends Screen {
         int fi = focusIndex(list);
         if (zone >= 0 && fi < 0) {
             zone = list.isEmpty() ? HERO : 0;
-            focusRow = list.isEmpty() ? null : list.get(0);
-            fi = focusRow == null ? -1 : 0;
+            // (The row turned out to have nothing in it: the one that took its place.)
+            fi = Math.min(lastRow, list.size() - 1);
+            focusRow = fi < 0 ? null : list.get(fi);
             if (focusRow == null) zone = HERO;
         }
+        lastRow = Math.max(0, fi);
         Store.Meta featured = zone >= 0 && focusRow != null ? focusRow.focused() : hero;
         backdrop.show(backgroundOf(featured), zone >= 0 ? 380 : 0);
         backdrop.draw(c, dt, true);
 
-        if (zone >= 0 && featured != null) {
-            drawInfo(c, featured, 150, false);
+        if (zone >= 0) {
+            // (Nothing while the row's titles are still loading: the banner would lie under the rows.)
+            if (featured != null) drawInfo(c, featured, 150, false);
         } else if (hero != null) {
             drawInfo(c, hero, 200, true);
         } else if (list.isEmpty() || !tv.store.hasAddons()) {
@@ -181,7 +184,6 @@ final class HomeScreen extends Screen {
         nav.draw(c, zone == NAV);
     }
 
-    private final RectF lr = new RectF();
     /** The info line of the title shown last (it's drawn on every frame). */
     private Store.Meta lineOf;
     private boolean lineFull;
@@ -191,17 +193,7 @@ final class HomeScreen extends Screen {
     private void drawInfo(Canvas c, Store.Meta m, float y, boolean banner) {
         float x = TvView.MARGIN;
         int lw = banner ? 680 : 560, lh = banner ? 220 : 160;
-        String logoUrl = logoOf(m);
-        Bitmap logo = logoUrl != null ? tv.images.logo(logoUrl, Math.round(lw * tv.scale()), Math.round(lh * tv.scale())) : null;
-        if (logo != null) {
-            float w = logo.getWidth() / tv.scale(), h = logo.getHeight() / tv.scale();
-            lr.set(x, y + lh - h, x + w, y + lh);
-            c.drawBitmap(logo, null, lr, tv.bmp);
-        } else if (logoUrl == null || tv.images.isFailed(logoUrl)) {
-            tv.tHero.setTextSize(banner ? 76 : 60);
-            tv.drawWrapped(c, m.name, tv.tHero, x, y + lh - (banner ? 180 : 150), 1000, 2);
-            tv.tHero.setTextSize(64);
-        }
+        tv.drawLogoOrName(c, m, x, y + lh, lw, lh, y + lh - (banner ? 180 : 150), banner ? 76 : 60, 1000);
         float ty = y + lh + 52;
         if (m != lineOf || m.full != lineFull) {
             String meta = m.metaLine(), genres = m.genreLine();

@@ -218,6 +218,14 @@ final class LocalServer {
                 return;
             }
         }
+        if (!head && StreamHead.knows(target)) {
+            try {
+                if (StreamHead.serve(target, wantRange, out, client, pool)) return;
+            } catch (IOException e) {
+                Log.d(TAG, "kept part: " + e.getMessage()); // the player closing the connection lands here too
+                return;
+            }
+        }
         HttpURLConnection c = null;
         boolean sent = false;
         try {

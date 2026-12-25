@@ -25,6 +25,7 @@ final class CalendarScreen extends Screen {
     private final List<Line> lines = new ArrayList<>();
     private final List<Integer> rows = new ArrayList<>();
     private int focus = 0;
+    private float height = 0;
     private final Smooth scroll = new Smooth(0.1f, 0.4f);
     private final RectF r = new RectF();
     private final Runnable changed = new Runnable() {
@@ -61,6 +62,7 @@ final class CalendarScreen extends Screen {
                 y += ROW_H;
             }
         }
+        height = y;
         focus = 0;
         if (keep != null) {
             for (int k = 0; k < rows.size(); k++) if (keep.equals(id(lines.get(rows.get(k)).item))) focus = k;
@@ -109,6 +111,8 @@ final class CalendarScreen extends Screen {
         if (focus < rows.size()) target = Math.max(0, lines.get(rows.get(focus)).y - 3 * ROW_H);
         // Keep the day heading over the first row in sight.
         if (focus == 0) target = 0;
+        // No further than the end of the list; not at all when it fits.
+        target = Math.max(0, Math.min(target, height - (TvView.H - LIST_Y - 40)));
         scroll.to(target);
         float sy = step(scroll, dt);
         c.save();

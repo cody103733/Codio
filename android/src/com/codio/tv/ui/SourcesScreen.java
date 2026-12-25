@@ -2,7 +2,6 @@ package com.codio.tv.ui;
 
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
 import android.graphics.RectF;
 import android.view.KeyEvent;
 
@@ -77,7 +76,7 @@ final class SourcesScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         backdrop.show(HomeScreen.backgroundOf(meta), 0);
-        backdrop.draw(c, dt, true);
+        backdrop.draw(c, dt, false);
         tv.fill.setColor(Theme.SCRIM_STRONG);
         c.drawRect(0, 0, TvView.W, TvView.H, tv.fill);
 
@@ -113,7 +112,8 @@ final class SourcesScreen extends Screen {
 
         // Left column: quality badge, with "Best match" / "Instant" under it.
         String q = qualityLabel(s.quality);
-        String tag = s.rank == 0 ? "Best match" : s.cached ? "Instant" : null;
+        String tag = s.rank == 0 ? "Best match" : s.cached ? "Instant"
+                : s.name != null && s.name.indexOf(0x2B07) >= 0 ? "Not ready" : null; // (a down arrow: the debrid service has to fetch it first)
         float badgeH = 48, smallCap = tv.tSmall.getTextSize() * 0.72f;
         float colH = (q != null ? badgeH : 0) + (tag != null ? (q != null ? 14 : 0) + smallCap : 0);
         float cy = y + (boxH - colH) / 2;
@@ -132,34 +132,36 @@ final class SourcesScreen extends Screen {
             c.drawText(tag, x, cy + smallCap, tv.tSmall);
         }
 
-        // Right column: addon and name, then up to two lines of details.
-        float tx = x + 140, tw = LIST_W - 196;
-        String head = (s.addon != null ? s.addon : "") + (s.name != null ? (s.addon != null ? "  ·  " : "") + s.name.replace('\n', ' ') : "");
-        String d = null;
-        if (s.description != null) {
-            d = s.description.replace("\r", "").replaceAll("\n+", "  ·  ");
-            if (s.mbps > 0) d = Math.round(s.mbps) + " Mbit/s  ·  " + d;
-        }
-        tv.tSmall.setColor(dim);
-        float capH = tv.tLabel.getTextSize() * 0.72f;
-        float descH = d != null ? tv.wrappedHeight(d, tv.tSmall, tw, 2) : 0;
-        // The text layout carries a little air under its last line; leave it out when centring.
-        Paint.FontMetrics fm = tv.tSmall.getFontMetrics();
-        float above = -fm.ascent - tv.tSmall.getTextSize() * 0.72f;
-        float descVis = descH > 0 ? descH - above - tv.tSmall.getTextSize() * 0.3f : 0;
-        float block = capH + (descH > 0 ? 10 + descVis : 0);
-        float top = y + (boxH - block) / 2;
-        // Dolby Vision / HDR goes first on the name line, so it's easy to spot while scrolling.
+        // Right column: what it is, the file, and where it comes from; size and bitrate on the right.
+        float tx = x + 140, right = LIST_X + LIST_W - 28;
+        SourceInfo info = s.info();
+        int bright = focused ? Color.BLACK : Color.WHITE, faint = focused ? Theme.ON_FOCUS_DIM : Theme.TEXT_FAINT;
+        String weight = (info.size != null ? info.size : "") + (s.mbps > 0 ? (info.size != null ? "  ·  " : "") + Math.round(s.mbps) + " Mbit/s" : "");
+        float ww = weight.isEmpty() ? 0 : tv.tMeta.measureText(weight) + 30;
+        tv.tMeta.setColor(focused ? Theme.ON_FOCUS_DIM : Theme.TEXT_BODY);
+        if (ww > 0) c.drawText(weight, right - ww + 30, y + 46, tv.tMeta);
+        tv.tMeta.setColor(Theme.TEXT_DIM);
+
+        String from = s.name != null ? s.name.replaceAll("\\s+", " ").trim() : "";
+        if (s.addon != null) from = from.isEmpty() ? s.addon : s.addon + "  ·  " + from;
+        String d = s.description != null ? s.description.replace("\r", "").replaceAll("\n+", "  ·  ").trim() : "";
+        // An addon that writes neither: its own words, as they are.
+        String head = info.what != null ? info.what : from;
+        String second = info.file != null ? info.file : d;
+        String third = info.what != null ? from : info.file != null ? d : "";
+        // Dolby Vision / HDR goes first, so it's easy to spot while scrolling.
         String vt = s.videoTag();
         float hx = tx;
-        if (vt != null) hx += tv.videoTag(c, vt, tx, top + capH, focused) + 16;
-        tv.tLabel.setColor(focused ? Color.BLACK : Color.WHITE);
-        c.drawText(tv.fit(head, tv.tLabel, tw - (hx - tx)), hx, top + capH, tv.tLabel);
+        if (vt != null) hx += tv.videoTag(c, vt, tx, y + 46, focused) + 16;
+        tv.tLabel.setColor(bright);
+        c.drawText(tv.fit(head, tv.tLabel, right - ww - hx), hx, y + 46, tv.tLabel);
         tv.tLabel.setColor(Color.WHITE);
-        if (d != null) {
-            // StaticLayout's first line has the font's ascent above the capitals.
-            tv.drawWrapped(c, d, tv.tSmall, tx, top + capH + 10 - above, tw, 2);
-        }
+        tv.tSmall.setColor(dim);
+        c.drawText(tv.fit(second, tv.tSmall, right - tx), tx, y + 86, tv.tSmall);
+        tv.tSmall.setColor(faint);
+        float fw = info.flags.isEmpty() ? 0 : tv.tSmall.measureText(info.flags) + 24;
+        c.drawText(tv.fit(third, tv.tSmall, right - tx - fw), tx, y + 120, tv.tSmall);
+        if (fw > 0) c.drawText(info.flags, right - fw + 24, y + 120, tv.tSmall);
         tv.tSmall.setColor(Theme.TEXT_DIM);
     }
 

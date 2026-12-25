@@ -257,7 +257,8 @@ public final class Store {
         public String metaLine() {
             StringBuilder sb = new StringBuilder();
             if (releaseInfo != null) sb.append(releaseInfo);
-            if (runtime != null) sb.append(sb.length() > 0 ? "  ·  " : "").append(runtime);
+            // Some shows are listed with a length of "1 min": better none.
+            if (runtime != null && !("series".equals(type) && runtime.matches("[0-4] ?min"))) sb.append(sb.length() > 0 ? "  ·  " : "").append(runtime);
             if (imdbRating != null && !imdbRating.isEmpty()) sb.append(sb.length() > 0 ? "  ·  " : "").append("★ ").append(imdbRating);
             return sb.toString();
         }
@@ -313,6 +314,13 @@ public final class Store {
         public double mbps = -1;
         /** Position in Smart auto-play's ranking (0 = what Play would pick), -1 when it isn't a candidate. */
         public int rank = -1;
+
+        private SourceInfo info;
+
+        SourceInfo info() {
+            if (info == null) info = new SourceInfo(name, description);
+            return info;
+        }
 
         /** "Dolby Vision", "HDR10+", "HDR10", "HLG" or "HDR" when the source's name or details say so, else null. */
         public String videoTag() {

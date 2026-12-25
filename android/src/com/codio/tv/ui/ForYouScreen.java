@@ -1,8 +1,6 @@
 package com.codio.tv.ui;
 
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
-import android.graphics.RectF;
 import android.view.KeyEvent;
 
 import java.util.ArrayList;
@@ -85,8 +83,15 @@ final class ForYouScreen extends Screen {
             float y0 = step(rowsY, dt);
             for (int i = 0; i < rows.size(); i++) {
                 float y = y0 + i * Row.HEIGHT;
-                if (y > TvView.H || y + Row.HEIGHT < ROWS_Y - 20) continue;
+                if (y > TvView.H || y + Row.HEIGHT < ROWS_Y) continue;
+                // Rows above the focused one go away under the title's text, as on Home, not over it.
+                boolean clip = y < ROWS_Y - 20;
+                if (clip) {
+                    c.save();
+                    c.clipRect(0, ROWS_Y - 34, TvView.W, TvView.H);
+                }
                 rows.get(i).draw(this, c, y, zone >= 0 && i == focusRow, dt);
+                if (clip) c.restore();
             }
         }
         nav.draw(c, zone == NAV);
@@ -119,24 +124,12 @@ final class ForYouScreen extends Screen {
         if (m != null && !m.full) tv.postDelayed(loadDetails, 350);
     }
 
-    private final RectF lr = new RectF();
-
     /** Title or logo, year/rating/genres, description. */
     private void drawInfo(Canvas c, Store.Meta m, float y) {
         float x = TvView.MARGIN;
         y += 16;
         int lw = 560, lh = 150;
-        String logoUrl = HomeScreen.logoOf(m);
-        Bitmap logo = logoUrl != null ? tv.images.logo(logoUrl, Math.round(lw * tv.scale()), Math.round(lh * tv.scale())) : null;
-        if (logo != null) {
-            float w = logo.getWidth() / tv.scale(), h = logo.getHeight() / tv.scale();
-            lr.set(x, y + lh - h, x + w, y + lh);
-            c.drawBitmap(logo, null, lr, tv.bmp);
-        } else if (logoUrl == null || tv.images.isFailed(logoUrl)) {
-            tv.tHero.setTextSize(60);
-            tv.drawWrapped(c, m.name, tv.tHero, x, y + lh - 140, 1000, 2);
-            tv.tHero.setTextSize(64);
-        }
+        tv.drawLogoOrName(c, m, x, y + lh, lw, lh, y + lh - 140, 60, 1000);
         float ty = y + lh + 48;
         String meta = m.metaLine();
         String genres = m.genreLine();

@@ -134,18 +134,26 @@ public final class PlayerState {
             case "he": case "heb": return "Hebrew";
             case "th": case "tha": return "Thai";
             case "und": return null;
-            default: return code;
+            default: break;
         }
+        // The rest by the system's own list ("bg" is Bulgarian); what it doesn't know stays as it is.
+        String name = new java.util.Locale(code).getDisplayLanguage(java.util.Locale.ENGLISH);
+        return name.isEmpty() ? code : name;
     }
 
     static String label(Track t, int n) {
         StringBuilder b = new StringBuilder();
         String lang = language(t.lang);
         if (lang != null) b.append(lang);
-        if (t.title != null && !t.title.equalsIgnoreCase(lang)) b.append(b.length() > 0 ? "  ·  " : "").append(t.title);
+        // "Surround 5.1" says nothing the format after it doesn't.
+        boolean plain = "audio".equals(t.type) && t.title != null && t.title.matches("(?i)(surround|stereo|mono)?[ .]*(\\d\\.\\d)?");
+        if (t.title != null && !plain && !t.title.equalsIgnoreCase(lang)) b.append(b.length() > 0 ? "  ·  " : "").append(t.title);
         if ("audio".equals(t.type)) {
             String codec = codecLabel(t.codec);
             String ch = t.channels == 1 ? "Mono" : t.channels == 2 ? "Stereo" : t.channels == 6 ? "5.1" : t.channels == 8 ? "7.1" : t.channels > 0 ? t.channels + " ch" : null;
+            if (ch == null && plain) ch = t.title.replaceAll("(?i)surround|[^\\d.]*(?=\\d)", "").trim();
+            // The track's own name often has the format in it already.
+            if (!plain && t.title != null && codec != null && t.title.toLowerCase().contains(codec.toLowerCase())) codec = ch = null;
             String tech = (codec != null ? codec : "") + (ch != null ? (codec != null ? " " : "") + ch : "");
             if (!tech.isEmpty()) b.append(b.length() > 0 ? "  ·  " : "").append(tech);
         }
@@ -164,6 +172,7 @@ public final class PlayerState {
             case "opus": return "Opus";
             case "mp3": case "mpga": return "MP3";
             case "flac": return "FLAC";
+            case "pcm": return "PCM";
             default: return c.toUpperCase();
         }
     }

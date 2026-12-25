@@ -27,7 +27,7 @@ final class SearchScreen extends Screen {
     private int zone = KEYS;
     private int keyFocus = 0;
     private final StringBuilder query = new StringBuilder();
-    private final Grid grid = new Grid(5);
+    private final Grid grid = new Grid(5, TvView.W - TvView.MARGIN - RX, 32);
     private final Search search = new Search();
     private boolean searched = false;
     /** Recent searches, listed where the results go while nothing is typed. The last row clears them. */
@@ -131,7 +131,11 @@ final class SearchScreen extends Screen {
         tv.tTitle.setTextSize(44);
         if (q.isEmpty()) {
             tv.tTitle.setColor(Theme.TEXT_FAINT);
-            c.drawText(Menus.label("searchHint", "field"), KX, 232, tv.tTitle);
+            String hint = Menus.label("searchHint", "field");
+            // The whole hint, smaller when the mic key takes part of the line.
+            float room = voice ? 410 : 560, wide = tv.tTitle.measureText(hint);
+            if (wide > room) tv.tTitle.setTextSize(44 * room / wide);
+            c.drawText(hint, KX, 232, tv.tTitle);
             tv.tTitle.setColor(Color.WHITE);
         } else {
             c.drawText(tv.fit(q, tv.tTitle, voice ? 410 : 560), KX, 232, tv.tTitle);
@@ -180,7 +184,7 @@ final class SearchScreen extends Screen {
 
         // Results.
         int row = grid.row();
-        scroll.to(zone == RESULTS && row > 0 ? row * Grid.STEP_Y - 120 : 0);
+        scroll.to(zone == RESULTS && row > 0 ? row * grid.stepY - 120 : 0);
         float sy = step(scroll, dt);
         if (query.length() == 0) drawRecent(c);
         else {

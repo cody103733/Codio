@@ -1,9 +1,9 @@
 {
   "androidtv": {
-    "version": "1.32.0",
-    "versionCode": 110,
+    "version": "1.32.1",
+    "versionCode": 111,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "New: search music by mood. Type \"rainy day jazz\", \"80s synth pop\" or \"music like Norah Jones\" and Codio finds artists and albums that fit. Music's For you page now picks from everything you play and heart together. It all runs on the device; about 20 MB of music data downloads by itself after the update."
+    "notes": "Videos start faster, most of all when you press Play right away or go on with something half-watched. Going back from a page is smoother. When a source isn't ready after all, Codio moves on to the next one sooner. A saved spot past the end of a file now starts it from the beginning."
   },
   "phone": {
     "version": "1.26.0",

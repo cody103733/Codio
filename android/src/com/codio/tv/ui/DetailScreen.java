@@ -180,10 +180,11 @@ final class DetailScreen extends Screen {
     @Override
     void draw(Canvas c, float dt) {
         backdrop.show(HomeScreen.backgroundOf(meta), 0);
-        backdrop.draw(c, dt, true);
         boolean series = isSeries();
         lift.to(zone == BUTTONS ? 0 : zone == MORE ? 600 - moreY() : -150);
         float up = step(lift, dt);
+        // Moved up, there is text and there are posters all over the picture: it steps back.
+        backdrop.draw(c, dt, false, 0.7f * Math.min(1, -up / 450));
         float x = TvView.MARGIN, y = 120 + up;
 
         tv.drawTitleArt(c, meta, x, y);
@@ -270,12 +271,12 @@ final class DetailScreen extends Screen {
         String url = v.thumbnail != null ? v.thumbnail : HomeScreen.backgroundOf(meta);
         Bitmap b = tv.images.get(url, Math.round(EW * 1.06f * tv.scale()), Math.round(EH * 1.06f * tv.scale()), 10 * tv.scale());
         er.set(dx, dy, dx + dw, dy + dh);
-        if (b != null) {
-            c.drawBitmap(b, null, er, tv.bmp);
-        } else {
+        float in = b != null ? tv.images.arrived(b) : 0;
+        if (in < 1) {
             tv.fill.setColor(Theme.RAISED);
             c.drawRoundRect(er, 10, 10, tv.fill);
         }
+        if (b != null) tv.picture(c, b, er, in);
         Store.LibraryEntry e = tv.store.libraryEntry(meta.id);
         if (e != null && v.id.equals(e.videoId) && e.duration > 0) {
             tv.fill.setColor(Theme.SCRIM);

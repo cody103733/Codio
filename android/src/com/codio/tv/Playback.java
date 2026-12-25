@@ -86,6 +86,8 @@ final class Playback {
     private boolean active;
     /** Where this source started and when: a clock far past that right away is still the previous video's. */
     private double startedFrom;
+    /** The saved spot was past the end of this file, so it plays from the start: the library hears of it once it runs. */
+    private boolean rewound;
     private long startedAt;
     /** The player whose values are followed already (asking again would repeat the previous video's). */
     private PlayerShell followed;
@@ -264,6 +266,71 @@ final class Playback {
         }
     }
 
+    /** What the addons said about the next episode, asked while this one's end credits run: request -> its sources. */
+    private final java.util.Map<String, JSONArray> ahead = new java.util.concurrent.ConcurrentHashMap<>();
+    private String aheadFor;
+    private long aheadAt;
+    private static final long AHEAD_MS = 10 * 60000;
+
+    /** Up Next is on screen: collects the next episode's sources and has the best one's start fetched, so it goes on at once. */
+    void prepareNext(final Store.Meta m, final String vid) {
+        if (BuildConfig.PHONE || vid == null || vid.equals(aheadFor) && System.currentTimeMillis() - aheadAt < AHEAD_MS) return;
+        final JSONObject ap = autoPlaySettings();
+        if (!ap.optBoolean("enabled", false)) return;
+        aheadFor = vid;
+        aheadAt = System.currentTimeMillis();
+        ahead.clear();
+        final List<JSONObject> asks = new ArrayList<>();
+        try {
+            JSONArray reqs = (JSONArray) SharedCore.call("addonRequests", new JSONObject().put("addons", store.addonDescriptors())
+                    .put("resource", "stream").put("type", m.type).put("id", vid));
+            JSONArray urls = new JSONArray();
+            for (int i = 0; i < reqs.length(); i++) urls.put(reqs.optJSONObject(i).optString("url"));
+            String[] plan = AddonHealth.plan(urls, false);
+            for (int i = 0; i < reqs.length(); i++) if (plan[i].equals("ask")) asks.add(reqs.optJSONObject(i));
+        } catch (Exception e) {
+            Log.w(TAG, "next episode not prepared", e);
+            return;
+        }
+        final JSONObject settings = store.settingsCopy();
+        final boolean dv = host.dvPreferred();
+        final java.util.concurrent.atomic.AtomicInteger left = new java.util.concurrent.atomic.AtomicInteger(asks.size());
+        for (final JSONObject r : asks) {
+            Net.IO.execute(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String url = r.getString("url");
+                        JSONArray got = (JSONArray) SharedCore.call("addonStreams", new JSONObject().put("answer", new JSONObject(Net.addon(url))).put("addon", r.optString("addon")));
+                        if (vid.equals(aheadFor)) ahead.put(url, got);
+                    } catch (Exception e) {
+                        // Asked again when it is played.
+                    }
+                    if (left.decrementAndGet() > 0 || !vid.equals(aheadFor)) return;
+                    RANKER.execute(new Runnable() {
+                        @Override
+                        public void run() {
+                            List<JSONObject> all = new ArrayList<>();
+                            for (JSONArray a : ahead.values()) for (int i = 0; i < a.length(); i++) all.add(a.optJSONObject(i));
+                            JSONArray best = rank(all, m, vid, ap, settings, dv);
+                            Log.i(TAG, "next episode: " + all.size() + " sources, " + best.length() + " to try");
+                            JSONObject top = best.optJSONObject(0);
+                            String link = top != null ? top.optString("link") : "";
+                            if (top == null || !top.optBoolean("cached") || !link.startsWith("https://") || StreamHead.knows(link)) return;
+                            // (Not here: Play now would have to wait for it to rank anything.)
+                            StreamHead.starting(link, 0, new Runnable() {
+                                @Override
+                                public void run() {
+                                    // A stand-in clip: skipped when the episode starts.
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        }
+    }
+
     private JSONObject playTarget(Store.Meta m) {
         try {
             return store.playTarget(m);
@@ -332,8 +399,8 @@ final class Playback {
             (late ? AddonHealth.CHECKS : Net.IO).execute(new Runnable() {
                 @Override
                 public void run() {
-                    JSONArray got = null;
-                    try {
+                    JSONArray got = System.currentTimeMillis() - aheadAt < AHEAD_MS ? ahead.get(r.optString("url")) : null;
+                    if (got == null) try {
                         JSONObject answer = new JSONObject(late ? Net.addonNow(r.getString("url")) : Net.addon(r.getString("url")));
                         got = (JSONArray) SharedCore.call("addonStreams", new JSONObject().put("answer", answer).put("addon", r.optString("addon")));
                     } catch (Exception e) {
@@ -502,12 +569,50 @@ final class Playback {
         }
         index = i;
         attempt++;
+        final int thisOne = attempt;
+        final String link = c.optString("link");
+        if (!BuildConfig.PHONE && link.startsWith("https://")) {
+            if (picking && StreamHead.standIn(link) && i + 1 < trying.length()) {
+                playingUrl = link;
+                started = false;
+                skip(NOT_READY);
+                return;
+            }
+            StreamHead.starting(link, spot >= 0 ? spot : resumeAt(), new Runnable() {
+                @Override
+                public void run() {
+                    main.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            // (The viewer's own pick plays: the clip says what's the matter.)
+                            if (attempt != thisOne || !active || trying == null) return;
+                            if (picking && StreamHead.standIn(link) && index + 1 < trying.length()) {
+                                started = false; // nothing of it counts
+                                skip(NOT_READY);
+                            } else if (pastEnd(link, startedFrom, spot >= 0)
+                                    && (!started || finished || pastEnd(link, time, spot >= 0))) { // (not jumped back since)
+                                started = false;
+                                start(index);
+                            }
+                        }
+                    });
+                }
+            });
+        }
         started = false;
         finished = false;
         playingUrl = c.optString("link");
         String q = c.optString("quality", "");
         host.status("starting", "Starting" + (q.isEmpty() || "null".equals(q) ? "" : " in " + ("2160p".equals(q) ? "4K" : q)) + "…");
         double from = spot >= 0 ? spot : resumeAt();
+        final boolean moved = spot >= 0;
+        rewound = false;
+        if (pastEnd(link, from, moved)) {
+            Log.w(TAG, (moved ? "the spot (" : "the saved spot (") + Math.round(from) + "s) is past the end of this file");
+            // Moving to another source in the last moments: they stay the last moments.
+            from = moved ? Math.max(0, StreamHead.seconds(link) - 5) : 0;
+            rewound = !moved;
+        }
         fresh = false;
         looking = false;
         ideal = false;
@@ -564,6 +669,14 @@ final class Playback {
         skip("This source is Dolby Vision only and would show wrong colours on this TV.");
         return true;
     }
+
+    /** The spot was saved with another, longer file: going on from there would end this one at once. */
+    private static boolean pastEnd(String link, double from, boolean moved) {
+        double length = StreamHead.seconds(link);
+        return length > 0 && from > 1 && from > (moved ? length - 2 : length * StreamHead.PAST_END);
+    }
+
+    private static final String NOT_READY = "This source isn't ready yet.";
 
     private void skip(String reason) {
         if (trying == null) return;
@@ -952,6 +1065,12 @@ final class Playback {
                 if (!started && t > 0) {
                     started = true;
                     failed = false; // it was only slow
+                    if (rewound) {
+                        // (Progress only moves the spot forward: with the old one left there, none of this would count.)
+                        rewound = false;
+                        savedAt = System.currentTimeMillis(); // no save at the same moment, from the old spot
+                        spotTo(0, StreamHead.seconds(playingUrl));
+                    }
                     host.started(meta, videoId);
                     sameTracks();
                 }
@@ -1033,8 +1152,13 @@ final class Playback {
     void seeked(final double seconds) {
         if (!active || !started) return;
         time = seconds;
+        spotTo(seconds, duration);
+    }
+
+    /** Moves the library's spot, back too; length in seconds. */
+    private void spotTo(final double seconds, double length) {
         final String id = meta.id;
-        final double d = duration * 1000;
+        final double d = Math.max(0, length) * 1000;
         Net.IO.execute(new Runnable() {
             @Override
             public void run() {

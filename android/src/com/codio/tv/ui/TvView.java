@@ -75,6 +75,9 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         /** Load the sources for this movie/episode in the background (the movie page runs hidden). */
         void prefetch(Store.Meta meta, String videoId);
 
+        /** The next episode is about to be offered: get it ready while this one plays on. */
+        void prepareNext(Store.Meta meta, String videoId);
+
         /** Left the movie page: stop loading sources. */
         void prefetchEnd();
 
@@ -140,6 +143,30 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     private float fadeIn = 0;
     private Screen leaving;
     private final Paint layer = new Paint();
+    /** The screen being left as one picture (Android 10 and later). */
+    private Object still;
+
+    /** In a class of its own: Android before 10 has no RenderNode, and never loads this. */
+    private static final class Still {
+        static Object of(Screen s, int w, int h, float scale) {
+            android.graphics.RenderNode n = new android.graphics.RenderNode("codio-leaving");
+            n.setPosition(0, 0, w, h);
+            n.setUseCompositingLayer(true, null);
+            Canvas c = n.beginRecording();
+            c.drawColor(Color.BLACK);
+            c.scale(scale, scale);
+            s.draw(c, 0);
+            n.endRecording();
+            return n;
+        }
+
+        static void draw(Canvas c, Object still, float alpha) {
+            android.graphics.RenderNode n = (android.graphics.RenderNode) still;
+            n.setAlpha(alpha);
+            c.drawRenderNode(n);
+        }
+    }
+
 
     public TvView(Context ctx, Store store, Host host) {
         super(ctx);
@@ -461,7 +488,18 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     private final Runnable warmDwell = new Runnable() {
         @Override
         public void run() {
-            store.warmMeta(dwellOn);
+            // (Filled in on the poster's own title, so the page around it shows them too.)
+            if (dwellOn != null && !dwellOn.full) store.loadMeta(dwellOn, (m, error) -> kick());
+        }
+    };
+
+    /** On Home, something half watched kept focus: chances are it goes on, so its sources are looked up already. */
+    private final Runnable warmSources = new Runnable() {
+        @Override
+        public void run() {
+            if (dwellOn == null || Images.lowRam || stack.isEmpty() || !(top() instanceof HomeScreen)) return;
+            Store.LibraryEntry e = store.libraryEntry(dwellOn.id);
+            if (e != null && e.offset > 0 && e.videoId != null) host.prefetch(dwellOn, e.videoId);
         }
     };
 
@@ -473,7 +511,9 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         if (m == dwellOn) return;
         dwellOn = m;
         removeCallbacks(warmDwell);
-        if (m != null && !m.full) postDelayed(warmDwell, 450);
+        removeCallbacks(warmSources);
+        if (m != null) postDelayed(warmSources, 900);
+        if (m != null && !m.full) postDelayed(warmDwell, 350);
     }
 
     @Override
@@ -522,6 +562,7 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         // Over the video (player) there is nothing to fade from.
         leaving = was == null || was == top() || was instanceof PlayerScreen || top() instanceof PlayerScreen ? null : was;
         fadeIn = leaving != null ? 1 : 0;
+        still = null;
         images.clearQueue();
         kick();
     }
@@ -577,20 +618,36 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         c.scale(scale, scale);
         if (fadeIn > 0 && leaving != null && !stack.isEmpty()) {
             // Old screen underneath, new one on top at rising opacity (eased).
-            leaving.draw(c, dt);
             float t = 1 - fadeIn;
             float a = t * t * (3 - 2 * t);
-            layer.setAlpha(Math.max(1, (int) (255 * a)));
-            int save = c.saveLayer(0, 0, W, H, layer);
-            c.drawColor(Color.BLACK);
-            top().draw(c, dt);
-            c.restoreToCount(save);
-            fadeIn = Math.max(0, fadeIn - dt / 0.2f);
-            if (fadeIn == 0) leaving = null;
+            if (android.os.Build.VERSION.SDK_INT >= 29 && c.isHardwareAccelerated()) {
+                // The same mix the other way round: the new screen as it is, and over it a still of the old one fading
+                // out. The still is drawn once; drawing both screens on every frame was too much for TVs (25 fps).
+                if (still == null) still = Still.of(leaving, getWidth(), getHeight(), scale);
+                top().draw(c, dt);
+                c.restore();
+                Still.draw(c, still, 1 - a);
+                c.save();
+                c.scale(scale, scale);
+            } else {
+                leaving.draw(c, dt);
+                layer.setAlpha(Math.max(1, (int) (255 * a)));
+                int save = c.saveLayer(0, 0, W, H, layer);
+                c.drawColor(Color.BLACK);
+                top().draw(c, dt);
+                c.restoreToCount(save);
+            }
+            // (A slow first frame must not eat half the fade.)
+            fadeIn = Math.max(0, fadeIn - Math.min(dt, 0.034f) / 0.2f);
+            if (fadeIn == 0) {
+                leaving = null;
+                still = null;
+            }
             needFrame = true;
         } else {
             fadeIn = 0;
             leaving = null;
+            still = null;
             if (!stack.isEmpty()) top().draw(c, dt);
         }
         drawToast(c, now);
@@ -765,8 +822,13 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         float dx = x - (dw - w) / 2, dy = y - (dh - h) / 2;
         Bitmap b = images.get(m.poster, Math.round(fw * scale), Math.round(fh * scale), 12 * scale);
         r.set(dx, dy, dx + dw, dy + dh);
+        float in = b != null ? images.arrived(b) : 0;
+        if (b != null && in < 1) {
+            fill.setColor(Theme.RAISED);
+            c.drawRoundRect(r, 12, 12, fill);
+        }
         if (b != null) {
-            c.drawBitmap(b, null, r, bmp);
+            picture(c, b, r, in);
         } else {
             fill.setColor(Theme.RAISED);
             c.drawRoundRect(r, 12, 12, fill);
@@ -798,19 +860,39 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
         if (focus > 0.01f) ring(c, r, 14, focus);
     }
 
+    /** A picture, see-through while it fades in (see Images.arrived). */
+    void picture(Canvas c, Bitmap b, RectF where, float in) {
+        if (in < 1) {
+            bmp.setAlpha((int) (255 * in));
+            moving();
+        }
+        c.drawBitmap(b, null, where, bmp);
+        bmp.setAlpha(255);
+    }
+
+    /**
+     * A title's logo with its bottom left at x, bottom, or its name in type of this size (its first line at nameY) when
+     * there is none, or while it takes long.
+     */
+    void drawLogoOrName(Canvas c, Store.Meta m, float x, float bottom, int lw, int lh, float nameY, float size, float nameW) {
+        String url = HomeScreen.logoOf(m);
+        int w = Math.round(lw * scale), h = Math.round(lh * scale);
+        Bitmap logo = url != null ? images.logo(url, w, h) : null;
+        if (logo != null) {
+            r.set(x, bottom - logo.getHeight() / scale, x + logo.getWidth() / scale, bottom);
+            picture(c, logo, r, images.arrived(logo));
+        } else if (images.late(url, w, h, true)) {
+            tHero.setTextSize(size);
+            drawWrapped(c, m.name, tHero, x, nameY, nameW, 2);
+            tHero.setTextSize(64);
+        } else {
+            soon(200);
+        }
+    }
+
     /** A title's logo picture with its bottom left at x, y + 200; its name in big type until (or unless) there is one. */
     void drawTitleArt(Canvas c, Store.Meta meta, float x, float y) {
-        String logoUrl = HomeScreen.logoOf(meta);
-        Bitmap logo = logoUrl != null ? images.logo(logoUrl, Math.round(640 * scale), Math.round(200 * scale)) : null;
-        if (logo != null) {
-            float w = logo.getWidth() / scale, h = logo.getHeight() / scale;
-            r.set(x, y + 200 - h, x + w, y + 200);
-            c.drawBitmap(logo, null, r, bmp);
-        } else if (logoUrl == null || images.isFailed(logoUrl)) {
-            tHero.setTextSize(72);
-            drawWrapped(c, meta.name, tHero, x, y + 30, 1100, 2);
-            tHero.setTextSize(64);
-        }
+        drawLogoOrName(c, meta, x, y + 200, 640, 200, y + 30, 72, 1100);
     }
 
     void ring(Canvas c, RectF rect, float radius, float alpha) {
@@ -973,9 +1055,8 @@ public final class TvView extends View implements Images.Listener, NativeUi, Pro
     }
 
     // Shared shaders for the backdrop fades (design-space coordinates).
-    final Paint leftShade = shade(new LinearGradient(0, 0, 1250, 0, new int[]{0xF2000000, 0xB3000000, 0x00000000}, new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP));
     final Paint bottomShade = shade(new LinearGradient(0, 0, 0, H, new int[]{0x00000000, 0x00000000, 0xE6000000, 0xFF000000}, new float[]{0, 0.35f, 0.72f, 1}, Shader.TileMode.CLAMP));
-    final Paint topShade = shade(new LinearGradient(0, 0, 0, 180, new int[]{0xB3000000, 0x00000000}, null, Shader.TileMode.CLAMP));
+    final Paint topShade = shade(new LinearGradient(0, 0, 0, 180, new int[]{0xF0000000, 0xCC000000, 0x00000000}, new float[]{0, 0.5f, 1}, Shader.TileMode.CLAMP));
 
     private static Paint shade(Shader s) {
         Paint p = new Paint();

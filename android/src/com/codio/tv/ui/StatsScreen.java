@@ -103,8 +103,8 @@ final class StatsScreen extends Screen {
             }
         }
 
-        posters(c, dt, "Top shows", watch.shows, SHOWS, 380, 0);
-        posters(c, dt, "Top movies", watch.movies, MOVIES, 720, 5);
+        posters(c, dt, "Top shows", watch.shows, SHOWS, 372, 0);
+        posters(c, dt, "Top movies", watch.movies, MOVIES, 736, 5);
 
         // Right column: songs and artists.
         heading(c, "Top songs", RIGHT_X, TOP + 10);
@@ -133,14 +133,14 @@ final class StatsScreen extends Screen {
         tv.tLabel.setColor(Color.WHITE);
         tv.tSmall.setColor(Theme.TEXT_DIM);
 
-        float ay = 720;
+        float ay = 736;
         heading(c, "Top artists", RIGHT_X, ay);
         if (listen.artists.isEmpty()) {
             empty(c, "Nothing played yet", RIGHT_X, ay + 60);
         } else {
             int n = Math.min(5, listen.artists.size());
             float rh = 52, gy = ay + 24;
-            r.set(RIGHT_X - 14, gy, TvView.W - TvView.MARGIN + 14, gy + n * rh);
+            r.set(RIGHT_X, gy, TvView.W - TvView.MARGIN, gy + n * rh);
             tv.fill.setColor(PhoneKit.GROUPED);
             c.drawRoundRect(r, 14, 14, tv.fill);
             for (int i = 0; i < n; i++) {
@@ -148,16 +148,16 @@ final class StatsScreen extends Screen {
                 float y = gy + i * rh;
                 if (i > 0) {
                     tv.fill.setColor(PhoneKit.SEPARATOR);
-                    c.drawRect(RIGHT_X + 40, y, TvView.W - TvView.MARGIN + 14, y + 1.5f, tv.fill);
+                    c.drawRect(RIGHT_X + 58, y, TvView.W - TvView.MARGIN, y + 1.5f, tv.fill);
                 }
-                c.drawText(String.valueOf(i + 1), RIGHT_X + 6, y + 36, tv.tSmall);
+                c.drawText(String.valueOf(i + 1), RIGHT_X + 22, y + 36, tv.tSmall);
                 String plays = Stats.count(a.count, "play");
                 tv.tSmall.setColor(Theme.RED);
                 float pw = tv.tSmall.measureText(plays);
-                c.drawText(plays, TvView.W - TvView.MARGIN - pw, y + 36, tv.tSmall);
+                c.drawText(plays, TvView.W - TvView.MARGIN - 22 - pw, y + 36, tv.tSmall);
                 tv.tSmall.setColor(Theme.TEXT_DIM);
                 tv.tBody.setColor(Color.WHITE);
-                c.drawText(tv.fit(a.name, tv.tBody, TvView.W - TvView.MARGIN - pw - 30 - (RIGHT_X + 40)), RIGHT_X + 40, y + 36, tv.tBody);
+                c.drawText(tv.fit(a.name, tv.tBody, TvView.W - TvView.MARGIN - pw - 52 - (RIGHT_X + 58)), RIGHT_X + 58, y + 36, tv.tBody);
                 tv.tBody.setColor(Theme.TEXT_BODY);
             }
         }

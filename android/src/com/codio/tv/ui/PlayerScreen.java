@@ -19,7 +19,7 @@ final class PlayerScreen extends Screen {
     private static final int BAR = 0, BUTTONS = 1;
     private static final int B_PLAY = 0, B_AUDIO = 1, B_SUBS = 2, B_CAST = 3, B_SLEEP = 4, B_NEXT = 5;
     private static final long HIDE_AFTER = 5000, SEEK_COMMIT = 650;
-    private static final float BAR_X = TvView.MARGIN, BAR_Y = 900, BAR_W = TvView.W - TvView.MARGIN * 2 - 190;
+    private static final float BAR_X = TvView.MARGIN, BAR_Y = 900, BAR_W = TvView.W - TvView.MARGIN * 2 - 150;
 
     final Store.Meta meta;
     String videoId;
@@ -104,6 +104,7 @@ final class PlayerScreen extends Screen {
         skipStart.reset();
         upNextDismissed = false;
         upNextFired = false;
+        upNextReady = false;
         final String forVideo = videoId;
         SkipTimes.load(imdb, se[0], se[1], new SkipTimes.Done() {
             @Override
@@ -134,7 +135,7 @@ final class PlayerScreen extends Screen {
     }
 
     /** The Up Next card was sent away with Back (for this episode), or its countdown already ran out. */
-    private boolean upNextDismissed, upNextFired;
+    private boolean upNextDismissed, upNextFired, upNextReady;
 
     /** The Up Next card for right now, or null. */
     private UpNext.Card upNext() {
@@ -340,9 +341,11 @@ final class PlayerScreen extends Screen {
             topShadeP.setAlpha(alpha);
             c.drawRect(0, 640, TvView.W, TvView.H, bottomShade);
             c.drawRect(0, 0, TvView.W, 260, topShadeP);
-            c.saveLayerAlpha(0, 0, TvView.W, TvView.H, alpha);
+            // The see-through layer only while they fade: it costs a pass over the whole screen, on top of the video.
+            boolean fading = alpha < 255;
+            if (fading) c.saveLayerAlpha(0, 0, TvView.W, TvView.H, alpha);
             drawControls(c, now);
-            c.restore();
+            if (fading) c.restore();
         }
         autoSkip();
         int sk = skipKind();
@@ -352,6 +355,10 @@ final class PlayerScreen extends Screen {
             UpNext.Card card = upNext();
             upNextCard = card != null;
             if (card != null) {
+                if (!upNextReady) {
+                    upNextReady = true;
+                    tv.host.prepareNext(meta, next.id);
+                }
                 drawUpNext(c, card, a);
                 if (card.fire && !upNextFired && !st.paused && seekTarget < 0) {
                     upNextFired = true;
@@ -434,7 +441,7 @@ final class PlayerScreen extends Screen {
         }
         String left = st.duration > 0 ? "-" + time(st.duration - pos) : time(pos);
         tv.tLabel.setColor(Color.WHITE);
-        c.drawText(left, BAR_X + BAR_W + 30, BAR_Y + 10, tv.tLabel);
+        c.drawText(left, TvView.W - TvView.MARGIN - tv.tLabel.measureText(left), BAR_Y + 10, tv.tLabel);
         if (seekTarget >= 0 || barFocus) {
             String t = time(pos);
             float tw = tv.tLabel.measureText(t);
@@ -547,7 +554,7 @@ final class PlayerScreen extends Screen {
             drawCast(c, dt);
             return;
         }
-        float w = 720, x = TvView.W - w;
+        float w = 720, x = TvView.W - w + step(menuIn, dt) * w;
         tv.fill.setColor(0xF0141414);
         c.drawRect(x, 0, TvView.W, TvView.H, tv.fill);
         c.drawText(menu == B_AUDIO ? "Audio" : menu == B_SLEEP ? "Sleep timer" : "Subtitles", x + 48, 120, tv.tTitle);
@@ -583,7 +590,7 @@ final class PlayerScreen extends Screen {
                 selected = menu == B_AUDIO ? t.id == st.aid : t.id == st.sid;
             }
             boolean f = i == menuFocus;
-            r.set(x + 32, y, TvView.W - 32, y + rowH - 12);
+            r.set(x + 32, y, x + w - 32, y + rowH - 12);
             tv.fill.setColor(f ? Color.WHITE : 0x00000000);
             if (f) c.drawRoundRect(r, 10, 10, tv.fill);
             tv.tLabel.setColor(f ? Color.BLACK : Color.WHITE);
@@ -600,7 +607,16 @@ final class PlayerScreen extends Screen {
         if (note != null) tv.drawWrapped(c, note, tv.tSmall, x + 48, top + rows * rowH - sy + 30, w - 96, 3);
     }
 
+    /** How far the panel still has to slide in from the right (1 = all the way). */
+    private final Smooth menuIn = new Smooth(0.07f, 0.002f);
+
+    private void slideIn() {
+        menuIn.snap(1);
+        menuIn.to(0);
+    }
+
     private void openCast() {
+        slideIn();
         menu = B_CAST;
         menuFocus = 0;
         menuScroll.snap(0);
@@ -616,7 +632,7 @@ final class PlayerScreen extends Screen {
     }
 
     private void drawCast(Canvas c, float dt) {
-        float w = 720, x = TvView.W - w;
+        float w = 720, x = TvView.W - w + step(menuIn, dt) * w;
         tv.fill.setColor(0xF0141414);
         c.drawRect(x, 0, TvView.W, TvView.H, tv.fill);
         c.drawText("Cast", x + 48, 120, tv.tTitle);
@@ -640,7 +656,7 @@ final class PlayerScreen extends Screen {
             if (y < CAST_TOP - CAST_ROW) continue;
             CastInfo.Actor a = cast.get(i);
             boolean f = i == menuFocus;
-            r.set(x + 32, y, TvView.W - 32, y + CAST_ROW - 8);
+            r.set(x + 32, y, x + w - 32, y + CAST_ROW - 8);
             if (f) {
                 tv.fill.setColor(Color.WHITE);
                 c.drawRoundRect(r, 10, 10, tv.fill);
@@ -657,7 +673,7 @@ final class PlayerScreen extends Screen {
                 tv.tLabel.setColor(Color.WHITE);
                 c.drawText(initial, px + (pw - tv.tLabel.measureText(initial)) / 2, py + ph / 2 + 10, tv.tLabel);
             }
-            float tx = px + pw + 24, tw = TvView.W - 48 - tx;
+            float tx = px + pw + 24, tw = x + w - 48 - tx;
             tv.tLabel.setColor(f ? Color.BLACK : Color.WHITE);
             c.drawText(tv.fit(a.name, tv.tLabel, tw), tx, y + (a.role != null ? 54 : 72), tv.tLabel);
             if (a.role != null) {
@@ -670,6 +686,7 @@ final class PlayerScreen extends Screen {
         tv.tSmall.setColor(Theme.TEXT_DIM);
     }
     private void openMenu(int which) {
+        slideIn();
         menu = which;
         menuFocus = 0;
         if (which == B_SLEEP) {
