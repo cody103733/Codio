@@ -72,12 +72,11 @@ final class StreamFeed {
         return serve(target, range, out, false);
     }
 
-    /** VLC has been reading this one here. */
+    /** What VLC read here last, until the player is left. */
+    private static volatile String vlcs;
+
     static boolean reads(String target) {
-        synchronized (feeds) {
-            for (StreamFeed f : feeds) if (f.one && f.target.equals(target)) return true;
-            return false;
-        }
+        return target.equals(vlcs);
     }
 
     static boolean serve(String target, String range, OutputStream out, boolean one) throws IOException {
@@ -133,11 +132,13 @@ final class StreamFeed {
         synchronized (feeds) {
             for (StreamFeed f : feeds) f.kill();
             feeds.clear();
+            vlcs = null;
         }
     }
 
     private static StreamFeed find(String target, long start, boolean one) {
         synchronized (feeds) {
+            if (one) vlcs = target;
             StreamFeed best = null;
             for (StreamFeed f : feeds) {
                 synchronized (f) {
@@ -378,8 +379,11 @@ final class StreamFeed {
                     Log.e(TAG, "feed: download ended: " + t);
                 } finally {
                     HttpURLConnection c;
+                    // VLC's, through to the end of the file: what is here stays for jumps back (until clear()).
+                    boolean keep;
                     synchronized (StreamFeed.this) {
-                        dead = true;
+                        keep = one && eof && !dead;
+                        if (!keep) dead = true;
                         StreamFeed.this.notifyAll();
                         c = conn;
                         conn = null;
@@ -390,7 +394,7 @@ final class StreamFeed {
                         } catch (Throwable ignored) {
                         }
                     }
-                    synchronized (feeds) {
+                    if (!keep) synchronized (feeds) {
                         feeds.remove(StreamFeed.this);
                     }
                 }

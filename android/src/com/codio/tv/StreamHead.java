@@ -139,6 +139,8 @@ final class StreamHead {
         volatile boolean glance;
         /** It has gone there: a request for the start that is still open is one it left. */
         volatile boolean went;
+        /** When it got its answer there, 0 = not yet. */
+        volatile long answered;
 
         Entry(String target) {
             this.target = target;
@@ -484,6 +486,11 @@ final class StreamHead {
             if (!m.matches()) return false;
             from = Long.parseLong(m.group(1));
         }
+        // (It keeps its request for the start open until this one is answered.)
+        if (e.glance && !startOrEnd(e, from)) {
+            e.answered = 0;
+            e.went = true;
+        }
         e.await(from);
         long last = e.total - 1;
         if (m != null) {
@@ -493,6 +500,7 @@ final class StreamHead {
         Part p = head != null && head.has(from) ? head : tail != null && tail.has(from) ? tail : spot != null && spot.has(from) ? spot : null;
         if (p == null) e.playing = true;
         if (e.glance && (p == null || p == spot)) {
+            e.answered = SystemClock.uptimeMillis();
             e.went = true;
             e.glance = false;
         }
@@ -571,15 +579,25 @@ final class StreamHead {
         return true;
     }
 
+    private static boolean wait(Entry e, long since) {
+        long now = SystemClock.uptimeMillis(), answered = e.answered;
+        return now - since < (e.went ? 10000 : 1500) && (!e.went || answered == 0 || now - answered < 1500);
+    }
+
+    private static boolean startOrEnd(Entry e, long at) {
+        Part head = e.head, tail = e.tail;
+        return at < HEAD || head != null && head.has(at) || tail != null && at >= tail.from || e.total > 0 && at >= e.total - TAIL_MAX;
+    }
+
     /**
      * The player has all of the kept start and will go to its place any moment: more of the start would only take
      * bandwidth from that. Unless it stays.
      */
     private static void untilGone(Entry e, java.net.Socket client) throws IOException {
-        long until = SystemClock.uptimeMillis() + 1500;
+        long since = SystemClock.uptimeMillis();
         try {
             client.setSoTimeout(50);
-            while ((e.glance || e.went) && entry == e && SystemClock.uptimeMillis() < until) {
+            while ((e.glance || e.went) && entry == e && wait(e, since)) {
                 try {
                     if (client.getInputStream().read() < 0) throw new IOException("the player has gone on");
                 } catch (java.net.SocketTimeoutException x) {

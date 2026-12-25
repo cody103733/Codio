@@ -110,6 +110,19 @@ final class Playback {
     private boolean fresh;
     /** Where the next source starts, in seconds, when it takes over from one that played (-1: the library's spot). */
     private double spot = -1;
+    // ---- a jump the player never comes back from (VLC, seldom: its clock says 0 and nothing moves any more)
+    private static final long FROZEN_MS = 20000;
+    /** Where the last jump went until the clock gets there, in seconds (-1: it has). */
+    private double target = -1;
+    /** A clock far from where it should be, and how often it has gone on from there since. */
+    private double odd = -1;
+    private int oddRuns;
+    /** Nothing has moved since a jump, for this long (-1: it plays); from here on it has to get going. */
+    private long frozenMs = -1;
+    private double frozenAt;
+    /** Reopened in a row at about this place. */
+    private int reopened;
+    private double reopenedAt;
     /** The address that stopped in the middle last, and how far it had got: twice at one place, and others go first. */
     private String stoppedUrl;
     private double stoppedAt;
@@ -628,10 +641,13 @@ final class Playback {
         Log.i(TAG, "starting source " + (i + 1) + "/" + trying.length() + (q.isEmpty() ? "" : " " + q) + (from > 0 ? " from " + Math.round(from) + "s" : ""));
         com.codio.tv.ui.PlayerState.playingUrl = playingUrl;
         startedFrom = from;
+        target = from;
+        odd = -1;
+        frozenMs = -1;
         startedAt = System.currentTimeMillis();
         if (followed != p) {
             followed = p;
-            for (String prop : new String[]{"time-pos", "duration", "pause", "paused-for-cache", "aid", "sid", "track-list", "video-params"}) p.handle("mpv-observe-prop", prop);
+            for (String prop : new String[]{"time-pos", "duration", "pause", "paused-for-cache", "cache-buffering-state", "aid", "sid", "track-list", "video-params"}) p.handle("mpv-observe-prop", prop);
         }
         JSONArray cmd = new JSONArray().put("loadfile").put(playingUrl).put("replace");
         if (from > 1) cmd.put("start=" + from);
@@ -732,10 +748,53 @@ final class Playback {
             public void run() {
                 if (attempt != at || !active || finished) return;
                 main.postDelayed(this, WATCH_MS);
-                if (started && !looking) watch();
+                if (started && !looking && frozen()) reopen("The player stopped after a jump.");
+                else if (started && !looking) watch();
                 else watchedAt = System.currentTimeMillis();
             }
         };
+    }
+
+    /** Called every WATCH_MS (counted, not timed: a device that slept in between has not waited). */
+    private boolean frozen() {
+        if (frozenMs < 0) return false;
+        double at = target >= 0 ? target : time;
+        if (paused || duration > 0 && at > duration - 10) frozenMs = 0;
+        else frozenMs += WATCH_MS;
+        return frozenMs >= FROZEN_MS && mayReopen(at);
+    }
+
+    private boolean mayReopen(double at) {
+        return reopened < 2 || Math.abs(at - reopenedAt) > 30;
+    }
+
+    /** The same source again, from where the viewer was. */
+    private void reopen(String why) {
+        reopened = Math.abs(time - reopenedAt) > 30 ? 1 : reopened + 1;
+        reopenedAt = time;
+        Log.w(TAG, why + " Opening it again at " + Math.round(time) + "s.");
+        attempt++;
+        leaveSpot();
+        host.switching(meta, videoId);
+        host.status("starting", "This source stopped. Reconnecting…");
+        start(index);
+    }
+
+    /**
+     * The clock is far from where it should be: seen from a player that lost its place (0 after a jump). It counts once
+     * it goes on from there. The spot in the library must not go there before.
+     */
+    private boolean astray(double t) {
+        double expect = target >= 0 ? target : time;
+        if (Math.abs(t - expect) < 30) {
+            target = odd = -1;
+            return false;
+        }
+        oddRuns = odd >= 0 && t > odd && t < odd + 5 ? oddRuns + 1 : 0;
+        odd = t;
+        if (oddRuns < 12) return true; // three seconds (after a jump the old place can go on for a moment)
+        target = odd = -1;
+        return false;
     }
 
     private void watch() {
@@ -879,7 +938,7 @@ final class Playback {
     private boolean lost(final String reason, final boolean ended) {
         if (trying == null || looking && !ended || !autoPlay.optBoolean("skipOnError", true)) return false;
         final List<JSONObject> list = new ArrayList<>();
-        JSONObject current = trying.optJSONObject(index);
+        final JSONObject current = trying.optJSONObject(index);
         boolean again = ended && current != null && System.currentTimeMillis() - startedAt > 60000;
         boolean stuck = again && playingUrl != null && playingUrl.equals(stoppedUrl) && Math.abs(time - stoppedAt) < 30;
         if (ended) {
@@ -889,6 +948,8 @@ final class Playback {
         if (again && !stuck) list.add(current);
         if (picking) for (int i = index + 1; i < trying.length(); i++) list.add(trying.optJSONObject(i));
         if (stuck) list.add(current);
+        // No other one: this one again, if it answers.
+        if (list.isEmpty() && !ended && current != null && mayReopen(time)) list.add(current);
         if (list.isEmpty()) return false;
         Log.w(TAG, reason + " At " + Math.round(time) + "s, " + list.size() + " to try.");
         if (ended) {
@@ -921,6 +982,10 @@ final class Playback {
                         }
                         // It came back by itself, or the viewer paused it.
                         if (!ended && (paused || Math.abs(time - stoodAt) > 0.5)) return;
+                        if (!ended && list.get(n) == current) {
+                            reopen(reason);
+                            return;
+                        }
                         if (!ended) {
                             if (playingUrl != null) bad.add(playingUrl);
                             leaveSpot();
@@ -1063,6 +1128,7 @@ final class Playback {
             String name = a.optString("name");
             Object data = a.opt("data");
             if ("pause".equals(name)) paused = Boolean.TRUE.equals(data);
+            else if ("cache-buffering-state".equals(name) && frozenMs > 0) frozenMs = 0; // it is loading
             else if ("track-list".equals(name) && data instanceof JSONArray) {
                 tracks = (JSONArray) data;
                 subs.tracks(tracks);
@@ -1085,7 +1151,10 @@ final class Playback {
                     host.started(meta, videoId);
                     sameTracks();
                 }
+                if (started && astray(t)) return;
                 time = t;
+                if (frozenMs >= 0 && t > frozenAt + 3 && t < frozenAt + 60) frozenMs = -1; // it plays
+                else if (frozenMs >= 0 && t < frozenAt) frozenAt = t; // (it begins a little before the place asked for)
                 if (started && duration > 0) progress();
             } else if ("duration".equals(name) && data instanceof Number) {
                 duration = ((Number) data).doubleValue();
@@ -1162,7 +1231,9 @@ final class Playback {
     /** The viewer moved the spot (Codio's own controls). */
     void seeked(final double seconds) {
         if (!active || !started) return;
-        time = seconds;
+        time = target = frozenAt = seconds;
+        odd = -1;
+        frozenMs = 0;
         spotTo(seconds, duration);
     }
 
