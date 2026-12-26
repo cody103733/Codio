@@ -1392,6 +1392,123 @@ if PART.startswith("back10") and KIND == "tv":
     for (kind, name), t in sorted(times.items()):
         print("TIMES %s %-42s %-7s mean %6d  middle %6d  %s" % (PART, kind, name, sum(t) / len(t), sorted(t)[len(t) // 2], sorted(t)))
     stop()
+if PART == "replay" and KIND == "tv":
+    # A video is left and Play pressed again on its page, 10 s or 1.5 s later: two versions in turn, a 36 Mbit/s film as MP4
+    # and MKV over 8.5 MB/s in all.
+    text += log()
+    stop()
+    trust()
+    versions = {"test-build/c126": "1.32.15", None: "new"}
+    times, began, n = {}, time.time(), 0
+    while time.time() - began < 40 * 60:
+        folder = list(versions)[n // 4 % 2]
+        name = versions[folder]
+        if n % 4 == 0:
+            stop()
+            install_from(folder)
+        show, pause = (("cdtrl", 10), ("cdtrn", 10), ("cdtrl", 1.5), ("cdtrn", 1.5))[n % 4]
+        n += 1
+        stop()
+        put_library(half_watched((show, 40000, 240000)))
+        fresh_log()
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
+        time.sleep(8)
+        ran = []
+        for go in (1, 2):
+            sh("input keyevent KEYCODE_DPAD_CENTER")
+            end = time.time() + (300 if n == 1 else 40)
+            while time.time() < end and len(ran) < go:
+                time.sleep(0.3)
+                ran = re.findall(r"picture running (\d+) ms after open", log())
+            if go == 1:
+                time.sleep(15)
+                sh("input keyevent KEYCODE_BACK")
+                time.sleep(pause)
+        l = log()
+        starts = [m.start() for m in re.finditer("starting source", l)]
+        second = l[starts[1]:] if len(starts) > 1 else ""
+        between = l[starts[0]:starts[1]] if len(starts) > 1 else l
+        at = re.search(r"starting source .* from (\d+)s", second)
+        kept = re.findall(r"the file from (\d+)s kept: (\d+) KB", between)
+        kind = "%s, %4.1f s, ms" % ("MKV" if show[-1] == "n" else "MP4", pause)
+        check("it plays again", len(ran) == 2, (kind, name))
+        if n > 1 and len(ran) == 2:
+            times.setdefault((kind, name), []).append(int(ran[1]))
+        print("RUN", n, name, kind, ran, "from", at and at.group(1), "kept before Play:", kept)
+        if n <= 8 or len(ran) < 2:
+            print("\n".join("LINE " + x[:190] for x in l.splitlines() if re.search(r"CodioTiming|feed:|starting source|end-file|standstill", x)))
+        text += l
+    for (kind, name), t in sorted(times.items()):
+        print("TIMES %s %-42s %-7s mean %6d  middle %6d  %s" % ("back10-replay", kind, name, sum(t) / len(t), sorted(t)[len(t) // 2], sorted(t)))
+    stop()
+if PART == "replay-edge" and KIND == "tv":
+    # Leaving a video at awkward moments: nothing may start by itself, and the next episode goes its own way.
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtrl", 40000, 240000), ("cdtk", 60000, 300000)))
+
+    def page(show):
+        fresh_log()
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
+        time.sleep(8)
+
+    def quiet(what, runs):
+        time.sleep(8)
+        now = (log().count("starting source"), log().count("picture running"))
+        check(what, now == runs and bool(sh("pidof " + PKG).strip()), now)
+
+    def plays(times_, seconds=60):
+        end = time.time() + seconds
+        while time.time() < end and log().count("picture running") < times_:
+            time.sleep(0.3)
+        return log().count("picture running") >= times_
+
+    page("cdtrl")
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    check("the first video plays", plays(1, 300))
+    for wait_s in (0.2, 0.8, 1.5):
+        stop()
+        page("cdtrl")
+        sh("input keyevent KEYCODE_DPAD_CENTER; sleep %s; input keyevent KEYCODE_BACK" % wait_s)
+        time.sleep(1)
+        now = (log().count("starting source"), log().count("picture running"))
+        quiet("Back from the loading screen after %s s: nothing starts by itself" % wait_s, now)
+        shot("replay-loading-%s" % wait_s)
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        check("Play works after that", plays(now[1] + 1))
+    for pause in (0.3, 1, 3):
+        stop()
+        page("cdtrl")
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        check("it plays", plays(1))
+        time.sleep(10)
+        sh("input keyevent KEYCODE_BACK; sleep %s; input keyevent KEYCODE_BACK" % pause)
+        quiet("Back to Home %s s after leaving: nothing starts by itself" % pause, (1, 1))
+        memory("Home, %s s" % pause)
+        shot("replay-home-%s" % pause)
+        time.sleep(20)
+        memory("20 s later")
+    stop()
+    page("cdtk")
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    check("an episode plays", plays(1))
+    time.sleep(10)
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(3)
+    keys("DOWN", "RIGHT")
+    shot("replay-episodes")
+    sh("input keyevent KEYCODE_DPAD_CENTER")
+    check("the next episode plays", plays(2))
+    time.sleep(8)
+    shot("replay-next")
+    sh("input keyevent KEYCODE_BACK")
+    time.sleep(6)
+    state = library().get("cdtk", {}).get("state", {})
+    check("the next episode is the one kept", state.get("video_id") == "cdtk:1:2", state.get("video_id"))
+    show_lines("starting source|picture running|kept|end-file|feed:")
+    text += log()
+    stop()
 if PART == "details":
     # Play and Sources pressed before a show's episodes are here, and episodes that can't be loaded at first.
     text += log()
