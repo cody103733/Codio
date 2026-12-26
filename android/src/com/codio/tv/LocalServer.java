@@ -301,8 +301,19 @@ final class LocalServer {
                             readAhead(owned.getInputStream(), out, owned);
                         } else {
                             byte[] buf = new byte[256 * 1024];
-                            int n;
-                            while ((n = body.read(buf)) > 0) out.write(buf, 0, n);
+                            long at = code == 206 ? firstByte(wantRange) : 0;
+                            while (true) {
+                                int n;
+                                try {
+                                    n = body.read(buf);
+                                } catch (IOException e) {
+                                    if (code < 300) stoppedAt(target, at);
+                                    throw e;
+                                }
+                                if (n <= 0) break;
+                                out.write(buf, 0, n);
+                                at += n;
+                            }
                         }
                     } finally {
                         if (body != null) body.close();
@@ -455,15 +466,67 @@ final class LocalServer {
         }
     }
 
+    // The last file whose server went silent or hung up in the middle, and the first byte that didn't come.
+    private static String stoppedTarget;
+    private static long stoppedByte;
+
+    private static synchronized void stoppedAt(String target, long at) {
+        stoppedTarget = target;
+        stoppedByte = at;
+    }
+
+    /** "bytes=100-" is 100. */
+    private static long firstByte(String range) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("bytes=(\\d+)-.*").matcher(range != null ? range : "");
+        return m.matches() ? Long.parseLong(m.group(1)) : 0;
+    }
+
+    private static final int GOES_ON_MS = 5000, GOES_ON_BYTES = 64 * 1024;
+
+    /**
+     * Whether a file that stopped in the middle goes on from there by now (true too for one that didn't, as far as is
+     * known here). A server can answer for the file's beginning and still send nothing more at that place.
+     */
+    static boolean goesOn(String target) {
+        final long at;
+        synchronized (LocalServer.class) {
+            if (!target.equals(stoppedTarget)) return true;
+            at = stoppedByte;
+        }
+        long began = android.os.SystemClock.uptimeMillis();
+        HttpURLConnection c = null;
+        int got = 0;
+        try {
+            c = openUpstream(target, "bytes=" + at + "-", GOES_ON_MS, GOES_ON_MS);
+            if (c.getResponseCode() == 206) {
+                InputStream in = c.getInputStream();
+                byte[] buf = new byte[16 * 1024];
+                int n;
+                while (got < GOES_ON_BYTES && android.os.SystemClock.uptimeMillis() - began < 2 * GOES_ON_MS && (n = in.read(buf)) > 0) got += n;
+            }
+        } catch (IOException e) {
+            Log.d(TAG, "asked again where it stopped: " + e.getMessage());
+        } finally {
+            if (c != null) c.disconnect();
+        }
+        boolean ok = got >= GOES_ON_BYTES;
+        Log.i(TAG, "the file that stopped at byte " + at + (ok ? " goes on" : " still doesn't go on") + " (" + (android.os.SystemClock.uptimeMillis() - began) + " ms)");
+        return ok;
+    }
+
     /** Opens target (following redirects, remembering the final address) with the given Range header. */
     static HttpURLConnection openUpstream(String target, String range) throws IOException {
+        return openUpstream(target, range, 15000, 30000);
+    }
+
+    private static HttpURLConnection openUpstream(String target, String range, int connectMs, int readMs) throws IOException {
         String cached = cachedRedirect(target);
         String url = cached != null ? cached : target;
         for (int hop = 0; hop < 8; hop++) {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
             c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(15000);
-            c.setReadTimeout(30000);
+            c.setConnectTimeout(connectMs);
+            c.setReadTimeout(readMs);
             c.setRequestProperty("User-Agent", USER_AGENT);
             c.setRequestProperty("Accept-Encoding", "identity");
             if (range != null) c.setRequestProperty("Range", range);

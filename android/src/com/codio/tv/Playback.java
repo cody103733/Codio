@@ -951,16 +951,16 @@ final class Playback {
 
     /**
      * The source stopped in the middle: the next one that answers goes on from the same spot. `ended`: the player gave
-     * up (then the same address is tried again first, its link may only have dropped; last when it got no further than
-     * the time before, that part of the file is broken there); otherwise the picture stands
+     * up (then the same address is tried again first, its link may only have dropped; last when nothing comes from where
+     * it stopped, or it got no further than the time before: that part of the file is broken there); otherwise the picture stands
      * still, and nothing changes until another source answers (the internet itself may be gone for a moment).
      */
     private boolean lost(final String reason, final boolean ended) {
         if (trying == null || looking && !ended || !autoPlay.optBoolean("skipOnError", true)) return false;
         final List<JSONObject> list = new ArrayList<>();
         final JSONObject current = trying.optJSONObject(index);
-        boolean again = ended && current != null && System.currentTimeMillis() - startedAt > 60000;
-        boolean stuck = again && playingUrl != null && playingUrl.equals(stoppedUrl) && Math.abs(time - stoppedAt) < 30;
+        final boolean again = ended && current != null && System.currentTimeMillis() - startedAt > 60000;
+        final boolean stuck = again && playingUrl != null && playingUrl.equals(stoppedUrl) && Math.abs(time - stoppedAt) < 30;
         if (ended) {
             stoppedUrl = playingUrl;
             stoppedAt = time;
@@ -986,6 +986,8 @@ final class Playback {
             @Override
             public void run() {
                 int found = -1;
+                // The server still sends nothing where it stopped: the others first, or the viewer waits for it all over again.
+                if (again && !stuck && list.size() > 1 && !LocalServer.goesOn(current.optString("link"))) list.add(list.remove(0));
                 for (int round = 0; found < 0 && round < (ended ? 5 : 1) && attempt == at; round++) {
                     if (round > 0) android.os.SystemClock.sleep(4000);
                     for (int i = 0; found < 0 && i < list.size() && attempt == at; i++) if (answers(list.get(i).optString("link"))) found = i;
