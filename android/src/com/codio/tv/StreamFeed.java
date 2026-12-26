@@ -44,7 +44,9 @@ final class StreamFeed {
      * VLC says little: it takes all it can get for its own buffer first.)
      */
     private static final long PLENTY = 12L << 20, ENOUGH = 8L << 20;
+    /** At least that many; more when ten seconds of the film and what VLC reads around them are more. */
     private static final int LEADS = 4;
+    private static final long AROUND = 8L << 20;
     /** VLC may step back again by a MB or two: that much more comes at once. */
     private static final int MARGIN = 2 << 20;
     /** With this much here from the place on, its download waits while VLC reads what comes before: that is needed first. */
@@ -344,6 +346,13 @@ final class StreamFeed {
         return lead == null && base == first && base >= LEAD && start < base && start >= base - LEAD && furthest - base < BEHIND_ONE / 2;
     }
 
+    /** How many LEADs before a jump are of use; what is kept behind VLC sets the limit. */
+    private int leadsWanted() {
+        double seconds = StreamHead.seconds(target);
+        if (seconds < 1 || total <= 0) return LEADS;
+        return Math.max(LEADS, (int) ((Math.min(BEHIND_ONE / 2, (long) (total / seconds * 10) + AROUND) + LEAD - 1) / LEAD));
+    }
+
     /** How much more has come than the film needs at its average rate; what is ahead of VLC when that isn't known. */
     private long spare() {
         double seconds = StreamHead.seconds(target);
@@ -558,7 +567,7 @@ final class StreamFeed {
                 }
                 if (fresh) chunks.add(chunk);
                 end += n;
-                if (jumped && leads < LEADS && lead == null && base == first && base >= LEAD && readers > 0 && (spare() >= PLENTY || end - furthest >= AHEAD / 2)) {
+                if (jumped && lead == null && leads < leadsWanted() && base == first && base >= LEAD && readers > 0 && (spare() >= PLENTY || end - furthest >= AHEAD / 2)) {
                     leads++;
                     startLead(false, base - LEAD);
                 }
