@@ -172,7 +172,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 middle = m and 5000000 < int(m.group(1)) < 20000000
                 if middle and show == "cdtw":
                     time.sleep(10)
-                quiet = middle and show == "cdtu" and silent
+                quiet = bool(middle and show == "cdtu" and silent)
                 if quiet:
                     silent.clear()
                 return self.clip("ahead-1080p.mp4", trickle=32000 if middle and show == "cdtv" else 0, silent=quiet)
