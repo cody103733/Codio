@@ -46,6 +46,8 @@ final class StreamFeed {
     private static final int MAX_FEEDS = 2;
     private static final long IDLE_AHEAD = 2L << 20;
     private static final long IDLE_MS = 20000;
+    /** A player that has read this much here isn't only having a look. */
+    private static final long GLANCE = 4L << 20;
 
     private static final List<StreamFeed> feeds = new ArrayList<>();
 
@@ -65,6 +67,11 @@ final class StreamFeed {
     /** VLC jumped here (it didn't just go on from a part that was kept). */
     private boolean jumped;
     private int leads;
+    /**
+     * VLC only looks at the start of the file here, before it goes to where it resumes: a full read-ahead would take
+     * bandwidth from that.
+     */
+    private boolean glance;
     private int readers;
     private final List<long[]> positions = new ArrayList<>(); // where each active reader is
     private long lastUsed = SystemClock.uptimeMillis();
@@ -104,7 +111,7 @@ final class StreamFeed {
 
     /** one: the player reads at one place at a time (VLC), so a request somewhere else means it has left the old one. */
     static boolean serve(String target, long start, long last, OutputStream out, boolean one) throws IOException {
-        StreamFeed f = find(target, start, one, one);
+        StreamFeed f = find(target, start, one, one, false);
         if (!f.waitStarted()) {
             f.release();
             return false;
@@ -118,8 +125,8 @@ final class StreamFeed {
     }
 
     /** Only what is in the file from..last, for an answer whose start was sent already. size = what the file has to have. */
-    static void body(String target, long from, long last, long size, OutputStream out) throws IOException {
-        StreamFeed f = find(target, from, true, false);
+    static void body(String target, long from, long last, long size, boolean glance, OutputStream out) throws IOException {
+        StreamFeed f = find(target, from, true, false, glance);
         try {
             if (!f.waitStarted()) throw new IOException("no download");
             synchronized (f) {
@@ -132,8 +139,8 @@ final class StreamFeed {
     }
 
     /** The player will be here in a moment: the download starts. */
-    static void soon(String target, long from) {
-        find(target, from, true, false).release();
+    static void soon(String target, long from, boolean glance) {
+        find(target, from, true, false, glance).release();
     }
 
     /** Leaving the player: the memory is free again. */
@@ -145,7 +152,7 @@ final class StreamFeed {
         }
     }
 
-    private static StreamFeed find(String target, long start, boolean one, boolean jump) {
+    private static StreamFeed find(String target, long start, boolean one, boolean jump, boolean glance) {
         synchronized (feeds) {
             if (one) vlcs = target;
             StreamFeed best = null;
@@ -188,6 +195,7 @@ final class StreamFeed {
                 }
                 best = new StreamFeed(target, start, one);
                 best.jumped = jump;
+                best.glance = glance;
                 feeds.add(best);
                 best.startDownload();
                 Log.e(TAG, "feed: new download at " + (start >> 20) + " MB");
@@ -443,6 +451,7 @@ final class StreamFeed {
     }
 
     private long ahead() {
+        if (glance && furthest - first < GLANCE) return IDLE_AHEAD;
         return readers == 0 && SystemClock.uptimeMillis() - lastUsed > 3000 ? IDLE_AHEAD : AHEAD;
     }
 

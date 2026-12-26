@@ -528,7 +528,7 @@ final class StreamHead {
                 // (Nor one that reads ahead from the start before it goes to its place.)
                 if (feed && !soon && !(p == head && e.went) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
                     soon = true;
-                    StreamFeed.soon(target, next);
+                    StreamFeed.soon(target, next, p == head && e.glance);
                 }
                 if (!feed && more == null && rest != null && sent >= COMMITTED && !(p == head && e.went)) more = open(target, rest, pool);
                 int here = p.await(at);
@@ -547,7 +547,7 @@ final class StreamHead {
             }
             if (rest != null && p == head) untilGone(e, client);
             if (rest != null && feed) {
-                StreamFeed.body(target, next, last, e.total, out);
+                StreamFeed.body(target, next, last, e.total, p == head && e.glance, out);
             } else if (rest != null) {
                 if (more == null) more = open(target, rest, pool);
                 HttpURLConnection c;
