@@ -1301,9 +1301,11 @@ if PART.startswith("back10") and KIND == "tv":
     trust()
     # "back10-total": 3 MB/s for all of them. "back10-tv": a 36 Mbit/s film over 8.5 MB/s in all, "back10-long": long jumps
     # there, as MP4 and MKV, sorted by whether VLC steps back after them.
-    show = "cdtr" + {"back10-slow": "g", "back10-total": "m", "back10-tv": "l", "back10-long": "l"}.get(PART, "k")
-    slow, heavy = PART in ("back10-slow", "back10-total"), PART in ("back10-tv", "back10-long")
-    versions = {"test-build/c119": "1.32.8", None: "new"}
+    show = "cdtr" + {"back10-slow": "g", "back10-total": "m", "back10-tv": "l", "back10-long": "l",
+                      "back10-heavy": "o", "back10-heavy-slow": "p", "back10-heavy-mem": "l"}.get(PART, "k")
+    slow, heavy = PART in ("back10-slow", "back10-total", "back10-heavy-slow"), PART in ("back10-tv", "back10-long") or "heavy" in PART
+    # "back10-heavy": the same film from a server without a limit, "-slow": 5 MB/s in all (it needs 4.5), "-mem": memory.
+    versions = {"test-build/c126": "1.32.15", None: "new"}
     times, began, n, warm = {}, time.time(), 0, set()
 
     def jumped(more, seconds=60):
@@ -1321,7 +1323,7 @@ if PART.startswith("back10") and KIND == "tv":
     def note(kind, name, ms):
         times.setdefault((kind, name), []).append(ms)
 
-    install, waits = [], (3, 8, 15)
+    install, waits = [], (8, 12, 15) if heavy else (3, 8, 15)
     while time.time() - began < 40 * 60:
         folder = list(versions)[n // 3 % 2]
         name = versions[folder]
@@ -1342,9 +1344,10 @@ if PART.startswith("back10") and KIND == "tv":
         while time.time() < end and "picture running" not in log():
             time.sleep(0.3)
         time.sleep(6)
-        if PART == "back10-mem":
+        if PART.endswith("-mem"):
             most, places = 0, []
-            for key, times_ in (("FAST_FORWARD", 6), ("REWIND", 4), ("FAST_FORWARD", 7), ("REWIND", 8), ("FAST_FORWARD", 6)):
+            for key, times_ in (("FAST_FORWARD", 5), ("REWIND", 3), ("FAST_FORWARD", 4), ("REWIND", 6), ("FAST_FORWARD", 4)) if heavy else (
+                    ("FAST_FORWARD", 6), ("REWIND", 4), ("FAST_FORWARD", 7), ("REWIND", 8), ("FAST_FORWARD", 6)):
                 places.append(jumped("input keyevent " + " ".join(["KEYCODE_MEDIA_" + key] * times_)))
                 end = time.time() + 14
                 while time.time() < end:
