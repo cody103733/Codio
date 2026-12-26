@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       part:
-        description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot, early, jump, end, freeze, phone-jump, home, again, early-http, resume, resume-ab, cost, route, ab-a to ab-j, outside, details, leak, stuck, backs, kill, kill-avc, two-slow, hang, hang-http, hang-vlc and hang-back (only when asked for), long-http, still, still-http, switch, switch-http, lost); empty runs all"
+        description: "Only this part (episodes, long, pages, topic, music, dead, ahead, spot, early, jump, end, freeze, phone-jump, home, again, early-http, resume, resume-ab, cost, route, ab-a to ab-j, outside, details, leak, stuck, backs, kill, kill-avc, two-slow, hang, hang-http, hang-vlc and hang-back (only when asked for), long-http, still, still-http, switch, switch-http, lost, lost-play); empty runs all"
         default: ""
       dir:
         description: "Folder the APKs are in"

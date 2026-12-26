@@ -695,9 +695,12 @@ if PART in ("still", "still-http") and KIND == "tv":
         print("\n".join(x for x in l.splitlines() if re.search(r"starting source|end-file|a source didn't|CodioTiming|standstill|loadfile|libVLC hangs", x)))
     text += log()
     stop()
-if PART == "lost" and KIND == "tv":
+if PART in ("lost", "lost-play") and KIND == "tv":
     # A title page is opened over and over: do its details always arrive? The packets tell where a request went that didn't.
+    # (lost-play: each time Codio is stopped in the middle of a video before it.)
     text += log()
+    stop()
+    trust()
     began, n, bad = time.time(), 0, {}
     print("tcpdump:", sh("which tcpdump").strip())
     versions = ["test-build/live", None]
@@ -724,6 +727,12 @@ if PART == "lost" and KIND == "tv":
             print("LOST", n, version or "new", "server asked:", came)
             print("\n".join("PACKET " + x for x in sh("tcpdump -n -tt -r /data/local/tmp/net.pcap 2>/dev/null | head -60").splitlines()))
             print("\n".join("LINE " + x for x in log().splitlines() if re.search(r"Codio|ConnectivityService|NetworkMonitor|WifiService|netd|Displayed", x))[:9000])
+        if PART == "lost-play" and came:
+            sh("input keyevent KEYCODE_DPAD_CENTER")
+            end = time.time() + (150 if n == 1 else 20)
+            while time.time() < end and "picture running" not in log():
+                time.sleep(0.5)
+            time.sleep(2)
     print("LOST in all:", {v or "new": "%d of %d" % (len(bad.get(v, [])), count[v]) for v in versions}, bad)
     stop()
 if PART in ("switch", "switch-http") and KIND == "tv":
