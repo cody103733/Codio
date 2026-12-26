@@ -11,6 +11,7 @@ import base64
 import json
 import os
 import re
+import glob
 import subprocess
 import sys
 import time
@@ -415,7 +416,7 @@ if PART in ("", "spot") and KIND == "tv":
                 check("not watched yet", state.get("timesWatched") == 0)
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|saved spot|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
-if PART in ("", "early", "early-http", "resume") and KIND == "tv":
+if PART in ("", "early", "early-http", "resume", "resume-ab") and KIND == "tv":
     # Half watched, and Play is pressed as soon as the page is there: the file's start is only just being fetched.
     text += log()
     stop()
@@ -428,11 +429,15 @@ if PART in ("", "early", "early-http", "resume") and KIND == "tv":
     # (cdt6 comes from a fast server, and first: the emulator's first video takes long to show a picture.)
     # (then with the page open for a while before Play, and from the beginning)
     # ("resume": one of them over and over, to compare two versions)
-    for show, how in [("cdt6", "early")] + [("cdt8", "later")] * 10 if PART == "resume" else [(s, "early") for s in ("cdt6", "cdt8", "cdt9", "cdt8", "cdt0", "cdt0")] + [
+    for show, how in [("cdt6", "early")] + [("cdt8", "later")] * 10 if PART.startswith("resume") else [(s, "early") for s in ("cdt6", "cdt8", "cdt9", "cdt8", "cdt0", "cdt0")] + [
             (s, how) for how in ("later", "beginning") for s in ("cdt6", "cdt8", "cdt9", "cdt0")]:
         print("---", show, how)
         stop()
         fresh = how == "beginning"
+        if PART == "resume-ab" and show == "cdt8":
+            # The live version and the new one in turn, on one machine.
+            turn = not globals().get("turn", False)
+            install_from("test-build/live" if turn else None)
         put_library({k: v for k, v in items.items() if not fresh or k != show})
         adb("logcat", "-c")
         before = len(asked("/spot/" + show))
@@ -458,7 +463,7 @@ if PART in ("", "early", "early-http", "resume") and KIND == "tv":
             check("the new spot is saved", (5000 if fresh else 45000) < (state.get("timeOffset") or 0) < 75000, state.get("timeOffset"))
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
-    check("the connection broke off in between", PART == "resume" or "broken off" in open("addon.log").read())
+    check("the connection broke off in between", PART.startswith("resume") or "broken off" in open("addon.log").read())
 
     # On Home: the half watched title keeps focus for a moment, and its sources are looked up.
     print("--- Home")
@@ -620,6 +625,12 @@ def seen(what):
     return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioDV", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
 
 
+def install_from(folder):
+    """Another version over this one, everything it has saved stays (None: the one that is tested)."""
+    apk = NEW if not folder else glob.glob(folder + "/Codio-AndroidTV-*-" + os.path.basename(NEW).rsplit("-", 1)[1])[0]
+    print("VERSION", folder or "new", adb("install", "-r", "-d", "-g", apk).strip())
+
+
 def show_lines(what="TESTLOAD|starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=9000):
     print("\n".join(l for l in log().splitlines() if re.search(what, l))[-most:])
 
@@ -751,6 +762,7 @@ if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
             show_lines()
         elif stops:
             break
+    print("SAVED: flushed just before waiting:", text.count("flushed just before") + log().count("flushed just before"))
     print("STOPS: %d in %d jumps\n%s" % (len(stops), jumps, "\n".join(stops)))
     text += "" if PART == "hang-vlc" else log()
     stop()
@@ -971,10 +983,47 @@ if PART == "backs" and KIND == "tv":
             dumped = True
             threads(r"(?i)vlc|codio-|decod|MediaCodec|AudioTrack|AWindow|thread_|input|avcodec")
         stuck = max(hung, stuck)
+    print("SAVED: flushed just before waiting:", len(seen("flushed just before")))
     print("STOPS: stuck after Back or at the next start: %d in 70, ended after all: %d, videos that didn't play: %d" % (stuck, len(seen("ended after all")), failed))
     show_lines("libVLC|new player|ended after|a new player hangs|leaving the player|picture running|didn't answer")
     media_service("at the end")
     text += log()
+    stop()
+if PART == "cost" and KIND == "tv":
+    # The same minute of video on the tested version and on the plain one (test-build), in turn: frames, processor time.
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtj", 300000, 720000)))
+    for n in range(9):
+        folder = "test-build" if n % 2 else None
+        stop()
+        install_from(folder)
+        adb("logcat", "-c")
+        start("--es open_show cdtj --es open_type series --es open_name Film")
+        time.sleep(15)
+        keys("CENTER")
+        wait("its picture runs", r"picture running.*", 300)
+        time.sleep(15)
+        adb("logcat", "-c")
+        pid = sh("pidof " + PKG).strip()
+
+        def used():
+            f = sh("cat /proc/%s/stat" % pid).rsplit(")", 1)[1].split()
+            return int(f[11]) + int(f[12])
+        a, t0 = used(), time.time()
+        time.sleep(60)
+        spent = (used() - a) / (time.time() - t0)  # (hundredths of a second for each second: per cent of one core)
+        st = [list(map(int, re.findall(r"(?:shown|lost|decoded)=(\d+)", l)[:3])) for l in seen("stats 10s")]
+        if n:  # (the first one warms the emulator up)
+            print("COST", "plain" if folder else "tested", "cpu %.0f %%" % spent, "shown/lost/decoded", [sum(x) for x in zip(*st)], "in", len(st) * 10, "s")
+        if not folder:
+            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE")
+            time.sleep(70 if n == 2 else 5)
+            check("paused", still())
+            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE")
+            time.sleep(5)
+            check("it goes on after the pause", moves_again(10))
     stop()
 if PART == "two-slow" and KIND == "tv":
     # Two jumps close together, on servers that take their time: that is not a player that stopped.
