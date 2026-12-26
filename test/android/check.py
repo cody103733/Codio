@@ -1067,6 +1067,11 @@ if PART.startswith("ab-") and KIND == "tv":
             time.sleep(5)
             return
         check("its picture runs", bool(m), "%s %s" % (name, m.group(1) if m else "not in 90 s"))
+        if not m:
+            shot("ab-nothing-played")
+            print("\n".join("LOST " + l[:260] for l in log().splitlines() if re.search(r"(?i)codio|WindowManager|InputDispatcher|ActivityTaskManager|input", l))[-40000:])
+            print("LOST server:", "".join(open("addon.log").readlines()[-12:]))
+            print("LOST focus:", sh("dumpsys window | grep -i mCurrentFocus"))
         kind = "Play after %2d s" % pause
         times.setdefault((kind, name), []).append(int(m.group(1)) if m else 90000)
         check("it starts at the right spot", "from %ds" % (offset // 1000) in log())
