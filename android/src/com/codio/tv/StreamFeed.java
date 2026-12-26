@@ -37,6 +37,12 @@ final class StreamFeed {
      * that made each of them half a second slower.) Whole chunks.
      */
     private static final int LEAD = 12 * CHUNK;
+    /**
+     * After a jump, once this much is there ahead of VLC, what comes before the place is fetched too, a LEAD at a time:
+     * ten seconds back right after a jump (it went a bit too far) is before the place it jumped to.
+     */
+    private static final long PLENTY = 24L << 20;
+    private static final int LEADS = 4;
     private static final int MAX_FEEDS = 2;
     private static final long IDLE_AHEAD = 2L << 20;
     private static final long IDLE_MS = 20000;
@@ -45,7 +51,7 @@ final class StreamFeed {
 
     final String target;
     private final List<byte[]> chunks = new ArrayList<>();
-    private final long first;   // where it began
+    private long first;         // where it began, or what has been added before that
     private long base;          // file offset of chunks.get(0)[0]
     private long end;           // file offset just after the last downloaded byte
     private long furthest;      // furthest position a reader has asked for
@@ -56,6 +62,9 @@ final class StreamFeed {
     private byte[] lead;
     private long leadEnd;
     private final boolean one;
+    /** VLC jumped here (it didn't just go on from a part that was kept). */
+    private boolean jumped;
+    private int leads;
     private int readers;
     private final List<long[]> positions = new ArrayList<>(); // where each active reader is
     private long lastUsed = SystemClock.uptimeMillis();
@@ -95,7 +104,7 @@ final class StreamFeed {
 
     /** one: the player reads at one place at a time (VLC), so a request somewhere else means it has left the old one. */
     static boolean serve(String target, long start, long last, OutputStream out, boolean one) throws IOException {
-        StreamFeed f = find(target, start, one);
+        StreamFeed f = find(target, start, one, one);
         if (!f.waitStarted()) {
             f.release();
             return false;
@@ -110,7 +119,7 @@ final class StreamFeed {
 
     /** Only what is in the file from..last, for an answer whose start was sent already. size = what the file has to have. */
     static void body(String target, long from, long last, long size, OutputStream out) throws IOException {
-        StreamFeed f = find(target, from, true);
+        StreamFeed f = find(target, from, true, false);
         try {
             if (!f.waitStarted()) throw new IOException("no download");
             synchronized (f) {
@@ -124,7 +133,7 @@ final class StreamFeed {
 
     /** The player will be here in a moment: the download starts. */
     static void soon(String target, long from) {
-        find(target, from, true).release();
+        find(target, from, true, false).release();
     }
 
     /** Leaving the player: the memory is free again. */
@@ -136,14 +145,17 @@ final class StreamFeed {
         }
     }
 
-    private static StreamFeed find(String target, long start, boolean one) {
+    private static StreamFeed find(String target, long start, boolean one, boolean jump) {
         synchronized (feeds) {
             if (one) vlcs = target;
             StreamFeed best = null;
             for (StreamFeed f : feeds) {
                 synchronized (f) {
                     if (f.dead || !f.target.equals(target)) continue;
-                    if (one && f.stepBack(start)) f.startLead();
+                    if (one && f.stepBack(start)) {
+                        Log.i(TAG, "feed: a step back, adding what comes before " + (f.base >> 20) + " MB");
+                        f.startLead();
+                    }
                     if (start >= (f.lead != null ? f.base - LEAD : f.base) && start <= f.end + JOIN_GAP && (f.total < 0 || start < f.total)) {
                         best = f;
                         break;
@@ -175,6 +187,7 @@ final class StreamFeed {
                     old.kill();
                 }
                 best = new StreamFeed(target, start, one);
+                best.jumped = jump;
                 feeds.add(best);
                 best.startDownload();
                 Log.e(TAG, "feed: new download at " + (start >> 20) + " MB");
@@ -317,7 +330,6 @@ final class StreamFeed {
     }
 
     private void startLead() {
-        Log.i(TAG, "feed: a step back, adding what comes before " + (base >> 20) + " MB");
         lead = new byte[LEAD];
         leadEnd = base - LEAD;
         final long to = base;
@@ -363,7 +375,7 @@ final class StreamFeed {
     private synchronized void leadDone(long to) {
         if (base == to && !dead) {
             for (int i = 0; i < LEAD / CHUNK; i++) chunks.add(i, java.util.Arrays.copyOfRange(lead, i * CHUNK, (i + 1) * CHUNK));
-            base -= LEAD;
+            first = base -= LEAD;
         }
         lead = null;
         notifyAll();
@@ -511,6 +523,10 @@ final class StreamFeed {
                 }
                 if (fresh) chunks.add(chunk);
                 end += n;
+                if (jumped && leads < LEADS && lead == null && base == first && base >= LEAD && readers > 0 && end - furthest >= PLENTY) {
+                    leads++;
+                    startLead();
+                }
                 notifyAll();
             }
         }
