@@ -30,6 +30,8 @@ final class StreamHead {
     private static final int COMMITTED = 1024 * 1024;
     /** With this much left of a kept part, the download of what follows starts. */
     private static final int SOON = 8 * 1024 * 1024;
+    /** A player that reads this much after the kept start isn't only having a look before it goes to its place. */
+    private static final int LOOK = 4 * 1024 * 1024;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-(\\d+)/(\\d+)");
     private static final Pattern RANGE = Pattern.compile("bytes=(\\d+)-(\\d*)");
 
@@ -526,7 +528,7 @@ final class StreamHead {
             while (at < end) {
                 // Most requests are a look at a few KB: only a player that keeps reading gets a connection of its own.
                 // (Nor one that reads ahead from the start before it goes to its place.)
-                if (feed && !soon && !(p == head && e.went) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
+                if (feed && !soon && !(p == head && (e.went || e.glance)) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
                     soon = true;
                     StreamFeed.soon(target, next);
                 }
@@ -545,7 +547,12 @@ final class StreamHead {
                 at += n;
                 sent += n;
             }
+            final boolean look = feed && p == head && e.glance; // (untilGone() ends it)
             if (rest != null && p == head) untilGone(e, client);
+            if (rest != null && look) {
+                next = look(target, next, last, e.total, out);
+                if (next > last) rest = null;
+            }
             if (rest != null && feed) {
                 StreamFeed.body(target, next, last, e.total, out);
             } else if (rest != null) {
@@ -577,6 +584,43 @@ final class StreamHead {
             if (more != null) close(more, pool);
         }
         return true;
+    }
+
+    /**
+     * VLC reads a little past the kept start of an MKV before it goes to its place. It gets that straight from the
+     * server, as fast as it takes it: a read-ahead takes bandwidth from the place, and with plenty there VLC reads all
+     * the way to its place instead of going there. Returns where to go on from; an IOException means the player hung up.
+     */
+    private static long look(String target, long from, long last, long total, OutputStream out) throws IOException {
+        long at = from;
+        HttpURLConnection c = null;
+        try {
+            InputStream in;
+            try {
+                c = LocalServer.openUpstream(target, "bytes=" + from + "-" + last);
+                Matcher r = CONTENT_RANGE.matcher(String.valueOf(c.getHeaderField("Content-Range")));
+                if (c.getResponseCode() != 206 || !r.matches() || Long.parseLong(r.group(1)) != from || Long.parseLong(r.group(3)) != total) return from;
+                in = c.getInputStream();
+            } catch (IOException x) {
+                return from;
+            }
+            byte[] buf = new byte[256 * 1024];
+            while (at <= last && at - from < LOOK) {
+                int n;
+                try {
+                    n = in.read(buf);
+                } catch (IOException x) {
+                    break; // the server broke off: the read-ahead tries again from here
+                }
+                if (n <= 0) break;
+                n = (int) Math.min(n, last + 1 - at);
+                out.write(buf, 0, n);
+                at += n;
+            }
+            return at;
+        } finally {
+            if (c != null) c.disconnect();
+        }
     }
 
     private static boolean wait(Entry e, long since) {
