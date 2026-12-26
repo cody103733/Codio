@@ -20,7 +20,7 @@ on:
       boxes:
         description: "on: leave Android's own boxes over the app"
         default: ""
-      on:
+      device:
         description: "Only on this one: tv (Android 11), phone or tv9 (Android 9); empty is all three"
         default: ""
 
@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        on: ${{ fromJSON(inputs.on && format('["{0}"]', inputs.on) || '["tv", "phone", "tv9"]') }}
+        on: ${{ fromJSON(inputs.device && format('["{0}"]', inputs.device) || '["tv", "phone", "tv9"]') }}
         part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead", "ahead", "spot", "early", "jump", "end", "freeze", "phone-jump", "home", "again"]') }}
         include:
           - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-*-test-armv7.apk, old: "" }
