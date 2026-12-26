@@ -525,6 +525,7 @@ if PART in ("", "jump") and KIND == "tv":
                                  ("5 minutes forward", "MEDIA_FAST_FORWARD", 15, r"(?:29\d|30\d)"), ("10 s back there", "DPAD_LEFT", 1, r"-(?:9|1[01])"),
                                  ("5 minutes back", "MEDIA_REWIND", 15, r"-(?:29\d|30\d)")):
         before, lines = len(asked("/film/cdtj")), len(re.findall("jump by %ss" % by, log()))
+        opened = log().count("feed: new download")
         sh("input keyevent " + " ".join(["KEYCODE_" + key] * times))
         end, found = time.time() + 60, []
         while time.time() < end and len(found) <= lines:
@@ -536,14 +537,17 @@ if PART in ("", "jump") and KIND == "tv":
         print("requests to the server for it:", len(asked("/film/cdtj")) - before)
         if what == "10 s back there":
             stepped = len(asked("/film/cdtj")) - before
+            anew = log().count("feed: new download") - opened
         memory("after " + what)
     time.sleep(40)
     memory("40 s later")
     print("feed downloads:", len(re.findall("feed: new download", log())))
     check("the shared read-ahead is used", "feed: new download" in log())
     # (10 s back right after the long jump is about 4 MB before the place it landed on.)
-    # (VLC doesn't always ask for that: then the jump needs no request.)
-    check("a step back adds what comes before", "feed: a step back" in log() or stepped == 0, "%d requests" % stepped)
+    # (VLC doesn't always ask for that: then the jump needs no request. Since 1.32.8 it is fetched before anybody asks.)
+    # What counts: the read-ahead goes on, it isn't thrown away for a new download from the earlier place.
+    check("a step back keeps the read-ahead", anew == 0, "%d new downloads, %d requests, added when asked for: %s"
+          % (anew, stepped, "feed: a step back" in log()))
     check("it still plays", "end-file" not in log() and len(re.findall("starting source", log())) == 1)
     print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|feed:|jump by|stutter|CodioTiming", l)))
 
