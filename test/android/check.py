@@ -898,17 +898,18 @@ def threads(what):
             print("THREAD\n" + "\n".join(part.strip().splitlines()[:22]))
 
 
-if PART == "kill" and KIND == "tv":
+if PART in ("kill", "kill-avc") and KIND == "tv":
     # A 4K HEVC video goes on for 7 s, Back, and Codio is closed by force 3 s later: 20 times. What does Android's media service keep?
     text += log()
     stop()
     trust()
     media_service("before Codio")
-    put_library(half_watched(("cdtq", 60000, 300000)))
+    put_library(half_watched(("cdtq", 60000, 300000), ("cdtj", 300000, 720000)))
+    show = "cdtq" if PART == "kill" else "cdtj"  # (the emulator has no decoder of its own for HEVC)
     ran = 0
     for n in range(21):
         adb("logcat", "-c")
-        start("--es open_show cdtq --es open_type series --es open_name Film")
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
         time.sleep(9)
         keys("CENTER")
         end = time.time() + (300 if n == 0 else 40)
