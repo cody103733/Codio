@@ -2297,7 +2297,10 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                     // Back from the player, with the new spot saved: Play may be pressed again on the page underneath.
                     // Its sources are still there, so nothing else fetches the place to go on from.
                     // (Asked for more than once it is fetched once, unless the spot has moved.)
+                    // (Not when a video is up again: one picked by hand may be another file, whose start this would push out.)
+                    com.codio.tv.ui.TvView tv = tvUi instanceof com.codio.tv.ui.TvView ? (com.codio.tv.ui.TvView) tvUi : null;
                     if (!BuildConfig.PHONE && closedAt >= 0 && android.os.SystemClock.uptimeMillis() - closedAt < 5000
+                            && tv != null && !tv.playerShown() && !tv.loadingShown()
                             && store.sources != null && !store.sources.loading) warmTopSource(store.sources);
                     syncNewEpisodes();
                     if (!store.continueWatching().isEmpty()) askForNotifications(false);
