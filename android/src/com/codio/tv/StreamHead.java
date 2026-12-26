@@ -639,6 +639,8 @@ final class StreamHead {
      * waiting to see whether it leaves made every resume 1.5 seconds slower.)
      */
     private static void untilGone(Entry e, java.net.Socket client) throws IOException {
+        // (Not gone yet: it still only has a look. An MKV's start is asked for twice before it goes.)
+        if (!e.went) return;
         long since = SystemClock.uptimeMillis();
         try {
             client.setSoTimeout(50);
