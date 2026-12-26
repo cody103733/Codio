@@ -6,3 +6,6 @@ the AAR's classes.jar (which is Java 11 bytecode that the old dx tool can't read
   after two quick jumps never answered them, on the app's main thread)
 - androidx/ holds tiny stand-ins for the AndroidX annotations and LongSparseArray
 - AndroidUtil: Build.VERSION_CODES constants replaced by numbers (Codio compiles against android-23)
+
+The native libraries come from the AAR. In the Android TV app one name in libvlc.so is changed: it opens libcodioand.so
+instead of libmediandk.so. ../vlc-fix/ has the source of that library, what it is for, and the script that does both.

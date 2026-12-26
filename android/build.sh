@@ -4,6 +4,7 @@
 #   LIBMPV_AAR  = dev.jdtech.mpv:libmpv AAR from Maven Central
 #   LIBVLC_AAR  = org.videolan.android:libvlc-all AAR from Maven Central (the default player)
 #   VLC_SRC     = Java sources of that libVLC version (its -sources.jar, unpacked and patched: see vlc-src/README)
+#   clang, lld  = compile the small library that vlc-fix/ puts beside libVLC (Android TV)
 #   R8_JAR      = Google's r8.jar with d8 in it; fetched when it isn't there
 #   KEYSTORE    = signing key; keep it, Android only installs updates signed with the same key
 set -euo pipefail
@@ -101,6 +102,8 @@ test ! -f "$B/dex/classes2.dex" # step 6 packs one file
 
 # 5. Native libs: libVLC first, then libmpv (whose newer libc++_shared.so serves both)
 unzip -q -o "$LIBVLC_AAR" 'jni/*' -d "$B/vlcaar"
+# A jump or a stop can leave libVLC waiting for its decoder for good: see vlc-fix/. (The phone hasn't been tested with it.)
+[ "$PHONE" = "1" ] || bash "$HERE/vlc-fix/apply.sh" "$B/vlcaar/jni" $ABIS
 unzip -q -o "$LIBMPV_AAR" 'jni/*' -d "$B/aar"
 for abi in $ABIS; do
   mkdir -p "$B/lib/lib/$abi"

@@ -26,7 +26,7 @@ Changes by Cody, November 2026. The per-file history is in this repository's com
 | React, React Router, classnames | the Windows interface, listed in `windows/pnpm-lock.yaml` | MIT |
 | libmpv (mpv's Windows build) and Node.js (`codio-runtime.exe`), unmodified | the Windows installer | mpv: GPL-2.0-or-later; Node.js: MIT |
 | VLCKit 4.0.0a26, unmodified, from CocoaPods | `Frameworks/VLCKit.framework` in the ipa | LGPL-2.1-or-later. Source: https://code.videolan.org/videolan/VLCKit |
-| libVLC 3.7.7 (`org.videolan.android:libvlc-all`), Java part modified in `android/vlc-src`, native libraries unmodified | Android APKs | LGPL-2.1-or-later. Source: https://code.videolan.org/videolan/vlc-android |
+| libVLC 3.7.7 (`org.videolan.android:libvlc-all`), Java part modified in `android/vlc-src`, native libraries unmodified except for one library name in `libvlc.so` on Android TV (`android/vlc-fix`, with source) | Android APKs | LGPL-2.1-or-later. Source: https://code.videolan.org/videolan/vlc-android |
 | libmpv 1.0.0 (`dev.jdtech.mpv:libmpv`), unmodified | Android APKs | GPL-2.0-or-later / LGPL. Source: https://github.com/jarnedemeulemeester/libmpv-android |
 | Mozilla CA certificate bundle (`android/assets/cacert.pem`) | Android APKs | MPL-2.0 |
 | DejaVu Sans font (`android/assets/subfont.ttf`, subtitles) | Android APKs | Bitstream Vera / DejaVu font license (free to use and redistribute) |
