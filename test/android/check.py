@@ -1247,7 +1247,10 @@ if PART.startswith("mkv") and KIND == "tv":
     show = "cdtr" + PART[-1]
     versions = {"test-build/live": "1.32.2", "test-build/at-5f61f23": "5f61f23", "test-build/at-f0b6734": "f0b6734", "test-build/c114": "724b40b", "test-build/c119": "1.32.8", None: "new"}
     versions = {v: x for v, x in versions.items() if not v or os.path.isdir(v)}
-    if len(PART.split("-")) > 2:  # "mkv-ab-c": only the live version and the tested one
+    early = "-now-" in PART  # Play pressed while the file's start is still on its way: "mkv-now-a", "mkv-now-c"
+    if early:
+        versions = {v: x for v, x in {"test-build/live": "1.32.2", "test-build/c119": "1.32.8", "test-build/c120": "1.32.9", None: "new"}.items()}
+    elif len(PART.split("-")) > 2:  # "mkv-ab-c": only the live version and the tested one
         versions = {v: x for v, x in versions.items() if x in ("1.32.2", "1.32.8", "new")}
     times, began, n = {}, time.time(), 0
     MARKS = ("first data", "video output up", "buffer full", "picture running")
@@ -1262,8 +1265,15 @@ if PART.startswith("mkv") and KIND == "tv":
                 stop()
                 put_library(half_watched((show, 40000, 75000)))
                 fresh_log()
+                asked = len(open("addon.log").read())
                 start("--es open_show %s --es open_type series --es open_name Spot" % show)
-                time.sleep(15)
+                if early:
+                    end = time.time() + 15
+                    while time.time() < end and "/timed/%s" % show not in open("addon.log").read()[asked:]:
+                        time.sleep(0.1)
+                    time.sleep(0.5)
+                else:
+                    time.sleep(15)
                 sh("input keyevent KEYCODE_DPAD_CENTER")
                 end = time.time() + (300 if n == 1 and k == 0 else 40)
                 while time.time() < end and "picture running" not in log():
