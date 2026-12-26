@@ -1025,6 +1025,22 @@ if PART == "cost" and KIND == "tv":
             time.sleep(5)
             check("it goes on after the pause", moves_again(10))
     stop()
+if PART == "route" and KIND == "tv":
+    # Which of VLC's ways to Android's decoder is taken, and does it go through libcodioand.so?
+    text += log()
+    stop()
+    trust()
+    put_library(half_watched(("cdtj", 300000, 720000)))
+    adb("logcat", "-G", "16M")
+    adb("logcat", "-c")
+    start("--es open_show cdtj --es open_type series --es open_name Film --es vlc_opts --verbose=3")
+    time.sleep(15)
+    keys("CENTER")
+    wait("its picture runs", r"picture running.*", 300)
+    time.sleep(5)
+    print("\n".join("ROUTE " + l[:200] for l in log().splitlines() if re.search(r"(?i)video decoder module|mediacodec_|MediaCodec NDK|MediaCodec JNI", l)))
+    print("ROUTE", "\nROUTE ".join(sorted(set(re.findall(r"\S*(?:codioand|mediandk)\S*", sh("cat /proc/$(pidof %s)/maps" % PKG))))))
+    stop()
 if PART == "two-slow" and KIND == "tv":
     # Two jumps close together, on servers that take their time: that is not a player that stopped.
     for show in ("cdti", "cdtg", "cdth"):
