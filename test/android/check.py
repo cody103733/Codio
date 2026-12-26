@@ -695,6 +695,37 @@ if PART in ("still", "still-http") and KIND == "tv":
         print("\n".join(x for x in l.splitlines() if re.search(r"starting source|end-file|a source didn't|CodioTiming|standstill|loadfile|libVLC hangs", x)))
     text += log()
     stop()
+if PART == "lost" and KIND == "tv":
+    # A title page is opened over and over: do its details always arrive? The packets tell where a request went that didn't.
+    text += log()
+    began, n, bad = time.time(), 0, {}
+    print("tcpdump:", sh("which tcpdump").strip())
+    versions = ["test-build/live", None]
+    count = {v: 0 for v in versions}
+    while time.time() - began < 40 * 60:
+        version = versions[n // 25 % 2]
+        if n % 25 == 0:
+            stop()
+            install_from(version)
+        n += 1
+        count[version] += 1
+        stop()
+        fresh_log()
+        asked = open("addon.log").read().count("/meta/series/cdt6")
+        sh("rm -f /data/local/tmp/net.pcap; (tcpdump -i any -s 200 -w /data/local/tmp/net.pcap tcp port 8000 >/dev/null 2>&1 &) ; sleep 0.3")
+        start("--es open_show cdt6 --es open_type series --es open_name Spot")
+        end = time.time() + 9
+        while time.time() < end and open("addon.log").read().count("/meta/series/cdt6") == asked:
+            time.sleep(0.2)
+        came = open("addon.log").read().count("/meta/series/cdt6") > asked
+        sh("sleep 0.5; pkill tcpdump; sleep 0.2")
+        if not came or "failed: java.net" in log():
+            bad.setdefault(version, []).append(n)
+            print("LOST", n, version or "new", "server asked:", came)
+            print("\n".join("PACKET " + x for x in sh("tcpdump -n -tt -r /data/local/tmp/net.pcap 2>/dev/null | head -60").splitlines()))
+            print("\n".join("LINE " + x for x in log().splitlines() if re.search(r"Codio|ConnectivityService|NetworkMonitor|WifiService|netd|Displayed", x))[:9000])
+    print("LOST in all:", {v or "new": "%d of %d" % (len(bad.get(v, [])), count[v]) for v in versions}, bad)
+    stop()
 if PART in ("switch", "switch-http") and KIND == "tv":
     # The source stops sending and the other one takes over in the player that is still open, again and again: does every
     # start get going?
