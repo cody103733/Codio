@@ -1580,6 +1580,54 @@ if PART in ("", "phone-jump") and KIND == "phone":
     show_lines()
     text += log()
     stop()
+if PART == "phone-hang" and KIND == "phone":
+    # The phone's version of "hang": resumed over and over, with two swipes close together each time. How often does the
+    # player stop for good?
+    text += log()
+    stop()
+    trust()
+    began, starts, jumps, stops, saved, first = time.time(), 0, 0, [], 0, True
+    while time.time() - began < 38 * 60:
+        starts += 1
+        stop()
+        put_library(half_watched(("cdtj", 300000, 720000)))
+        fresh_log()
+        start("--es open_show cdtj --es open_type series --es open_name Film")
+        time.sleep(6)
+        if not tap("(?:Play|Resume|Continue)[^\"]*E1"):
+            continue
+        end = time.time() + (300 if first else 25)
+        while time.time() < end and not seen("picture running"):
+            time.sleep(0.5)
+        if not seen("picture running"):
+            stops.append("start %d" % starts)
+            print("STOPPED at the start", starts)
+            shot("phone-hang-start-%d" % starts)
+            show_lines("CodioTiming|CodioVlc|CodioPlay", 3000)
+            text += log()
+            continue
+        first = False
+        time.sleep(5)
+        for n in range(8):
+            went = len(seen("going on after"))
+            sh("input swipe 200 330 1500 330 300; sleep 0.4; input swipe 1500 330 200 330 300" if n % 2 else "input swipe 1500 330 200 330 300; sleep 0.4; input swipe 200 330 1500 330 300")
+            jumps += 1
+            end = time.time() + 25
+            while time.time() < end and len(seen("going on after")) == went:
+                time.sleep(0.5)
+            time.sleep(5)
+            if len(seen("going on after")) == went or still() and still():
+                stops.append("start %d jump %d" % (starts, n + 1))
+                print("STOPPED", stops[-1])
+                shot("phone-hang-%d-%d" % (starts, n + 1))
+                show_lines("CodioTiming|CodioVlc|CodioPlay", 3000)
+                break
+        saved += len(seen("flushed just before"))
+        sh("input keyevent KEYCODE_BACK; sleep 0.3; input keyevent KEYCODE_BACK; sleep 1")
+        text += log()
+    print("STOPS: %d in %d starts and %d double jumps, the library stepped in %d times: %s" % (len(stops), starts, jumps, saved, stops))
+    check("it never stops for good", not stops and jumps > 20)
+    stop()
 if PART in ("", "pages"):
     # For You, Search and a title's page with its rating: they work in the background and draw when that is done.
     adb("logcat", "-c")
