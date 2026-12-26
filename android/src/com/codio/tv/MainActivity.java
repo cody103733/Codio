@@ -1823,8 +1823,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         com.codio.tv.ui.SleepTimer.videoClosed();
     }
 
+    /** When the last video closed (uptime). */
+    private long closedAt = -1;
+
     /** Codio's own engine: the video (or its loading screen) closes, with its spot saved. */
     private void closeVideo() {
+        closedAt = android.os.SystemClock.uptimeMillis();
         if (playback != null) playback.stopPlayer(true);
         if (mpv instanceof HybridShell) ((HybridShell) mpv).leftPlayer();
         com.codio.tv.ui.SleepTimer.videoClosed();
@@ -2290,6 +2294,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
                         }
                     });
                     tvUi.dataChanged(Boolean.TRUE.equals(changed));
+                    // Back from the player, with the new spot saved: Play may be pressed again on the page underneath.
+                    // Its sources are still there, so nothing else fetches the place to go on from.
+                    // (Asked for more than once it is fetched once, unless the spot has moved.)
+                    if (!BuildConfig.PHONE && closedAt >= 0 && android.os.SystemClock.uptimeMillis() - closedAt < 5000
+                            && store.sources != null && !store.sources.loading) warmTopSource(store.sources);
                     syncNewEpisodes();
                     if (!store.continueWatching().isEmpty()) askForNotifications(false);
                     openPendingShow();
