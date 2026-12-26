@@ -1299,8 +1299,11 @@ if PART.startswith("back10") and KIND == "tv":
     text += log()
     stop()
     trust()
-    show, slow = "cdtr" + ("g" if PART == "back10-slow" else "k"), PART == "back10-slow"
-    versions = {"test-build/c118": "1.32.7", None: "new"}
+    # "back10-total": 3 MB/s for all of them. "back10-tv": a 36 Mbit/s film over 8.5 MB/s in all, "back10-long": long jumps
+    # there, as MP4 and MKV, sorted by whether VLC steps back after them.
+    show = "cdtr" + {"back10-slow": "g", "back10-total": "m", "back10-tv": "l", "back10-long": "l"}.get(PART, "k")
+    slow, heavy = PART in ("back10-slow", "back10-total"), PART in ("back10-tv", "back10-long")
+    versions = {"test-build/c119": "1.32.8", None: "new"}
     times, began, n, warm = {}, time.time(), 0, set()
 
     def jumped(more, seconds=60):
@@ -1326,9 +1329,11 @@ if PART.startswith("back10") and KIND == "tv":
             stop()
             install_from(folder)
         wait_s = waits[n % 3]
+        if PART == "back10-long":
+            show = "cdtr" + "ln"[n // 6 % 2]
         n += 1
         stop()
-        put_library(half_watched((show, 40000, 300000)))
+        put_library(half_watched((show, 40000, 240000 if heavy else 300000)))
         fresh_log()
         start("--es open_show %s --es open_type series --es open_name Film" % show)
         time.sleep(8)
@@ -1350,6 +1355,20 @@ if PART.startswith("back10") and KIND == "tv":
             for j in places:
                 note("a long jump, ms", name, j[1] if j else 60000)
             print("RUN", n, name, "MB", most, places, "low memory lines:", len(re.findall("OutOfMemory|onTrimMemory|Low on memory", log())))
+        elif PART == "back10-long":
+            kind = "MKV" if show[-1] == "n" else "MP4"
+            for key, times_ in (("FAST_FORWARD", 5), ("REWIND", 3), ("FAST_FORWARD", 6), ("REWIND", 7), ("FAST_FORWARD", 4)):
+                had = len(log())
+                j = jumped("input keyevent " + " ".join(["KEYCODE_MEDIA_" + key] * times_))
+                new = log()[had:]
+                steps = re.findall(r"a step back[^\n]*?(\(\d+ KB back\)|MB$)", new, re.M)
+                if n > 1:
+                    note("%s jump, %s, ms" % (kind, "step back" if steps else "no step back"), name, j[1] if j else 60000)
+                print("RUN", n, name, kind, "jump", j, "steps back", steps, "new downloads", len(re.findall("feed: new download", new)))
+                time.sleep(8)
+            note("%s, waits for data, ms" % kind, name, sum(int(x) for x in re.findall(r"stutter: waited (\d+) ms", log())))
+            if n in (1, 4, 7, 10):
+                print("\n".join("LINE " + l[:200] for l in log().splitlines() if re.search(r"feed:|jump by|stutter|picture running", l)))
         else:
             far = jumped("input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 6))
             t0 = time.time()
