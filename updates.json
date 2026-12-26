@@ -6,10 +6,10 @@
     "notes": "Title pages open and Play works even when one of your addons doesn't respond. A video that stops loading right at the start is opened again by itself, and a source that goes silent is left for another one sooner. With a fast connection, going back 10 seconds shortly after a long jump is quicker."
   },
   "phone": {
-    "version": "1.26.0",
-    "versionCode": 68,
+    "version": "1.26.4",
+    "versionCode": 72,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-Phone.apk",
-    "notes": "New: search music by mood. Type \"rainy day jazz\", \"80s synth pop\" or \"music like Norah Jones\" and Codio finds artists and albums that fit. Music's For you page now picks from everything you play and heart together. It all runs on the device; about 20 MB of music data downloads by itself after the update."
+    "notes": "Fixed: a video could freeze for good after two quick jumps. A source that stops responding is left for another one after a few seconds instead of about a minute. Title pages open and Play works even when one of your addons doesn't respond."
   },
   "windows": {
     "version": "1.34.0",

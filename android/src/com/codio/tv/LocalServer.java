@@ -496,20 +496,23 @@ final class LocalServer {
         long began = android.os.SystemClock.uptimeMillis();
         HttpURLConnection c = null;
         int got = 0;
+        long need = GOES_ON_BYTES;
         try {
             c = openUpstream(target, "bytes=" + at + "-", GOES_ON_MS, GOES_ON_MS);
             if (c.getResponseCode() == 206) {
+                long left = c.getHeaderFieldLong("Content-Length", -1);
+                if (left > 0) need = Math.min(need, left); // (it stopped just before the end)
                 InputStream in = c.getInputStream();
                 byte[] buf = new byte[16 * 1024];
                 int n;
-                while (got < GOES_ON_BYTES && android.os.SystemClock.uptimeMillis() - began < 2 * GOES_ON_MS && (n = in.read(buf)) > 0) got += n;
+                while (got < need && android.os.SystemClock.uptimeMillis() - began < 2 * GOES_ON_MS && (n = in.read(buf)) > 0) got += n;
             }
         } catch (IOException e) {
             Log.d(TAG, "asked again where it stopped: " + e.getMessage());
         } finally {
             if (c != null) c.disconnect();
         }
-        boolean ok = got >= GOES_ON_BYTES;
+        boolean ok = got >= need;
         Log.i(TAG, "the file that stopped at byte " + at + (ok ? " goes on" : " still doesn't go on") + " (" + (android.os.SystemClock.uptimeMillis() - began) + " ms)");
         return ok;
     }
