@@ -711,12 +711,12 @@ if PART in ("switch", "switch-http") and KIND == "tv":
         time.sleep(3)
         sh("input keyevent KEYCODE_DPAD_CENTER")
         end = time.time() + (300 if n == 1 else 150)
-        while time.time() < end and not re.search(r"starting source 2/2.*picture running", log(), re.S):
+        while time.time() < end and not re.search(r"starting source \d/\d 720p.*picture running", log(), re.S):
             time.sleep(1)
         time.sleep(2)
         l = log()
         runs, opens, stills = [int(x) for x in re.findall(r"picture running (\d+) ms", l)], len(re.findall("loadfile #", l)), re.findall(STILL, l)
-        moved += "starting source 2/2" in l
+        moved += re.search(r"starting source \d/\d 720p", l) is not None
         slowest = max([slowest] + runs[n == 1:])
         print("SWITCH", n, "pictures after", runs, "ms,", opens, "opens", stills, flush=True)
         if stills or opens != 2 or len(runs) != 2 or re.search("libVLC hangs|didn't start", l):
@@ -1721,7 +1721,9 @@ if PART in ("", "music"):
 if KIND == "tv" and not PART.startswith("still"):
     # (Not wrong by itself: it is what helps a start that hangs. But every one of them is worth a look.)
     check("no start came to a standstill", not re.search(STILL, text + log()), re.findall(STILL, text + log()))
-check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
+# (Other apps crash on the emulator too, YouTube Music for one: only Codio's own count, but all are named.)
+crashes = re.findall(r"(?:FATAL EXCEPTION.*\n.*Process: \S+|Fatal signal.*)", text)
+check("no crash", not any(PKG in c for c in crashes), sorted(set(c[-150:].replace("\n", " ") for c in crashes)) or "")
 check("no freeze", "ANR in " + PKG not in text)
 print("--- app log ---")
 print(sh("tail -120 /sdcard/Android/data/%s/files/codio-log.txt" % PKG))
