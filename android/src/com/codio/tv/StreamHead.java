@@ -528,7 +528,7 @@ final class StreamHead {
             while (at < end) {
                 // Most requests are a look at a few KB: only a player that keeps reading gets a connection of its own.
                 // (Nor one that reads ahead from the start before it goes to its place.)
-                if (feed && !soon && !(p == head && (e.went || e.glance)) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
+                if (feed && !soon && !(p == head && (e.went || looks(e))) && rest != null && sent >= COMMITTED && end - at < SOON && p.have() >= end) {
                     soon = true;
                     StreamFeed.soon(target, next);
                 }
@@ -547,7 +547,7 @@ final class StreamHead {
                 at += n;
                 sent += n;
             }
-            final boolean look = feed && p == head && e.glance; // (untilGone() ends it)
+            final boolean look = feed && p == head && looks(e); // (untilGone() ends it)
             if (rest != null && p == head) untilGone(e, client);
             if (rest != null && look) {
                 next = look(target, next, last, e.total, out);
@@ -624,6 +624,11 @@ final class StreamHead {
         }
     }
 
+    /** An MKV whose player still only has a look at the start. (An MP4 starts sooner with the read-ahead there.) */
+    private static boolean looks(Entry e) {
+        return e.glance && FileIndex.isMkv(e.head.data);
+    }
+
     private static boolean wait(Entry e, long since) {
         long now = SystemClock.uptimeMillis(), answered = e.answered;
         return e.went && now - since < 10000 && (answered == 0 || now - answered < 1500);
@@ -641,7 +646,7 @@ final class StreamHead {
      */
     private static void untilGone(Entry e, java.net.Socket client) throws IOException {
         // (Not gone yet: it still only has a look. An MKV's start is asked for twice before it goes.)
-        if (!e.went) return;
+        if (!e.went && looks(e)) return;
         long since = SystemClock.uptimeMillis();
         try {
             client.setSoTimeout(50);
