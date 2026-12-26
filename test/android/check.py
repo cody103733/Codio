@@ -647,6 +647,82 @@ def show_lines(what="TESTLOAD|starting source|end-file|feed|jump by|stutter|prox
     print("\n".join(l for l in log().splitlines() if re.search(what, l))[-most:])
 
 
+STILL = r"the start came to a standstill: [^\n]*"
+if PART in ("still", "still-http") and KIND == "tv":
+    # A start that comes to a standstill is opened again after 8 s; one that is only slow is left alone.
+    text += log()
+    stop()
+    trust()
+    shows = ("cdt6", "cdtu", "cdtv", "cdtw", "cdt8", "cdt9", "cdt0", "cdtra", "cdtrb", "cdtrc", "cdtrd")
+    items = half_watched(*((s, 40000, 75000) for s in shows))
+    runs = [(s, "early") for s in shows] + [("cdtu", "early")] * 3 + [("cdtu", "paused"), ("cdtv", "paused"), ("cdt8", "paused")] + [(s, "early") for s in shows[2:]]
+    for n, (show, how) in enumerate(runs):
+        print("---", n, show, how)
+        stop()
+        put_library(items)
+        fresh_log()
+        start("--es open_show %s --es open_type series --es open_name Spot" % show)
+        time.sleep(4)
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        if how == "paused":
+            wait("it opens", r"video output up", 60)
+            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE")
+            time.sleep(14)
+            shot("still-paused-%d" % n)
+            check("a pause isn't a standstill", not re.search(STILL, log()))
+            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE")
+        if wait("its picture runs", r"picture running (\d+) ms after open", 240):
+            time.sleep(6)
+        l = log()
+        opens, stills = len(re.findall("loadfile #", l)), re.findall(STILL, l)
+        ran = re.search(r"picture running (\d+) ms", l)
+        print("START", n, show, how, ran.group(1) if ran else "never", "ms,", opens, "opens,", stills)
+        if show == "cdtu":
+            check("the standstill was noticed, once", len(stills) == 1 and opens == 2)
+        elif show == "cdtw" and PART == "still-http":
+            print("(over http nobody can tell that server from one that has stopped)")
+        else:
+            check("a slow start is left alone", not stills and opens == 1)
+        where = [float(x) for x in re.findall(r"loadfile #\d+ from ([\d.]+)s", l)]
+        check("always from the same spot", len(where) == opens and set(where) == {40.0}, where)
+        print("\n".join(x for x in l.splitlines() if re.search(r"starting source|end-file|a source didn't|CodioTiming|standstill|loadfile|libVLC hangs", x)))
+    text += log()
+    stop()
+if PART in ("switch", "switch-http") and KIND == "tv":
+    # A better source takes over 20 s after the start, over and over: does every start get going?
+    text += log()
+    stop()
+    trust()
+    profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdtl"], resources=["stream"]),
+                              "transportUrl": "http://10.0.2.2:8000/late/manifest.json", "flags": {}})
+    put(DATA + "/files/engine/profile.json", json.dumps(profile))
+    began, n, moved, slowest, bad = time.time(), 0, 0, 0, 0
+    while time.time() - began < 40 * 60:
+        n += 1
+        stop()
+        put_library(half_watched(("cdtl", (200 + n % 40 * 4) * 1000, 720000)))
+        fresh_log()
+        start("--es open_show cdtl --es open_type series --es open_name Switch")
+        time.sleep(3)
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        end = time.time() + (240 if n == 1 else 75)
+        while time.time() < end and not re.search(r"better source: moving.*picture running", log(), re.S):
+            time.sleep(1)
+        time.sleep(2)
+        l = log()
+        runs, opens, stills = [int(x) for x in re.findall(r"picture running (\d+) ms", l)], len(re.findall("loadfile #", l)), re.findall(STILL, l)
+        moved += "better source: moving" in l
+        slowest = max([slowest] + runs[n == 1:])
+        odd = stills or opens != 2 or len(runs) != 2 or re.search("libVLC hangs|didn't start", l)
+        print("SWITCH", n, "pictures after", runs, "ms,", opens, "opens", stills, flush=True)
+        if odd:
+            bad += 1
+            shot("switch-%d" % n)
+            print("\n".join(x for x in l.splitlines() if re.search(r"CodioPlay|CodioTiming|CodioVlc|standstill", x)))
+            text += l
+    print("SWITCHES %d of %d starts moved, slowest picture %d ms, %d odd" % (moved, n, slowest, bad))
+    check("it moves to the better source every time", moved == n and n > 5)
+    stop()
 if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
     # Two jumps close together, over and over: how often does the player stop for good, and what gets it going again?
     # (hang-vlc: with everything VLC says, for the first time it stops. hang-back: Back is pressed then, and another video opened.)
@@ -1638,6 +1714,9 @@ if PART in ("", "music"):
     text += log()
     check("music by mood worked", "picks: " not in text and "mood: " not in text)
     stop()
+if KIND == "tv" and not PART.startswith("still"):
+    # (Not wrong by itself: it is what helps a start that hangs. But every one of them is worth a look.)
+    check("no start came to a standstill", not re.search(STILL, text + log()), re.findall(STILL, text + log()))
 check("no crash", "FATAL EXCEPTION" not in text and "Fatal signal" not in text)
 check("no freeze", "ANR in " + PKG not in text)
 print("--- app log ---")

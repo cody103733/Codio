@@ -59,6 +59,7 @@ def streams4(show):
 # quickly and the rest slowly. The player reads far ahead from the start then, before it goes to its place.
 SLOW = 1500000  # bytes a second, for each connection
 broken = []
+silent = []
 
 
 def streams3(n):
@@ -118,6 +119,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return None
         if path == "/late/manifest.json":
             return self.json(LATE)
+        if path.startswith("/late/stream/") and "cdtl" in path:
+            time.sleep(9)  # too late for the start, in time for the first look for something better
+            return self.json({"streams": [{"name": "Late 1080p", "title": "Switch.Show.S01E01.1080p.WEB.mp4", "url": FILMS + "/long-1080p.mp4?l"}]})
         if path.startswith("/late/stream/"):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
@@ -153,6 +157,29 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                                "url": FILMS + "/timed/%s/1080p.%s" % (show, name[-3:])}]})
             if path.startswith("/timed/"):
                 return self.clip(name, **limits)
+        # "still": the part it goes on from. cdtu: the first who asks after Play gets an answer and then nothing. cdtv: it
+        # trickles at first. cdtw: the server thinks for 10 s first.
+        still = re.search(r"cdt[uvw]", path)
+        if still:
+            show = still.group(0)
+            if path.startswith("/meta/"):
+                return self.json(meta4(show))
+            if path.startswith("/stream/"):
+                silent.append(show)
+                return self.json({"streams": [{"name": "⚡ Instant 1080p", "title": "Still.Show.S01E01.1080p.WEB.mp4", "url": FILMS + "/still/%s/1080p.mp4" % show}]})
+            if path.startswith("/still/"):
+                m = re.match(r"bytes=(\d+)-", self.headers.get("Range", ""))
+                middle = m and 5000000 < int(m.group(1)) < 20000000
+                if middle and show == "cdtw":
+                    time.sleep(10)
+                quiet = middle and show == "cdtu" and silent
+                if quiet:
+                    silent.clear()
+                return self.clip("ahead-1080p.mp4", trickle=32000 if middle and show == "cdtv" else 0, silent=quiet)
+        if "cdtl" in path and path.startswith("/meta/"):
+            return self.json(meta4("cdtl"))
+        if "cdtl" in path and path.startswith("/stream/"):
+            return self.json({"streams": [{"name": "Test 720p", "title": "Switch.Show.S01E01.720p.WEB.mp4", "url": FILMS + "/long-720p.mp4?l"}]})
         film = re.search(r"cdt[e-kpqx]", path)
         if film and path.startswith("/meta/"):
             return self.json(meta4(film.group(0)))
@@ -236,7 +263,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0, trickle=0, total=0):
+    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0, trickle=0, total=0, silent=False):
         size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
@@ -249,6 +276,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Range", "bytes %d-%d/%d" % (a, b, size))
         self.end_headers()
         if self.command == "HEAD":
+            return
+        if silent:
+            sys.stderr.write("at %.2f silent from %d\n" % (time.time() % 3600, a))
+            self.wfile.flush()
+            time.sleep(150)
+            self.close_connection = True
             return
         breaks = breaks and not broken and 5000000 < a < size - 5000000
         with open(name, "rb") as f:
