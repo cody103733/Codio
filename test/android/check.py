@@ -46,6 +46,12 @@ def start(*extra):
     print(sh("am start -W -n %s %s" % (ACT, " ".join(extra))).strip().replace("\n", " | "))
 
 
+def install_from(folder):
+    """Another version over this one, everything it has saved stays (None: the one that is tested)."""
+    apk = NEW if not folder else glob.glob(folder + "/Codio-AndroidTV-*-" + os.path.basename(NEW).rsplit("-", 1)[1])[0]
+    print("VERSION", folder or "new", adb("install", "-r", "-d", "-g", apk).strip())
+
+
 def stop():
     sh("am force-stop " + PKG)
 
@@ -623,12 +629,6 @@ def sound():
 
 def seen(what):
     return [l for l in adb("logcat", "-d", "-v", "time", "-s", "CodioPlay", "CodioDV", "CodioTiming", "CodioVlc", "CodioSubs", "ActivityManager").splitlines() if re.search(what, l)]
-
-
-def install_from(folder):
-    """Another version over this one, everything it has saved stays (None: the one that is tested)."""
-    apk = NEW if not folder else glob.glob(folder + "/Codio-AndroidTV-*-" + os.path.basename(NEW).rsplit("-", 1)[1])[0]
-    print("VERSION", folder or "new", adb("install", "-r", "-d", "-g", apk).strip())
 
 
 def show_lines(what="TESTLOAD|starting source|end-file|feed|jump by|stutter|proxy GET|stats 10s|a source|to try|stopped|picture running", most=9000):
