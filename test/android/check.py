@@ -57,7 +57,19 @@ def stop():
 
 
 def log():
-    return adb("logcat", "-d", "-v", "time")
+    """The system log since the last fresh_log()."""
+    return adb("logcat", "-d", "-v", "time").split(mark)[-1]
+
+
+mark = "\0"
+
+
+def fresh_log():
+    """(Clearing it sometimes fails without a word, and then the last start passes for this one.)"""
+    global mark
+    adb("logcat", "-c")
+    mark = "CODIO-TEST-%d" % (time.time() * 1000)
+    sh("log -t codiotest " + mark)
 
 
 def shot(name):
@@ -1115,7 +1127,7 @@ if PART == "details":
     def open_page(show):
         stop()
         put_library(half_watched((show, 40000, 75000)))
-        adb("logcat", "-c")
+        fresh_log()
         n = log_lines()
         start("--es open_show %s --es open_type series --es open_name Spot" % show)
         return n
@@ -1204,14 +1216,14 @@ if PART == "outside" and KIND == "tv":
     time.sleep(40)  # (Home's rows are known by then)
     print("RULES", sh("iptables -L OUTPUT -n | head -20"))
     for v in ("test-build/c114", None):
-        for how in ("open", "open", "silent", "silent", "silent"):
+        for how in ("open", "open", "silent", "silent", "silent", "silent") if not v else ("open", "silent"):
             stop()
             install_from(v) if how == "open" else None
             rules = "iptables -F codioout; iptables -N codioout; iptables -A codioout -o lo -j RETURN; iptables -A codioout -d 10.0.2.2 -j RETURN; iptables -A codioout -p tcp -j DROP; iptables -D OUTPUT -j codioout; "
             sh(rules + ("iptables -I OUTPUT -j codioout" if how == "silent" else "true"))
             sh("rm -rf %s/cache/http" % DATA)
             put_library(half_watched(("cdt6", 40000, 75000)))
-            adb("logcat", "-c")
+            fresh_log()
             began, lines = time.time(), len(open("addon.log").readlines())
             start("--es open_show cdt6 --es open_type series --es open_name Spot")
             time.sleep(3)
@@ -1227,6 +1239,8 @@ if PART == "outside" and KIND == "tv":
                     for part in sh("debuggerd -j $(pidof %s)" % PKG).split("\n\n"):
                         if "codio-io" in part[:40]:
                             print("DUMP " + "\nDUMP ".join(part.strip().splitlines()[:40]))
+            if not v:
+                check("it plays from a single press (%s)" % how, bool(m))
             asked = [l for l in open("addon.log").readlines()[lines:] if "/meta/series/cdt6" in l]
             at = float(re.search(r"at ([\d.]+)", asked[0]).group(1)) - began % 3600 if asked else -1
             print("OUTSIDE %-16s %-6s details asked for after %5.1f s, picture after %5.1f s" % (v or "new", how, at, time.time() - began if m else -1))
