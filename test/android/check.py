@@ -1234,6 +1234,84 @@ if PART.startswith("ab-") and KIND == "tv":
         print("TIMES %s %-45s %-8s mean %6d  middle %6d  %s" % (PART, kind, name, sum(t) / len(t), sorted(t)[len(t) // 2], sorted(t)))
     adb("logcat", "-c")
     stop()
+if PART.startswith("back10") and KIND == "tv":
+    # Two versions in turn on one machine, a 16 Mbit/s film: two minutes forward, then 10 s back after a while, and how
+    # smoothly it plays in the minute after the long jump. "back10-fast": the server gives what is asked for,
+    # "back10-slow": 2.25 MB/s for each connection. "back10-mem": several long jumps, and the most memory it takes.
+    text += log()
+    stop()
+    trust()
+    show, slow = "cdtr" + ("g" if PART == "back10-slow" else "k"), PART == "back10-slow"
+    versions = {"test-build/c118": "1.32.7", None: "new"}
+    times, began, n, warm = {}, time.time(), 0, set()
+
+    def jumped(more, seconds=60):
+        """Presses, and waits until it goes on: (seconds jumped, ms)."""
+        had = len(re.findall(r"jump by -?\d+s: going on after \d+ ms", log()))
+        sh(more)
+        end = time.time() + seconds
+        while time.time() < end:
+            f = re.findall(r"jump by (-?\d+)s: going on after (\d+) ms", log())
+            if len(f) > had:
+                return int(f[-1][0]), int(f[-1][1])
+            time.sleep(0.3)
+        return None
+
+    def note(kind, name, ms):
+        times.setdefault((kind, name), []).append(ms)
+
+    install, waits = [], (3, 8, 15)
+    while time.time() - began < 40 * 60:
+        folder = list(versions)[n // 3 % 2]
+        name = versions[folder]
+        if n % 3 == 0:
+            stop()
+            install_from(folder)
+        wait_s = waits[n % 3]
+        n += 1
+        stop()
+        put_library(half_watched((show, 40000, 300000)))
+        fresh_log()
+        start("--es open_show %s --es open_type series --es open_name Film" % show)
+        time.sleep(8)
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        end = time.time() + (300 if n == 1 else 60)
+        while time.time() < end and "picture running" not in log():
+            time.sleep(0.3)
+        time.sleep(6)
+        if PART == "back10-mem":
+            most, places = 0, []
+            for key, times_ in (("FAST_FORWARD", 6), ("REWIND", 4), ("FAST_FORWARD", 7), ("REWIND", 8), ("FAST_FORWARD", 6)):
+                places.append(jumped("input keyevent " + " ".join(["KEYCODE_MEDIA_" + key] * times_)))
+                end = time.time() + 14
+                while time.time() < end:
+                    m = re.search(r"TOTAL(?: PSS)?:\s+(\d+)", sh("dumpsys meminfo " + PKG))
+                    most = max(most, int(m.group(1)) // 1024 if m else 0)
+                    time.sleep(1)
+            note("most memory, MB", name, most)
+            for j in places:
+                note("a long jump, ms", name, j[1] if j else 60000)
+            print("RUN", n, name, "MB", most, places, "low memory lines:", len(re.findall("OutOfMemory|onTrimMemory|Low on memory", log())))
+        else:
+            far = jumped("input keyevent " + " ".join(["KEYCODE_MEDIA_FAST_FORWARD"] * 6))
+            t0 = time.time()
+            time.sleep(wait_s)
+            back = jumped("input keyevent KEYCODE_DPAD_LEFT")
+            time.sleep(max(3, 60 - (time.time() - t0)) if slow else 6)
+            stutter = [int(x) for x in re.findall(r"stutter: waited (\d+) ms", log())]
+            if n > 1:
+                note("the long jump, ms", name, far[1] if far else 60000)
+                note("10 s back after %2d s, ms" % wait_s, name, back[1] if back else 60000)
+                note("waits for data in the next %s, ms" % ("minute" if slow else "seconds"), name, sum(stutter))
+            print("RUN", n, name, "jump", far, "back after", wait_s, "s:", back, "waits", stutter)
+            if n <= 6:
+                print("\n".join("LINE " + l[:200] for l in log().splitlines() if re.search(r"feed:|jump by|stutter|picture running", l)))
+        if not check("it plays on", "end-file" not in log() and len(re.findall("loadfile #", log())) == 1):
+            shot("back10-%d" % n)
+        text += log()
+    for (kind, name), t in sorted(times.items()):
+        print("TIMES %s %-42s %-7s mean %6d  middle %6d  %s" % (PART, kind, name, sum(t) / len(t), sorted(t)[len(t) // 2], sorted(t)))
+    stop()
 if PART == "details":
     # Play and Sources pressed before a show's episodes are here, and episodes that can't be loaded at first.
     text += log()

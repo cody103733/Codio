@@ -79,7 +79,8 @@ TIMED = {"a": ("ahead-1080p.mkv", {"total": SLOW}), "b": ("ahead-1080p.mp4", {"t
          "c": ("ahead-1080p.mkv", {"rate": SLOW}), "d": ("ahead-1080p.mp4", {"rate": SLOW}),
          "e": ("ahead-1080p.mkv", {}), "f": ("ahead-1080p.mp4", {}),
          "g": ("dense.mp4", {"rate": 2250000}),  # hardly more than it needs
-         "h": ("film.mkv", {"total": SLOW}), "i": ("film.mkv", {"total": SLOW}), "j": ("film.mkv", {"rate": SLOW})}
+         "h": ("film.mkv", {"total": SLOW}), "i": ("film.mkv", {"total": SLOW}), "j": ("film.mkv", {"rate": SLOW}),
+         "k": ("dense.mp4", {})}
 free_at = [0.0]
 free_lock = threading.Lock()
 
@@ -144,7 +145,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.json(meta4(late.group(0)))
         if late and path.startswith("/stream/"):
             return self.json({"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB.mp4", "url": FILMS + "/spot/cdt6-late/1080p.mp4"}]})
-        timed = re.search(r"cdtr([a-j])", path)
+        timed = re.search(r"cdtr([a-k])", path)
         if timed:
             show, (name, limits) = timed.group(0), TIMED[timed.group(1)]
             if path.startswith("/meta/"):
