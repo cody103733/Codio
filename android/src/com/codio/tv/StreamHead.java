@@ -31,7 +31,7 @@ final class StreamHead {
     /** With this much left of a kept part, the download of what follows starts. */
     private static final int SOON = 8 * 1024 * 1024;
     /** A player that reads this much after the kept start isn't only having a look before it goes to its place. */
-    private static final int LOOK = 4 * 1024 * 1024;
+    private static final int LOOK = 16 * 1024 * 1024;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-(\\d+)/(\\d+)");
     private static final Pattern RANGE = Pattern.compile("bytes=(\\d+)-(\\d*)");
 
@@ -552,6 +552,7 @@ final class StreamHead {
             if (rest != null && look) {
                 next = look(target, next, last, e.total, out);
                 if (next > last) rest = null;
+                else untilGone(e, client);
             }
             if (rest != null && feed) {
                 StreamFeed.body(target, next, last, e.total, out);
