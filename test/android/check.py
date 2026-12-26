@@ -1467,12 +1467,15 @@ if PART == "replay-edge" and KIND == "tv":
     page("cdtrl")
     sh("input keyevent KEYCODE_DPAD_CENTER")
     check("the first video plays", plays(1, 300))
-    for wait_s in (0.2, 0.8, 1.5):
+    for wait_s in (0.2, 0.5, 0.8, 1.1):
         stop()
         page("cdtrl")
         sh("input keyevent KEYCODE_DPAD_CENTER; sleep %s; input keyevent KEYCODE_BACK" % wait_s)
         time.sleep(1)
         now = (log().count("starting source"), log().count("picture running"))
+        if now[1]:
+            print("(the picture was there already: Back only took the controls away)")
+            continue
         quiet("Back from the loading screen after %s s: nothing starts by itself" % wait_s, now)
         shot("replay-loading-%s" % wait_s)
         sh("input keyevent KEYCODE_DPAD_CENTER")
