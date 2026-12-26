@@ -119,9 +119,6 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return None
         if path == "/late/manifest.json":
             return self.json(LATE)
-        if path.startswith("/late/stream/") and "cdtl" in path:
-            time.sleep(9)  # too late for the start, in time for the first look for something better
-            return self.json({"streams": [{"name": "Late 1080p", "title": "Switch.Show.S01E01.1080p.WEB.mp4", "url": FILMS + "/long-1080p.mp4?l"}]})
         if path.startswith("/late/stream/"):
             first_asked.append(time.time())
             return self.json(STREAMS_LATE if time.time() - first_asked[0] > 90 else {"streams": []})
@@ -179,7 +176,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if "cdtl" in path and path.startswith("/meta/"):
             return self.json(meta4("cdtl"))
         if "cdtl" in path and path.startswith("/stream/"):
-            return self.json({"streams": [{"name": "Test 720p", "title": "Switch.Show.S01E01.720p.WEB.mp4", "url": FILMS + "/long-720p.mp4?l"}]})
+            return self.json({"streams": [{"name": "Test %s" % q, "title": "Switch.Show.S01E01.%s.WEB.mp4" % q, "url": FILMS + "/switch/%s.mp4" % q}
+                                          for q in ("1080p", "720p")]})
+        if path.startswith("/switch/"):
+            # (The 1080p one stops for good after some twelve seconds of film.)
+            m = re.match(r"bytes=(\d+)-", self.headers.get("Range", ""))
+            return self.clip("long-%s" % path[8:], stops=1000000 if "1080p" in path and m and int(m.group(1)) > 5000000 else 0)
         film = re.search(r"cdt[e-kpqx]", path)
         if film and path.startswith("/meta/"):
             return self.json(meta4(film.group(0)))
@@ -263,7 +265,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0, trickle=0, total=0, silent=False):
+    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0, trickle=0, total=0, silent=False, stops=0):
         size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
@@ -288,6 +290,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             f.seek(a)
             left = b - a + 1
             while left > 0:
+                if stops and f.tell() - a >= stops:
+                    time.sleep(150)
+                    self.close_connection = True
+                    return
                 if ends and f.tell() >= ends:
                     self.close_connection = True
                     return

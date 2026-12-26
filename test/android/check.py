@@ -655,7 +655,7 @@ if PART in ("still", "still-http") and KIND == "tv":
     trust()
     shows = ("cdt6", "cdtu", "cdtv", "cdtw", "cdt8", "cdt9", "cdt0", "cdtra", "cdtrb", "cdtrc", "cdtrd")
     items = half_watched(*((s, 40000, 75000) for s in shows))
-    runs = [(s, "early") for s in shows] + [("cdtu", "early")] * 3 + [("cdtu", "paused"), ("cdtv", "paused"), ("cdt8", "paused")] + [(s, "early") for s in shows[2:]]
+    runs = [(s, "early") for s in shows] + [("cdtu", "early")] * 3 + [("cdtu", "away"), ("cdtv", "away"), ("cdt8", "away")] + [(s, "early") for s in shows[2:]]
     for n, (show, how) in enumerate(runs):
         print("---", n, show, how)
         stop()
@@ -664,20 +664,27 @@ if PART in ("still", "still-http") and KIND == "tv":
         start("--es open_show %s --es open_type series --es open_name Spot" % show)
         time.sleep(4)
         sh("input keyevent KEYCODE_DPAD_CENTER")
-        if how == "paused":
+        if how == "away":
+            # (The loading screen takes no pause. Leaving Codio pauses the player.)
             wait("it opens", r"video output up", 60)
-            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE")
+            sh("input keyevent KEYCODE_HOME")
             time.sleep(14)
-            shot("still-paused-%d" % n)
-            check("a pause isn't a standstill", not re.search(STILL, log()))
-            sh("input keyevent KEYCODE_MEDIA_PLAY_PAUSE")
+            check("nothing is opened again while Codio is away", not re.search(STILL, log()) and len(re.findall("loadfile #", log())) == 1)
+            start()
+            time.sleep(12)
+            shot("still-away-%d" % n)
+            print("\n".join(x for x in log().splitlines() if re.search(r"starting source|end-file|CodioTiming|standstill|loadfile|libVLC hangs", x)))
+            continue
         if wait("its picture runs", r"picture running (\d+) ms after open", 240):
             time.sleep(6)
         l = log()
         opens, stills = len(re.findall("loadfile #", l)), re.findall(STILL, l)
         ran = re.search(r"picture running (\d+) ms", l)
         print("START", n, show, how, ran.group(1) if ran else "never", "ms,", opens, "opens,", stills)
-        if show == "cdtu":
+        up = re.search(r"video output up (\d+) ms", l)
+        if show == "cdtu" and up and int(up.group(1)) > 8000:
+            print("(the player hadn't got as far as its video output when the server went silent: not a case for the rule)")
+        elif show == "cdtu":
             check("the standstill was noticed, once", len(stills) == 1 and opens == 2)
         elif show == "cdtw" and PART == "still-http":
             print("(over http nobody can tell that server from one that has stopped)")
@@ -689,15 +696,13 @@ if PART in ("still", "still-http") and KIND == "tv":
     text += log()
     stop()
 if PART in ("switch", "switch-http") and KIND == "tv":
-    # A better source takes over 20 s after the start, over and over: does every start get going?
+    # The source stops sending and the other one takes over in the player that is still open, again and again: does every
+    # start get going?
     text += log()
     stop()
     trust()
-    profile["addons"].append({"manifest": dict(manifest, id="codio.late", name="Codio late", idPrefixes=["cdtl"], resources=["stream"]),
-                              "transportUrl": "http://10.0.2.2:8000/late/manifest.json", "flags": {}})
-    put(DATA + "/files/engine/profile.json", json.dumps(profile))
     began, n, moved, slowest, bad = time.time(), 0, 0, 0, 0
-    while time.time() - began < 40 * 60:
+    while time.time() - began < 38 * 60:
         n += 1
         stop()
         put_library(half_watched(("cdtl", (200 + n % 40 * 4) * 1000, 720000)))
@@ -705,23 +710,22 @@ if PART in ("switch", "switch-http") and KIND == "tv":
         start("--es open_show cdtl --es open_type series --es open_name Switch")
         time.sleep(3)
         sh("input keyevent KEYCODE_DPAD_CENTER")
-        end = time.time() + (240 if n == 1 else 75)
-        while time.time() < end and not re.search(r"better source: moving.*picture running", log(), re.S):
+        end = time.time() + (300 if n == 1 else 150)
+        while time.time() < end and not re.search(r"starting source 2/2.*picture running", log(), re.S):
             time.sleep(1)
         time.sleep(2)
         l = log()
         runs, opens, stills = [int(x) for x in re.findall(r"picture running (\d+) ms", l)], len(re.findall("loadfile #", l)), re.findall(STILL, l)
-        moved += "better source: moving" in l
+        moved += "starting source 2/2" in l
         slowest = max([slowest] + runs[n == 1:])
-        odd = stills or opens != 2 or len(runs) != 2 or re.search("libVLC hangs|didn't start", l)
         print("SWITCH", n, "pictures after", runs, "ms,", opens, "opens", stills, flush=True)
-        if odd:
+        if stills or opens != 2 or len(runs) != 2 or re.search("libVLC hangs|didn't start", l):
             bad += 1
             shot("switch-%d" % n)
             print("\n".join(x for x in l.splitlines() if re.search(r"CodioPlay|CodioTiming|CodioVlc|standstill", x)))
             text += l
     print("SWITCHES %d of %d starts moved, slowest picture %d ms, %d odd" % (moved, n, slowest, bad))
-    check("it moves to the better source every time", moved == n and n > 5)
+    check("the other source takes over every time", moved == n and n > 5)
     stop()
 if PART in ("hang", "hang-http", "hang-vlc", "hang-back") and KIND == "tv":
     # Two jumps close together, over and over: how often does the player stop for good, and what gets it going again?

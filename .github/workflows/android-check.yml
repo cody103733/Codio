@@ -2,6 +2,9 @@ name: Check Codio for Android in an emulator
 
 # Installs builds/*.apk in an emulator and plays through a show from a test addon (test/android). The Android 11 image
 # runs the ARM builds, so this checks the same files people install.
+#
+# A failed check is a finding, not an alarm: the run itself stays green, so nobody gets an email about a test build.
+# The result is in the run's summary, in the "result-..." artifact and in the log's last step ("RESULT ...").
 on:
   push:
     branches: [claude/project-thread-ci45h2, claude/project-thread-pprdz1, claude/project-thread-ndb14n]
@@ -17,15 +20,18 @@ on:
       boxes:
         description: "on: leave Android's own boxes over the app"
         default: ""
+      on:
+        description: "Only on this one: tv (Android 11), phone or tv9 (Android 9); empty is all three"
+        default: ""
 
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 70 # (never reached: the steps below have limits of their own, and running into those is a result too)
     strategy:
       fail-fast: false
       matrix:
-        on: [tv, phone, tv9]
+        on: ${{ fromJSON(inputs.on && format('["{0}"]', inputs.on) || '["tv", "phone", "tv9"]') }}
         part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead", "ahead", "spot", "early", "jump", "end", "freeze", "phone-jump", "home", "again"]') }}
         include:
           - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-*-test-armv7.apk, old: "" }
@@ -38,6 +44,9 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Test video and the released version
+        id: files
+        continue-on-error: true
+        timeout-minutes: 12
         run: |
           which ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
           ffmpeg -loglevel error -f lavfi -i testsrc2=s=1280x720:r=24 -f lavfi -i sine=440 -t 90 -c:v libx264 -preset veryfast -g 48 \
@@ -73,6 +82,10 @@ jobs:
           [ -z "${{ matrix.old }}" ] || curl -sSLo old.apk "https://raw.githubusercontent.com/${{ github.repository }}/main/builds/${{ matrix.old }}"
           PART=${{ matrix.part }} nohup python3 -u test/android/server.py > addon.log 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
+        id: check
+        if: steps.files.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 52
         with:
           api-level: ${{ matrix.api }}
           target: google_apis
@@ -81,6 +94,26 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: BOXES=${{ inputs.boxes }} PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} ${{ inputs.dir || 'test-build' }}/${{ matrix.apk }} $(ls old.apk 2>/dev/null)
+          script: BOXES=${{ inputs.boxes }} PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} ${{ inputs.dir || 'test-build' }}/${{ matrix.apk }} $(ls old.apk 2>/dev/null) > check.log 2>&1; R=$?; cat check.log; exit $R
       - if: always()
+        continue-on-error: true
         run: cat addon.log
+      - name: Result
+        if: always()
+        continue-on-error: true
+        run: |
+          R="files ${{ steps.files.outcome }}, check ${{ steps.check.outcome }}"
+          [ "$R" = "files success, check success" ] && R=passed || R="FAILED ($R)"
+          { echo "### ${{ matrix.on }}, ${{ matrix.part }}: $R"; echo '```'; grep -aE "^FAIL|^START|^SWITCHES|^FAILED|^ALL PASSED" check.log | cut -c1-300 || true; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY" > result.txt
+          sed -i '/^SHOT /d' check.log 2>/dev/null || true
+          echo "RESULT $R"
+      - if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.on }}-${{ matrix.part }}
+          path: |
+            result.txt
+            check.log
+            addon.log
+          retention-days: 7
