@@ -415,7 +415,7 @@ if PART in ("", "spot") and KIND == "tv":
                 check("not watched yet", state.get("timesWatched") == 0)
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|saved spot|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
-if PART in ("", "early", "early-http") and KIND == "tv":
+if PART in ("", "early", "early-http", "resume") and KIND == "tv":
     # Half watched, and Play is pressed as soon as the page is there: the file's start is only just being fetched.
     text += log()
     stop()
@@ -427,7 +427,8 @@ if PART in ("", "early", "early-http") and KIND == "tv":
 
     # (cdt6 comes from a fast server, and first: the emulator's first video takes long to show a picture.)
     # (then with the page open for a while before Play, and from the beginning)
-    for show, how in [(s, "early") for s in ("cdt6", "cdt8", "cdt9", "cdt8", "cdt0", "cdt0")] + [
+    # ("resume": one of them over and over, to compare two versions)
+    for show, how in [("cdt6", "early")] + [("cdt8", "later")] * 10 if PART == "resume" else [(s, "early") for s in ("cdt6", "cdt8", "cdt9", "cdt8", "cdt0", "cdt0")] + [
             (s, how) for how in ("later", "beginning") for s in ("cdt6", "cdt8", "cdt9", "cdt0")]:
         print("---", show, how)
         stop()
@@ -457,7 +458,7 @@ if PART in ("", "early", "early-http") and KIND == "tv":
             check("the new spot is saved", (5000 if fresh else 45000) < (state.get("timeOffset") or 0) < 75000, state.get("timeOffset"))
         print("\n".join(l for l in log().splitlines() if re.search(r"starting source|end-file|picture running|a source didn't|CodioTiming", l)))
         text += log()
-    check("the connection broke off in between", "broken off" in open("addon.log").read())
+    check("the connection broke off in between", PART == "resume" or "broken off" in open("addon.log").read())
 
     # On Home: the half watched title keeps focus for a moment, and its sources are looked up.
     print("--- Home")
