@@ -127,6 +127,14 @@ final class StreamFeed {
         find(target, from, true).release();
     }
 
+    /** VLC has left the start of the file for a place that is kept: what it read on with there only takes bandwidth. */
+    static void left() {
+        synchronized (feeds) {
+            for (StreamFeed f : feeds) f.kill();
+            feeds.clear();
+        }
+    }
+
     /** Leaving the player: the memory is free again. */
     static void clear() {
         synchronized (feeds) {

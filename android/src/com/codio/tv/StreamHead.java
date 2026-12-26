@@ -28,6 +28,8 @@ final class StreamHead {
     /** The player has read this much of a kept part: it stays, so the rest is asked for ahead of time. */
     private static final long PATIENCE = 8000;
     private static final int COMMITTED = 1024 * 1024;
+    /** The first picture needs about this much from the place to go on from: that comes before anything else. */
+    private static final int FIRST = 4 * 1024 * 1024;
     /** With this much left of a kept part, the download of what follows starts. */
     private static final int SOON = 8 * 1024 * 1024;
     private static final Pattern CONTENT_RANGE = Pattern.compile("bytes (\\d+)-(\\d+)/(\\d+)");
@@ -39,6 +41,8 @@ final class StreamHead {
         final byte[] data;
         /** What there will be of it, and what is here (from its start on). */
         private int size, have;
+        /** Somebody waits for this place in it. */
+        private int wanted = -1;
 
         Part(long from, int size) {
             this.from = from;
@@ -64,6 +68,15 @@ final class StreamHead {
             return have;
         }
 
+        synchronized boolean awaited() {
+            return wanted >= have;
+        }
+
+        /** More of it is on its way, but not much is here yet. */
+        synchronized boolean begins() {
+            return have < size && have < FIRST;
+        }
+
         synchronized void here(int n) {
             if (n <= have) return;
             have = n;
@@ -79,7 +92,10 @@ final class StreamHead {
         /** How much is here once there is something at this place; no more than at when it ends there. */
         synchronized int await(int at) throws IOException {
             try {
-                while (have <= at && at < size) wait();
+                while (have <= at && at < size) {
+                    wanted = Math.max(wanted, at);
+                    wait();
+                }
             } catch (InterruptedException x) {
                 Thread.currentThread().interrupt();
                 throw new IOException("interrupted");
@@ -96,9 +112,16 @@ final class StreamHead {
         volatile double seconds = -1;
         /** fetch() is through with it, whatever came of that. */
         private boolean done;
+        /** The index is here, and the place to go on from has been asked for: nothing else will come. */
+        private boolean located;
 
         synchronized void done() {
             done = true;
+            notifyAll();
+        }
+
+        synchronized void located() {
+            located = true;
             notifyAll();
         }
 
@@ -120,9 +143,18 @@ final class StreamHead {
         synchronized void await(long at) {
             long until = SystemClock.uptimeMillis() + PATIENCE, left;
             try {
-                while (!has(at) && (!done || spotSoon || spotComing && at >= spotFor && at < spotFor + spotSize) && (left = until - SystemClock.uptimeMillis()) > 0) wait(left);
+                while (!has(at) && (!done && !located || spotSoon || spotComing && at >= spotFor && at < spotFor + spotSize) && (left = until - SystemClock.uptimeMillis()) > 0) wait(left);
             } catch (InterruptedException x) {
                 Thread.currentThread().interrupt();
+            }
+        }
+
+        /** What the first picture needs is on its way, and nobody waits for the start of the file. */
+        private boolean startCanWait() {
+            Part h = head;
+            if (playing || h == null || h.awaited() && !went) return false;
+            synchronized (this) {
+                return located && (spotSoon || spotComing || spot != null && spot.begins());
             }
         }
 
@@ -231,6 +263,9 @@ final class StreamHead {
                         public void run() {
                             HttpURLConnection c2 = null;
                             try {
+                                // (Not side by side from the outset: a slow server would give the first picture half as much.)
+                                while (part.begins() && wanted(e, part)) SystemClock.sleep(20);
+                                if (!wanted(e, part)) return;
                                 c2 = LocalServer.openUpstream(e.target, "bytes=" + (from + half) + "-" + (from + size - 1));
                                 if (c2.getResponseCode() != 206) return;
                                 InputStream in = c2.getInputStream();
@@ -375,6 +410,8 @@ final class StreamHead {
             boolean looked = false;
             while (n < size && (r = in.read(head.data, n, Math.min(64 * 1024, size - n))) > 0) {
                 head.here(n += r);
+                long until = SystemClock.uptimeMillis() + PATIENCE;
+                while (entry == e && e.startCanWait() && SystemClock.uptimeMillis() < until) SystemClock.sleep(20);
                 if (entry != e) throw new IOException("another title was opened");
                 if (looked || n < EARLY || n == size) continue;
                 // An MKV says right at its start where its index is: that comes at the same time.
@@ -387,6 +424,7 @@ final class StreamHead {
                         try {
                             tail(e, at);
                             spotSoon(e, from);
+                            if (e.tail != null) e.located();
                         } catch (Exception x) {
                             Log.i("CodioTiming", "index not kept: " + x.getClass().getSimpleName());
                         }
@@ -490,6 +528,9 @@ final class StreamHead {
         if (e.glance && !startOrEnd(e, from)) {
             e.answered = 0;
             e.went = true;
+            StreamFeed.left();
+        } else if (!e.glance && from < HEAD) {
+            e.went = false; // back to the start: that one is wanted
         }
         e.await(from);
         long last = e.total - 1;
@@ -581,7 +622,7 @@ final class StreamHead {
 
     private static boolean wait(Entry e, long since) {
         long now = SystemClock.uptimeMillis(), answered = e.answered;
-        return e.went && now - since < 10000 && (answered == 0 || now - answered < 1500);
+        return e.went && now - since < 10000 && (answered == 0 || now - answered < 5000);
     }
 
     private static boolean startOrEnd(Entry e, long at) {
