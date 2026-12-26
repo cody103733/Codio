@@ -450,6 +450,7 @@ public class MediaPlayer extends VLCObject<MediaPlayer.Event> {
     private final AWindow mWindow = new AWindow(new AWindow.SurfaceCallback() {
         @Override
         public void onSurfacesCreated(AWindow vout) {
+            if (mAbandoned) return;
             boolean play = false;
             boolean enableVideo = false;
             synchronized (MediaPlayer.this) {
@@ -459,22 +460,55 @@ public class MediaPlayer extends VLCObject<MediaPlayer.Event> {
                     enableVideo = true;
             }
             if (play)
-                play();
+                bounded(new Runnable() { public void run() { play(); } });
             else if (enableVideo)
-                setVideoTrackEnabled(true);
+                bounded(new Runnable() { public void run() { setVideoTrackEnabled(true); } });
         }
 
         @Override
         public void onSurfacesDestroyed(AWindow vout) {
+            if (mAbandoned) return;
             boolean disableVideo = false;
             synchronized (MediaPlayer.this) {
                 if (mVoutCount > 0)
                     disableVideo = true;
             }
             if (disableVideo)
-                setVideoTrackEnabled(false);
+                bounded(new Runnable() { public void run() { setVideoTrackEnabled(false); } });
         }
     });
+
+    // Codio: a player whose own thread hangs (seldom, after two quick jumps) never answers these calls.
+    private volatile boolean mAbandoned = false;
+
+    /** Codio: this player hangs and gets replaced; losing its surfaces must not call into it any more. */
+    public void abandon() {
+        mAbandoned = true;
+    }
+
+    /** Codio: surfaces come and go on the app's main thread, which must not wait for a hanging player for good. */
+    private static void bounded(final Runnable call) {
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        Thread t = new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    call.run();
+                } catch (RuntimeException e) {
+                    android.util.Log.w("CodioVlc", "surface change", e); // released meanwhile
+                } finally {
+                    done.countDown();
+                }
+            }
+        }, "codio-vlc-surface");
+        t.setDaemon(true);
+        t.start();
+        try {
+            if (!done.await(3, java.util.concurrent.TimeUnit.SECONDS)) android.util.Log.e("CodioVlc", "libVLC didn't answer a surface change");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
 
     private synchronized void updateAudioOutputDevice(long encodingFlags, String defaultDevice) {
         mCanDoPassthrough = encodingFlags != 0;

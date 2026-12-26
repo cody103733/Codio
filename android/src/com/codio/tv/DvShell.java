@@ -128,11 +128,46 @@ final class DvShell {
 
     // ---------------------------------------------------------------- can this TV do it?
 
-    private static Boolean supported;
+    private static java.util.concurrent.FutureTask<Boolean> supported;
 
-    /** The screen takes Dolby Vision and there's a Dolby Vision decoder apps can use. */
-    static synchronized boolean deviceSupports(android.content.Context c) {
-        if (supported != null) return supported;
+    /** Asks ahead of time, in the background. */
+    static synchronized java.util.concurrent.FutureTask<Boolean> askDevice(final android.content.Context c) {
+        if (supported == null) {
+            supported = new java.util.concurrent.FutureTask<>(new java.util.concurrent.Callable<Boolean>() {
+                @Override public Boolean call() {
+                    return check(c);
+                }
+            });
+            Thread t = new Thread(supported, "codio-dv-check");
+            t.setDaemon(true);
+            t.start();
+        }
+        return supported;
+    }
+
+    /** Android's own media service hangs: no app can play a video until the TV is started again. */
+    static volatile boolean silent;
+
+    /**
+     * The screen takes Dolby Vision and there's a Dolby Vision decoder apps can use. Android's media service, which is
+     * asked for that, may hang: the main thread must not wait for it for good.
+     */
+    static boolean deviceSupports(android.content.Context c) {
+        java.util.concurrent.FutureTask<Boolean> f = askDevice(c.getApplicationContext());
+        try {
+            boolean yes = f.get(silent ? 0 : 2000, java.util.concurrent.TimeUnit.MILLISECONDS);
+            silent = false;
+            return yes;
+        } catch (java.util.concurrent.TimeoutException e) {
+            if (!silent) Log.e(TAG, "Android's media service doesn't answer");
+            silent = true;
+        } catch (Exception e) {
+            Log.e(TAG, "capability check failed", e);
+        }
+        return false;
+    }
+
+    private static boolean check(android.content.Context c) {
         boolean screen = false, decoder = false;
         try {
             android.view.Display d = ((android.view.WindowManager) c.getSystemService(android.content.Context.WINDOW_SERVICE)).getDefaultDisplay();
@@ -145,9 +180,8 @@ final class DvShell {
         } catch (Throwable t) {
             Log.e(TAG, "capability check failed", t);
         }
-        supported = screen && decoder;
         Log.e(TAG, "Dolby Vision: screen " + screen + ", decoder " + decoder);
-        return supported;
+        return screen && decoder;
     }
 
     /**

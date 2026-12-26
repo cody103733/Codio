@@ -1,9 +1,9 @@
 {
   "androidtv": {
-    "version": "1.32.2",
-    "versionCode": 112,
+    "version": "1.32.4",
+    "versionCode": 114,
     "url": "https://raw.githubusercontent.com/cody103733/Codio/main/builds/Codio-AndroidTV-armv7.apk",
-    "notes": "Jumping back or forward 10 seconds is almost instant, and longer jumps are quicker. If a source keeps stopping at the same spot, Codio now moves on to another one. The Sources button no longer moves when the Trailer button appears. The start-up buffer is now 2 seconds unless you chose another one in Settings."
+    "notes": "Fixed: a video could freeze after two quick jumps, or when you left it right after it started, and later videos then wouldn't play. If the TV's own video system stops answering, Codio stays usable and tells you to restart the TV. An episode that has loaded to the end stays ready for jumps back."
   },
   "phone": {
     "version": "1.26.0",
