@@ -1234,6 +1234,50 @@ if PART.startswith("ab-") and KIND == "tv":
         print("TIMES %s %-45s %-8s mean %6d  middle %6d  %s" % (PART, kind, name, sum(t) / len(t), sorted(t)[len(t) // 2], sorted(t)))
     adb("logcat", "-c")
     stop()
+if PART.startswith("mkv") and KIND == "tv":
+    # Which change made resuming an MKV slower? Several versions in turn on one machine, Play 15 s after the title opened.
+    # ("mkv-c": the server limits each connection, "mkv-e": it doesn't, "mkv-d" and "mkv-f": the same with an MP4.)
+    text += log()
+    stop()
+    trust()
+    show = "cdtr" + PART[-1]
+    versions = {"test-build/live": "1.32.2", "test-build/at-5f61f23": "5f61f23", "test-build/at-f0b6734": "f0b6734", "test-build/c114": "724b40b", None: "new"}
+    versions = {v: x for v, x in versions.items() if not v or os.path.isdir(v)}
+    if len(PART.split("-")) > 2:  # "mkv-ab-c": only the live version and the tested one
+        versions = {v: x for v, x in versions.items() if x in ("1.32.2", "new")}
+    times, began, n = {}, time.time(), 0
+    MARKS = ("first data", "video output up", "buffer full", "picture running")
+    while time.time() - began < 43 * 60:
+        order = list(versions)
+        order = order[n % len(order):] + order[:n % len(order)]
+        n += 1
+        for folder in order:
+            stop()
+            install_from(folder)
+            for k in range(3 if n > 1 or folder != order[0] else 4):
+                stop()
+                put_library(half_watched((show, 40000, 75000)))
+                fresh_log()
+                start("--es open_show %s --es open_type series --es open_name Spot" % show)
+                time.sleep(15)
+                sh("input keyevent KEYCODE_DPAD_CENTER")
+                end = time.time() + (300 if n == 1 and k == 0 else 40)
+                while time.time() < end and "picture running" not in log():
+                    time.sleep(0.5)
+                l = log()
+                got = {m: re.search(m + r" (\d+) ms", l) for m in MARKS}
+                if k == 0:
+                    continue  # (the first one after an install compiles the app's code)
+                for m in MARKS:
+                    times.setdefault((m, versions[folder]), []).append(int(got[m].group(1)) if got[m] else 40000)
+                if n <= 2:
+                    print("RUN", versions[folder])
+                    print("\n".join("LINE " + x[:190] for x in l.splitlines() if re.search(r"CodioTiming|CodioDV|starting source", x)))
+    for m in MARKS:
+        for v in versions.values():
+            t = sorted(times.get((m, v), [0]))
+            print("TIMES %s %-16s %-8s n %2d mean %6d  middle %6d  %s" % (PART, m, v, len(t), sum(t) / len(t), t[len(t) // 2], t))
+    stop()
 if PART.startswith("back10") and KIND == "tv":
     # Two versions in turn on one machine, a 16 Mbit/s film: two minutes forward, then 10 s back after a while, and how
     # smoothly it plays in the minute after the long jump. "back10-fast": the server gives what is asked for,
