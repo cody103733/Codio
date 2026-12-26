@@ -1041,6 +1041,60 @@ if PART == "route" and KIND == "tv":
     print("\n".join("ROUTE " + l[:200] for l in log().splitlines() if re.search(r"(?i)video decoder module|mediacodec_|MediaCodec NDK|MediaCodec JNI", l)))
     print("ROUTE", "\nROUTE ".join(sorted(set(re.findall(r"\S*(?:codioand|mediandk)\S*", sh("cat /proc/$(pidof %s)/maps" % PKG))))))
     stop()
+if PART.startswith("ab-") and KIND == "tv":
+    # Versions in turn on one machine (see TIMED in server.py). After each install one video that isn't counted, then
+    # Play 15 s and 3 s after opening the title, twice each.
+    text += log()
+    stop()
+    trust()
+    show = "cdtr" + PART[3]
+    offset, duration = {"g": (120000, 300000), "h": (300000, 720000), "i": (300000, 720000), "j": (300000, 720000)}.get(PART[3], (40000, 75000))
+    versions = ["test-build/live", "test-build/c114", None]
+    times = {}
+
+    def play(show, pause, name):
+        stop()
+        put_library(half_watched((show, offset, duration) if show != "cdt6" else (show, 40000, 75000)))
+        adb("logcat", "-c")
+        start("--es open_show %s --es open_type series --es open_name Spot" % show)
+        time.sleep(pause)
+        sh("input keyevent KEYCODE_DPAD_CENTER")
+        end, m = time.time() + (300 if show == "cdt6" else 90), None
+        while time.time() < end and not m:
+            time.sleep(0.3)
+            m = re.search(r"picture running (\d+) ms after open", log())
+        if show == "cdt6":
+            time.sleep(5)
+            return
+        check("its picture runs", bool(m), "%s %s" % (name, m.group(1) if m else "not in 90 s"))
+        kind = "Play after %2d s" % pause
+        times.setdefault((kind, name), []).append(int(m.group(1)) if m else 90000)
+        check("it starts at the right spot", "from %ds" % (offset // 1000) in log())
+        if m and PART[3] in "hij":
+            back = PART[3] == "h"
+            sh("input keyevent " + " ".join(["KEYCODE_MEDIA_REWIND"] * 16 if back else ["KEYCODE_MEDIA_FAST_FORWARD"] * 10))
+            end, j = time.time() + 60, None
+            while time.time() < end and not j:
+                time.sleep(0.5)
+                j = re.search(r"jump by (-?\d+)s: going on after (\d+) ms", log())
+            check("it goes on after the jump", bool(j), j.group(0) if j else "not in 60 s")
+            times.setdefault((kind + ", then a jump", name), []).append(int(j.group(2)) if j else 60000)
+        time.sleep(32 if PART[3] == "g" else 10)
+        waits = [int(x) for x in re.findall(r"stutter: waited (\d+) ms", log())]
+        times.setdefault((kind + ", waits for data afterwards", name), []).append(sum(waits))
+        check("it plays on", "end-file" not in log() and len(re.findall("starting source", log())) == 1)
+        print("\n".join("LINE " + l[:230] for l in log().splitlines() if re.search(r"starting source|end-file|a source|CodioTiming|stats 10s", l)))
+
+    for n in range(3):
+        for v in versions[n:] + versions[:n]:
+            install_from(v)
+            play("cdt6", 5, "warm-up")
+            for pause in (15, 3, 15, 3):
+                play(show, pause, {"test-build/live": "1.32.2", "test-build/c114": "724b40b"}.get(v, "new"))
+    for (kind, name), t in sorted(times.items()):
+        print("TIMES %s %-45s %-8s mean %6d  middle %6d  %s" % (PART, kind, name, sum(t) / len(t), sorted(t)[len(t) // 2], sorted(t)))
+    adb("logcat", "-c")
+    stop()
 if PART == "two-slow" and KIND == "tv":
     # Two jumps close together, on servers that take their time: that is not a player that stopped.
     for show in ("cdti", "cdtg", "cdth"):

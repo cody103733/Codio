@@ -72,6 +72,25 @@ def streams5(show):
                         for q in (("1080p", "720p") if show == "cdtx" else ("2160p",) if show == "cdtq" else ("1080p",))]}
 
 
+# For timing versions against each other ("ab-..."): the letter after cdtr says which file and what the server gives:
+# all connections together (total) or each one (rate) so many bytes a second.
+TIMED = {"a": ("ahead-1080p.mkv", {"total": SLOW}), "b": ("ahead-1080p.mp4", {"total": SLOW}),
+         "c": ("ahead-1080p.mkv", {"rate": SLOW}), "d": ("ahead-1080p.mp4", {"rate": SLOW}),
+         "e": ("ahead-1080p.mkv", {}), "f": ("ahead-1080p.mp4", {}),
+         "g": ("dense.mp4", {"rate": 2250000}),  # hardly more than it needs
+         "h": ("film.mkv", {"total": SLOW}), "i": ("film.mkv", {"total": SLOW}), "j": ("film.mkv", {"rate": SLOW})}
+free_at = [0.0]
+free_lock = threading.Lock()
+
+
+def share(n, total):
+    """Waits until the server may send n bytes more, over all its connections."""
+    with free_lock:
+        free_at[0] = max(free_at[0], time.time() - 0.05) + n / total
+        until = free_at[0]
+    time.sleep(max(0, until - time.time()))
+
+
 first_asked = []
 
 
@@ -112,6 +131,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.clip("dense.mp4", rate=8000000)
         if path in ("/film/cdte/2.mp4", "/film/cdtk/2.mp4"):
             return self.clip("ahead-1080p.mp4")
+        timed = re.search(r"cdtr([a-j])", path)
+        if timed:
+            show, (name, limits) = timed.group(0), TIMED[timed.group(1)]
+            if path.startswith("/meta/"):
+                return self.json(meta4(show))
+            if path.startswith("/stream/"):
+                return self.json({"streams": [{"name": "⚡ Instant 1080p", "title": "Timed.Show.S01E01.1080p.WEB." + name[-3:],
+                                               "url": FILMS + "/timed/%s/1080p.%s" % (show, name[-3:])}]})
+            if path.startswith("/timed/"):
+                return self.clip(name, **limits)
         film = re.search(r"cdt[e-kpqx]", path)
         if film and path.startswith("/meta/"):
             return self.json(meta4(film.group(0)))
@@ -195,7 +224,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0, trickle=0):
+    def clip(self, name, alive=1.0, rate=0, breaks=False, ends=0, trickle=0, total=0):
         size = os.path.getsize(name)
         m = re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
         a = int(m.group(1)) if m else 0
@@ -222,7 +251,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     self.close_connection = True
                     return
                 slow = trickle and f.tell() - a < 1000000
-                d = f.read(min(8192 if slow else 65536, left))
+                d = f.read(min(8192 if slow else 16384 if total else 65536, left))
+                if total:
+                    share(len(d), total)
                 self.wfile.write(d)
                 left -= len(d)
                 if slow or rate:
