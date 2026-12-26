@@ -1249,7 +1249,7 @@ if PART.startswith("mkv") and KIND == "tv":
     versions = {v: x for v, x in versions.items() if not v or os.path.isdir(v)}
     early = "-now-" in PART  # Play pressed while the file's start is still on its way: "mkv-now-a", "mkv-now-c"
     if early:
-        versions = {v: x for v, x in {"test-build/live": "1.32.2", "test-build/c119": "1.32.8", "test-build/c120": "1.32.9", None: "new"}.items()}
+        versions = {v: x for v, x in {"test-build/live": "1.32.2", "test-build/c119": "1.32.8", None: "new"}.items()}
     elif len(PART.split("-")) > 2:  # "mkv-ab-c": only the live version and the tested one
         versions = {v: x for v, x in versions.items() if x in ("1.32.2", "1.32.8", "new")}
     times, began, n = {}, time.time(), 0
@@ -1284,7 +1284,7 @@ if PART.startswith("mkv") and KIND == "tv":
                     continue  # (the first one after an install compiles the app's code)
                 for m in MARKS:
                     times.setdefault((m, versions[folder]), []).append(int(got[m].group(1)) if got[m] else 40000)
-                if n <= 2:
+                if n <= 2 or "-ab-" in PART:
                     print("RUN", versions[folder])
                     print("\n".join("LINE " + x[:190] for x in l.splitlines() if re.search(r"CodioTiming|CodioDV|starting source", x)))
     for m in MARKS:
