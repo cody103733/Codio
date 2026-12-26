@@ -14,12 +14,15 @@ final class DetailScreen extends Screen {
     /** The buttons (Trailer only when there is one); their order and words come from the shared core (see Menus). */
     private static final int PLAY = 0, LIBRARY = 1, TRAILER = 2, SOURCES = 3, RATE = 4;
     private static final String[] BUTTON_IDS = {"play", "library", "trailer", "sources", "rate"};
+    private static final String NO_EPISODES = "Couldn't load the episodes.";
     private static final float EW = 352, EH = 198, ESTEP = 376;
 
     private final Store.Meta meta;
     private final Backdrop backdrop;
     private int zone = BUTTONS, button = 0;
     private boolean loading = true, failed = false;
+    /** Sources was pressed before the episodes were here: the list opens once they are. */
+    private boolean wantSources;
     private final List<Integer> seasons = new ArrayList<>();
     private int season = 0; // index into seasons
     private int seasonFocus = 0;
@@ -81,6 +84,7 @@ final class DetailScreen extends Screen {
 
     private void load() {
         loading = true;
+        failed = false;
         tv.store.loadMeta(meta, new Store.Callback<Store.Meta>() {
             @Override
             public void done(Store.Meta m, Exception error) {
@@ -89,6 +93,9 @@ final class DetailScreen extends Screen {
                 buildSeasons();
                 prefetchNow();
                 findTrailer();
+                if (wantSources && failed) tv.toast(NO_EPISODES);
+                else if (wantSources) chooseSource();
+                wantSources = false;
                 tv.kick();
             }
         });
@@ -161,7 +168,15 @@ final class DetailScreen extends Screen {
         return at >= 0 && at < shown.size() ? shown.get(at) : button;
     }
 
+    /** A show without its episodes yet. */
+    private boolean episodesMissing() {
+        return !"movie".equals(meta.type) && !meta.full && meta.videos.isEmpty();
+    }
+
     private void play() {
+        wantSources = false;
+        // (Playback waits for the episodes. When they didn't come before, they are asked for again.)
+        if (episodesMissing() && !loading) load();
         if (isSeries()) {
             Store.Video v = resumeVideo();
             if (v != null) tv.host.play(meta, v.id);
@@ -171,6 +186,11 @@ final class DetailScreen extends Screen {
     }
 
     private void chooseSource() {
+        if (episodesMissing()) {
+            wantSources = true;
+            if (!loading) load();
+            return;
+        }
         if (isSeries()) {
             Store.Video v = zone == EPISODES && !episodes.isEmpty() ? episodes.get(episode) : resumeVideo();
             if (v != null) tv.openSources(meta, v.id);
@@ -224,6 +244,7 @@ final class DetailScreen extends Screen {
             bx += tv.drawButton(c, bx, by, label, i == PLAY, zone == BUTTONS && button == i, i == PLAY) + 20;
         }
         // What Play will pick, once the sources are in (they load as soon as this page opens).
+        if (wantSources) c.drawText("Loading episodes…", bx + 14, by + 46, tv.tMeta);
         String pv = prefetchVideo();
         Store.Sources src = pv != null ? tv.store.sourcesFor(meta.type, meta.id, pv) : null;
         if (src != null) {
@@ -234,7 +255,7 @@ final class DetailScreen extends Screen {
         }
         if (loading && (series || !"movie".equals(meta.type))) tv.spinner(c, x + 30, by + 160, 22, dt);
         if (failed && !"movie".equals(meta.type) && meta.videos.isEmpty()) {
-            c.drawText("Couldn't load the episodes.", x, by + 150, tv.tSmall);
+            c.drawText(NO_EPISODES, x, by + 150, tv.tSmall);
         }
 
         if (series) {
@@ -307,6 +328,7 @@ final class DetailScreen extends Screen {
         }
         switch (zone) {
             case BUTTONS:
+                if (k != TvView.OK) wantSources = false;
                 if (k == TvView.LEFT || k == TvView.RIGHT) button = nextButton(k == TvView.LEFT ? -1 : 1);
                 else if (k == TvView.DOWN && series) {
                     zone = EPISODES;
@@ -371,8 +393,9 @@ final class DetailScreen extends Screen {
         more.grow.to(1);
     }
 
-    /** The movie, or the episode the sources are loading for. */
+    /** The movie, or the episode the sources are loading for; null while the episodes aren't here (a show's own id has none). */
     private String prefetchVideo() {
+        if (episodesMissing()) return null;
         if ("movie".equals(meta.type) || meta.videos.isEmpty()) return meta.id;
         if (zone == EPISODES && !episodes.isEmpty()) return episodes.get(episode).id;
         Store.Video v = resumeVideo();
@@ -411,7 +434,13 @@ final class DetailScreen extends Screen {
     }
 
     @Override
+    void onHide() {
+        wantSources = false;
+    }
+
+    @Override
     void onShow() {
+        if (failed && episodesMissing()) load();
         rateLabel = Ratings.view(Ratings.stars(meta.id)).button;
         prefetchNow();
         // Back from playback: progress may have moved on.

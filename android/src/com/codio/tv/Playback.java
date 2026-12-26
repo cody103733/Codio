@@ -195,8 +195,12 @@ final class Playback {
 
     // ------------------------------------------------------------------ starting
 
+    /** Goes up with every Play and every stop: a Play that waited for the episodes can tell whether it is still wanted. */
+    private int presses;
+
     /** Play: auto-play picks (chosen == null), or this source. */
     void play(final Store.Meta m, String vid, final Store.Source chosen) {
+        final int press = ++presses;
         // Play/Resume on a show: the shared core picks the episode. A show's own id is never played (an addon answers it
         // with some other video, whose progress would be saved over the show's place in the library), so before the
         // episode list has loaded, Play waits for it.
@@ -210,6 +214,7 @@ final class Playback {
                         main.post(new Runnable() {
                             @Override
                             public void run() {
+                                if (press != presses) return; // cancelled, or something else was started
                                 if (full != null && full.full) play(full, null, chosen);
                                 else fail("Couldn't load this show's episodes.");
                             }
@@ -420,7 +425,7 @@ final class Playback {
             if (plan[i].equals("skip")) continue;
             final boolean late = plan[i].equals("check");
             final JSONObject r = reqs.optJSONObject(i);
-            (late ? AddonHealth.CHECKS : Net.IO).execute(new Runnable() {
+            (late ? AddonHealth.CHECKS : Net.OPENED).execute(new Runnable() {
                 @Override
                 public void run() {
                     JSONArray got = System.currentTimeMillis() - aheadAt < AHEAD_MS ? ahead.get(r.optString("url")) : null;
@@ -1284,6 +1289,7 @@ final class Playback {
 
     /** Leaving the player or the loading screen: the spot is saved and the player stops. */
     void stopPlayer(boolean save) {
+        presses++;
         if (!active) return;
         if (save && started && !finished) save(true);
         active = false;
