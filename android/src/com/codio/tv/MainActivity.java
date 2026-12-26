@@ -2021,7 +2021,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
         final com.codio.tv.ui.TvView tv = tvUi instanceof com.codio.tv.ui.TvView ? (com.codio.tv.ui.TvView) tvUi : null;
         final double from = parts && tv != null && !tv.playerShown() && !tv.loadingShown() ? resumeSpot(s.key) : 0;
         if (!warmed.add(best.url) && (!parts || StreamHead.knows(best.url) && from == 0)) return;
-        com.codio.tv.ui.Net.IO.execute(new Runnable() {
+        com.codio.tv.ui.Net.OPENED.execute(new Runnable() {
             @Override
             public void run() {
                 long t0 = System.currentTimeMillis();
@@ -2127,7 +2127,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Mp
             final com.codio.tv.ui.Engine engine = com.codio.tv.ui.Engine.get(this);
             if (engine.adopted() || web == null) {
                 closePage();
-                com.codio.tv.ui.Net.IO.execute(new Runnable() {
+                com.codio.tv.ui.Net.LOCAL.execute(new Runnable() {
                     @Override
                     public void run() {
                         JSONObject ap = engine.autoPlay();

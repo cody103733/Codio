@@ -49,10 +49,15 @@ final class LoadingScreen extends Screen {
             c.drawText("Back to cancel", x, sy + 80, tv.tSmall);
         } else {
             c.drawText(tv.fit(status, tv.tLabel, 1400), x, sy + 10, tv.tLabel);
-            float w = tv.drawButton(c, x, sy + 50, "Choose a source", false, true, false);
+            float w = tv.drawButton(c, x, sy + 50, noEpisodes() ? "Try again" : "Choose a source", false, true, false);
             c.drawText("Back to return", x + w + 30, sy + 96, tv.tSmall);
         }
         tv.tLabel.setColor(Color.WHITE);
+    }
+
+    /** A show whose episodes couldn't be loaded: there is nothing to choose a source for. */
+    private boolean noEpisodes() {
+        return !"movie".equals(meta.type) && !meta.full && (videoId == null || videoId.equals(meta.id));
     }
 
     private String episodeLabel() {
@@ -66,8 +71,10 @@ final class LoadingScreen extends Screen {
     @Override
     boolean key(int k, KeyEvent e) {
         if (failed && k == TvView.OK) {
+            boolean again = noEpisodes();
             tv.host.cancelPlay();
-            tv.openSources(meta, videoId != null ? videoId : meta.id);
+            if (again) tv.host.play(meta, meta.id);
+            else tv.openSources(meta, videoId != null ? videoId : meta.id);
         }
         return true; // nothing else reaches the page underneath
     }

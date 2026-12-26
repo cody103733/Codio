@@ -21,6 +21,8 @@ import java.util.List;
 final class PhoneDetail extends PhoneUi.Page {
     final Store.Meta meta;
     private boolean loaded = false;
+    /** Pressed before the episodes were here: done once they are. */
+    private Runnable want;
     private LinearLayout col, episodesBox, seasonStrip;
     private ImageView backdrop, logo;
     private TextView title, metaLine, desc, cast, playBtn, dlBtn, status;
@@ -224,7 +226,24 @@ final class PhoneDetail extends PhoneUi.Page {
         return icon;
     }
 
+    /** A show without its episodes. */
+    private boolean episodesMissing() {
+        return !"movie".equals(meta.type) && !meta.full && meta.videos.isEmpty();
+    }
+
+    /** True when the episodes are here (or it is a movie); if not, this is done once they are. */
+    private boolean ready(Runnable then) {
+        if ("movie".equals(meta.type) || loaded && !episodesMissing()) return true;
+        want = then;
+        // They didn't come before: once more.
+        if (loaded) load();
+        refresh();
+        return false;
+    }
+
     private void load() {
+        loaded = false;
+        spin.setVisibility(View.VISIBLE);
         ui.store.loadMeta(meta, new Store.Callback<Store.Meta>() {
             @Override
             public void done(Store.Meta m, Exception error) {
@@ -235,10 +254,14 @@ final class PhoneDetail extends PhoneUi.Page {
                     if (saved.poster != null) meta.poster = saved.poster;
                 }
                 loaded = true;
+                Runnable then = want;
+                want = null;
                 spin.setVisibility(View.GONE);
                 fillInfo();
                 buildSeasons();
                 prefetch();
+                if (then != null && episodesMissing()) ui.toast("Couldn't load the episodes.");
+                else if (then != null) then.run();
                 if (ui.online()) Trailer.find(meta, new Trailer.Done() {
                     @Override
                     public void done(String id) {
@@ -259,6 +282,7 @@ final class PhoneDetail extends PhoneUi.Page {
             if (v == null) return;
             vid = v.id;
         } else {
+            if (episodesMissing()) return;
             vid = meta.id;
         }
         PhoneDownloads.Entry e = ui.downloads.entry(meta.type, meta.id, vid);
@@ -269,6 +293,11 @@ final class PhoneDetail extends PhoneUi.Page {
     @Override
     void onShow() {
         if (loaded) prefetch();
+    }
+
+    @Override
+    void onHide() {
+        want = null;
     }
 
     private boolean isSeries() {
@@ -301,7 +330,7 @@ final class PhoneDetail extends PhoneUi.Page {
     @Override
     void refresh() {
         if (playBtn == null) return;
-        playBtn.setText("▶  " + playLabel());
+        playBtn.setText(want != null ? "Loading episodes…" : "▶  " + playLabel());
         if (listIcon != null) listIcon.set(ui.store.inLibrary(meta.id) ? PhoneIcons.CHECK : PhoneIcons.PLUS);
         if (rateIcon != null) {
             Ratings.View v = Ratings.view(Ratings.stars(meta.id));
@@ -335,7 +364,7 @@ final class PhoneDetail extends PhoneUi.Page {
     }
 
     private void play() {
-        if (!loaded && !"movie".equals(meta.type)) return;
+        if (!ready(this::play)) return;
         if (isSeries()) {
             Store.Video v = resumeVideo();
             if (v != null) ui.play(meta, v.id);
@@ -345,7 +374,7 @@ final class PhoneDetail extends PhoneUi.Page {
     }
 
     private void sendToTv() {
-        if (!loaded && !"movie".equals(meta.type)) return;
+        if (!ready(this::sendToTv)) return;
         if (isSeries()) {
             Store.Video v = resumeVideo();
             if (v != null) PhoneSendSheet.open(ui, meta, v.id);
@@ -355,6 +384,7 @@ final class PhoneDetail extends PhoneUi.Page {
     }
 
     private void chooseSource() {
+        if (!ready(this::chooseSource)) return;
         if (isSeries()) {
             Store.Video v = resumeVideo();
             if (v != null) ui.openSources(meta, v.id);
@@ -428,7 +458,7 @@ final class PhoneDetail extends PhoneUi.Page {
     }
 
     private void downloadMain() {
-        if (!loaded) return;
+        if (!loaded && "movie".equals(meta.type) || !ready(this::downloadMain)) return;
         if (isSeries()) {
             if (season < 0 || season >= seasons.size()) return;
             downloadSeason(seasons.get(season));
