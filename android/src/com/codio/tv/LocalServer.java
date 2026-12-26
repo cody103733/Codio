@@ -255,7 +255,7 @@ final class LocalServer {
                 c.setRequestProperty("Accept-Encoding", "identity"); // byte ranges must match the file, not gzip
                 String range = reqHeaders.get("range");
                 if (range != null) c.setRequestProperty("Range", range);
-                code = c.getResponseCode();
+                code = answer(c);
                 if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
                     url = new URL(new URL(url), c.getHeaderField("Location")).toString();
                     c.disconnect();
@@ -443,6 +443,18 @@ final class LocalServer {
         while ((left = q.poll()) != null) if (left != END) aheadTotal.decrementAndGet();
     }
 
+    /** Requests for video files that a server hasn't begun to answer yet. */
+    static final java.util.concurrent.atomic.AtomicInteger unanswered = new java.util.concurrent.atomic.AtomicInteger();
+
+    private static int answer(HttpURLConnection c) throws IOException {
+        unanswered.incrementAndGet();
+        try {
+            return c.getResponseCode();
+        } finally {
+            unanswered.decrementAndGet();
+        }
+    }
+
     /** Opens target (following redirects, remembering the final address) with the given Range header. */
     static HttpURLConnection openUpstream(String target, String range) throws IOException {
         String cached = cachedRedirect(target);
@@ -455,7 +467,7 @@ final class LocalServer {
             c.setRequestProperty("User-Agent", USER_AGENT);
             c.setRequestProperty("Accept-Encoding", "identity");
             if (range != null) c.setRequestProperty("Range", range);
-            int code = c.getResponseCode();
+            int code = answer(c);
             if (code >= 300 && code < 400 && c.getHeaderField("Location") != null) {
                 url = new URL(new URL(url), c.getHeaderField("Location")).toString();
                 c.disconnect();

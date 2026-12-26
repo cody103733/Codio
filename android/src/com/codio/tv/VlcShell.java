@@ -433,6 +433,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
             final int mine = asked;
             final boolean open = "loadfile".equals(cmd);
             final Object again = params;
+            lastOpen = open ? params : null;
             main.postDelayed(new Runnable() {
                 @Override public void run() {
                     Task t = task;
@@ -572,6 +573,62 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
             }
         });
     }
+
+    // ---------------------------------------------------------------- a start that comes to a standstill
+
+    /**
+     * Seldom, libVLC opens a file, brings up its video output, and then asks for nothing more: no data, no loading
+     * figure, no error. The same file opened again plays at once.
+     */
+    private static final long STILL_MS = 8000;
+    /** The same while a server hasn't answered yet: that is a slow one, most likely. */
+    private static final long STILL_ASKING_MS = 20000;
+    /** Less than this in all that time is no download. */
+    private static final long STILL_BYTES = 64 * 1024;
+    /** What was opened last (its loadfile command), null after a stop; and the one that is a second try already. */
+    private volatile Object lastOpen, secondTry;
+    /** Where the viewer jumped to while it was still opening (-1: nowhere). */
+    private volatile long jumpedTo = -1;
+    /** Nothing has moved since then, and what this app had received by then. Main thread. */
+    private long stillSince, stillBytes;
+
+    private void moves() {
+        stillSince = android.os.SystemClock.uptimeMillis();
+        stillBytes = received();
+    }
+
+    private static long received() {
+        return android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid());
+    }
+
+    /** From the video output on, until the buffer has been full once or the picture runs. Main thread. */
+    private final Runnable stillWatch = new Runnable() {
+        @Override public void run() {
+            Object open = lastOpen;
+            boolean paused;
+            synchronized (VlcShell.this) {
+                if (!active) return;
+                paused = wantPause;
+            }
+            if (open == null || open == secondTry || timingStart == 0 || bufferFullLogged) return;
+            if (paused || received() - stillBytes > STILL_BYTES) moves();
+            long still = android.os.SystemClock.uptimeMillis() - stillSince;
+            if (still < (LocalServer.unanswered.get() > 0 ? STILL_ASKING_MS : STILL_MS)) {
+                main.postDelayed(this, 500);
+                return;
+            }
+            Log.e(TAG, "the start came to a standstill: nothing for " + still + " ms, opening it again");
+            Object again = open;
+            long to = jumpedTo;
+            if (to >= 0) {
+                JSONArray cmd = new JSONArray().put("loadfile").put(((JSONArray) open).optString(1)).put("replace");
+                if (to > 1000) cmd.put("start=" + to / 1000.0);
+                again = cmd;
+            }
+            secondTry = again;
+            handle("mpv-command", again);
+        }
+    };
 
     private boolean surfaces() {
         return videoView.getHolder().getSurface().isValid() || subsView.getHolder().getSurface().isValid();
@@ -750,6 +807,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
         boolean far = now >= 0 && Math.abs(ms - now) > 60000;
         jumpAt = android.os.SystemClock.uptimeMillis();
         jumpBy = Math.round((ms - now) / 1000f);
+        jumpedTo = ms;
         player.setTime(ms, far);
     }
 
@@ -782,6 +840,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                     timingStart = openedAt;
                     firstBufferLogged = false;
                     bufferFullLogged = false;
+                    jumpedTo = -1;
                     if (playPressedAt > 0) {
                         Log.e("CodioTiming", "Play press to first source open " + (openedAt - playPressedAt) + " ms");
                         playPressedAt = 0;
@@ -1025,6 +1084,7 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                 forward("paused-for-cache", true);
                 break;
             case MediaPlayer.Event.Buffering: {
+                if (timingStart > 0) moves();
                 if (!firstBufferLogged && openedAt > 0) {
                     firstBufferLogged = true;
                     Log.e("CodioTiming", "first data " + (android.os.SystemClock.uptimeMillis() - openedAt) + " ms after open");
@@ -1069,6 +1129,11 @@ final class VlcShell implements PlayerShell, MediaPlayer.EventListener, IVLCVout
                 if (e.getVoutCount() > 0 && openedAt > 0) {
                     Log.e("CodioTiming", "video output up " + (android.os.SystemClock.uptimeMillis() - openedAt) + " ms after open");
                     openedAt = 0;
+                    if (!BuildConfig.PHONE) {
+                        moves();
+                        main.removeCallbacks(stillWatch);
+                        main.postDelayed(stillWatch, 500);
+                    }
                 }
                 if (e.getVoutCount() > 0) {
                     worker.post(new Runnable() {
