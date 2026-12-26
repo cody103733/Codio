@@ -767,7 +767,7 @@ def media_service(when):
         print("MEDIA  %-48s pid %-6s files %-5d (ashmem/dmabuf/sync %d) threads %-4d %s kB" % (
             name.strip()[-48:], pid, len(files.splitlines()) - 1, len(re.findall("ashmem|dmabuf|sync_file|goldfish|ion", files)),
             len(sh("ls /proc/%s/task" % pid).split()), (re.findall(r"VmRSS:\s+(\d+)", sh("cat /proc/%s/status" % pid)) or ["?"])[0]))
-    held = sh("dumpsys media.resource_manager")
+    held = sh("dumpsys media.resource_manager").split("Events logs")[0]  # (the log names every decoder there ever was)
     print("MEDIA  decoders given out:", len(re.findall(r"(?i)(?:non-)?secure-codec", held)), "clients:", len(re.findall(r"Id: ", held)))
     print("MEDIA  " + "\nMEDIA  ".join(l for l in held.splitlines()[:40] if l.strip()))
 
@@ -859,7 +859,9 @@ if PART == "stuck" and KIND == "tv":
     shot("stuck-after-keys")
     check("the process lives", bool(sh("pidof " + PKG).strip()))
     start("--es open_show cdtj --es open_type series --es open_name Film")
-    time.sleep(10)
+    for n in range(12):  # (it says so when it gets the page's sources ready)
+        shot("stuck-page-%02d" % n)
+        time.sleep(0.5)
     shot("stuck-page")
     keys("CENTER")
     for n in range(8):
