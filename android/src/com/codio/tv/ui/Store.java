@@ -544,7 +544,7 @@ public final class Store {
             return;
         }
         shownWeb = web;
-        Net.IO.execute(new Runnable() {
+        Net.LOCAL.execute(new Runnable() {
             @Override
             public void run() {
                 final List<Addon> newAddons = new ArrayList<>();
@@ -608,7 +608,7 @@ public final class Store {
 
     private void writeCache(final JSONArray list) {
         if (list.length() == 0) return;
-        Net.IO.execute(new Runnable() {
+        Net.LOCAL.execute(new Runnable() {
             @Override
             public void run() {
                 try {
@@ -1006,7 +1006,7 @@ public final class Store {
         }
         metaLoading.put(key, new ArrayList<Runnable>());
         final List<Addon> list = addons();
-        Net.IO.execute(new Runnable() {
+        Net.OPENED.execute(new Runnable() {
             @Override
             public void run() {
                 Exception err = null;

@@ -14,8 +14,12 @@ import java.util.concurrent.ThreadFactory;
 public final class Net {
     private Net() {}
 
-    /** For catalog/meta JSON (images have their own pool in Images). */
+    /** For rows and background requests (images have their own pool in Images). An addon that hangs keeps a thread busy for seconds. */
     public static final ExecutorService IO = Executors.newFixedThreadPool(4, named("codio-io", Thread.NORM_PRIORITY - 1));
+    /** For what the viewer has opened: a title's details and sources. They don't queue behind Home's rows. */
+    public static final ExecutorService OPENED = Executors.newFixedThreadPool(6, named("codio-opened", Thread.NORM_PRIORITY - 1));
+    /** For work on this device only (the saved profile and library): never behind a server. */
+    static final ExecutorService LOCAL = Executors.newSingleThreadExecutor(named("codio-local", Thread.NORM_PRIORITY - 1));
 
     public static ThreadFactory named(final String name, final int priority) {
         return new ThreadFactory() {

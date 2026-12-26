@@ -193,7 +193,7 @@ public final class Engine {
     };
 
     private void libraryChanged() {
-        Net.IO.execute(saveLibrary);
+        Net.LOCAL.execute(saveLibrary);
         changed();
     }
 
