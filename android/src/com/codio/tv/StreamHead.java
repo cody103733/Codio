@@ -545,9 +545,10 @@ final class StreamHead {
                 at += n;
                 sent += n;
             }
+            final boolean glance = p == head && e.glance; // (untilGone() ends it)
             if (rest != null && p == head) untilGone(e, client);
             if (rest != null && feed) {
-                StreamFeed.body(target, next, last, e.total, p == head && e.glance, out);
+                StreamFeed.body(target, next, last, e.total, glance, out);
             } else if (rest != null) {
                 if (more == null) more = open(target, rest, pool);
                 HttpURLConnection c;
