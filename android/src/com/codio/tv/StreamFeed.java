@@ -38,11 +38,17 @@ final class StreamFeed {
      */
     private static final int LEAD = 12 * CHUNK;
     /**
-     * After a jump, once this much is there ahead of VLC, what comes before the place is fetched too, a LEAD at a time:
-     * ten seconds back right after a jump (it went a bit too far) is before the place it jumped to.
+     * After a jump, once this much more has come than the film needs, what comes before the place is fetched too, a LEAD
+     * at a time: ten seconds back right after a jump (it went a bit too far) is before the place it jumped to. It gives
+     * way to the picture: with less than ENOUGH to spare it waits, and on a slow line it never starts. (What is ahead of
+     * VLC says little: it takes all it can get for its own buffer first.)
      */
-    private static final long PLENTY = 24L << 20;
+    private static final long PLENTY = 12L << 20, ENOUGH = 8L << 20;
     private static final int LEADS = 4;
+    /** VLC may step back again by a MB or two: that much more comes at once. */
+    private static final int MARGIN = 2 << 20;
+    /** With this much here from the place on, its download waits while VLC reads what comes before: that is needed first. */
+    private static final long WAITS = 2L << 20;
     private static final int MAX_FEEDS = 2;
     private static final long IDLE_AHEAD = 2L << 20;
     private static final long IDLE_MS = 20000;
@@ -58,13 +64,18 @@ final class StreamFeed {
     private long total = -1;    // file size
     private String contentType;
     private boolean eof, dead;
-    /** What comes before base while it is on its way (then it goes to the front of chunks): from base - LEAD to leadEnd. */
+    /** What comes before base while it is on its way (then it goes to the front of chunks): from leadFrom to leadEnd. */
     private byte[] lead;
-    private long leadEnd;
+    private long leadFrom, leadEnd;
+    /** VLC has asked for a place before that meanwhile (-1: no): it comes next. */
+    private long leadNext = -1;
+    /** Somebody reads there, or is about to: it doesn't wait for anything. */
+    private boolean leadNow;
     private final boolean one;
     /** VLC jumped here (it didn't just go on from a part that was kept). */
     private boolean jumped;
     private int leads;
+    private final long began, beganAt = SystemClock.uptimeMillis();
     private int readers;
     private final List<long[]> positions = new ArrayList<>(); // where each active reader is
     private long lastUsed = SystemClock.uptimeMillis();
@@ -73,7 +84,7 @@ final class StreamFeed {
     private StreamFeed(String target, long start, boolean one) {
         this.target = target;
         this.one = one;
-        this.first = this.base = this.end = this.furthest = start;
+        this.began = this.first = this.base = this.end = this.furthest = start;
     }
 
     /** Serves "Range: bytes=start-[last]" for target from a shared feed. Returns false if it couldn't (caller falls back). */
@@ -153,10 +164,14 @@ final class StreamFeed {
                 synchronized (f) {
                     if (f.dead || !f.target.equals(target)) continue;
                     if (one && f.stepBack(start)) {
-                        Log.i(TAG, "feed: a step back, adding what comes before " + (f.base >> 20) + " MB");
-                        f.startLead();
+                        Log.i(TAG, "feed: a step back, adding what comes before " + (f.base >> 20) + " MB (" + ((f.base - start) >> 10) + " KB back)");
+                        f.startLead(true, start - MARGIN);
+                    } else if (one && f.lead != null && start < f.base && start >= f.leadFrom - LEAD && start >= 0) {
+                        f.leadNow = true;
+                        if (start < f.leadFrom) f.leadNext = f.leadNext >= 0 ? Math.min(f.leadNext, start) : start;
+                        f.notifyAll();
                     }
-                    if (start >= (f.lead != null ? f.base - LEAD : f.base) && start <= f.end + JOIN_GAP && (f.total < 0 || start < f.total)) {
+                    if (start >= (f.lead == null ? f.base : f.leadNext >= 0 ? f.leadNext : f.leadFrom) && start <= f.end + JOIN_GAP && (f.total < 0 || start < f.total)) {
                         best = f;
                         break;
                     }
@@ -244,7 +259,7 @@ final class StreamFeed {
         while (pos <= last) {
             int n;
             synchronized (this) {
-                while ((pos >= end || pos < base && lead != null && pos >= leadEnd) && !eof && !dead) {
+                while ((pos >= end && !eof || pos < base && lead != null && pos >= leadHere(pos)) && !dead) {
                     if (pos > furthest) furthest = pos;
                     try {
                         wait(1000);
@@ -252,7 +267,7 @@ final class StreamFeed {
                         throw new IOException("interrupted");
                     }
                 }
-                boolean early = pos < base && lead != null && pos < leadEnd;
+                boolean early = pos < base && lead != null && pos < leadHere(pos);
                 if (pos < base && !early) {
                     if (dead) throw new IOException("download stopped");
                     Log.e(TAG, "feed: reader at " + (pos >> 20) + " MB fell behind the window (" + (base >> 20) + " MB)");
@@ -261,8 +276,8 @@ final class StreamFeed {
                 if (!early && pos >= end) throw new IOException(dead ? "download stopped" : "end of file");
                 n = (int) Math.min(buf.length, last - pos + 1);
                 if (early) {
-                    n = (int) Math.min(n, leadEnd - pos);
-                    System.arraycopy(lead, (int) (pos - (base - LEAD)), buf, 0, n);
+                    n = (int) Math.min(n, leadHere(pos) - pos);
+                    System.arraycopy(lead, (int) (pos - leadFrom), buf, 0, n);
                 } else {
                     n = copy(pos, buf, n);
                 }
@@ -329,56 +344,76 @@ final class StreamFeed {
         return lead == null && base == first && base >= LEAD && start < base && start >= base - LEAD && furthest - base < BEHIND_ONE / 2;
     }
 
-    private void startLead() {
-        lead = new byte[LEAD];
-        leadEnd = base - LEAD;
+    /** How much more has come than the film needs at its average rate; what is ahead of VLC when that isn't known. */
+    private long spare() {
+        double seconds = StreamHead.seconds(target);
+        if (seconds < 1 || total <= 0) return end - furthest - (12L << 20);
+        return end - began - (long) (total / seconds * (SystemClock.uptimeMillis() - beganAt) / 1000);
+    }
+
+    /** Up to where that part is here, from this place on (no more than pos: it isn't). Holds the lock. */
+    private long leadHere(long pos) {
+        return pos < leadFrom ? pos : leadEnd;
+    }
+
+    /** What comes before the window, from about this place on (at most LEAD). now: VLC waits for it. Holds the lock. */
+    private void startLead(boolean now, long from) {
+        int size = (int) Math.min(LEAD, (base - Math.max(0, from) + CHUNK - 1) / CHUNK * CHUNK);
+        if (size > base) size -= CHUNK;
+        leadNow = now;
+        leadNext = -1;
+        lead = new byte[size];
+        leadFrom = leadEnd = base - size;
         final long to = base;
         new Thread(() -> {
-            for (int tries = 0; tries < 3; tries++) {
-                HttpURLConnection c = null;
-                try {
-                    long at;
-                    synchronized (this) {
-                        if (dead) return;
-                        at = leadEnd;
-                    }
-                    c = LocalServer.openUpstream(target, "bytes=" + at + "-" + (to - 1));
-                    if (c.getResponseCode() != 206) throw new IOException("answer " + c.getResponseCode());
-                    InputStream in = c.getInputStream();
-                    byte[] buf = new byte[64 * 1024];
-                    while (at < to) {
-                        int n = in.read(buf, 0, (int) Math.min(buf.length, to - at));
-                        if (n <= 0) throw new IOException("cut off");
-                        synchronized (this) {
-                            if (dead) return;
-                            System.arraycopy(buf, 0, lead, (int) (at - (to - LEAD)), n);
-                            leadEnd = at += n;
-                            notifyAll();
-                        }
-                    }
-                    leadDone(to);
-                    return;
-                } catch (IOException e) {
-                    Log.d(TAG, "feed: before the jump: " + e.getClass().getSimpleName());
-                } finally {
-                    if (c != null) c.disconnect();
-                }
-            }
+            boolean here = fetchLead(to);
             synchronized (this) {
+                // It joins the window, unless that has moved on already.
+                if (here && base == to && !dead) {
+                    for (int i = 0; i < lead.length / CHUNK; i++) chunks.add(i, java.util.Arrays.copyOfRange(lead, i * CHUNK, (i + 1) * CHUNK));
+                    first = base = leadFrom;
+                }
                 lead = null;
+                if (here && !dead && leadNext >= 0 && leadNext < base) startLead(true, leadNext - MARGIN);
                 notifyAll();
             }
         }, "codio-feed-lead").start();
     }
 
-    /** The part before the place jumped to joins the window, unless the window has moved on already. */
-    private synchronized void leadDone(long to) {
-        if (base == to && !dead) {
-            for (int i = 0; i < LEAD / CHUNK; i++) chunks.add(i, java.util.Arrays.copyOfRange(lead, i * CHUNK, (i + 1) * CHUNK));
-            first = base -= LEAD;
+    private boolean fetchLead(long to) {
+        for (int tries = 0; tries < 3; tries++) {
+            HttpURLConnection c = null;
+            try {
+                long at;
+                synchronized (this) {
+                    if (dead) return false;
+                    at = leadEnd;
+                }
+                c = LocalServer.openUpstream(target, "bytes=" + at + "-" + (to - 1));
+                if (c.getResponseCode() != 206) throw new IOException("answer " + c.getResponseCode());
+                InputStream in = c.getInputStream();
+                byte[] buf = new byte[64 * 1024];
+                while (at < to) {
+                    int n = in.read(buf, 0, (int) Math.min(buf.length, to - at));
+                    if (n <= 0) throw new IOException("cut off");
+                    synchronized (this) {
+                        while (!dead && !leadNow && !eof && spare() < ENOUGH && end - furthest < AHEAD / 2) wait(200);
+                        if (dead) return false;
+                        System.arraycopy(buf, 0, lead, (int) (at - leadFrom), n);
+                        leadEnd = at += n;
+                        notifyAll();
+                    }
+                }
+                return true;
+            } catch (InterruptedException e) {
+                return false;
+            } catch (IOException e) {
+                Log.d(TAG, "feed: before the jump: " + e.getClass().getSimpleName());
+            } finally {
+                if (c != null) c.disconnect();
+            }
         }
-        lead = null;
-        notifyAll();
+        return false;
     }
 
     private void startDownload() {
@@ -477,7 +512,7 @@ final class StreamFeed {
                 // Wait for room: AHEAD past the furthest reader. Stop when nobody has used this for a while.
                 // Nobody reading (between the player's reopens, or a one-off look at the file's index): only a
                 // little ahead, so idle downloads don't take bandwidth from the one the picture needs.
-                while (!dead && end - furthest >= ahead()) {
+                while (!dead && (end - furthest >= ahead() || lead != null && leadNow && leadEnd < base && end - base >= WAITS)) {
                     if (readers == 0 && SystemClock.uptimeMillis() - lastUsed > IDLE_MS) return;
                     try {
                         wait(500);
@@ -523,9 +558,9 @@ final class StreamFeed {
                 }
                 if (fresh) chunks.add(chunk);
                 end += n;
-                if (jumped && leads < LEADS && lead == null && base == first && base >= LEAD && readers > 0 && end - furthest >= PLENTY) {
+                if (jumped && leads < LEADS && lead == null && base == first && base >= LEAD && readers > 0 && (spare() >= PLENTY || end - furthest >= AHEAD / 2)) {
                     leads++;
-                    startLead();
+                    startLead(false, base - LEAD);
                 }
                 notifyAll();
             }
