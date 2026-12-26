@@ -1069,6 +1069,7 @@ if PART.startswith("ab-") and KIND == "tv":
         check("its picture runs", bool(m), "%s %s" % (name, m.group(1) if m else "not in 90 s"))
         if not m:
             shot("ab-nothing-played")
+            print("\n".join("DUMP " + l for l in sh("debuggerd -j $(pidof %s)" % PKG).splitlines()))
             print("\n".join("LOST " + l[:260] for l in log().splitlines() if re.search(r"(?i)codio|WindowManager|InputDispatcher|ActivityTaskManager|input", l))[-40000:])
             print("LOST server:", "".join(open("addon.log").readlines()[-12:]))
             print("LOST focus:", sh("dumpsys window | grep -i mCurrentFocus"))
@@ -1088,7 +1089,8 @@ if PART.startswith("ab-") and KIND == "tv":
         waits = [int(x) for x in re.findall(r"stutter: waited (\d+) ms", log())]
         times.setdefault((kind + ", waits for data afterwards", name), []).append(sum(waits))
         check("it plays on", "end-file" not in log() and len(re.findall("starting source", log())) == 1)
-        print("\n".join("LINE " + l[:230] for l in log().splitlines() if re.search(r"starting source|end-file|a source|CodioTiming|stats 10s", l)))
+        print("\n".join("LINE " + l[:230] for l in log().splitlines() if re.search(r"starting source|end-file|a source|CodioTiming|CodioDV|CodioPlay|stats 10s", l)))
+        print("CLOCK", "%.2f" % (time.time() % 3600), sh("date +%T.%N").strip()[:12])
 
     for n in range(3):
         for v in versions[n:] + versions[:n]:
