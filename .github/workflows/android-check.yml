@@ -33,10 +33,9 @@ jobs:
       matrix:
         on: ${{ fromJSON(inputs.device && format('["{0}"]', inputs.device) || '["tv", "phone", "tv9"]') }}
         part: ${{ fromJSON(inputs.part && format('["{0}"]', inputs.part) || '["episodes", "long", "pages", "topic", "music", "dead", "ahead", "spot", "early", "jump", "end", "freeze", "phone-jump", "home", "again"]') }}
-        include:
-          - { on: tv, kind: tv, api: 30, apk: Codio-AndroidTV-*-test-armv7.apk, old: "" }
-          - { on: phone, kind: phone, api: 30, apk: Codio-Phone-*-test.apk, old: "" }
-          - { on: tv9, kind: tv, api: 28, apk: Codio-AndroidTV-*-test-x86_64.apk, old: "" }
+    env:
+      KIND: ${{ matrix.on == 'phone' && 'phone' || 'tv' }}
+      APK: ${{ matrix.on == 'phone' && 'Codio-Phone-*-test.apk' || matrix.on == 'tv9' && 'Codio-AndroidTV-*-test-x86_64.apk' || 'Codio-AndroidTV-*-test-armv7.apk' }}
     steps:
       - uses: actions/checkout@v4
       - name: Allow KVM
@@ -79,7 +78,6 @@ jobs:
           openssl x509 -req -in server.csr -CA ca.pem -CAkey ca.key -CAcreateserial -days 30 -extfile server.ext -out server.crt
           cat server.crt server.key > server.pem
           ls -la *.mp4
-          [ -z "${{ matrix.old }}" ] || curl -sSLo old.apk "https://raw.githubusercontent.com/${{ github.repository }}/main/builds/${{ matrix.old }}"
           PART=${{ matrix.part }} nohup python3 -u test/android/server.py > addon.log 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
         id: check
@@ -87,14 +85,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 52
         with:
-          api-level: ${{ matrix.api }}
+          api-level: ${{ matrix.on == 'tv9' && 28 || 30 }}
           target: google_apis
           arch: x86_64
           profile: pixel_4
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: BOXES=${{ inputs.boxes }} PART=${{ matrix.part }} python3 -u test/android/check.py ${{ matrix.kind }} ${{ inputs.dir || 'test-build' }}/${{ matrix.apk }} $(ls old.apk 2>/dev/null) > check.log 2>&1; R=$?; cat check.log; exit $R
+          script: BOXES=${{ inputs.boxes }} PART=${{ matrix.part }} python3 -u test/android/check.py $KIND ${{ inputs.dir || 'test-build' }}/$APK > check.log 2>&1; R=$?; cat check.log; exit $R
       - if: always()
         continue-on-error: true
         run: cat addon.log
