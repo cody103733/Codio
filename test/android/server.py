@@ -131,6 +131,18 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self.clip("dense.mp4", rate=8000000)
         if path in ("/film/cdte/2.mp4", "/film/cdtk/2.mp4"):
             return self.clip("ahead-1080p.mp4")
+        # "details": cdta's come after 4 s; cdtb's are an error for as long as the file "broken" is there.
+        late = re.search(r"cdt[ab]", path)
+        if late and path.startswith("/meta/"):
+            if late.group(0) == "cdtb" and os.path.exists("broken"):
+                self.send_response(503)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
+            time.sleep(4 if late.group(0) == "cdta" else 0)
+            return self.json(meta4(late.group(0)))
+        if late and path.startswith("/stream/"):
+            return self.json({"streams": [{"name": "⚡ Instant 1080p", "title": "Spot.Show.S01E01.1080p.WEB.mp4", "url": FILMS + "/spot/cdt6-late/1080p.mp4"}]})
         timed = re.search(r"cdtr([a-j])", path)
         if timed:
             show, (name, limits) = timed.group(0), TIMED[timed.group(1)]

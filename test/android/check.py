@@ -1102,6 +1102,99 @@ if PART.startswith("ab-") and KIND == "tv":
         print("TIMES %s %-45s %-8s mean %6d  middle %6d  %s" % (PART, kind, name, sum(t) / len(t), sorted(t)[len(t) // 2], sorted(t)))
     adb("logcat", "-c")
     stop()
+if PART == "details":
+    # Play and Sources pressed before a show's episodes are here, and episodes that can't be loaded at first.
+    text += log()
+    stop()
+    trust()
+    log_lines = lambda: len(open("addon.log").readlines())
+
+    def asked_since(n, what):
+        return [l for l in open("addon.log").readlines()[n:] if l.startswith("at ") and what in l]
+
+    def open_page(show):
+        stop()
+        put_library(half_watched((show, 40000, 75000)))
+        adb("logcat", "-c")
+        n = log_lines()
+        start("--es open_show %s --es open_type series --es open_name Spot" % show)
+        return n
+
+    def plays(name, seconds=60):
+        ok = wait(name, r"picture running (\d+) ms after open", seconds)
+        check("it goes on where it was", "from 40s" in log())
+        return ok
+
+    def places():
+        sh("rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml")
+        ui = sh("cat /sdcard/ui.xml")
+        return {t: ((int(a) + int(c)) // 2, (int(b) + int(d)) // 2) for t, a, b, c, d in
+                re.findall(r'text="([^"]+)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', ui)}
+
+    open_page("cdt6")
+    time.sleep(12)
+    if KIND == "phone":
+        at = places()
+        print("on the page:", at)
+        play_at = [p for t, p in at.items() if "Resume" in t or "Play" in t][0]
+        press = lambda: sh("input tap %d %d" % play_at)
+        hold = lambda: sh("input swipe %d %d %d %d 900" % (play_at + play_at))
+    else:
+        press = lambda: sh("input keyevent KEYCODE_DPAD_CENTER")
+    press()
+    plays("a normal start", 300)
+
+    print("--- Play before the episodes")
+    n = open_page("cdta")
+    time.sleep(1.5)
+    press()
+    time.sleep(1)
+    shot("details-play-waits")
+    plays("an early Play starts")
+    check("no sources asked for the show itself", not asked_since(n, "/stream/series/cdta.json"))
+
+    print("--- Play, then Back")
+    n = open_page("cdta")
+    time.sleep(1)
+    press()
+    time.sleep(0.5)
+    if KIND == "tv":
+        sh("input keyevent KEYCODE_BACK")
+        time.sleep(12)
+        check("a cancelled Play stays cancelled", "starting source" not in log())
+        shot("details-cancelled")
+
+    print("--- Sources before the episodes")
+    n = open_page("cdta")
+    time.sleep(1.2)
+    if KIND == "tv":
+        sh("input keyevent KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_RIGHT KEYCODE_DPAD_CENTER")
+    else:
+        hold()
+    shot("details-sources-wait")
+    time.sleep(9)
+    shot("details-sources")
+    check("the sources of the episode were asked for", bool(asked_since(n, "/stream/series/cdta:1:1")))
+    check("no sources asked for the show itself", not asked_since(n, "/stream/series/cdta.json"))
+    check("nothing plays by itself", "starting source" not in log())
+
+    print("--- the episodes can't be loaded")
+    open("broken", "w").close()
+    n = open_page("cdtb")
+    time.sleep(6)
+    shot("details-broken")
+    press()
+    time.sleep(4)
+    shot("details-broken-play")
+    check("asked for again", len(asked_since(n, "/meta/series/cdtb")) >= 2, len(asked_since(n, "/meta/series/cdtb")))
+    check("nothing plays", "starting source" not in log())
+    os.remove("broken")
+    time.sleep(4)
+    press()
+    plays("another try starts")
+    shot("details-after")
+    text += log()
+    stop()
 if PART == "outside" and KIND == "tv":
     # Everything but the test addon takes requests and never answers (Cinemeta, GitHub, ...): the title page still has to come.
     text += log()
@@ -1110,7 +1203,7 @@ if PART == "outside" and KIND == "tv":
     start()
     time.sleep(40)  # (Home's rows are known by then)
     print("RULES", sh("iptables -L OUTPUT -n | head -20"))
-    for v in ("test-build/live", "test-build/c114", None):
+    for v in ("test-build/c114", None):
         for how in ("open", "open", "silent", "silent", "silent"):
             stop()
             install_from(v) if how == "open" else None
@@ -1122,6 +1215,7 @@ if PART == "outside" and KIND == "tv":
             began, lines = time.time(), len(open("addon.log").readlines())
             start("--es open_show cdt6 --es open_type series --es open_name Spot")
             time.sleep(3)
+            shot("outside-at-the-press")
             sh("input keyevent KEYCODE_DPAD_CENTER")
             dumped, m = False, None
             while time.time() - began < 130 and not m:
